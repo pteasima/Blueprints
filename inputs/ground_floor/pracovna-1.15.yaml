@@ -14,7 +14,7 @@
 # north), Width along X, Depth along Y, Height up, metres.
 #
 # West wall x 13225.0, south face y 3275.0, north face y 7950.0: 4675.0 long.
-# Window OP21 west jamb x 13965.0 = 740.0 from the west wall; opening head 2500.
+# Window OP21 west jamb x 13965.0 = 740.0 from the west wall; opening head 2450.
 # Fronts 7 x FB 664.71, FH 2440 (z 10-2450), FD 18.
 # duo + duo EB 2671.36 (LWA2 1185.68); uno + duo EB 2003.64 (LWA2 1185.43, LWA1 568.21).
 # ET 740 = POT 720 + FS 2 + FD 18; NL 617; FU 62.71.

@@ -614,18 +614,23 @@ connections:
     RelatedElement: W-005
     RelatedConnectionType: ATEND
 openings:
+  # Tall windows: head 2.45 m as built, not the DWG's 2.50 (Petr 2026-11-29,
+  # t1026u): 30 mm of insulation plus a 20 mm installation-foam gap at the
+  # head. Every floor-to-head window opening (sill 0) is Height 2.45; the two
+  # doors whose head is OP39b's head (OP38, OP39a) follow it. The sill-1.75
+  # windows (head 2.50) are unchanged. docs/OpeningsSpec.md.
   - id: OP01
     VoidsElement: W-030
     AlongAxis: 1.3375
     Width: 2.4
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
     Tag: O3
   - id: OP02
     VoidsElement: W-030
     AlongAxis: 5.3625
     Width: 0.9
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
     Tag: O4
   - id: OP03
@@ -645,7 +650,7 @@ openings:
     VoidsElement: W-002
     AlongAxis: 1.225
     Width: 2.25
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
     Tag: O2
   - id: OP06
@@ -665,7 +670,7 @@ openings:
     VoidsElement: W-002
     AlongAxis: 4.425
     Width: 2.15
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
     Tag: O2
   - id: OP09
@@ -697,7 +702,7 @@ openings:
     VoidsElement: W-002
     AlongAxis: 7.525
     Width: 2.15
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
     Tag: O2
   - id: OP14
@@ -717,7 +722,7 @@ openings:
     VoidsElement: W-002
     AlongAxis: 10.625
     Width: 2.15
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
     Tag: O2
   - id: OP17
@@ -756,7 +761,7 @@ openings:
     VoidsElement: W-002
     AlongAxis: 13.74
     Width: 3.535
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
     Tag: O1
   - id: OP22
@@ -788,32 +793,32 @@ openings:
     VoidsElement: W-051
     AlongAxis: 0.475
     Width: 1.15
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
   # OP27: outer sliding part of the living-room window O11. The plan text is
   # only the head (2500). Petr 2026-11-12 and DWG POHLED JIŽNÍ/O11: floor to
-  # head like OP28, so Height 2.5, sill 0.
+  # head like OP28, so sill 0; Height 2.45 since Petr 2026-11-29.
   - id: OP27
     VoidsElement: W-023
     AlongAxis: 0
     Width: 2.45
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
   - id: OP28
     VoidsElement: W-023
     AlongAxis: 2.55
     Width: 4.4
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
     Tag: O11
   # OP29: outer sliding part of the living-room window O11. The plan text is
   # only the head (2500). Petr 2026-11-12 and DWG POHLED JIŽNÍ/O11: floor to
-  # head like OP28, so Height 2.5, sill 0.
+  # head like OP28, so sill 0; Height 2.45 since Petr 2026-11-29.
   - id: OP29
     VoidsElement: W-023
     AlongAxis: 7.05
     Width: 2.45
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
   # OP30: Petr 2026-10-05 overrides the DWG text. Sill taken as 1.75; Petr wrote 1759.
   - id: OP30
@@ -850,7 +855,7 @@ openings:
     VoidsElement: W-001
     AlongAxis: 0.975
     Width: 3.1
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
     Tag: O10
   # OP36: Petr 2026-10-05 overrides the DWG text.
@@ -866,7 +871,8 @@ openings:
     Width: 0.9
     Height: 2.1
     SillHeight: 0
-  # OP38: 1.01 Zádveří → 1.17 Chodba (garage hallway). Head 2.50 m, the
+  # OP38: 1.01 Zádveří → 1.17 Chodba (garage hallway). Head 2.45 m since
+  # Petr 2026-11-29 (OP39b's head, tall windows at 2.45). Was 2.50 m, the
   # window head height (sill + height of every window here, e.g. OP42 in
   # 1.17: 1.75 + 0.75; OP39b next to it: 0 + 2.5), Petr 2026-11-12. The DWG
   # text is "900 | 2400" with a companion "2500" beside the opening.
@@ -874,24 +880,25 @@ openings:
     VoidsElement: W-059
     AlongAxis: 1.85
     Width: 1.1
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
   # OP39a: Petr 2026-10-05 overrides the DWG text.
-  # Head 2.50 m since Petr 2026-11-12 (11:17): the main entrance door's head
+  # Head 2.45 m since Petr 2026-11-29 (OP39b, tall windows at 2.45); 2.50 m
+  # since Petr 2026-11-12 (11:17): the main entrance door's head
   # matches the window directly beside it, OP39b (sill 0, height 2.5). The
   # DWG text was "1000 | 2150"; its two companion "2500" texts sit here too.
   - id: OP39a
     VoidsElement: W-060
     AlongAxis: 0.475
     Width: 1.1
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
   # OP39b: Petr 2026-10-05 overrides the DWG text. Elevation sheet marks the whole entrance bay D1; not stored as Tag, because this half is a window.
   - id: OP39b
     VoidsElement: W-060
     AlongAxis: 1.575
     Width: 1.1
-    Height: 2.5
+    Height: 2.45
     SillHeight: 0
   - id: OP40
     VoidsElement: W-008
@@ -1211,7 +1218,7 @@ doors:
   - id: D-OP38
     FillsOpening: OP38
     OverallWidth: 0.9
-    OverallHeight: 2.5
+    OverallHeight: 2.45
     PropertySets:
       - Name: Pset_BlueprintsDoor
         Properties:
@@ -1223,7 +1230,7 @@ doors:
   - id: D-OP39a
     FillsOpening: OP39a
     OverallWidth: 1
-    OverallHeight: 2.5
+    OverallHeight: 2.45
   # D-OP40 (garzonka 1.22 → its bathroom 1.21. Petr 2026-11-12: flip the hinge
   # side (was west/start); it still opens inward, into 1.21 (+Y, north). The
   # DWG also hinges it on the east jamb). No hallway: the leaf is flush with
@@ -1287,7 +1294,7 @@ windows:
   - id: WIN-OP01
     FillsOpening: OP01
     OverallWidth: 2.4
-    OverallHeight: 2.5
+    OverallHeight: 2.45
     Tag: O3
     PartitioningType: SINGLE_PANEL
     PropertySets:
@@ -1299,7 +1306,7 @@ windows:
   - id: WIN-OP02
     FillsOpening: OP02
     OverallWidth: 0.9
-    OverallHeight: 2.5
+    OverallHeight: 2.45
     Tag: O4
     PartitioningType: SINGLE_PANEL
     PropertySets:
@@ -1325,7 +1332,7 @@ windows:
   - id: WIN-OP05
     FillsOpening: OP05
     OverallWidth: 2.25
-    OverallHeight: 2.5
+    OverallHeight: 2.45
     Tag: O2
     PartitioningType: DOUBLE_PANEL_VERTICAL
     PropertySets:
@@ -1351,7 +1358,7 @@ windows:
   - id: WIN-OP08
     FillsOpening: OP08
     OverallWidth: 2.15
-    OverallHeight: 2.5
+    OverallHeight: 2.45
     Tag: O2
     PartitioningType: DOUBLE_PANEL_VERTICAL
     PropertySets:
@@ -1377,7 +1384,7 @@ windows:
   - id: WIN-OP13
     FillsOpening: OP13
     OverallWidth: 2.15
-    OverallHeight: 2.5
+    OverallHeight: 2.45
     Tag: O2
     PartitioningType: DOUBLE_PANEL_VERTICAL
     PropertySets:
@@ -1403,7 +1410,7 @@ windows:
   - id: WIN-OP16
     FillsOpening: OP16
     OverallWidth: 2.15
-    OverallHeight: 2.5
+    OverallHeight: 2.45
     Tag: O2
     PartitioningType: DOUBLE_PANEL_VERTICAL
     PropertySets:
@@ -1418,7 +1425,7 @@ windows:
   - id: WIN-OP21
     FillsOpening: OP21
     OverallWidth: 3.535
-    OverallHeight: 2.5
+    OverallHeight: 2.45
     Tag: O1
     PartitioningType: DOUBLE_PANEL_VERTICAL
     PropertySets:
@@ -1430,7 +1437,7 @@ windows:
   - id: WIN-OP26
     FillsOpening: OP26
     OverallWidth: 1.15
-    OverallHeight: 2.5
+    OverallHeight: 2.45
     PartitioningType: SINGLE_PANEL
     PropertySets:
       - Name: Pset_BlueprintsWindow
@@ -1445,7 +1452,7 @@ windows:
   - id: WIN-OP27
     FillsOpening: OP27
     OverallWidth: 2.45
-    OverallHeight: 2.5
+    OverallHeight: 2.45
     PartitioningType: SINGLE_PANEL
     PropertySets:
       - Name: Pset_BlueprintsWindow
@@ -1456,7 +1463,7 @@ windows:
   - id: WIN-OP28
     FillsOpening: OP28
     OverallWidth: 4.4
-    OverallHeight: 2.5
+    OverallHeight: 2.45
     Tag: O11
     PartitioningType: SINGLE_PANEL
     PropertySets:
@@ -1466,7 +1473,7 @@ windows:
   - id: WIN-OP29
     FillsOpening: OP29
     OverallWidth: 2.45
-    OverallHeight: 2.5
+    OverallHeight: 2.45
     PartitioningType: SINGLE_PANEL
     PropertySets:
       - Name: Pset_BlueprintsWindow
@@ -1503,7 +1510,7 @@ windows:
   - id: WIN-OP35
     FillsOpening: OP35
     OverallWidth: 3.1
-    OverallHeight: 2.5
+    OverallHeight: 2.45
     Tag: O10
     PartitioningType: DOUBLE_PANEL_VERTICAL
     PropertySets:
@@ -1515,7 +1522,7 @@ windows:
   - id: WIN-OP39b
     FillsOpening: OP39b
     OverallWidth: 1.1
-    OverallHeight: 2.5
+    OverallHeight: 2.45
     PartitioningType: SINGLE_PANEL
     PropertySets:
       - Name: Pset_BlueprintsWindow

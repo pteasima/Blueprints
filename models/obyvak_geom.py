@@ -300,8 +300,10 @@ class ObyvakParams:
         ("kitchen", 3700.0, 1000.0),  # kitchen gable Y=L · 5350 − 650 − 1000
         ("kitchen", 0.0, 1100.0),  # kitchen gable Y=L · window corner
     )
-    # Window wall (X=0, opposite cabinets): 2× HS 2500 + fixed 4500, h=2500 (D.1.1.03).
-    window_h: float = 2500.0
+    # Window wall (X=0, opposite cabinets): 2× HS 2500 + fixed 4500 (D.1.1.03).
+    # Head 2450 as built, not the drawing's 2500 (Petr 2026-11-29: 30 mm
+    # insulation + 20 mm installation-foam gap; docs/OpeningsSpec.md).
+    window_h: float = 2450.0
     # (y0, width) along Y from kitchen→living; ~200 mm piers between bays.
     eave_windows: tuple[tuple[float, float], ...] = (
         (550.0, 2500.0),  # HS portal · living gable (Y=0, one sliding door)
