@@ -746,10 +746,16 @@ openings:
     Height: 2.15
     SillHeight: 0
     Tag: D2
+  # OP21 (O1, 1.15 Pracovna south). Petr, 2026-11-29 (t1025u): on site the
+  # west wall to the window's west edge is 740 after the window insulation;
+  # the DWG gave 725 (x 13.95). The west jamb moves 15 east (AlongAxis
+  # 13.725 -> 13.740, Width 3.55 -> 3.535, x 13.965-17.500); the east jamb
+  # stays. That edge is the face line of the west-wall REVEGO wardrobe and
+  # soffit (docs/design/pracovna.md).
   - id: OP21
     VoidsElement: W-002
-    AlongAxis: 13.725
-    Width: 3.55
+    AlongAxis: 13.74
+    Width: 3.535
     Height: 2.5
     SillHeight: 0
     Tag: O1
@@ -1408,9 +1414,10 @@ windows:
   # runs westward over the fixed west pane. DWG elevation POHLED JIHOVÝCHODNÍ:
   # arrow in the east pane, "+" (fixed) in the west pane. Panels run along the
   # host wall axis, start (west) to end (east).
+  # OverallWidth 3.55 -> 3.535 with OP21 (t1025u, the 740 site measurement).
   - id: WIN-OP21
     FillsOpening: OP21
-    OverallWidth: 3.55
+    OverallWidth: 3.535
     OverallHeight: 2.5
     Tag: O1
     PartitioningType: DOUBLE_PANEL_VERTICAL

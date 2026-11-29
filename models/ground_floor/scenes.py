@@ -148,6 +148,7 @@ def ifc_index() -> dict:
     from bathroom_107 import SOURCE_PATH as BATH_107
     from bathroom_120 import SOURCE_PATH as BATH_120
     from bedroom_111 import SOURCE_PATH as BEDROOM
+    from pracovna_115 import SOURCE_PATH as PRACOVNA
     from blueprints.fixture_overrides import load_fixture_document
     from blueprints.ifc_index import index_documents
 
@@ -155,7 +156,7 @@ def ifc_index() -> dict:
     furnishings_doc = None
     from electrical_rooms import share_kitchen_runs, shared_kitchen_runs, source_paths as electrical_room_paths
 
-    for path in (SOURCE_PATH, FURNISHINGS_PATH, BEDROOM, BATH_120, BATH_107, *electrical_room_paths()):
+    for path in (SOURCE_PATH, FURNISHINGS_PATH, BEDROOM, BATH_120, BATH_107, PRACOVNA, *electrical_room_paths()):
         if path.is_file():
             # Edit-mode overrides touch only the fixture ids they name, so
             # every document goes through them (docs/electrical/EditMode.md).

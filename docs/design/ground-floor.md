@@ -52,7 +52,7 @@ The data is on each `IfcWindow` in `inputs/ground_floor/ground-floor.yaml`. `Par
 | WIN-OP02 | 1.11 west, 0.9 m | O4, POHLED JIHOZÁPADNÍ: tilt-and-turn | Fixed glazing, Petr (as above) |
 | WIN-OP05 | 1.11 south | O2, POHLED JIHOVÝCHODNÍ: arrow in the west pane pointing east, `+` in the east pane | West sash slides east; the east pane is fixed |
 | WIN-OP08, OP13, OP16 | 1.12, 1.13, 1.14 south | O2, as OP05 | As OP05 |
-| WIN-OP21 | 1.15 Pracovna south, 3.55 m | O1: `+` in the west pane, arrow in the east pane pointing west | Mirrored: the east sash slides west |
+| WIN-OP21 | 1.15 Pracovna south, 3.535 m (3.55 in the DWG; the west jamb is 15 east since t1025u, Petr's 740 site measurement, [pracovna.md](pracovna.md)) | O1: `+` in the west pane, arrow in the east pane pointing west | Mirrored: the east sash slides west |
 | WIN-OP35 | 1.23 south, 3.1 m | O10: arrow in the west pane pointing east, `+` in the east pane | As OP05 |
 
 `guess:` OP35 in 1.23 is taken as the garzonka's large south window. The drawing names rooms 1.20–1.23 only by number.
