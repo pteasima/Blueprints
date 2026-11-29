@@ -20,6 +20,7 @@ from bathroom_120 import (
     parts as bathroom_parts,
 )
 from bedroom_111 import parts as bedroom_111_parts
+from pracovna_115 import motions as pracovna_115_motions
 from pracovna_115 import parts as pracovna_115_parts
 from electrical_rooms import parts as electrical_rooms_parts
 
@@ -247,6 +248,8 @@ def build(
     # soffit (models/pracovna_115.py, docs/design/pracovna.md).
     pracovna_parts = pracovna_115_parts()
     parts.extend(pracovna_parts)
+    # Tap to open (t1026u): REVEGO fold-then-slide linkages for the fronts.
+    door_motions.extend(pracovna_115_motions())
     bath107 = bathroom_107_figures()
 
     assembly = Compound(obj=parts, children=parts, label=MODEL_NAME)
