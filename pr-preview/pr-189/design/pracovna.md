@@ -15,7 +15,7 @@ Model: `inputs/ground_floor/pracovna-1.15.yaml`, written by `scripts/pracovna_re
 - West wall W-044 inner face x 13.225, south W-002 inner face y 3.275, north W-013 inner face y 7.950: the wall is **4675** long (model faces, `ground-floor.yaml`). guess: not measured on site.
 - Clear height 3.00 m (header of `ground-floor.yaml`).
 - WIN-OP21 / OP21 (t1025u): the west jamb moved from x 13.950 to **13.965** (AlongAxis 13.725 → 13.740, Width and OverallWidth 3.55 → 3.535). The east jamb (x 17.500) is unchanged. Nothing else moved.
-- **The window opening head in the model is 2500 (OP21 Height 2.5, sill 0), not 2450.** Petr's 2450 is taken as the head as built (after the window insulation and frame); the model's opening was not changed in height. open: confirm on site, and whether OP21's height should become 2.45.
+- Window head **2450** (resolved t1026u): OP21 Height and WIN-OP21 OverallHeight 2.5 → 2.45, sill 0. Petr, 2026-11-29: all tall windows in the house went from the blueprints' 2500 to 2450 (30 mm insulation plus a 20 mm installation-foam gap), [OpeningsSpec.md](../OpeningsSpec.md#window-head-245-m-not-250-petr-2026-11-29). The REVEGO front tops (2450) now align with the window head in the model.
 
 ## Blum REVEGO (quoted)
 
@@ -61,12 +61,17 @@ Soffit: along the whole west wall, x 13.225–13.965, from **2470** (guess: Petr
 
 Front weight, guess: 664.7 × 2440 × 18 board ≈ 22 kg in MDF (750 kg/m³), under Blum's 35 kg.
 
+## Tap to open (viewer)
+
+Petr, 2026-11-29 (t1026u): “I can't tap to open this.” Each system half is one doors.js `linkage` record (`models/pracovna_115.py` `motions`, the kitchen lift fronts' record kind): REV-DD-A (F1 + F2, pocket P1), REV-DD-B (F4 + F3, P2), REV-UD-DUO (F5 + F6, P3), REV-UD-UNO (F7, P4). Tapping any front of a set plays the REVEGO motion over 1.6 s: the duo pair folds to 90° (the joint between the fronts runs out into the room, inner faces fold together, the far front's free edge stays on the front line), then the package slides back into its pocket on the runners; the uno front swings 90°, then slides. Open, the fronts stand FU (62.7) proud of the front line, as Blum's FU formula gives. Tap again to shut.
+
+Simplified (guess:): the carrier hinge is replaced by a pivot that lands the folded package centred in its pocket; the two folded fronts are 2 mm apart; fold and slide run one after the other, each half the time; the TIP-ON push and the track are not drawn.
+
 ## Open
 
 - open: handles. Petr wants handles; Blum (p. 157) needs them in the front protrusion, here 62.7. Type and place not chosen, so none are drawn.
 - open: how the uno pocket P4 is fixed to the north wall, the pockets to the west wall, and the fixed shelves held (Blum: cross member, connector fittings).
 - open: the 7 mm between the top pocket connectors (2463) and the soffit (2470): packing, or the soffit's real height.
-- open: the window head (model 2500 vs Petr's 2450), above.
 - open: ceiling light C85-S (600 × 1200 panel at x 13.225–13.825, z 2.97–3.00, `electrical-1.15.yaml`) now sits inside the soffit. Not moved.
 - open: contacts C83-M (x 13.827, y 4.683) and C84-M (x 13.911, y 6.835) at z 1.0 are inside the wardrobe depth; they may be meant for these doors. Not moved.
 - open: Blum's free zone of front width + 300 (≈ 965) in front of each pocket, about x 13.965–14.930, must stay clear of furniture.
