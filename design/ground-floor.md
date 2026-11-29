@@ -34,7 +34,8 @@ The builder extrudes every wall that has a thickness at yaml-ifc’s `DEFAULT_WA
 | W-004, W-014 | 120 mm closed squares on layer silná. Kept as short walls because IfcColumn is deferred. Neither axis meets another wall. | YAML comments, module note, PR #56 |
 | W-017 | No thickness. The opposite face is not drawn, so the axis is the silná line, not a measured centre-line. `footprints` leaves it out. The builder centres a 50 mm band on that line so OP19 can be cut. | YAML comment, `MISSING_THICKNESS_M` |
 | W-023 | Glazed run. Thickness is the 100 mm posts at x 21.95–22.05 and 26.45–26.55. The long faces are not drawn. OP27, OP28 and OP29 void this wall. | YAML comment |
-| OP27, OP29 | The source gave `HeadHeight` only. Since 2026-11-12 they are cut at 2.5 m, sill 0, the same as OP28 beside them, so the two O11 sashes have glass. The height is taken from the head; nothing in the drawing gives it. | module note, [OpeningsSpec.md](../OpeningsSpec.md) |
+| Tall windows (sill 0) | Head 2.45 m, not the DWG's 2.50: 30 mm insulation plus a 20 mm installation-foam gap (Petr, 2026-11-29). Opening `Height` and `OverallHeight` 2.45; OP38 and OP39a follow OP39b. The sill-1.75 windows keep head 2.50 (open). | [OpeningsSpec.md](../OpeningsSpec.md#window-head-245-m-not-250-petr-2026-11-29) |
+| OP27, OP29 | The source gave `HeadHeight` only. Since 2026-11-12 they are cut floor to head, sill 0, the same as OP28 beside them (2.45 m since 2026-11-29, the tall-window head, [OpeningsSpec.md](../OpeningsSpec.md#window-head-245-m-not-250-petr-2026-11-29)), so the two O11 sashes have glass. The height is taken from the head; nothing in the drawing gives it. | module note, [OpeningsSpec.md](../OpeningsSpec.md) |
 | Door sill | Where the source left the sill empty, sill is head minus height. The written head equals the leaf height, so the leaf starts at the floor. | YAML header |
 | Leaves | Timber doors 40 mm, glazing 24 mm, held 15 mm off the void. Interior hinged leaves sit flush with the circulation face (no separate frame solid: frames are plastered over). Plain openings stay empty. | `DOOR_LEAF_MM`, `WINDOW_LEAF_MM`, `LEAF_GAP_MM`, [OpeningsSpec.md](../OpeningsSpec.md) |
 
@@ -52,7 +53,7 @@ The data is on each `IfcWindow` in `inputs/ground_floor/ground-floor.yaml`. `Par
 | WIN-OP02 | 1.11 west, 0.9 m | O4, POHLED JIHOZÁPADNÍ: tilt-and-turn | Fixed glazing, Petr (as above) |
 | WIN-OP05 | 1.11 south | O2, POHLED JIHOVÝCHODNÍ: arrow in the west pane pointing east, `+` in the east pane | West sash slides east; the east pane is fixed |
 | WIN-OP08, OP13, OP16 | 1.12, 1.13, 1.14 south | O2, as OP05 | As OP05 |
-| WIN-OP21 | 1.15 Pracovna south, 3.55 m | O1: `+` in the west pane, arrow in the east pane pointing west | Mirrored: the east sash slides west |
+| WIN-OP21 | 1.15 Pracovna south, 3.535 m (3.55 in the DWG; the west jamb is 15 east since t1025u, Petr's 740 site measurement, [pracovna.md](pracovna.md)) | O1: `+` in the west pane, arrow in the east pane pointing west | Mirrored: the east sash slides west |
 | WIN-OP35 | 1.23 south, 3.1 m | O10: arrow in the west pane pointing east, `+` in the east pane | As OP05 |
 
 `guess:` OP35 in 1.23 is taken as the garzonka's large south window. The drawing names rooms 1.20–1.23 only by number.
