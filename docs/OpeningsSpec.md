@@ -28,8 +28,8 @@ Hinge sides are named by compass jamb. "Inward" means into the room the door ser
 | D-OP32 | 1.01 Zádveří ↔ 1.24 Terasa (west) | Glazed hinged "balcony" door: glass pane in a 70 mm frame (`Pset_DoorCommon.GlazingAreaFraction` 0.8) | Hinge on the south jamb; opens inward, east into 1.01 | 2.50 | Petr 2026-11-12 ("a hinged door but made out of glass"); hinge and swing from Petr's 11:43 sketch (purple arcs on the PR 106 preview). Overrides the DWG (north hinge, out onto the terrace) |
 | D-OP34 | 1.01 Zádveří → 1.20 Koupelna | Hinged | Hinge on the east jamb; opens inward, south into 1.20; leaf flush with the zádveří face of W-015 | 2.10 | Petr's 11:43 sketch (purple arcs on the PR 106 preview) (the model had the west jamb, opening north into 1.01) |
 | D-OP37 | 1.01 Zádveří → 1.19 WC | Hinged | Hinge on the south jamb; opens inward, east into 1.19; leaf flush with the zádveří face of W-059 | 2.10 | Petr's 11:43 sketch (purple arcs on the PR 106 preview); the DWG agrees. Replaces the earlier relayed "flip the hinge" (north jamb) |
-| D-OP38 | 1.01 Zádveří → 1.17 Chodba (runs on into the garage, no door between) | Hinged | Hinge on the south jamb; opens toward the garage (east, into 1.17); leaf flush with the zádveří face of W-059 | 2.50 = OP39b head | Head: Petr 2026-11-12 (11:17). Hinge and swing: Petr's 11:43 sketch (purple arcs on the PR 106 preview); the DWG agrees. Replaces the earlier relayed "flip the hinge" (north jamb). A "2500" text sits beside it in the DWG. Flush side assumed: both sides are circulation, so the entrance hall 1.01 |
-| D-OP39a | 1.01 main entrance | Hinged | Unchanged | 2.50 = OP39b head (was 2.15) | Petr 2026-11-12 ("same as the window directly beside it") |
+| D-OP38 | 1.01 Zádveří → 1.17 Chodba (runs on into the garage, no door between) | Hinged | Hinge on the south jamb; opens toward the garage (east, into 1.17); leaf flush with the zádveří face of W-059 | 2.45 = OP39b head (2.50 until 2026-11-29) | Head: Petr 2026-11-12 (11:17); lowered with the tall windows, Petr 2026-11-29 (see Window head below). Hinge and swing: Petr's 11:43 sketch (purple arcs on the PR 106 preview); the DWG agrees. Replaces the earlier relayed "flip the hinge" (north jamb). A "2500" text sits beside it in the DWG. Flush side assumed: both sides are circulation, so the entrance hall 1.01 |
+| D-OP39a | 1.01 main entrance | Hinged | Unchanged | 2.45 = OP39b head (2.50 from 2026-11-12, 2.15 before) | Petr 2026-11-12 ("same as the window directly beside it"); lowered with the tall windows, Petr 2026-11-29 (see Window head below) |
 | D-OP40 | 1.22 garzonka → 1.21 bathroom | Hinged | Hinge flipped to the east jamb; still opens inward, into 1.21; leaf flush with the 1.22 face of W-008 | 2.10 | Petr 2026-11-12; DWG agrees. Flush side assumed (no hallway): the garzonka, the room you come from |
 | D-OP49 (D6) | 1.16 Garáž, east | Sectional overhead (`USERDEFINED` / `SECTIONAL_OVERHEAD`) | Rises into the garage ceiling; tap toggles, up/down arrow | 2.25 (TODO) | Petr 2026-11-12; marks D6 in DWG POHLED SEVEROVÝCHODNÍ |
 | D-OP50 (D5) | 1.16 Garáž, east | Sectional overhead | As D-OP49 | 2.25 (TODO) | As D-OP49; mark D5 |
@@ -45,7 +45,7 @@ Hinge sides are named by compass jamb. "Inward" means into the room the door ser
 | WIN-OP21 (O1) | 1.15 Pracovna south | Mirrored: east half slides west | Petr 2026-11-12 (#105); DWG agrees |
 | WIN-OP35 (O10) | 1.23 garzonka south | As OP05 | Petr 2026-11-12 (#105, "unsure"); DWG decides |
 | WIN-OP28 (O11) | 1.02 south, middle | Fixed | Petr 2026-11-12 |
-| WIN-OP27 | 1.02 south, west part of O11 | Slides east 2.315 m to the middle of OP28. Cut 2.5 m high, sill 0 | Petr 2026-11-12 ("the two sides slide toward the middle and meet"). Height assumed equal to OP28 (the source gives only the head) |
+| WIN-OP27 | 1.02 south, west part of O11 | Slides east 2.315 m to the middle of OP28. Cut 2.45 m high, sill 0 | Petr 2026-11-12 ("the two sides slide toward the middle and meet"). Height assumed equal to OP28 (the source gives only the head) |
 | WIN-OP29 | 1.02 south, east part of O11 | Slides west 2.315 m, meets OP27 | As OP27 |
 | WIN-OP26 | 1.05 Chodba west, tall | Fixed | Petr 2026-11-12 |
 | WIN-OP39b | 1.01, beside the main entrance | Fixed | Petr 2026-11-12; DWG draws fixed glazing |
@@ -96,9 +96,22 @@ The existing hinge sides, swing directions and viewer arrows are unchanged: the 
 - **D-OP38** stands between two circulation spaces (zádveří 1.01 and the garage hall 1.17). The flush side is 1.01, the entrance hall you meet first, and the leaf still opens east into 1.17.
 - **D-OP41** (1.22 → 1.18 outdoor store) is in the 450 mm exterior wall W-063, the same thickness family as the pantry exterior door D-OP20. It is treated as an exterior door and is not reversed. It has no hinge or swing note from Petr.
 
+## Window head: 2.45 m, not 2.50 (Petr 2026-11-29)
+
+Every tall window in the house (sill 0, floor to head) has its head at **2.45 m** as built, not the 2.50 m of the original blueprints. Petr, 2026-11-29 (t1026u): "all tall windows in the entire house went from 2500 in the original house blueprints to 2450 (we added 30mm insulation and 20mm is the installation foam gap)". So 30 mm of insulation plus a 20 mm installation-foam gap at the head.
+
+The model keeps the sill and lowers the head: opening `Height` and window `OverallHeight` 2.5 → 2.45 for OP01, OP02, OP05, OP08, OP13, OP16, OP21, OP26, OP27, OP28, OP29, OP35 and OP39b (`inputs/ground_floor/ground-floor.yaml`), and the obývák model's window wall (`window_h` 2500 → 2450, `models/obyvak_geom.py`). Two doors whose head is defined as OP39b's head follow it: D-OP38 and D-OP39a (2.50 → 2.45). The REVEGO fronts in 1.15 Pracovna end at this 2.45 head ([design/pracovna.md](design/pracovna.md)).
+
+Not changed, pending Petr:
+
+- **The small high windows** (sill 1.75, height 0.75, head 2.50: OP04, OP07, OP12, OP15, OP30, OP31, OP42, OP45–OP48). Petr said "tall windows"; whether their head also dropped to 2.45 is open.
+- **D-OP32**, the glazed terrace door (head 2.50). It is a door, not a window, so it is unchanged; open whether it got the same insulation.
+- Blind motors (bottom 2.32) and the 1.11 curtain rails (2.48) are fixed heights, not derived from the window, so they stay.
+
 ## TODO (waiting on Petr)
 
 - [ ] Height of the garage doors D5/D6 (D-OP50, D-OP49). The model keeps the DWG's 2.25 m.
 - [ ] Sectional track: 4 sections and a 0.3 m bend are a simplified animation, not a chosen product.
-- [ ] OP27/OP29 height: assumed 2.5 m, sill 0 (same as OP28).
+- [ ] OP27/OP29 height: assumed 2.45 m, sill 0 (same as OP28).
+- [ ] Head of the sill-1.75 high windows and of D-OP32 (still 2.50; the tall windows are 2.45, see Window head).
 - [ ] Pocket doors OP24, OP25, OP33: the leaf runs in the wall's centre plane; the DWG draws it parked on the living-room face. Which is the real pocket?

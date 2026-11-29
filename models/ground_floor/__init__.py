@@ -26,9 +26,10 @@ centreline. ``footprints`` leaves it out. A 50 mm band is centred on that
 line so the wall is a solid and OP19 can be cut through it. yaml-ifc would
 otherwise emit no wall body.
 
-OP27 and OP29 (the sliding outer parts of the living-room window O11) have
-height 2.5 m and sill 0 since Petr's 2026-11-12 reading of the elevation, so
-W-023 is cut at OP27, OP28 and OP29 and keeps the two 100 mm posts.
+OP27 and OP29 (the sliding outer parts of the living-room window O11) run
+floor to head (sill 0) since Petr's 2026-11-12 reading of the elevation, so
+W-023 is cut at OP27, OP28 and OP29 and keeps the two 100 mm posts. Height
+2.45 m since 2026-11-29, the tall-window head (docs/OpeningsSpec.md).
 
 Door and window leaves are thin panels in the void: timber doors, glazing
 for windows and for the W-023 run. Plain openings stay empty.

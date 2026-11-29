@@ -900,10 +900,65 @@ function slabFor(record, size, name) {
     assert.ok(Math.abs(hang) < (30 * Math.PI) / 180, `lower front hangs, not folded flat: ${hang}`);
     assert.ok(!r.joints[2].stretch, "the levers are rigid");
   }
-  for (const r of lifts.filter((r) => !isHfBifold(r))) {
+  // The 1.15 REVEGO pocket fronts (t1026u) fold, then slide: their own check below.
+  const isRevego = (r) => r.id.startsWith("REV-");
+  for (const r of lifts.filter((r) => !isHfBifold(r) && !isRevego(r))) {
     assert.equal(r.joints.length, 1, `${r.id}: non-HF linkage is a single joint`);
     assert.equal(r.joints[0].parent, null, r.id);
   }
+  assert.deepEqual(
+    lifts.filter(isRevego).map((r) => r.id),
+    ["REV-DD-A", "REV-DD-B", "REV-UD-DUO", "REV-UD-UNO"],
+  );
+}
+
+// REVEGO (1.15, t1026u): the committed duo pair REV-DD-A folds to 90°, inner
+// faces together, then slides into its pocket P1 (y 3.294–3.406 m, CAD), the
+// fronts left FU (~63 mm) proud of the front line (x 13.965 m). Built on the
+// committed record, in glTF (CAD y = −z).
+{
+  const records = JSON.parse(
+    readFileSync(new URL("../../../docs/models/ground_floor.doors.json", import.meta.url), "utf8"),
+  );
+  const record = records.find((r) => r.id === "REV-DD-A");
+  assert.ok(isLinkageRecord(record));
+  assert.ok(record.joints[0].slide, "the carrier slides");
+  const scene = new THREE.Scene();
+  const mat = new THREE.MeshBasicMaterial();
+  const fronts = record.joints.map((j) => {
+    const node = new THREE.Group();
+    node.name = `cabinet__${j.elements[0].element}__`;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.018, 2.44, 0.664714), mat);
+    m.position.set(...j.elements[0].center);
+    node.add(m);
+    scene.add(node);
+    return m;
+  });
+  scene.updateMatrixWorld(true);
+  const ctrl = createDoorController({ canvas: fakeCanvas(), getCamera: () => null, records: [record] });
+  assert.equal(ctrl.bind(scene), 1);
+  const binding = ctrl.bindings[0];
+  const boxOf = (m) => {
+    scene.updateMatrixWorld(true);
+    return new THREE.Box3().setFromObject(m);
+  };
+  binding.goal = 0.5;
+  applyDoorSwing(binding, 0);
+  for (const m of fronts) {
+    const b = boxOf(m);
+    near1(b.max.x - b.min.x, 0.664714, "folded square to the wall before it slides");
+    assert.ok(b.min.x > 13.9, `still out of the pocket at the fold: ${b.min.x}`);
+  }
+  binding.goal = 1;
+  applyDoorSwing(binding, 0);
+  for (const m of fronts) {
+    const b = boxOf(m);
+    assert.ok(-b.max.z > 3.294 && -b.min.z < 3.406, `inside pocket P1: ${-b.max.z}–${-b.min.z}`);
+    assert.ok(Math.abs(b.max.x - 14.028) < 0.002, `FU proud of the front line: ${b.max.x}`);
+  }
+  binding.goal = 0;
+  applyDoorSwing(binding, 0);
+  near1(boxOf(fronts[1]).getCenter(new THREE.Vector3()).distanceTo(new THREE.Vector3(...record.joints[1].elements[0].center)), 0, "shuts back");
 }
 
 function near1(a, b, msg) {

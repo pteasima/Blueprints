@@ -20,6 +20,8 @@ from bathroom_120 import (
     parts as bathroom_parts,
 )
 from bedroom_111 import parts as bedroom_111_parts
+from pracovna_115 import motions as pracovna_115_motions
+from pracovna_115 import parts as pracovna_115_parts
 from electrical_rooms import parts as electrical_rooms_parts
 
 from .constants import (
@@ -242,6 +244,12 @@ def build(
     # out with the top cabinets." From the obývák model (models/soffit.py).
     soffit_parts = soffit_solids()
     parts.extend(soffit_parts)
+    # Petr, 2026-11-29 (t1025u): the 1.15 west-wall REVEGO wardrobe and its
+    # soffit (models/pracovna_115.py, docs/design/pracovna.md).
+    pracovna_parts = pracovna_115_parts()
+    parts.extend(pracovna_parts)
+    # Tap to open (t1026u): REVEGO fold-then-slide linkages for the fronts.
+    door_motions.extend(pracovna_115_motions())
     bath107 = bathroom_107_figures()
 
     assembly = Compound(obj=parts, children=parts, label=MODEL_NAME)
@@ -272,6 +280,7 @@ def build(
             "bedroom_111": len(bed_parts),
             "electrical_rooms": len(room_device_parts),
             "soffit_parts": len(soffit_parts),
+            "pracovna_115": len(pracovna_parts),
         },
         "footprints_omitted": omitted,
         "openings_cut": cut_ids,

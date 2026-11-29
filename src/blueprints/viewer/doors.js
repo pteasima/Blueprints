@@ -56,6 +56,11 @@
  * scale per angle, for a telescoping arm. `duration_ms` sets the motion's
  * length (default `DOOR_SWING_MS`). Tapping any part of the linkage opens
  * or shuts it. models/ground_floor.py `_linkage_motion` writes them.
+ * An optional joint `slide` { along, amounts } moves the joint's pivot (and
+ * every joint riding on it) along `along` (glTF metres, the full travel, in
+ * the model frame) by one fraction per sample, so one record can fold and
+ * then run on a track: the Blum REVEGO pocket fronts in 1.15 fold to 90°
+ * and then slide into their pocket (models/pracovna_115.py `motions`).
  */
 import * as THREE from "three";
 import { LONG_PRESS_MS, classifyHold } from "./gesture.js";
@@ -550,12 +555,23 @@ export function bindLinkage(record, hostsByJoint) {
         stretch = { group: scaler, scales: st.scales.map(Number) };
       }
     }
+    let slide = null;
+    const sl = joint.slide;
+    if (sl && Array.isArray(sl.along) && Array.isArray(sl.amounts) && sl.amounts.length) {
+      // `along` is a model-frame vector; the pivot's position is in the
+      // holder's frame, so take the holder's local image of that vector.
+      const origin = holder.worldToLocal(new THREE.Vector3(...joint.pivot.map(Number)));
+      const tip = holder.worldToLocal(
+        new THREE.Vector3(...joint.pivot.map((v, k) => Number(v) + Number(sl.along[k]))),
+      );
+      slide = { base: origin.clone(), along: tip.sub(origin), amounts: sl.amounts.map(Number) };
+    }
     target.updateWorldMatrix(true, false);
     for (const host of mine) {
       target.attach(host);
       hosts.push(host);
     }
-    joints.push({ pivot, axis, angles: joint.angles.map(Number), stretch });
+    joints.push({ pivot, axis, angles: joint.angles.map(Number), stretch, slide });
   });
   const live = joints.filter(Boolean);
   if (!live.length) return null;
@@ -588,6 +604,9 @@ export function placeLinkage(binding, amount) {
   for (const joint of binding.joints) {
     joint.pivot.quaternion.setFromAxisAngle(joint.axis, sampleSeries(joint.angles, amount));
     if (joint.stretch) joint.stretch.group.scale.set(1, sampleSeries(joint.stretch.scales, amount), 1);
+    if (joint.slide) {
+      joint.pivot.position.copy(joint.slide.base).addScaledVector(joint.slide.along, sampleSeries(joint.slide.amounts, amount));
+    }
   }
 }
 
