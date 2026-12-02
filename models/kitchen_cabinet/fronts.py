@@ -457,14 +457,23 @@ class _FrontsMixin:
                     if tandem:
                         tw, th = tandem
                         spec = tandem_side_boxes(bay, p, hinge, tw, th, in_z0, in_z1)
-                        boxes += spec["moving"]
                         door_props.update(tandem_ifc_props(spec))
                         extra = TANDEM_SIDE_SHELF_SETBACK
                         setback_until = spec["z1"]
-                        self.add(Part(f"{bay.id}-DOOR{leaf_no}-BRKT",
+                        parent = f"{bay.id}-DOOR{leaf_no}"
+                        # The door's boxes are only the leaf. The swinging
+                        # frame and trays are a -SIDE part (viewer child of
+                        # the door, like a MERIVOBOX -BOX); the carcass
+                        # brackets are -BRKT and stay put.
+                        self.add(Part(f"{parent}-SIDE",
+                                      f"Tandem Side {tw}/{th}", "TandemSide",
+                                      spec["moving"],
+                                      props={"Zone": zone.index, "Parent": parent,
+                                             **tandem_ifc_props(spec)}), bay)
+                        self.add(Part(f"{parent}-BRKT",
                                       f"Tandem Side brackets {tw}/{th}", "TandemSideBracket",
                                       spec["brackets"],
-                                      props={"Zone": zone.index, "Parent": f"{bay.id}-DOOR{leaf_no}",
+                                      props={"Zone": zone.index, "Parent": parent,
                                              **tandem_ifc_props(spec)}), bay)
                     else:
                         boxes += _racks(bay, p, (a0, a1), front_box, racks)
