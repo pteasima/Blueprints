@@ -167,16 +167,18 @@ def test_soffit_band_and_living_cabinets_are_450_deep(furnishings_doc, obyvak_la
 
 
 def test_main_and_garage_hall_door_heads_match_the_window_head():
-    """Main and garage-hall door heads equal the OP39b window head, 2.50 m.
+    """Main and garage-hall door heads equal the OP39b window head, 2.45 m.
 
-    Source: the invariant previously asserted by test_head_heights_match_the_window_head
-    (the matching head height is not separately written in the design docs).
+    Source: the invariant previously asserted by test_head_heights_match_the_window_head.
+    The tall-window head is 2.45 m, not the blueprints' 2.50 m: 30 mm of
+    insulation plus a 20 mm installation-foam gap (Petr, 2026-11-29, t1026u;
+    docs/OpeningsSpec.md, Window head).
     """
     doc = yaml.safe_load(SOURCE_PATH.read_text(encoding="utf-8"))
     openings = {item["id"]: item for item in doc["openings"]}
     doors = {item["id"]: item for item in doc["doors"]}
     window_head = openings["OP39b"]["SillHeight"] + openings["OP39b"]["Height"]
-    assert window_head == pytest.approx(2.50)
+    assert window_head == pytest.approx(2.45)
     for oid in ("OP38", "OP39a"):
         assert openings[oid]["SillHeight"] + openings[oid]["Height"] == pytest.approx(window_head)
         assert doors[f"D-{oid}"]["OverallHeight"] == pytest.approx(window_head)
