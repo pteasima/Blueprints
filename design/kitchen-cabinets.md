@@ -88,6 +88,8 @@ Petr's original document is the sticky-note plan [`KitchenPlan.jpg`](../../input
 | 39 | SF-E600b: inner drawers M 771–862 + K 483.5–612.5, Gridfinity on them | **One K inner drawer 501–630 (floor 517), 375 to the band top (892); the Kenwood Chef XL KVL4100S (345 high) on it with 30 over it, control side north; no Gridfinity plate**. The sealer and the Kenwood ride their inner drawers in the viewer (no motion of their own) | Petr, 2026-11-23 (t889u) |
 | 40 | MERIVOBOX load class: 70 kg for pull-outs, E sides and insides over 600 (12 pairs), else 40 kg | **70 kg (453.xxx1B) for every MERIVOBOX at NL 450–600: 26 pairs**; the 12 dining NL 400 pairs stay 40 kg (450.4001B, no 70 kg at NL 400); SF-A250 (SPACE TWIN) and SF-B800 (MOVENTO) unchanged | Petr, 2026-11-23 (t895u): "go all out, all heavy duty where they fit" |
 | 41 | 18 mm dining/living oak top plank (2432–2450); upside-down J on tall doors; blank SF-LB fronts and SF-T1 fillers; SF-TC split at 700 | **40 mm top plank** (2410–2450) matching the shelves, bookshelf sides and oak counter; SF-DH lowered to **2382** so the 28 mm AVENTOS HF clearance stays (20 mm gap to the 2470 soffit underside unchanged). **All bottom-edge grips are an uneven U** (same Voxtorp scoop, no straight stem; photo below). Fake **J + U** on the west tall cover (SF-T1-FILLER2/1), fake **top J** on the behind-couch fronts, SF-TC bottom joined to SF-LB-S2-FRONT (no vertical cut) and the door on the 888.5/891.5 handle line with the U | Petr, 2026-11-27 (t1013u) |
+| 42 | SF-T2 / SF-T4 custom door racks (80 deep, 70 high, 40 inset, four even on the leaf; shelves all set back behind them) | **Kesseböhmer Tandem Side III 1100, Arena classic**: 600 on SF-T2, 500 on SF-T4. Steel frame pivots on carcass-side brackets and is linked to the door, so the load is not on the cup hinges; soft close stays on the CLIP hinges. Four trays; the frame (FHT 1,074) stands on the door-band floor; shelves behind it are set back 175 mm, the top shelf above the frame is full depth. Carcass widths are not changed. | Petr, 2026-12-02 (t1060u–t1065u). Why: Blum's CLIP chart stops at 22 kg including the ~12 kg door; Tandem Side is rated 24 kg per frame and 4 kg per tray. Prices and open width items: “Tandem Side on SF-T2 and SF-T4” below. |
+| 43 | SF-T2 / SF-T4 three shortened shelves even-spaced (bottoms 1124 / 1451 / 1778; tops 1142 / 1469 / 1796) | **Tops level with Tandem Side 1100 tray floors 2–4**: 1184.89 / 1479.89 / 1679.89 (factory F005255 STEP spacing, including the 16 mm floor thickness). The lowest tray (floor 904.89) has no matching shelf — it sits only 90 mm above the door-band floor. The top full-depth shelf is unchanged (2105–2123). | Petr, 2026-12-02 (t1071u). `open:` before the final design: check the allowed tray detents, then align the custom shelves to those, or give up on matching the heights. |
 
 ## Monoblocks
 
@@ -529,7 +531,7 @@ Everything above is computed in `kitchen_cabinet.runs` from the bay boxes (`Orig
 
 ## Tap to open
 
-In the web viewer a tap or click on a drawer or pull-out slides it out by its extension along the front normal (about half a second, ease-in-out, the same animation as the doors), and a second tap slides it back. A tap on a cabinet door swings it 90° outward about its hinge edge, like a room door. Records come from the model (`docs/models/ground_floor.doors.json`: `kind: drawer` for each drawer or pull-out part such as `SF-I600a-D1`, `kind: hinged` with `element` for each door leaf such as `SF-T2-DOOR1`); the viewer only plays them (`src/blueprints/viewer/doors.js`, `collectDoorHosts` takes any record with an `element`). A door's mesh is the leaf plus its door racks, fused, so they swing together.
+In the web viewer a tap or click on a drawer or pull-out slides it out by its extension along the front normal (about half a second, ease-in-out, the same animation as the doors), and a second tap slides it back. A tap on a cabinet door swings it 90° outward about its hinge edge, like a room door. Records come from the model (`docs/models/ground_floor.doors.json`: `kind: drawer` for each drawer or pull-out part such as `SF-I600a-D1`, `kind: hinged` with `element` for each door leaf such as `SF-T2-DOOR1`); the viewer only plays them (`src/blueprints/viewer/doors.js`, `collectDoorHosts` takes any record with an `element`). A door's mesh is the leaf plus any custom door racks, fused, so they swing together. A Tandem Side frame is a `-SIDE` child of the same door node (like a MERIVOBOX `-BOX`), so it swings with the leaf but is painted as the fitting, not as the cream front.
 
 ## Fronts and interiors (2026-11-12)
 
@@ -547,7 +549,7 @@ A bay's `Pset_Fronts.Layout` lists its bands top to bottom, split by `|`. Each b
 | --- | --- | --- |
 | `drawer` | A drawer: a front on the 3 mm grid, plus a Blum MERIVOBOX box (inside LW − 51 by NL − 42, full extension; see “Fronts, boxes, slides”). `Pset_Drawers.Gridfinity: true` adds a Gridfinity baseplate, snapped to the front. | `box=N\|M\|K\|E` (the side; default: the tallest that fits), `inner=M,K` (inner drawers, top first), `latch=top\|none` |
 | `pullout` | A full-height front with one MERIVOBOX box behind it (E unless `box=`), plus the baskets or bins riding in it. | `box=`, `items=shelves\|bins`, `n=`, `bin=WxDxH` (metres: real bins standing on the base, the outer two against the box sides) |
-| `door` | One hinged leaf. The rest of the bay is a fixed filler. Adjustable shelves sit behind it. | `hinge=L\|R` (as you face it), `width=` (leaf grid), `filler=L\|R` (default: the hinge side), `shelves=`, `first=` (the first shelf's height over the band floor), `racks=` (door shelves) |
+| `door` | One hinged leaf. The rest of the bay is a fixed filler. Adjustable shelves sit behind it. | `hinge=L\|R` (as you face it), `width=` (leaf grid), `filler=L\|R` (default: the hinge side), `shelves=`, `first=` (the first shelf's height over the band floor), `racks=` (simple door shelves, load on the hinges) or `tandem_side=W/H` (Kesseböhmer Tandem Side III, e.g. `600/1100`) |
 | `doors` | A pair of leaves: the left one hinged left, the right one hinged right. | `shelves=`, `first=` |
 | `lift` | A Blum AVENTOS lift-up front (HF: a bi-fold pair, the others one front), a lift mechanism on each side panel, a lever arm on each, and the space the front needs open. The export stops outside Blum's ranges unless the bay's `Pset_Fronts.BlumRangeOverride` gives the reason (a quote); the breach is then kept on the front (`OutsideBlumRange`). | `fitting=HF\|HS\|HL\|HK\|HK-S\|HK-XS`, `upper=` (HF upper front, metres), `shelves=`, `first=`, `density=` (kg/m³) |
 | `niche` | An appliance niche. The height is the clear niche height. A board goes under it. | `clear=` (metres) narrows the opening with a packer on each side |
@@ -2809,3 +2811,63 @@ The lowest drawers cannot take the mid-stack 13.5 mm offset: the cabinet profile
 **Gridfinity under the hob (t978u):** Petr measured ~54.7 mm of free depth behind the 10-row plate in the viewer and asked for an 11th row. That gap was a model error, not a spare Blum inside. The drawn NL 500 box was **496** mm long (official inside 458 + 2 × 19) even after the front panel was removed (t795u), so the visible cavity was **477** mm (496 − 19 back). A 420 mm plate snapped to the front then left **57** mm to the inner back (Petr's ~54.7). A real MERIVOBOX base is NL − 26 with a 16 mm back, inside **458**. The box is now **477** mm (inside + back wall only); visible inside **458**; free depth behind the 10-row plate **38** mm (or 36 mm of official slack over 10 × 42 + 2). Eleven rows need **464** and are still **6 mm over**. The extra row is not added. The exhaust channel is unchanged (NL 500, 82 mm; the box back now sits 26 mm in front of the moved-forward back instead of 7). Sides stay 12×13 and 11×13 (NL 600). New drawers inherit `Gridfinity: true` like the others.
 
 `open:` intake panel thickness (12 mm compact HPL is a guess, not confirmed).
+
+
+## Tandem Side on SF-T2 and SF-T4 (2026-12-02, t1065u)
+
+Petr (t1065u), after a review of the custom door racks against Blum's hinge-count chart and Kesseböhmer Tandem Side (t1060u) and a check of alternative brands (t1065u): use the **1100** Tandem Side, Arena classic; **600** for T2; **500** for T4; the very top shelf of each cabinet can be full depth. Widths are a non-issue for the choice of unit (the 597 cabinet should be 600 anyway; T4 is whatever is left) and will be settled after the fridge is chosen.
+
+The carcasses are **not** resized in this change.
+
+**Why Tandem Side, not more or heavier cup hinges.** Blum's official CLIP top / CLIP top BLUMOTION count chart (catalogue 2024/2025, hinge-system planning; the same graph on the SPACE TOWER leaflet) **stops at 22 kg** front weight, including the handle. The T2/T4 leaves are already about **12 kg** of 18 mm MDF at 700 kg/m³ (model density; Blum's chipboard reference is 680). Door-mounted racks and their contents sit on that same chart. Tandem Side is a **carcass-side steel frame**: Kesseböhmer (product page) says the unit “can bear loads of up to **24 kg**. The forces do not act on the door hinges, but are transferred entirely via the shelf's cabinet-side mounting.” Catalogue / product page: **24 kg** per frame, **4 kg** per tray. Soft close is still on the furniture hinges (CLIP top BLUMOTION), not on the Tandem Side fitting. The door still needs ordinary hinges to swing.
+
+**What the model draws.** Code: `models/kitchen_cabinet/tandem_side.py`. Layout: `tandem_side=600/1100` on SF-T2, `tandem_side=500/1100` on SF-T4. Rebuilt 2026-12-02 (t1069u) from the official 600/1100 STEP (Hranipex F005255) and MA 406910, after the first model had invented a solid top, bottom and side panel.
+
+The real fitting is an open ladder, not a box:
+
+- Two **20 × 20 mm** vertical posts (F005255 STEP parts 670757 / 670758), 1,070.5 mm tall, with a slim top tube and a slim bottom tube (part 670753, 18 × 25 mm). There is **no side wall and no top or bottom panel**.
+- Four **Arena classic** trays hang on the posts (white floor, chrome wire rail, end hoops, hooks). They are height-adjustable; the model uses the factory spacing in the 1100 CAD (not even: the top two sit closer together).
+- **Carcass-side** pivot brackets, top and bottom, on the hinge-side inner wall, taking the load off the cup hinges. Short door-link brackets on the latch-side post, top and bottom.
+- Soft close stays on the CLIP hinges.
+
+Manufacturer figures from the mounting instructions **MA 406910 0000, Rev. 005-2025-08-13**, table p. 3, the product page, and the F005255 STEP:
+
+- Frame height FHT **1,074 mm** for the 1100 unit (CH ≥ 1,100). 600 / 1700 units are 574 / 1,674 mm; they are not used here (the 1,700 unit needs CH ≥ 1,700; the door cavity is 1,617).
+- Clear width **562–568** (600 unit) and **462–468** (500 unit). Clear depth ≥ 180. Opening max **110°**.
+- Carcass shelves behind the frame shortened by **175 mm** (Arena classic; YouBoxxes would be 135). Four trays on a 1100 frame.
+- Arena classic tray **depth 154 mm**. Published body sizes: **435 × 154 × 75** (60, SOTECH) and **285 × 154 × 75** (45). The 60 tray's overall STEP bounding box is **472 × 154 × 88** including the hooks. The **50 body is 335 × 154 × 75**, inferred from the 45 and 60 widths (no primary source found). Floor thickness **16 mm** from the STEP.
+
+The frame stands just above the door-band floor (top of the mid board, z 815; posts start 17 mm above that floor, as in the 1100 CAD) so the leftover ~500 mm of the 1,617 mm cavity is **above** the frame, where the top shelf stays full depth (only the usual 20 mm `ShelfSetback`). That vertical placement in a taller-than-1100 opening is taken from the official 1100 CAD sitting in a CH 1,100 carcass; it also does what Petr asked (the top shelf full depth).
+
+**Shelf heights, aligned to the factory tray floors (t1071u).** The top full-depth shelf is unchanged (bottom 2105, top 2123). There are four trays and only three shortened shelves, so the shelves map to trays **2, 3 and 4**. The lowest tray's floor is at z **904.89**, only 90 mm above the door-band floor; a shelf there would leave 72 mm clear above the mid board, which is not a useful compartment. The three shortened shelves' tops sit at the usable tray-floor surfaces (tray bottom from the F005255 STEP, plus the 16 mm floor thickness):
+
+| Shelf | Bottom–top (mm) | Matches tray | Tray floor (mm) | Was (top) |
+| --- | --- | --- | --- | --- |
+| SH1-1 (shortened) | 1166.89–1184.89 | 2 | 1184.89 | 1142 |
+| SH1-2 (shortened) | 1461.89–1479.89 | 3 | 1479.89 | 1469 |
+| SH1-3 (shortened) | 1661.89–1679.89 | 4 | 1679.89 | 1796 |
+| SH1-4 (full depth) | 2105–2123 | — | — | unchanged |
+
+The factory spacing is not even: trays 3 and 4 sit closer together, so the clear opening between SH1-2 and SH1-3 is 182 mm.
+
+**`open:` before the final design (Petr, t1071u):** check which tray height positions (detents) Kesseböhmer allows on Tandem Side III, then align the custom shelves to those, or give up on matching the heights. The model currently uses the factory 1100 CAD spacing, not a published detent list.
+
+Chrome rail section (5 mm) and some hook / hoop insets are `guess:`. One mid-silver material stands in for the silver frame and the white/chrome Arena classic trays.
+
+The 500 unit in SF-T4 is anchored to the hinge-side inner face; leftover clear width on the latch side is for packers (not drawn).
+
+**Prices** (Loomah, 2026-12-02, evening, Europe/Prague, Arena classic chrome/white, complete frame + four baskets, excl. VAT):
+
+- 600/1100: **6,596.70 Kč** ([Loomah](https://www.loomah.cz/ram-na-dvere-tandem-side-stribrny/))
+- 500/1100: **6,414.90 Kč** (same page)
+
+Démos Trade does not currently list Arena Classic Tandem Side III kits (Style and Pure only).
+
+**Alternative, pending a quote.** The only like-for-like other product found (t1065u) is **Vibo Estraibile doppio solo porta** (swing-out pantry unit frame only door), height 1150 mm, modules 50 and 60: also a self-supporting carcass-side frame with a detachable door link, **20 kg** per H1150 frame and **5 kg** per basket. No Czech retail price was found; Démos already stocks other Vibo parts. A quote on EDS1156/20POR (T2) and EDS1155/20POR (T4) plus two door-basket kits each is still open. Do not confuse that frame with Démos's cheap Vibo “door holders.”
+
+**Open, after the fridge is chosen (Petr, t1065u):**
+
+- T2 “should be 600 wide” (Petr). The bay is already **600 mm** in the model; the **597 mm** figure is the door leaf after the front gaps. The 600 unit's clear-width window is 562–568 mm; the bay's clear width is 573 mm (shared 18 mm divider), 5 mm over that window.
+- T4 width is whatever is left; use the **500** frame with packers. The bay is still **546 mm** (clear 519); the 500 unit wants 462–468 mm clear, so about 50 mm of packing on the latch side.
+- Final widths are settled after the fridge is chosen. This PR does not resize the carcasses.
+
