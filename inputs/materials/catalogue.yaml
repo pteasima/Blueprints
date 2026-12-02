@@ -70,6 +70,31 @@
     colour name is Blum's; the sRGB value (#f1f0ea, close to RAL 9016) is
     a guess. Until 2026-11-23 the boxes were drawn in the front cream.
 
+
+- id: kesseboehmer-tandem-side
+  name: Kesseböhmer Tandem Side III, Arena classic (silver frame, chrome/white trays)
+  applies_to:
+    description: >-
+      The Tandem Side door-frame and trays that swing with SF-T2-DOOR1 and
+      SF-T4-DOOR1, as the door node's ``-SIDE`` child, and the carcass-side
+      pivot brackets (``-BRKT``). One colour stands in for the silver frame
+      and the white/chrome Arena classic trays (low-poly).
+    selectors:
+      - {label: cabinet, id_pattern: "-DOOR[0-9]+-(SIDE|BRKT)$"}
+  base_color: "#c5c6c8"
+  roughness: 0.35
+  metalness: 0.45
+  tile_size_m: [1.0, 1.0]
+  status: assumed
+  source:
+    - https://www.kesseboehmer.com/en/storage-solutions/kitchen/larder-units/tandem-family/tandem-side
+    - https://github.com/pteasima/Blueprints/blob/main/docs/design/kitchen-cabinets.md
+  notes: >-
+    Petr, 2026-12-02 (t1061u / t1065u): Arena classic (chrome railing, white
+    base, silver frame). The model uses one mid silver for the whole unit.
+    Soft close is on the door hinges, not on this fitting.
+
+
 - id: oak-natural-kaplan
   name: Natural oak, matt lacquer (Kaplan 1934, Přírodní D 02)
   applies_to:

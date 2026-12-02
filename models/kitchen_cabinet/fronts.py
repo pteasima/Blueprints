@@ -35,6 +35,13 @@ from .hardware import (
     _NO_BOARD_BETWEEN,
 )
 from .props import _front_z0, _prop, zones
+from .tandem_side import (
+    TANDEM_SIDE_FHT,
+    TANDEM_SIDE_SHELF_SETBACK,
+    parse_tandem_side,
+    tandem_ifc_props,
+    tandem_side_boxes,
+)
 from .types import Bay, Grip, Leaf, LiftJoint, Part, Zone, grip_profile
 
 
@@ -436,14 +443,38 @@ class _FrontsMixin:
                     face_c = fc0 if bay.front_low else fc1
                     boxes = [(a0, a1, fc0, fc1, front_box[4], front_box[5])]
                     racks = int(zone.opts.get("racks", 0))
-                    boxes += _racks(bay, p, (a0, a1), front_box, racks)
+                    tandem = parse_tandem_side(zone.opts.get("tandem_side"))
+                    if racks and tandem:
+                        raise ValueError(
+                            f"{bay.id}: door band {zone.index} cannot have both racks= and tandem_side="
+                        )
+                    extra = 0.0
+                    setback_until = None
+                    door_props = dict(base, Hinge=hinge, Racks=racks or None, Grip=None,
+                                      LeafWidth=round((a1 - a0) / 1000.0, 6),
+                                      LeafHeight=round((front_box[5] - front_box[4]) / 1000.0, 6))
+                    if tandem:
+                        tw, th = tandem
+                        spec = tandem_side_boxes(bay, p, hinge, tw, th, in_z0, in_z1)
+                        boxes += spec["moving"]
+                        door_props.update(tandem_ifc_props(spec))
+                        extra = TANDEM_SIDE_SHELF_SETBACK
+                        setback_until = spec["z1"]
+                        self.add(Part(f"{bay.id}-DOOR{leaf_no}-BRKT",
+                                      f"Tandem Side brackets {tw}/{th}", "TandemSideBracket",
+                                      spec["brackets"],
+                                      props={"Zone": zone.index, "Parent": f"{bay.id}-DOOR{leaf_no}",
+                                             **tandem_ifc_props(spec)}), bay)
+                    else:
+                        boxes += _racks(bay, p, (a0, a1), front_box, racks)
+                        if racks:
+                            extra = p["RackDepth"] + p["ShelfSetback"]
                     leaf = Leaf(zone.index, hinge, hinge_a, face_c, out)
                     grips, edge = self._grips(bay, p, zone, "Door", boxes[0], hinge_a)
+                    door_props["Grip"] = _grip_label(edge)
                     self.add(Part(f"{bay.id}-DOOR{leaf_no}", f"Dvířka {leaf_no} ({hinge})", "Door", boxes, door=leaf,
                                   grips=grips,
-                                  props=dict(base, Hinge=hinge, Racks=racks or None, Grip=_grip_label(edge),
-                                             LeafWidth=round((a1 - a0) / 1000.0, 6),
-                                             LeafHeight=round((front_box[5] - front_box[4]) / 1000.0, 6))), bay)
+                                  props=door_props), bay)
                 for a0, a1 in leaves["fillers"]:
                     fbox = (a0, a1, fc0, fc1, front_box[4], front_box[5])
                     grips, edge = self._grips(bay, p, zone, "Filler", fbox)
@@ -451,8 +482,18 @@ class _FrontsMixin:
                                   [fbox], grips=grips,
                                   props={"Zone": zone.index, "Fixed": True,
                                          "Grip": _grip_label(edge)}), bay)
-                self._shelves(bay, p, zone, in_z0, in_z1, back_y, racks=int(zone.opts.get("racks", 0)))
-                self.run.door_bands.append((bay, zone, in_z0, in_z1, back_y, int(zone.opts.get("racks", 0))))
+                tandem = parse_tandem_side(zone.opts.get("tandem_side"))
+                racks = int(zone.opts.get("racks", 0))
+                extra = TANDEM_SIDE_SHELF_SETBACK if tandem else (
+                    p["RackDepth"] + p["ShelfSetback"] if racks else 0.0)
+                setback_until = None
+                if tandem:
+                    # The frame stands on the band floor; shelves at or above
+                    # its top are full depth (Petr, t1065u).
+                    setback_until = in_z0 + TANDEM_SIDE_FHT[tandem[1]]
+                self._shelves(bay, p, zone, in_z0, in_z1, back_y,
+                              extra_setback=extra, setback_until_z=setback_until)
+                self.run.door_bands.append((bay, zone, in_z0, in_z1, back_y, extra))
             elif zone.kind == "flipout":
                 self._flipout(bay, p, zone, front_box, in_z0, in_z1, back_y, base)
             elif zone.kind == "lift":
@@ -1034,16 +1075,23 @@ class _FrontsMixin:
                           lift=LiftJoint(group, 2, None, arm_c, piv_z, out, tuple(swing), stretch)), bay)
         return arms, env
 
-    def _shelves(self, bay, p, zone, z_lo, z_hi, back_y, racks=0, avoid=()):
+    def _shelves(self, bay, p, zone, z_lo, z_hi, back_y, racks=0, avoid=(),
+                 extra_setback=None, setback_until_z=None):
         """Loose shelves in a door band: ``shelves=N`` evenly spaced, the
         first one ``first=`` metres above the band's floor if given. A shelf
-        that would hit a box in ``avoid`` (a lift mechanism) stops the export."""
+        that would hit a box in ``avoid`` (a lift mechanism) stops the export.
+
+        ``extra_setback`` (mm) is added to ``ShelfSetback`` for shelves that
+        sit in the door-rack or Tandem Side zone. Shelves whose bottom is at
+        or above ``setback_until_z`` stay full depth (only ``ShelfSetback``).
+        ``racks=`` is the older even door-rack count; if ``extra_setback`` is
+        omitted it becomes RackDepth + ShelfSetback when racks is set."""
         n = int(zone.opts.get("shelves", 0))
         if n <= 0:
             return
         t, tf = p["BoardThickness"], p["FrontThickness"]
-        setback = p["ShelfSetback"] + (p["RackDepth"] + p["ShelfSetback"] if racks else 0.0)
-        c0, c1 = self.c_range(bay, tf + setback, back_y)
+        if extra_setback is None:
+            extra_setback = p["RackDepth"] + p["ShelfSetback"] if racks else 0.0
         first = zone.opts.get("first")
         if first is not None:
             z = z_lo + float(first) * 1000.0
@@ -1053,12 +1101,16 @@ class _FrontsMixin:
         for k, z in enumerate(levels, start=1):
             if z + t > z_hi - TOL or z < z_lo - TOL:
                 raise ValueError(f"{bay.id}: shelf {k} of zone {zone.index} does not fit")
+            deep = extra_setback and (setback_until_z is None or z < setback_until_z - TOL)
+            setback = p["ShelfSetback"] + (extra_setback if deep else 0.0)
+            c0, c1 = self.c_range(bay, tf + setback, back_y)
             shelf = (bay.clear_lo, bay.clear_hi, c0, c1, z, z + t)
             if any(_boxes_meet(shelf, box) for box in avoid):
                 raise ValueError(f"{bay.id}: shelf {k} of zone {zone.index} hits the lift mechanism")
             self.add(Part(f"{bay.id}-SH{zone.index}-{k}", f"Police {k}", "Shelf",
                           [shelf],
-                          props={"Zone": zone.index, "Elevation": round(z / 1000.0, 6)}), bay)
+                          props={"Zone": zone.index, "Elevation": round(z / 1000.0, 6),
+                                 "Setback": round(setback / 1000.0, 6)}), bay)
 
     def _obstacle_ceiling(self, bay: Bay, p: dict):
         """Things hanging into the bay from above (a sink bowl, a disposer):

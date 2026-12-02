@@ -160,13 +160,30 @@ def _kitchen_run_parts(run, motions=None, layers: dict | None = None) -> list:
                     _tag(_paint(plane * plate_solid, LABEL_GRIDFINITY), part.id, "systemFurniture")
                 )
         elif part.door is not None:
-            # A cabinet door leaf and its door racks: fused unshrunk into one
-            # connected mesh the viewer swings about its hinge.
+            # A cabinet door leaf, fused unshrunk so the viewer swings it
+            # about its hinge. Custom door racks stay in the same cream
+            # mesh. A Kesseböhmer Tandem Side frame is a ``-SIDE`` child of
+            # the same node (like a MERIVOBOX ``-BOX``), so it swings with
+            # the leaf but reads as silver, not cream.
             solid = _run_box(part.boxes[0], 0.0)
-            for box in part.boxes[1:]:
+            tandem = list(part.boxes[1:]) if part.props.get("TandemSide") else []
+            racks = list(part.boxes[1:]) if not tandem else []
+            for box in racks:
                 solid = solid + _run_box(box, 0.0)
             for grip in part.grips:  # the routed J grip (FrontGrip)
                 solid = solid - _grip_solid(grip)
+            if tandem:
+                leaf = _paint(plane * solid, LABEL_CABINET)
+                leaf.element_id = part.id
+                body = _run_box(tandem[0], 0.0)
+                for box in tandem[1:]:
+                    body = body + _run_box(box, 0.0)
+                side = _paint(plane * body, LABEL_CABINET)
+                side.element_id = f"{part.id}-SIDE"
+                placed = Compound(children=[leaf, side])
+                placed.label = LABEL_CABINET
+                placed.color = _color(LABEL_CABINET)
+                solid = None
         elif part.shape == "cylinder":
             a0, a1, c0, c1, z0, z1 = part.boxes[0]
             solid = Pos((a0 + a1) / 2.0, (c0 + c1) / 2.0, z0 + half) * Cylinder(
