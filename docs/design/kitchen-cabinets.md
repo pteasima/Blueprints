@@ -89,6 +89,7 @@ Petr's original document is the sticky-note plan [`KitchenPlan.jpg`](../../input
 | 40 | MERIVOBOX load class: 70 kg for pull-outs, E sides and insides over 600 (12 pairs), else 40 kg | **70 kg (453.xxx1B) for every MERIVOBOX at NL 450–600: 26 pairs**; the 12 dining NL 400 pairs stay 40 kg (450.4001B, no 70 kg at NL 400); SF-A250 (SPACE TWIN) and SF-B800 (MOVENTO) unchanged | Petr, 2026-11-23 (t895u): "go all out, all heavy duty where they fit" |
 | 41 | 18 mm dining/living oak top plank (2432–2450); upside-down J on tall doors; blank SF-LB fronts and SF-T1 fillers; SF-TC split at 700 | **40 mm top plank** (2410–2450) matching the shelves, bookshelf sides and oak counter; SF-DH lowered to **2382** so the 28 mm AVENTOS HF clearance stays (20 mm gap to the 2470 soffit underside unchanged). **All bottom-edge grips are an uneven U** (same Voxtorp scoop, no straight stem; photo below). Fake **J + U** on the west tall cover (SF-T1-FILLER2/1), fake **top J** on the behind-couch fronts, SF-TC bottom joined to SF-LB-S2-FRONT (no vertical cut) and the door on the 888.5/891.5 handle line with the U | Petr, 2026-11-27 (t1013u) |
 | 42 | SF-T2 / SF-T4 custom door racks (80 deep, 70 high, 40 inset, four even on the leaf; shelves all set back behind them) | **Kesseböhmer Tandem Side III 1100, Arena classic**: 600 on SF-T2, 500 on SF-T4. Steel frame pivots on carcass-side brackets and is linked to the door, so the load is not on the cup hinges; soft close stays on the CLIP hinges. Four trays; the frame (FHT 1,074) stands on the door-band floor; shelves behind it are set back 175 mm, the top shelf above the frame is full depth. Carcass widths are not changed. | Petr, 2026-12-02 (t1060u–t1065u). Why: Blum's CLIP chart stops at 22 kg including the ~12 kg door; Tandem Side is rated 24 kg per frame and 4 kg per tray. Prices and open width items: “Tandem Side on SF-T2 and SF-T4” below. |
+| 43 | SF-T2 / SF-T4 three shortened shelves even-spaced (bottoms 1124 / 1451 / 1778; tops 1142 / 1469 / 1796) | **Tops level with Tandem Side 1100 tray floors 2–4**: 1184.89 / 1479.89 / 1679.89 (factory F005255 STEP spacing, including the 16 mm floor thickness). The lowest tray (floor 904.89) has no matching shelf — it sits only 90 mm above the door-band floor. The top full-depth shelf is unchanged (2105–2123). | Petr, 2026-12-02 (t1071u). `open:` before the final design: check the allowed tray detents, then align the custom shelves to those, or give up on matching the heights. |
 
 ## Monoblocks
 
@@ -2837,6 +2838,19 @@ Manufacturer figures from the mounting instructions **MA 406910 0000, Rev. 005-2
 - Arena classic tray **depth 154 mm**. Published body sizes: **435 × 154 × 75** (60, SOTECH) and **285 × 154 × 75** (45). The 60 tray's overall STEP bounding box is **472 × 154 × 88** including the hooks. The **50 body is 335 × 154 × 75**, inferred from the 45 and 60 widths (no primary source found). Floor thickness **16 mm** from the STEP.
 
 The frame stands just above the door-band floor (top of the mid board, z 815; posts start 17 mm above that floor, as in the 1100 CAD) so the leftover ~500 mm of the 1,617 mm cavity is **above** the frame, where the top shelf stays full depth (only the usual 20 mm `ShelfSetback`). That vertical placement in a taller-than-1100 opening is taken from the official 1100 CAD sitting in a CH 1,100 carcass; it also does what Petr asked (the top shelf full depth).
+
+**Shelf heights, aligned to the factory tray floors (t1071u).** The top full-depth shelf is unchanged (bottom 2105, top 2123). There are four trays and only three shortened shelves, so the shelves map to trays **2, 3 and 4**. The lowest tray's floor is at z **904.89**, only 90 mm above the door-band floor; a shelf there would leave 72 mm clear above the mid board, which is not a useful compartment. The three shortened shelves' tops sit at the usable tray-floor surfaces (tray bottom from the F005255 STEP, plus the 16 mm floor thickness):
+
+| Shelf | Bottom–top (mm) | Matches tray | Tray floor (mm) | Was (top) |
+| --- | --- | --- | --- | --- |
+| SH1-1 (shortened) | 1166.89–1184.89 | 2 | 1184.89 | 1142 |
+| SH1-2 (shortened) | 1461.89–1479.89 | 3 | 1479.89 | 1469 |
+| SH1-3 (shortened) | 1661.89–1679.89 | 4 | 1679.89 | 1796 |
+| SH1-4 (full depth) | 2105–2123 | — | — | unchanged |
+
+The factory spacing is not even: trays 3 and 4 sit closer together, so the clear opening between SH1-2 and SH1-3 is 182 mm.
+
+**`open:` before the final design (Petr, t1071u):** check which tray height positions (detents) Kesseböhmer allows on Tandem Side III, then align the custom shelves to those, or give up on matching the heights. The model currently uses the factory 1100 CAD spacing, not a published detent list.
 
 Chrome rail section (5 mm) and some hook / hoop insets are `guess:`. One mid-silver material stands in for the silver frame and the white/chrome Arena classic trays.
 

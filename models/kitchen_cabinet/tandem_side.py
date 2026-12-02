@@ -90,6 +90,25 @@ TANDEM_SIDE_BOT_BRACKET_H = 18.0
 TANDEM_SIDE_BOT_BRACKET_PROJ = 63.0
 
 
+
+def tray_bottoms(z0: float, height: int) -> list[float]:
+    """Bottom of each Arena classic tray, mm, above the same origin as ``z0``
+    (the door-band floor). The 1100 unit uses the factory F005255 STEP
+    spacing; other heights are even (guess:; we only use 1100)."""
+    n = TANDEM_SIDE_BASKETS[height]
+    if height == 1100 and n == 4:
+        return [z0 + off for off in TANDEM_SIDE_TRAY_Z0_1100]
+    inner = TANDEM_SIDE_POST_LEN - 2 * 70.0
+    step = inner / n
+    pz0 = z0 + TANDEM_SIDE_POST_Z0
+    return [pz0 + 70.0 + i * step for i in range(n)]
+
+
+def tray_floor_tops(z0: float, height: int) -> list[float]:
+    """Usable tray-floor surface: the top of the 16 mm floor plate."""
+    return [z + TANDEM_SIDE_TRAY_FLOOR for z in tray_bottoms(z0, height)]
+
+
 def parse_tandem_side(raw) -> tuple[int, int] | None:
     """``600/1100`` → (cabinet width, nominal height). ``None`` if unset."""
     if raw is None or str(raw).strip() == "":
@@ -209,14 +228,8 @@ def tandem_side_boxes(bay, p: dict, hinge: str, width: int, height: int,
         (da0, da1, door_c0, door_c1, pz1 - dh, pz1),
     ]
 
-    n = TANDEM_SIDE_BASKETS[height]
-    if height == 1100 and n == 4:
-        tray_z0s = [z0 + off for off in TANDEM_SIDE_TRAY_Z0_1100]
-    else:
-        # Even spacing inside the post length, guess: (we only use 1100).
-        inner = TANDEM_SIDE_POST_LEN - 2 * 70.0
-        step = inner / n
-        tray_z0s = [pz0 + 70.0 + i * step for i in range(n)]
+    tray_z0s = tray_bottoms(z0, height)
+    n = len(tray_z0s)
 
     body_w = TANDEM_SIDE_TRAY_BODY_W[width]
     # Centre the body between the post faces that look at each other;

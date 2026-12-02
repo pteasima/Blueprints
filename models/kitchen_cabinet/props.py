@@ -131,8 +131,8 @@ def zone_spec(element: dict) -> list[tuple[str, str, dict]]:
       (simple door shelves, load on the hinges) or ``tandem_side=W/H``
       (Kesseböhmer Tandem Side III, Arena classic, e.g. ``600/1100``:
       a carcass-side frame with trays that swing with the door; shelves
-      behind the frame are set back 175 mm, shelves above it stay full
-      depth);
+      behind the frame are set back 175 mm and have their tops level
+      with a tray floor, shelves above it stay full depth);
     - ``doors``: a pair, left leaf hinged L, right leaf R; ``shelves=N``;
     - ``lift``: a Blum AVENTOS lift-up front, ``fitting=HF|HS|HL|HK|HK-S|HK-XS``
       (``AVENTOS``); HF is a bi-fold pair, ``upper=`` (metres) sets the

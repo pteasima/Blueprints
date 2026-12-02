@@ -309,6 +309,9 @@ systemFurniture:
           # band floor; the top shelf stays full depth above it. The carcass
           # width is not changed in this PR (open: Petr wants 600; the bay
           # is already 600, the 597 mm figure is the leaf after the gaps).
+          # t1071u: the three shortened shelves have their tops level with
+          # Tandem Side trays 2–4 (factory 1100 spacing); the top full-
+          # depth shelf is unchanged.
           Layout: "door * hinge=R shelves=4 tandem_side=600/1100 grip=bottom | drawer 0.697 box=E inner=M"
           Contents: "rýže, těstoviny, tortilly, asie, pečení; "
       - Name: Pset_CabinetDoor
@@ -401,6 +404,9 @@ systemFurniture:
           # t1065u: Tandem Side 1100 Arena classic, 500 wide (the leftover
           # bay after the fridge is chosen; packers to the 500 frame, open:).
           # Carcass width is not changed in this PR.
+          # t1071u: the three shortened shelves have their tops level with
+          # Tandem Side trays 2–4 (factory 1100 spacing); the top full-
+          # depth shelf is unchanged.
           Layout: "door * hinge=R shelves=4 tandem_side=500/1100 grip=bottom | drawer 0.697 box=E inner=M"
           Contents: "sladkosti, brambůrky, oříšky; sladkosti, brambůrky, oříšky"
   - id: SF-TF

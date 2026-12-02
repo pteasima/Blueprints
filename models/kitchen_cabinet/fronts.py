@@ -41,6 +41,7 @@ from .tandem_side import (
     parse_tandem_side,
     tandem_ifc_props,
     tandem_side_boxes,
+    tray_floor_tops,
 )
 from .types import Bay, Grip, Leaf, LiftJoint, Part, Zone, grip_profile
 
@@ -487,12 +488,17 @@ class _FrontsMixin:
                 extra = TANDEM_SIDE_SHELF_SETBACK if tandem else (
                     p["RackDepth"] + p["ShelfSetback"] if racks else 0.0)
                 setback_until = None
+                align_tops = None
                 if tandem:
                     # The frame stands on the band floor; shelves at or above
-                    # its top are full depth (Petr, t1065u).
+                    # its top are full depth (Petr, t1065u). Shortened shelves
+                    # behind the frame have their tops level with a tray floor
+                    # (Petr, t1071u).
                     setback_until = in_z0 + TANDEM_SIDE_FHT[tandem[1]]
+                    align_tops = tray_floor_tops(in_z0, tandem[1])
                 self._shelves(bay, p, zone, in_z0, in_z1, back_y,
-                              extra_setback=extra, setback_until_z=setback_until)
+                              extra_setback=extra, setback_until_z=setback_until,
+                              align_tops=align_tops)
                 self.run.door_bands.append((bay, zone, in_z0, in_z1, back_y, extra))
             elif zone.kind == "flipout":
                 self._flipout(bay, p, zone, front_box, in_z0, in_z1, back_y, base)
@@ -1076,7 +1082,7 @@ class _FrontsMixin:
         return arms, env
 
     def _shelves(self, bay, p, zone, z_lo, z_hi, back_y, racks=0, avoid=(),
-                 extra_setback=None, setback_until_z=None):
+                 extra_setback=None, setback_until_z=None, align_tops=None):
         """Loose shelves in a door band: ``shelves=N`` evenly spaced, the
         first one ``first=`` metres above the band's floor if given. A shelf
         that would hit a box in ``avoid`` (a lift mechanism) stops the export.
@@ -1085,7 +1091,15 @@ class _FrontsMixin:
         sit in the door-rack or Tandem Side zone. Shelves whose bottom is at
         or above ``setback_until_z`` stay full depth (only ``ShelfSetback``).
         ``racks=`` is the older even door-rack count; if ``extra_setback`` is
-        omitted it becomes RackDepth + ShelfSetback when racks is set."""
+        omitted it becomes RackDepth + ShelfSetback when racks is set.
+
+        ``align_tops`` is a list of Z values (Tandem Side tray-floor
+        surfaces). Each shortened shelf's top is moved to one of them.
+        When there are fewer shortened shelves than trays, the lowest
+        trays are left without a matching shelf (the lowest 1100 tray
+        sits too close to the door-band floor). Shelves at or above
+        ``setback_until_z`` keep their even spacing, so the top
+        full-depth shelf is left alone (Petr, t1071u)."""
         n = int(zone.opts.get("shelves", 0))
         if n <= 0:
             return
@@ -1098,6 +1112,15 @@ class _FrontsMixin:
             levels = [z] + _even(z + t, z_hi, n - 1, t)
         else:
             levels = _even(z_lo, z_hi, n, t)
+        if align_tops and setback_until_z is not None:
+            short = [i for i, z in enumerate(levels)
+                     if z < setback_until_z - TOL]
+            # More trays than shortened shelves: drop the lowest trays.
+            tops = list(align_tops)
+            if short and len(short) <= len(tops):
+                tops = tops[-len(short):]
+            for i, top in zip(short, tops):
+                levels[i] = top - t
         for k, z in enumerate(levels, start=1):
             if z + t > z_hi - TOL or z < z_lo - TOL:
                 raise ValueError(f"{bay.id}: shelf {k} of zone {zone.index} does not fit")
