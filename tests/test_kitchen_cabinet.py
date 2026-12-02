@@ -122,9 +122,19 @@ def test_tall_doors_hinge_as_the_notes_say():
     filler = runs["KR-TALL-W"].part("SF-T1-FILLER1").boxes[0]
     assert filler[1] <= t1.boxes[0][0]
     assert t1.door.hinge_a == pytest.approx(t1.boxes[0][0])
-    # T2: door racks ("police na dverich") and the hinge on the T3 side.
-    assert len(t2.boxes) == 1 + 4
+    # T2: Tandem Side frame is a -SIDE part, brackets are -BRKT; the door's
+    # own boxes are just the leaf (597 mm). Hinge on the T3 side.
+    assert len(t2.boxes) == 1
+    assert round(t2.boxes[0][1] - t2.boxes[0][0]) == 597
     assert t2.door.hinge_a == pytest.approx(t2.boxes[0][1])
+    t2_side = runs["KR-TALL"].part("SF-T2-DOOR1-SIDE")
+    t2_brkt = runs["KR-TALL"].part("SF-T2-DOOR1-BRKT")
+    assert t2_side.role == "TandemSide" and t2_side.props.get("Parent") == "SF-T2-DOOR1"
+    assert t2_brkt.role == "TandemSideBracket" and t2_brkt.props.get("Parent") == "SF-T2-DOOR1"
+    t4 = runs["KR-TALL"].part("SF-T4-DOOR1")
+    assert t4.door.hinge == "R" and len(t4.boxes) == 1
+    assert round(t4.boxes[0][1] - t4.boxes[0][0]) == 543
+    assert t4.door.hinge_a == pytest.approx(t4.boxes[0][1])
     shelves = [p for p in runs["KR-TALL"].parts if p.id.startswith("SF-T2-SH1-")]
     # t883u: four shelves again (the sealer moved to the island).
     assert len(shelves) == 4

@@ -96,7 +96,15 @@ def _kitchen_run_parts(run, motions=None, layers: dict | None = None) -> list:
     half = MESH_GAP_MM / 2.0
     linkages: dict[str, list] = {}
     out = []
+    # Tandem Side swinging frames live on their own -SIDE part; the viewer
+    # still paints them as a child of the door node, so they swing with it.
+    side_by_parent = {
+        p.props["Parent"]: p for p in run.parts
+        if p.role == "TandemSide" and p.props.get("Parent")
+    }
     for part in run.parts:
+        if part.role == "TandemSide":
+            continue
         placed = None
         if part.drawer is not None:
             dr = part.drawer
@@ -166,17 +174,17 @@ def _kitchen_run_parts(run, motions=None, layers: dict | None = None) -> list:
             # the same node (like a MERIVOBOX ``-BOX``), so it swings with
             # the leaf but reads as silver, not cream.
             solid = _run_box(part.boxes[0], 0.0)
-            tandem = list(part.boxes[1:]) if part.props.get("TandemSide") else []
-            racks = list(part.boxes[1:]) if not tandem else []
+            side_part = side_by_parent.get(part.id)
+            racks = list(part.boxes[1:]) if side_part is None else []
             for box in racks:
                 solid = solid + _run_box(box, 0.0)
             for grip in part.grips:  # the routed J grip (FrontGrip)
                 solid = solid - _grip_solid(grip)
-            if tandem:
+            if side_part is not None and side_part.boxes:
                 leaf = _paint(plane * solid, LABEL_CABINET)
                 leaf.element_id = part.id
-                body = _run_box(tandem[0], 0.0)
-                for box in tandem[1:]:
+                body = _run_box(side_part.boxes[0], 0.0)
+                for box in side_part.boxes[1:]:
                     body = body + _run_box(box, 0.0)
                 side = _paint(plane * body, LABEL_CABINET)
                 side.element_id = f"{part.id}-SIDE"
@@ -217,7 +225,9 @@ def _kitchen_run_parts(run, motions=None, layers: dict | None = None) -> list:
             linkages.setdefault(part.lift.group, []).append(part)
             continue
         if part.door is not None:
-            motions.append(_cabinet_door_motion(frame, part))
+            side_part = side_by_parent.get(part.id)
+            extra = side_part.boxes if side_part is not None else ()
+            motions.append(_cabinet_door_motion(frame, part, extra))
             continue
         if part.drawer is None:
             continue
@@ -348,7 +358,7 @@ def _linkage_motion(frame, group: str, members: list) -> dict:
     }
 
 
-def _cabinet_door_motion(frame, part) -> dict:
+def _cabinet_door_motion(frame, part, extra_boxes=()) -> dict:
     """A hinged record for a cabinet door (the viewer's doors.js).
 
     The hinge line is the leaf's hinge edge on its outer face; the leaf
@@ -358,8 +368,10 @@ def _cabinet_door_motion(frame, part) -> dict:
     """
     leaf = part.door
     a0, a1, c0, c1, z0, z1 = part.boxes[0]
-    # The mesh is the leaf and its racks; the viewer finds it by its bbox centre.
-    boxes = part.boxes
+    # The exported mesh is the leaf plus any fused racks, or the leaf plus
+    # a Tandem Side -SIDE child. The viewer matches the host by bbox centre,
+    # so that centre must cover the whole compound, not only the leaf.
+    boxes = list(part.boxes) + list(extra_boxes)
     a = (min(b[0] for b in boxes) + max(b[1] for b in boxes)) / 2.0
     c = (min(b[2] for b in boxes) + max(b[3] for b in boxes)) / 2.0
     z = (min(b[4] for b in boxes) + max(b[5] for b in boxes)) / 2.0
