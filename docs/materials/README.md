@@ -60,6 +60,7 @@ Swatches (0.3 m crops of each colour map, or the flat `base_color`): [`docs/prev
 
 | Material | Colour | Rough / metal | Textures | Viewer selectors | Sources |
 | --- | --- | --- | --- | --- | --- |
+| **Kesseböhmer Tandem Side III, Arena classic (silver frame, chrome/white trays)** `kesseboehmer-tandem-side` | `#c5c6c8` | 0.35 / 0.45 | none | `cabinet` /-DOOR[0-9]+-(SIDE\|BRKT)$/ | [1](https://www.kesseboehmer.com/en/storage-solutions/kitchen/larder-units/tandem-family/tandem-side) [2](https://github.com/pteasima/Blueprints/blob/main/docs/design/kitchen-cabinets.md) |
 | **Oak veneer joinery (bathroom vanity, loose furniture), assumed** `oak-veneer-joinery` | `#aa7e60` | 0.45 / 0.0 | color, normal, roughness | `vanity`; `furniture` | [1](https://polyhaven.com/a/oak_veneer_01) |
 | **White melamine carcass (kitchen interiors)** `kitchen-carcass-white` | `#eeece6` | 0.5 / 0.0 | none | `cabinet` | [1](https://github.com/pteasima/Blueprints/blob/main/docs/design/kitchen-cabinets.md) |
 | **Gridfinity baseplate, mid-grey 3D-printed PETG** `gridfinity-petg-grey` | `#969a9c` | 0.6 / 0.0 | none | `gridfinity` | [1](https://gridfinity.xyz/) |

@@ -304,7 +304,15 @@ systemFurniture:
           # door starts at 798.5, level with the oven door's bottom.
           # t883u: the vacuum sealer moved to the island (SF-E600a); four
           # shelves again, evenly spaced (placeholders). Bottom J grip.
-          Layout: "door * hinge=R shelves=4 racks=4 grip=bottom | drawer 0.697 box=E inner=M"
+          # t1065u: Kesseböhmer Tandem Side 1100 Arena classic, 600 wide,
+          # instead of the custom door racks. The frame stands on the door-
+          # band floor; the top shelf stays full depth above it. The carcass
+          # width is not changed in this PR (open: Petr wants 600; the bay
+          # is already 600, the 597 mm figure is the leaf after the gaps).
+          # t1071u: the three shortened shelves have their tops level with
+          # Tandem Side trays 2–4 (factory 1100 spacing); the top full-
+          # depth shelf is unchanged.
+          Layout: "door * hinge=R shelves=4 tandem_side=600/1100 grip=bottom | drawer 0.697 box=E inner=M"
           Contents: "rýže, těstoviny, tortilly, asie, pečení; "
       - Name: Pset_CabinetDoor
         Properties:
@@ -393,7 +401,13 @@ systemFurniture:
           # t874u: door racks like SF-T2's (Petr: "the same small hinged-door
           # shelves"), 4 over the door; the shelves stand back behind them.
           # t883u: upside-down J grip on the door's bottom edge (was side).
-          Layout: "door * hinge=R shelves=4 racks=4 grip=bottom | drawer 0.697 box=E inner=M"
+          # t1065u: Tandem Side 1100 Arena classic, 500 wide (the leftover
+          # bay after the fridge is chosen; packers to the 500 frame, open:).
+          # Carcass width is not changed in this PR.
+          # t1071u: the three shortened shelves have their tops level with
+          # Tandem Side trays 2–4 (factory 1100 spacing); the top full-
+          # depth shelf is unchanged.
+          Layout: "door * hinge=R shelves=4 tandem_side=500/1100 grip=bottom | drawer 0.697 box=E inner=M"
           Contents: "sladkosti, brambůrky, oříšky; sladkosti, brambůrky, oříšky"
   - id: SF-TF
     Name: "Nad lednicí 908"

@@ -102,7 +102,7 @@ class _AppliancesMixin:
                 f"open: {ext['id']} in {host_id}: {along:g} along the run x {across:g} deep x {h:g}, "
                 f"inside {ia1 - ia0:g} x {ic1 - ic0:g}, faces {faces or '-'}"
                 + (f", {zone_top - floor - h:g} over it to the band top" if zone_top is not None else ""))
-        for bay, zone, floor, top, back_y, racks in self.run.door_bands:
+        for bay, zone, floor, top, back_y, extra_setback in self.run.door_bands:
             for ext in self.builtins:
                 if str(_prop(ext, PSET_BUILTIN, "Kind", "")) != "Standing" or str(_prop(ext, PSET_BUILTIN, "Bay", "")) != bay.id:
                     continue
@@ -111,7 +111,7 @@ class _AppliancesMixin:
                 w, d, h = (float(_prop(ext, PSET_BUILTIN, k)) * 1000.0 for k in ("Width", "Depth", "Height"))
                 lid = float(_prop(ext, PSET_BUILTIN, "LidOpenHeight", 0.0) or 0.0) * 1000.0
                 tf = p["FrontThickness"]
-                front = tf + p["ShelfSetback"] + (p["RackDepth"] + p["ShelfSetback"] if racks else 0.0)
+                front = tf + p["ShelfSetback"] + (extra_setback or 0.0)
                 depth_clear = back_y - front
                 cw = bay.clear_hi - bay.clear_lo
                 shelves = [q for q in self.run.parts if q.role == "Shelf" and q.id.startswith(f"{bay.id}-SH{zone.index}-")]
@@ -119,7 +119,7 @@ class _AppliancesMixin:
                 if w > cw + TOL:
                     raise ValueError(f"{ext['id']}: {w:.0f} wide, {bay.id} is {cw:.0f} clear")
                 if d > depth_clear + TOL:
-                    raise ValueError(f"{ext['id']}: {d:.0f} deep, {bay.id} has {depth_clear:.0f} behind the door racks")
+                    raise ValueError(f"{ext['id']}: {d:.0f} deep, {bay.id} has {depth_clear:.0f} behind the door shelves")
                 if h > roof - floor + TOL:
                     raise ValueError(f"{ext['id']}: {h:.0f} high, {roof - floor:.0f} under the lowest shelf of {bay.id}")
                 am = (bay.clear_lo + bay.clear_hi) / 2.0

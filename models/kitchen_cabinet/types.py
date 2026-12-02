@@ -347,7 +347,7 @@ class Run:
     bays: list
     parts: list = field(default_factory=list)
     docks: list = field(default_factory=list)  # (section bay, zone) with a dock band
-    door_bands: list = field(default_factory=list)  # (bay, zone, floor z, top z, back_y, racks): door bands
+    door_bands: list = field(default_factory=list)  # (bay, zone, floor z, top z, back_y, extra_setback mm)
     lent_worktop: list = field(default_factory=list)  # (run id, bay id, run-frame slab) topped by another run
     carcass_z0: float = 0.0
     carcass_z1: float = 0.0
