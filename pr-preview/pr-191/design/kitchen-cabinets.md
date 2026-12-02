@@ -2820,17 +2820,25 @@ The carcasses are **not** resized in this change.
 
 **Why Tandem Side, not more or heavier cup hinges.** Blum's official CLIP top / CLIP top BLUMOTION count chart (catalogue 2024/2025, hinge-system planning; the same graph on the SPACE TOWER leaflet) **stops at 22 kg** front weight, including the handle. The T2/T4 leaves are already about **12 kg** of 18 mm MDF at 700 kg/m³ (model density; Blum's chipboard reference is 680). Door-mounted racks and their contents sit on that same chart. Tandem Side is a **carcass-side steel frame**: Kesseböhmer (product page) says the unit “can bear loads of up to **24 kg**. The forces do not act on the door hinges, but are transferred entirely via the shelf's cabinet-side mounting.” Catalogue / product page: **24 kg** per frame, **4 kg** per tray. Soft close is still on the furniture hinges (CLIP top BLUMOTION), not on the Tandem Side fitting. The door still needs ordinary hinges to swing.
 
-**What the model draws.** Code: `models/kitchen_cabinet/tandem_side.py`. Layout: `tandem_side=600/1100` on SF-T2, `tandem_side=500/1100` on SF-T4.
+**What the model draws.** Code: `models/kitchen_cabinet/tandem_side.py`. Layout: `tandem_side=600/1100` on SF-T2, `tandem_side=500/1100` on SF-T4. Rebuilt 2026-12-02 (t1069u) from the official 600/1100 STEP (Hranipex F005255) and MA 406910, after the first model had invented a solid top, bottom and side panel.
 
-Manufacturer figures from the mounting instructions **MA 406910 0000, Rev. 005-2025-08-13**, table p. 3, and the product page:
+The real fitting is an open ladder, not a box:
+
+- Two **20 × 20 mm** vertical posts (F005255 STEP parts 670757 / 670758), 1,070.5 mm tall, with a slim top tube and a slim bottom tube (part 670753, 18 × 25 mm). There is **no side wall and no top or bottom panel**.
+- Four **Arena classic** trays hang on the posts (white floor, chrome wire rail, end hoops, hooks). They are height-adjustable; the model uses the factory spacing in the 1100 CAD (not even: the top two sit closer together).
+- **Carcass-side** pivot brackets, top and bottom, on the hinge-side inner wall, taking the load off the cup hinges. Short door-link brackets on the latch-side post, top and bottom.
+- Soft close stays on the CLIP hinges.
+
+Manufacturer figures from the mounting instructions **MA 406910 0000, Rev. 005-2025-08-13**, table p. 3, the product page, and the F005255 STEP:
 
 - Frame height FHT **1,074 mm** for the 1100 unit (CH ≥ 1,100). 600 / 1700 units are 574 / 1,674 mm; they are not used here (the 1,700 unit needs CH ≥ 1,700; the door cavity is 1,617).
 - Clear width **562–568** (600 unit) and **462–468** (500 unit). Clear depth ≥ 180. Opening max **110°**.
 - Carcass shelves behind the frame shortened by **175 mm** (Arena classic; YouBoxxes would be 135). Four trays on a 1100 frame.
+- Arena classic tray **depth 154 mm**. Published body sizes: **435 × 154 × 75** (60, SOTECH) and **285 × 154 × 75** (45). The 60 tray's overall STEP bounding box is **472 × 154 × 88** including the hooks. The **50 body is 335 × 154 × 75**, inferred from the 45 and 60 widths (no primary source found). Floor thickness **16 mm** from the STEP.
 
-The frame stands on the door-band floor (top of the mid board, z 815) so the leftover ~500 mm of the 1,617 mm cavity is **above** the frame, where the top shelf stays full depth (only the usual 20 mm `ShelfSetback`). That vertical placement in a taller-than-1100 opening is `guess:` — the instructions fix FHT and the minimum CH, not where a short unit sits in a taller band. Petr asked for the top shelf to be full depth, which this placement does.
+The frame stands just above the door-band floor (top of the mid board, z 815; posts start 17 mm above that floor, as in the 1100 CAD) so the leftover ~500 mm of the 1,617 mm cavity is **above** the frame, where the top shelf stays full depth (only the usual 20 mm `ShelfSetback`). That vertical placement in a taller-than-1100 opening is taken from the official 1100 CAD sitting in a CH 1,100 carcass; it also does what Petr asked (the top shelf full depth).
 
-Post, arms, tray depth (155 mm), lip, margins and carcass brackets are `guess:` (not in the cutting list we have). One mid-silver material stands in for the silver frame and the white/chrome Arena classic trays.
+Chrome rail section (5 mm) and some hook / hoop insets are `guess:`. One mid-silver material stands in for the silver frame and the white/chrome Arena classic trays.
 
 The 500 unit in SF-T4 is anchored to the hinge-side inner face; leftover clear width on the latch side is for packers (not drawn).
 
