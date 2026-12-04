@@ -19,6 +19,21 @@ export function attachSwitchControls(ctx, runtime) {
   let activeHold = null;
   /** @type {string | null} */
   let uiRocker = null;
+  /** @type {ReturnType<typeof setInterval> | null} */
+  let holdUiTimer = null;
+
+  function stopHoldUi() {
+    if (holdUiTimer != null) {
+      clearInterval(holdUiTimer);
+      holdUiTimer = null;
+    }
+  }
+
+  function startHoldUi() {
+    stopHoldUi();
+    // Long-press progress / blind-idle bars need frames between wasm events.
+    holdUiTimer = setInterval(() => ctx.switchUi?.refresh?.(), 50);
+  }
 
   function switchHitOffsets(element, hit) {
     return ctx.switchHitOffsets(element, hit);
@@ -69,10 +84,12 @@ export function attachSwitchControls(ctx, runtime) {
       element: claim.element,
     };
     beginPress(claim.element, claim.target);
+    startHoldUi();
     return { suppressLongPress: focus.isFocused(claim.element.globalId) };
   }
 
   function onHoldEnd() {
+    stopHoldUi();
     if (!activeHold) return;
     const { element, rocker, position } = activeHold;
     activeHold = null;
@@ -114,8 +131,12 @@ export function attachSwitchControls(ctx, runtime) {
             }
             ctx.switchUi?.refresh?.();
           },
-          onHoldStart: () => beginPress(element, { rocker, position }),
+          onHoldStart: () => {
+            beginPress(element, { rocker, position });
+            startHoldUi();
+          },
           onHoldEnd: () => {
+            stopHoldUi();
             endPress(element, { rocker, position });
             ctx.switchUi?.refresh?.();
           },
