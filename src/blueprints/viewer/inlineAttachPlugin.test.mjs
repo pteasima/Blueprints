@@ -56,6 +56,12 @@ const here = dirname(fileURLToPath(import.meta.url));
     assert.ok(names.has(n), `${n} is a hoisted session name`);
   }
   assert.match(out, /function edgeResolution\(\) \{\n\s+const size = new THREE\.Vector2\(\);/);
+  // Lazy chunks (switchMachine) still take the session bag. Locals are mirrored
+  // onto ctx so `mountSwitchMachine(ctx)` works after ctx.foo → foo rewrite.
+  assert.match(out, /const ctx = \{ canvas, glbBuffer, options \};/);
+  assert.match(out, /Object\.defineProperties\(ctx,/);
+  assert.match(out, /mountSwitchMachine\(ctx\)/);
+  assert.match(out, /doorHold:\s*\{\s*get\(\)\s*\{\s*return doorHold;/);
 
   const files = [
     "main.js", "sceneSetup.js", "modelLoad.js", "cameraNav.js", "scenes.js", "partsVisibility.js",

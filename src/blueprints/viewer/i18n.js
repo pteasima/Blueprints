@@ -276,6 +276,7 @@ const UI_EN = {
   "ui.expand": "Expand",
   "ui.collapse": "Collapse",
   "ui.globalId": "GlobalId",
+  "ui.id": "Id",
   "ui.type": "Type",
   "ui.name": "Name",
   "ui.storey": "Storey",
@@ -466,6 +467,7 @@ const UI_CS = {
   "ui.expand": "Rozbalit",
   "ui.collapse": "Sbalit",
   "ui.globalId": "GlobalId",
+  "ui.id": "Id",
   "ui.type": "Typ",
   "ui.name": "Název",
   "ui.storey": "Podlaží",
@@ -645,6 +647,42 @@ export function t(id) {
   if (Object.prototype.hasOwnProperty.call(en, id)) return en[id];
   if (id.startsWith("scene.")) return id.slice("scene.".length);
   return id;
+}
+
+/**
+ * Czech IFC Name prefixes → English (docs/electrical/PlanNotes.md cable codes).
+ * The yaml `id` (C10-V) is the findable tag; Name is often still Czech in the model.
+ */
+const ELEMENT_NAME_EN = [
+  [/^Vypínač\s+/i, "Wall button "],
+  [/^Dvojvypínač\s+/i, "Double button "],
+  [/^Světlo\s+/i, "Light "],
+  [/^Zásuvka\s+/i, "Socket "],
+];
+
+/**
+ * @param {string | null | undefined} name
+ * @param {Locale} [locale]
+ */
+export function localizeElementName(name, locale = currentLocale) {
+  const raw = String(name || "").trim();
+  if (!raw || locale !== "en") return raw;
+  let out = raw;
+  for (const [re, rep] of ELEMENT_NAME_EN) out = out.replace(re, rep);
+  return out.trim();
+}
+
+/**
+ * Inspector / tree label: yaml id (C10-V) first so tags are findable, then the
+ * localized Name. docs/electrical/Naming.md — id is the current scheme.
+ * @param {object | null | undefined} element
+ */
+export function elementLabel(element) {
+  if (!element) return "";
+  const tag = String(element.id || element.tag || "").trim();
+  const name = localizeElementName(element.name);
+  if (tag && name && name !== tag) return `${tag} · ${name}`;
+  return tag || name || element.type || "";
 }
 
 /**
