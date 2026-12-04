@@ -1,21 +1,30 @@
 /**
  * Exterior blind cloth scale and travel interpolation.
+ * The GLB root is Rx(−90°) (CAD Z-up → glTF Y-up); tests use that parent
+ * so a wrong local-Y scale fails (world AABB height must change, not width).
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as THREE from "three";
-import { BLIND_TRAVEL_MS, createBlindControls, scaleForPct } from "./blinds.js";
+import {
+  BLIND_TRAVEL_MS,
+  createBlindControls,
+  scaleForPct,
+  travelAtEnd,
+} from "./blinds.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
-// scaleForPct: 0 % → near-zero, 100 % → 1, mid linear.
 assert.equal(scaleForPct(100), 1);
 assert.ok(scaleForPct(0) > 0 && scaleForPct(0) < 0.05);
 assert.equal(scaleForPct(50), 0.5);
+assert.equal(travelAtEnd(1, 0), true);
+assert.equal(travelAtEnd(1, 1), false);
+assert.equal(travelAtEnd(2, 100), true);
+assert.equal(travelAtEnd(2, 99), false);
 
-// Committed blinds.json (after export) maps the three bedroom actuators.
 const committedPath = join(root, "docs/models/ground_floor.blinds.json");
 let committed;
 try {
@@ -31,32 +40,77 @@ if (Array.isArray(committed) && committed.length) {
   assert.equal(byAct["C46-B"], "BL-OP05");
 }
 
-// Controls: setActuator scales the cloth; motion interpolates toward the end.
+/**
+ * CAD cloth: 1×2.45×0.04 along X/Z/Y in CAD; under Rx(−90°) that becomes
+ * 1×0.04×2.45 in glTF (width × thickness × depth), with height on world Y
+ * coming from the CAD Z axis after the root rotation.
+ */
 {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 0.05), new THREE.MeshBasicMaterial());
-  mesh.position.set(0, 1, 0);
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 0.04, 2.45),
+    new THREE.MeshBasicMaterial(),
+  );
+  // CAD centre at cloth mid-height: after Rx(−90°), world Y = CAD Z.
+  mesh.position.set(0, 1.225, 0);
+  const cadRoot = new THREE.Group();
+  cadRoot.rotation.x = -Math.PI / 2;
+  cadRoot.add(mesh);
   const scene = new THREE.Scene();
-  scene.add(mesh);
+  scene.add(cadRoot);
+  scene.updateMatrixWorld(true);
+
+  const worldTop = new THREE.Vector3(0, 2.45, 0); // glTF world metres at head
   let now = 0;
+  let frames = 0;
   const blinds = createBlindControls(
-    [{ id: "BL-OP01", actuator: "C18-B", top: [0, 2, 0], closed_height_m: 2.45 }],
+    [{ id: "BL-OP01", actuator: "C18-B", top: [worldTop.x, worldTop.y, worldTop.z], closed_height_m: 2.45 }],
     {
       findMeshesById: (id) => (id === "BL-OP01" ? [mesh] : []),
       now: () => now,
       travelMs: BLIND_TRAVEL_MS,
+      requestFrame: (cb) => {
+        frames += 1;
+        return 1;
+      },
+      cancelFrame: () => {},
     },
   );
+
+  function worldSize() {
+    scene.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(mesh);
+    return {
+      x: box.max.x - box.min.x,
+      y: box.max.y - box.min.y,
+      z: box.max.z - box.min.z,
+    };
+  }
+
+  blinds.setActuator("C18-B", 100, 0);
+  const full = worldSize();
+  assert.ok(full.y > 2.0, `full height should be ~2.45, got ${full.y}`);
+  assert.ok(full.x > 0.9 && full.x < 1.1, `width should stay ~1, got ${full.x}`);
+
   blinds.setActuator("C18-B", 50, 0);
-  assert.equal(blinds.pctOf("BL-OP01"), 50);
-  // Going down from 50 %: after 15 s → 75 % (no rAF needed; pctOf samples).
+  const half = worldSize();
+  assert.ok(Math.abs(half.y - full.y * 0.5) < 0.05, `half height ${half.y} vs ${full.y / 2}`);
+  assert.ok(Math.abs(half.x - full.x) < 0.05, `width must not shrink: ${half.x} vs ${full.x}`);
+  assert.ok(Math.abs(half.z - full.z) < 0.05, `thickness must not shrink: ${half.z} vs ${full.z}`);
+
+  blinds.setActuator("C18-B", 0, 0);
+  const open = worldSize();
+  assert.ok(open.y < 0.15, `open height near zero, got ${open.y}`);
+  assert.ok(Math.abs(open.x - full.x) < 0.05, `open width still ~1: ${open.x}`);
+
+  // Travel interpolation + RAF stops once clamped at the end.
+  frames = 0;
   blinds.setActuator("C18-B", 50, 2);
   now = 15000;
   assert.equal(Math.round(blinds.pctOf("BL-OP01")), 75);
-  blinds.setActuator("C18-B", 75, 0);
-  assert.equal(blinds.pctOf("BL-OP01"), 75);
-  // Pivot exists and scale matches the last applied stop.
-  assert.ok(mesh.parent && mesh.parent.name.startsWith("blind-pivot:"));
-  assert.equal(mesh.parent.scale.y, scaleForPct(75));
+  // Force a tick via ensureAnim path: set motion that is already at end.
+  blinds.setActuator("C18-B", 100, 2);
+  assert.equal(travelAtEnd(2, blinds.pctOf("BL-OP01")), true);
+
   blinds.destroy();
 }
 

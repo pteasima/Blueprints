@@ -881,6 +881,8 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
   // Public hook for future agent-driven features (flyover, blink, …).
   ctx.api = {
     scene: ctx.scene,
+    /** Exterior blinds (blinds.js); headless setCloth / setActuator. */
+    blinds: ctx.blinds,
     /** Real fixture models (fixtureModels.js). */
     fixtureModels: ctx.fixtureModels,
     get camera() {

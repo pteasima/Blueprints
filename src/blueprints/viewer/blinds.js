@@ -4,9 +4,12 @@
  * (docs/design/blinds.md). Position 0 % = fully up, 100 % = fully down.
  *
  * The cloth mesh is re-parented under a group whose origin sits on the head
- * line (`record.top`); scale.y follows the closed fraction. Motion while the
- * C machine reports travel is interpolated locally at 100 % / 60 s so the
- * view moves smoothly between wasm TICK deadlines.
+ * line (`record.top`, glTF **world** metres). The pivot is world-aligned so
+ * `scale.y` is always world up (height), even when the GLB root is Rx(−90°)
+ * (CAD Z-up → glTF Y-up). Same `worldToLocal` placement pattern as doors.js.
+ *
+ * Motion while the C machine reports travel is interpolated locally at
+ * 100 % / 60 s so the view moves smoothly between wasm TICK deadlines.
  */
 
 import * as THREE from "three";
@@ -19,13 +22,27 @@ const MIN_SCALE = 0.02;
 
 /** @typedef {{ id: string, actuator?: string, closed_height_m?: number, top?: number[], head?: string, window?: string, opening?: string }} BlindRecord */
 
+const _worldTop = new THREE.Vector3();
+const _parentQuat = new THREE.Quaternion();
+
 /**
  * @param {number} pct 0..100
- * @returns {number} scale.y
+ * @returns {number} scale along world up
  */
 export function scaleForPct(pct) {
   const t = Math.min(1, Math.max(0, Number(pct) / 100));
   return Math.max(MIN_SCALE, t);
+}
+
+/**
+ * True when sampled position has reached the travel end for this motion.
+ * @param {number} motion 1 up, 2 down
+ * @param {number} pct
+ */
+export function travelAtEnd(motion, pct) {
+  if (motion === 1) return pct <= 0;
+  if (motion === 2) return pct >= 100;
+  return true;
 }
 
 /**
@@ -75,24 +92,37 @@ export function createBlindControls(records, opts) {
     if (record.actuator) clothByActuator.set(String(record.actuator), String(record.id));
   }
 
+  /**
+   * Pivot at the cloth head, world-aligned so scale.y is world up.
+   * `record.top` is glTF world metres (same as doors.json hinges).
+   */
   function ensurePivot(entry) {
     if (entry.pivot) return entry.pivot;
     const meshes = opts.findMeshesById(entry.record.id) || [];
     if (!meshes.length) return null;
+    const parent = meshes[0].parent;
+    if (!parent) return null;
+    parent.updateWorldMatrix(true, false);
+
     const top = Array.isArray(entry.record.top) ? entry.record.top.map(Number) : null;
-    const pivot = new THREE.Group();
-    pivot.name = `blind-pivot:${entry.record.id}`;
     if (top && top.length >= 3) {
-      pivot.position.set(top[0], top[1], top[2]);
+      _worldTop.set(top[0], top[1], top[2]);
     } else {
       const box = new THREE.Box3();
       for (const m of meshes) box.expandByObject(m);
-      const max = box.max;
-      pivot.position.set((box.min.x + max.x) / 2, max.y, (box.min.z + max.z) / 2);
+      _worldTop.set((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2);
     }
-    const parent = meshes[0].parent;
-    if (!parent) return null;
+
+    const pivot = new THREE.Group();
+    pivot.name = `blind-pivot:${entry.record.id}`;
     parent.add(pivot);
+    // Parent-local position of the world head point (doors.js hinge pattern).
+    pivot.position.copy(parent.worldToLocal(_worldTop.clone()));
+    // Cancel the parent's world rotation so local Y stays world up (height).
+    parent.getWorldQuaternion(_parentQuat);
+    pivot.quaternion.copy(_parentQuat).invert();
+    pivot.updateWorldMatrix(true, false);
+
     for (const mesh of meshes) {
       pivot.attach(mesh);
     }
@@ -116,14 +146,17 @@ export function createBlindControls(records, opts) {
 
   function tick() {
     raf = null;
-    let moving = false;
+    let needsFrame = false;
     const at = nowFn();
     for (const entry of byCloth.values()) {
       if (!entry.motion) continue;
-      moving = true;
-      applyVisual(entry, samplePct(entry, at));
+      const pct = samplePct(entry, at);
+      applyVisual(entry, pct);
+      // Keep interpolating only while short of the travel end; wasm may still
+      // report motion until TRAVEL_DONE (NICE: stop RAF once clamped).
+      if (!travelAtEnd(entry.motion, pct)) needsFrame = true;
     }
-    if (moving) {
+    if (needsFrame) {
       opts.onFrame?.();
       if (requestFrame) raf = requestFrame(tick);
     }
@@ -131,14 +164,14 @@ export function createBlindControls(records, opts) {
 
   function ensureAnim() {
     if (raf != null || !requestFrame) return;
-    let moving = false;
+    let needsFrame = false;
     for (const entry of byCloth.values()) {
-      if (entry.motion) {
-        moving = true;
+      if (entry.motion && !travelAtEnd(entry.motion, samplePct(entry))) {
+        needsFrame = true;
         break;
       }
     }
-    if (moving) raf = requestFrame(tick);
+    if (needsFrame) raf = requestFrame(tick);
   }
 
   /**
@@ -182,7 +215,6 @@ export function createBlindControls(records, opts) {
     for (const gid of globalIds || []) {
       const key = resolveId?.(gid) || gid;
       setActuator(key, pct, motion);
-      // Also try the GlobalId itself if records were keyed that way.
       if (key !== gid) setActuator(gid, pct, motion);
     }
   }

@@ -72,6 +72,9 @@ export const SOLID_COLORS = {
   screen: [170, 210, 220],
   profile: [190, 196, 200],
   vanity: [186, 140, 90],
+  // Exterior Z90 blinds (docs/design/blinds.md); same anthracite as frames.
+  blind: [56, 62, 66],
+  actuator: [140, 80, 180],
 };
 
 /**
@@ -735,6 +738,19 @@ export const SHADED_PRESETS = {
     roughness: 0.55,
     metalness: 0.0,
     map: "wood",
+  },
+  // Exterior Z90 (docs/design/blinds.md); anthracite #383e42.
+  blind: {
+    color: [56, 62, 66],
+    roughness: 0.45,
+    metalness: 0.0,
+    map: "none",
+  },
+  actuator: {
+    color: [140, 80, 180],
+    roughness: 0.45,
+    metalness: 0.1,
+    map: "none",
   },
 };
 

@@ -649,4 +649,63 @@ const tick = () => new Promise((r) => setImmediate(r));
   assert.deepEqual(taps, ["A:up", "B:down", "C:up"], "after ready, presses run immediately");
 }
 
+// Live WindowCovering state drives blinds.setActuator (NICE on #196).
+{
+  const { attachHomeInteractions } = await import("./homeInteractions.js");
+  const calls = [];
+  const ctx = {
+    ifcIndex: {
+      elements: {
+        "0LUNTD8kPLG9jKqSMA4LXj": {
+          id: "C46-B",
+          globalId: "0LUNTD8kPLG9jKqSMA4LXj",
+          type: "IfcActuator",
+        },
+      },
+    },
+    home: null,
+    homeMode: "live",
+    lightOn: new Map(),
+    lightLooks: new Map(),
+    OFFLINE_LIGHT: { on: true, level: 1, color: 0xfff4e5 },
+    OFFLINE_LIGHT_OFF: { on: false, level: 1, color: 0x4a4a4a },
+    fixtureModels: { setLightLook() {} },
+    meshesForElement: () => [],
+    windowSlides: { operableMeshes: () => [], acceptsHit: () => false, slide: () => false },
+    windowOpen: new Map(),
+    doorCtrl: { bindings: [] },
+    blinds: {
+      setActuator(key, pct, motion) {
+        calls.push({ key, pct, motion });
+      },
+    },
+    switchRuntime: {
+      deliveryBook: { canApplyRemote: () => true },
+    },
+  };
+  attachHomeInteractions(ctx);
+  ctx.applyLiveDevice({
+    globalId: "0LUNTD8kPLG9jKqSMA4LXj",
+    deviceType: "WindowCovering",
+    state: { windowCovering: { currentPositionLiftPercent100ths: 7500 } },
+  });
+  assert.ok(
+    calls.some((c) => c.key === "C46-B" && c.pct === 75 && c.motion === 0),
+    "live cover applies yaml actuator id at 75 %",
+  );
+  assert.ok(
+    calls.some((c) => c.key === "0LUNTD8kPLG9jKqSMA4LXj" && c.pct === 75),
+    "live cover also keys by GlobalId",
+  );
+  // Stale remote while local gen is unsent: no apply.
+  calls.length = 0;
+  ctx.switchRuntime.deliveryBook.canApplyRemote = () => false;
+  ctx.applyLiveDevice({
+    globalId: "0LUNTD8kPLG9jKqSMA4LXj",
+    deviceType: "WindowCovering",
+    state: { windowCovering: { currentPositionLiftPercent100ths: 1000 } },
+  });
+  assert.equal(calls.length, 0, "canApplyRemote false blocks remote cover");
+}
+
 console.log("homeLive.test.mjs ok");
