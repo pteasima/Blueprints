@@ -392,6 +392,12 @@ export function attachHomeInteractions(ctx) {
    */
   function actionsForElement(element) {
     if (!element) return [];
+    // Hidden meshes fail isSceneSolid / keep; still expose switch Up/Down so
+    // Hide this cannot strip interaction actions from the info screen.
+    if (element.type === "IfcSwitchingDevice") {
+      const fromLive = ctx.liveSwitchActions?.(element);
+      if (Array.isArray(fromLive) && fromLive.length) return fromLive.slice();
+    }
     const tapCtx = { now: performance.now() };
     const keep = (item) => isSceneSolid(item.object);
     for (const mesh of ctx.meshesForElement(element)) {

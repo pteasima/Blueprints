@@ -2,6 +2,10 @@
 
 Nothing has been renamed. The current id is what the model uses today. The proposed id is Cody's pattern, for Petr to accept or change.
 
+## Viewer labels
+
+The inspector and the tree show the yaml **id** first (for example `C10-V`), then the localized IFC **Name**. The IFC `Tag` field is empty in today's export; the id is the findable tag people use in briefs and bindings. In the English locale, Czech Name prefixes such as `Vypínač` are shown as `Wall button` (see [PlanNotes.md](PlanNotes.md) cable codes). Code: `elementLabel` / `localizeElementName` in `src/blueprints/viewer/i18n.js`.
+
 ## Current scheme
 
 The id is `C<cable>-<code>`. The cable number is also the property `CableNumber`. A second device of the same code on one cable gets `-1` or `-2`.

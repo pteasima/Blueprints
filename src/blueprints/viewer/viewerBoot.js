@@ -62,8 +62,9 @@ function withCableLeaf(groups) {
 const LAZY_LAYER_DEFAULT_ON = true;
 
 /**
- * Load a lazy feature chunk (build.mjs) and hand its module to `init`. A
- * failed load leaves that feature off instead of breaking the viewer.
+ * Load a lazy feature chunk (build.mjs) and hand its module to `init`.
+ * Failures are logged and the promise rejects so `featuresReady` is not a
+ * silent success (PR #197).
  * @template T
  * @param {string} name
  * @param {() => Promise<T>} load
@@ -72,7 +73,10 @@ const LAZY_LAYER_DEFAULT_ON = true;
 function loadFeature(name, load, init) {
   return load()
     .then(init)
-    .catch((err) => console.error(`Viewer feature "${name}" did not load:`, err));
+    .catch((err) => {
+      console.error(`Viewer feature "${name}" did not load:`, err);
+      throw err;
+    });
 }
 
 export {

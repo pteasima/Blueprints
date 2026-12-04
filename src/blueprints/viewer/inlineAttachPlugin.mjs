@@ -318,8 +318,11 @@ export function inlineAttachContents(mainPath) {
   const jsdoc = main.slice(jsdocAt, mountAt);
   let body = main.slice(mountAt);
 
-  // Remove individual attach imports already in body (they're in prelude we'll replace).
-  body = body.replace(/const ctx = \{ canvas, glbBuffer, options \};\n\n/, "");
+  // Keep `const ctx = { canvas, glbBuffer, options }` — lazy feature chunks
+  // (switchMachine) still receive that bag. Locals stay the fast path inside
+  // the entry; defineProperties below mirrors them onto ctx so a bare
+  // `mountSwitchMachine(ctx)` cannot hit "ctx is not defined" after rewrite
+  // (PR D regression: ReferenceError killed the whole Home C-machine load).
 
   const attachBlockRe = /  attachSceneSetup\(ctx\);\n(?:  attach\w+\(ctx\);\n)+/;
   if (!attachBlockRe.test(body)) throw new Error("attach call block not found");
@@ -330,13 +333,35 @@ export function inlineAttachContents(mainPath) {
   body = body.replace(/^[ \t]*([A-Za-z_$][\w$]*) = \1;\n/gm, "");
 
   const letNames = [...keys].filter((k) => !PARAMS.has(k) && !fns.has(k)).sort();
+  const fnNames = [...fns].filter((k) => !PARAMS.has(k)).sort();
   const letSet = new Set(letNames);
   body = hoistTopLevelDecls(body, letSet);
   const letDecl = `  let ${letNames.join(", ")};\n`;
+  // Live getters/setters so lazy chunks mutate the same bindings the entry closes over.
+  // Setters on function names too: switchControls replaces liveSwitchTap /
+  // liveSwitchActions after the Home C-machine chunk loads (function
+  // declarations in the entry are mutable bindings, so the setter assigns).
+  const propLines = [];
+  for (const name of [...new Set([...letNames, ...fnNames])].sort()) {
+    propLines.push(
+      `    ${name}: { get() { return ${name}; }, set(v) { ${name} = v; }, enumerable: true, configurable: true },`,
+    );
+  }
+  const ctxMirror = propLines.length
+    ? `  Object.defineProperties(ctx, {\n${propLines.join("\n")}\n  });\n`
+    : "";
   body = body.replace(
     /export function mountViewer\(canvas, glbBuffer, options = \{\}\) \{\n/,
     `export function mountViewer(canvas, glbBuffer, options = {}) {\n${letDecl}`,
   );
+  // Mirror after `const ctx = { … }` so the bag exists before defineProperties.
+  if (ctxMirror) {
+    const ctxDecl = "  const ctx = { canvas, glbBuffer, options };\n";
+    if (!body.includes(ctxDecl)) {
+      throw new Error("inlineAttach: expected `const ctx = { canvas, glbBuffer, options }`");
+    }
+    body = body.replace(ctxDecl, `${ctxDecl}${ctxMirror}`);
+  }
 
   return `${prelude}${formatImports(imports)}\n\n${jsdoc}${body}`;
 }

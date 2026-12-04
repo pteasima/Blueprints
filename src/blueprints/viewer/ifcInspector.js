@@ -31,6 +31,7 @@ import {
   visibleRange,
 } from "./ifcTree.js";
 import { LONG_PRESS_MS, classifyHold } from "./gesture.js";
+import { elementLabel, localizeElementName } from "./i18n.js";
 
 /**
  * @param {{
@@ -238,7 +239,7 @@ export function mountIfcInspector(opts) {
   function labelOf(id) {
     const element = opts.index.elements[id];
     if (!element) return id;
-    return element.name || element.id || element.type || id;
+    return elementLabel(element) || id;
   }
 
   function focusId() {
@@ -711,16 +712,20 @@ export function mountIfcInspector(opts) {
     kicker.className = "ifc-kicker";
     const value = document.createElement("div");
     value.className = "ifc-name";
-    const name = element.name || element.id || "";
+    // Prefer yaml id (C10-V) as the findable tag; Name is often Czech in the model
+    // (docs/electrical/Naming.md, PlanNotes.md). Tap still reveals GlobalId.
+    const tag = String(element.id || element.tag || "").trim();
+    const name = localizeElementName(element.name) || tag || "";
+    const primary = tag || name;
     const gid = element.globalId || "";
     let showId = false;
     let titleAt = 0;
     const paintTitle = () => {
       kicker.hidden = !showId;
-      kicker.textContent = showId ? opts.t("ui.globalId") : "";
-      value.textContent = showId ? gid : name;
+      kicker.textContent = showId ? opts.t("ui.globalId") : tag && name && tag !== name ? opts.t("ui.id") : "";
+      value.textContent = showId ? gid : primary;
       value.className = showId ? "ifc-gid" : "ifc-name";
-      title.setAttribute("aria-label", showId ? name : opts.t("ui.globalId"));
+      title.setAttribute("aria-label", showId ? primary : opts.t("ui.globalId"));
     };
     const swapTitle = (ev) => {
       ev.preventDefault();
@@ -740,6 +745,7 @@ export function mountIfcInspector(opts) {
     wrap.append(title);
     info.append(wrap);
 
+    if (tag && name && tag !== name) addInfoLine(opts.t("ui.name"), name);
     addInfoLine(opts.t("ui.type"), element.type || "");
     const where = containmentOf(opts.index, element.globalId);
     if (where.storey) addInfoLine(opts.t("ui.storey"), where.storey.name || where.storey.id);
@@ -751,11 +757,22 @@ export function mountIfcInspector(opts) {
     const live = opts.liveLines?.(element) || [];
     if (live.length) addInfoBlock(opts.t("home.live"), live);
 
+    // Actions before the switch diagram so a panel render error cannot wipe
+    // Frame / Hide / Unhide (Petr: Hide removed every inspector button).
+    const interaction = opts.actionsFor?.(element) || [];
+    addInfoActions(interaction);
+    addInfoActions(visibilityActions(element.globalId));
+
     if (element.type === "IfcSwitchingDevice" && opts.switchPanel) {
       const panel = document.createElement("div");
       panel.className = "bp-switch-host";
       info.append(panel);
-      opts.switchPanel(panel, element);
+      try {
+        opts.switchPanel(panel, element);
+      } catch (err) {
+        console.error("switchPanel", err);
+        panel.textContent = opts.t("home.switchMachine");
+      }
     }
 
     if (isGroup(element)) {
@@ -765,10 +782,6 @@ export function mountIfcInspector(opts) {
     } else {
       addInfoLinks(opts.t("ui.groups"), element.groups || []);
     }
-
-    const interaction = opts.actionsFor?.(element) || [];
-    addInfoActions(interaction);
-    addInfoActions(visibilityActions(element.globalId));
   }
 
   /**
@@ -841,13 +854,19 @@ export function mountIfcInspector(opts) {
         button.addEventListener("pointercancel", end);
         button.addEventListener("pointerleave", end);
       } else {
-        button.addEventListener("click", (ev) => {
+        let used = false;
+        const fire = (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
+          if (used) return;
+          used = true;
           action.run();
           opts.onVisibility();
           render();
-        });
+        };
+        // touchend: iOS often drops click inside the scrolling sheet (same as menu).
+        button.addEventListener("touchend", fire);
+        button.addEventListener("click", fire);
       }
       row.append(button);
     }
@@ -953,8 +972,11 @@ export function mountIfcInspector(opts) {
       infoStack = [];
       infoId = id;
       revealInTree(id, { switchTab: true, openInfo: false, animate: false });
-      opts.onFrame?.(id, { move: false });
-      opts.onInspectElement?.(opts.index.elements[id]);
+      const live = opts.index.elements[id];
+      // Switches get switch-focus zoom instead of the old pulse highlight
+      // (Petr: long-press still only highlighted).
+      if (live.type !== "IfcSwitchingDevice") opts.onFrame?.(id, { move: false });
+      opts.onInspectElement?.(live);
     } else {
       infoId = null;
       infoStack = [];

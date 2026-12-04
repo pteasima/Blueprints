@@ -956,6 +956,10 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
       ctx.chromeApi?.setDetent(wide ? "open" : "partial");
     },
     onFrame: (id, detail) => {
+      // Frame always flies + pulses (inspect.js). On a focused switch the pose
+      // differs from switch-focus (view-direction frame vs wall-normal zoom);
+      // iOS needs touchend on the action button (ifcInspector) for the tap to
+      // register inside the scrolling sheet.
       if (detail?.move) ctx.frameElement(id);
       else ctx.pulseElement(id);
     },
@@ -1107,8 +1111,39 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
   onLocaleChange(() => ctx.editMode?.refreshLocale());
   /** Fixture edit mode, for headless checks: `BlueprintsViewer.edit` (null until loaded). */
   Object.defineProperty(ctx.api, "edit", { get: () => ctx.editMode, enumerable: true, configurable: true });
-  /** Resolves once the lazy feature chunks (edit, measure, walk) are in. */
-  ctx.api.featuresReady = Promise.all([ctx.editReady, ctx.measureReady, ctx.walkReady]).then(() => undefined);
+  /** Inspector API for headless checks: `BlueprintsViewer.ifc.inspect(element)`. */
+  ctx.api.ifc = {
+    inspect: (element, detail) => ctx.ifcUi.inspect(element, detail),
+    refresh: () => ctx.ifcUi.refresh(),
+    reveal: (id) => ctx.ifcUi.reveal(id),
+    isOpen: () => ctx.ifcUi.isInspectorOpen(),
+    /**
+     * Client-pixel centre of an element's mesh (for canvas long-press smoke).
+     * @param {string} globalId
+     * @returns {{ x: number, y: number } | null}
+     */
+    projectScreen(globalId) {
+      const el = ctx.ifcIndex.elements[globalId];
+      const meshes = ctx.meshesForElement?.(el) || [];
+      if (!el || !meshes.length || !ctx.camera || !ctx.canvas) return null;
+      const box = ctx.worldBoxOf(meshes);
+      if (!box || box.isEmpty()) return null;
+      const center = box.getCenter(new THREE.Vector3());
+      center.project(ctx.camera);
+      const rect = ctx.canvas.getBoundingClientRect();
+      return {
+        x: (center.x * 0.5 + 0.5) * rect.width + rect.left,
+        y: (-center.y * 0.5 + 0.5) * rect.height + rect.top,
+      };
+    },
+  };
+  /** Resolves once the lazy feature chunks (edit, measure, walk, switch) are in. */
+  ctx.api.featuresReady = Promise.all([
+    ctx.editReady,
+    ctx.measureReady,
+    ctx.walkReady,
+    ctx.switchReady || Promise.resolve(),
+  ]).then(() => undefined);
   ctx.tick();
   return ctx.api;
 }
