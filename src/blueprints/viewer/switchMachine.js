@@ -75,6 +75,7 @@ export function inputName(position, edge) {
  *   now?: () => number,
  *   onChange?: (key: string, snapshot: object) => void,
  *   applyLights?: (lightIds: string[], on: boolean, output: object) => void,
+ *   applyBlinds?: (blindIds: string[], posPct: number, motion: number, output: object) => void,
  *   bindings?: Record<string, any>,
  * }} opts
  */
@@ -221,10 +222,22 @@ export async function createSwitchRuntime(opts) {
     }
   }
 
+  function applyBlindEffects(entry, result) {
+    if (!opts.applyBlinds) return;
+    const blinds = targetsOf(entry.globalId, entry.rocker, bindings).blinds;
+    if (!blinds.length) return;
+    const output = result.output || entry.node.output();
+    const pos = Number(output?.blind_pos_pct);
+    const motion = Number(output?.blind_motion) || 0;
+    if (!Number.isFinite(pos)) return;
+    opts.applyBlinds(blinds, pos, motion, output);
+  }
+
   function applyHandle(key, entry, result) {
     rememberState(entry, result);
     recordActions(entry, result);
     applyLightEffects(entry, result);
+    applyBlindEffects(entry, result);
     harvestOutbox(entry);
     opts.onChange?.(key, snapshotOf(entry));
     scheduleTick();
@@ -370,6 +383,12 @@ export async function mountSwitchMachine(ctx) {
         const el = ctx.ifcIndex.elements[gid];
         if (el) ctx.setLightLook(el, look);
       }
+    },
+    applyBlinds: (blindIds, posPct, motion) => {
+      // Same optimistic path as lights; live WindowCovering state applies
+      // once canApplyRemote allows it (homeInteractions.applyLiveDevice).
+      ctx.blinds?.setActuators?.(blindIds, posPct, motion, (gid) => ctx.ifcIndex.elements[gid]?.id);
+      ctx.viewDirty = true;
     },
   });
 

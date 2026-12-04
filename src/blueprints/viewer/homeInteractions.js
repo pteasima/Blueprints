@@ -411,11 +411,23 @@ export function attachHomeInteractions(ctx) {
   function applyLiveDevice(device) {
     const element = ctx.ifcIndex.elements[device.globalId];
     if (!element) return;
-    if (device.deviceType !== "ColorTemperatureLight") return;
     // NICE 3: ignore stale WS while a newer local generation is still unsent.
     const book = ctx.switchRuntime?.deliveryBook;
     if (book && !book.canApplyRemote(device.globalId)) return;
-    setLightLook(element, lightLook(device));
+    if (device.deviceType === "ColorTemperatureLight") {
+      setLightLook(element, lightLook(device));
+      return;
+    }
+    if (device.deviceType === "WindowCovering") {
+      const hundredths =
+        device.state?.windowCovering?.currentPositionLiftPercent100ths ??
+        device.state?.windowCovering?.targetPositionLiftPercent100ths;
+      if (hundredths == null || !Number.isFinite(Number(hundredths))) return;
+      const pct = Math.min(100, Math.max(0, Number(hundredths) / 100));
+      ctx.blinds?.setActuator?.(element.id, pct, 0);
+      ctx.blinds?.setActuator?.(device.globalId, pct, 0);
+      ctx.viewDirty = true;
+    }
   }
 
   /** Back to the offline view: every light in its model colour, as on load. */

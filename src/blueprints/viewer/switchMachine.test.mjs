@@ -39,6 +39,7 @@ assert.equal(inputName("down", "release"), "DOWN_RELEASE");
 assert.equal(nodeKey("a", "rocker"), "a\0rocker");
 
 const applied = [];
+const blindLog = [];
 let now = 0;
 const runtime = await createSwitchRuntime({
   wasmBytes,
@@ -46,6 +47,9 @@ const runtime = await createSwitchRuntime({
   bindings,
   applyLights: (ids, on, output) => {
     applied.push({ ids: ids.slice(), on, light_on: output?.light_on });
+  },
+  applyBlinds: (ids, pct, motion) => {
+    blindLog.push({ ids: ids.slice(), pct, motion });
   },
 });
 
@@ -81,6 +85,14 @@ assert.ok(runtime.snapshot(C10, "rocker").recent.some((a) => a.name === "BLIND_M
 now = 1600;
 runtime.release(C10, "rocker", "down", now);
 assert.equal(runtime.snapshot(C10, "rocker").state, "BLIND_IDLE");
+
+// Up press in blind mode starts travel; applyBlinds gets motion=1 at 50 %.
+now = 1700;
+runtime.press(C10, "rocker", "up", now);
+assert.ok(blindLog.some((row) => row.motion === 1 && row.pct === 50));
+assert.ok(blindLog.at(-1).ids.includes("25PHXKIb1TK9y4DRLd7PFd"));
+now = 1800;
+runtime.release(C10, "rocker", "up", now);
 
 const graph = runtime.graph("full");
 const lanes = laneStates(graph);
