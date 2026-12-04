@@ -61,7 +61,9 @@ Bathroom 1.07 is ``bathroom-1.07.yaml``. The shower falls 1.25% from the
 south toward a wall drain in the north pre-wall. EPS under the shower is 60+40.
 
 Bedroom 1.11 field devices are ``bedroom-1.11.yaml``. Lights, buttons,
-sensors, outlets, and blind actuators are boxes in the room.
+sensors, outlets, and blind actuators are boxes in the room. Exterior
+blind cloth and head boxes for OP01/OP02/OP05 are coverings on the
+facade (docs/design/blinds.md).
 
     python -m blueprints.export ground_floor
 """

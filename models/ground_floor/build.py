@@ -19,6 +19,7 @@ from bathroom_120 import (
     head_mm as bathroom_head_mm,
     parts as bathroom_parts,
 )
+from bedroom_111 import motions as bedroom_111_motions
 from bedroom_111 import parts as bedroom_111_parts
 from pracovna_115 import motions as pracovna_115_motions
 from pracovna_115 import parts as pracovna_115_parts
@@ -238,6 +239,7 @@ def build(
         electrical_path = Path(path).with_name("bedroom-1.11.yaml")
     bed_parts = bedroom_111_parts(electrical_path)
     parts.extend(bed_parts)
+    blind_motions = bedroom_111_motions()
     room_device_parts = electrical_rooms_parts()
     parts.extend(room_device_parts)
     # Petr, 2026-11-20: "lets get the soffit modeled so I see how it works
@@ -293,6 +295,7 @@ def build(
         "door_motions": door_motions,
         "windows": len(windows),
         "window_motions": window_motions,
+        "blind_motions": blind_motions,
         "lazy_layers": lazy_layers or {},
     }
     return assembly, meta

@@ -580,10 +580,10 @@
 - id: blind-anthracite
   name: Exterior blinds and blind motors, anthracite
   applies_to:
-    description: Exterior venetian blinds, their boxes, and the blind motors.
+    description: Exterior blinds, their head boxes, and the blind motors.
     selectors:
+      - {label: blind}
       - {label: actuator}
-    pending: The blinds themselves are not modelled.
   base_color: "#383e42"
   roughness: 0.45
   metalness: 0.0
@@ -593,7 +593,8 @@
   notes: >-
     The electrical plan has motorised blinds (žaluzie) on the outer face
     beside the windows; no product or colour. Assumed RAL 7016 to match the
-    frames.
+    frames. Geometry is a simplified external roller (head box + one cloth
+    panel); see docs/design/blinds.md.
 
 # --------------------------------------------------------------- electrical
 

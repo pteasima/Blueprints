@@ -8,7 +8,7 @@ The realistic mode does not reuse the solid-mode colours. Solid colours are diag
 
 - **Materials are keyed by id, never baked into geometry.** The models keep emitting meshes named `<label>__<id>__` (e.g. `cabinet__KR-ISL-END-N__`) or just `<label>`. Each catalogue entry's `applies_to.selectors` says which meshes it covers: `{label}`, `{label, ids}` or `{label, id_pattern}` (a regex searched in the id). The most specific selector wins (ids, then pattern, then label). Every label the three models emit has exactly one label-only selector, so no mesh is left without a material; `python -m blueprints.materials` checks that against the committed GLBs.
 - **Real 3D fixtures later.** A glTF for a fixture (a tap, a light, a chair) names its material slots with catalogue ids (`chrome-polished`, `oak-natural-kaplan`, …). The viewer swaps each slot for the catalogue material with that id, so the fixture picks up the same finish and a later finish change is one catalogue edit. A slot with an unknown name keeps the glTF's own material. Nothing here assumes boxes.
-- **Entries with `pending`** describe surfaces the models do not build yet (room floors, ceilings, window frames, blinds, facade). They are in the catalogue now so the finish decision is written down once.
+- **Entries with `pending`** describe surfaces the models do not build yet (room floors, ceilings, window frames, facade). They are in the catalogue now so the finish decision is written down once.
 - **Fields.** The contract is the comment at the top of `catalogue.yaml`. `base_color` is the albedo whenever there is no colour map (several sets ship only normal/roughness so plain painted surfaces stay even). `tile_size_m` is the real size of one texture repeat. `rotation_deg` is given where direction matters (oak grain, brushed steel): at 0 the grain runs along texture V.
 
 ## Textures
@@ -69,7 +69,7 @@ Swatches (0.3 m crops of each colour map, or the flat `base_color`): [`docs/prev
 | **Interior plaster, white paint** `paint-interior-white` | `#f3f2ee` | 0.9 / 0.0 | normal, roughness | `masonry`; `prewall`; `soffit_naturheld_140`; `soffit_gkb`; pending | [1](https://ambientcg.com/view?id=Plaster001) |
 | **Exterior render, off-white** `facade-render-white` | `#eceae4` | 0.95 / 0.0 | normal | pending | none |
 | **Sectional garage doors, anthracite** `garage-door-anthracite` | `#383e42` | 0.5 / 0.0 | none | `door` D-OP49, D-OP50 | none |
-| **Exterior blinds and blind motors, anthracite** `blind-anthracite` | `#383e42` | 0.45 / 0.0 | none | `actuator`; pending | none |
+| **Exterior blinds and blind motors, anthracite** `blind-anthracite` | `#383e42` | 0.45 / 0.0 | none | `blind`; `actuator` | none |
 | **Light fittings, white housing with opal diffuser** `light-diffuser-opal` | `#f7f7f4` | 0.3 / 0.0 | none | `light` | [1](https://github.com/pteasima/Blueprints/blob/main/docs/electrical/PlanNotes.md) |
 | **Anodised aluminium, natural (LED profiles, curtain rails)** `aluminium-anodised` | `#b9bbbd` | 0.4 / 1.0 | none | `furniture` RAIL-S, RAIL-W; `appliance` /-LED\d+-PLATE$/ | none |
 | **Cuttable LED panel sheet (SMD dots on a white PCB)** `led-sheet-smd` | `#ece8d8` | 0.5 / 0.0 | none | `appliance` /-LED\d+-SHEET$/ | none |

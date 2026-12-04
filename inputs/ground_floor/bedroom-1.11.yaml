@@ -542,6 +542,145 @@ actuators:
           DeviceCode: B
           CableSpec: "CYKY 4x1.5"
           CableLength: 16
+# Exterior blinds (docs/design/blinds.md). PositionOnly: the viewer solids
+# are built in models/bedroom_111.py from the opening faces; these rows are
+# the IFC index (stable GlobalId) and the actuator/window link.
+coverings:
+  - id: BL-OP01-H
+    Name: "Žaluzie OP01 box"
+    Description: "Head box of the exterior blind on west window OP01 (WIN-OP01), linked to motor C18-B."
+    PredefinedType: USERDEFINED
+    ObjectType: BlindHead
+    ContainedInStructure: SP-1.11
+    Origin: [0.0, 4.425]
+    Elevation: 2.45
+    RefDirection: [0, 1]
+    Width: 2.4
+    Depth: 0.12
+    Height: 0.18
+    PropertySets:
+      - Name: Pset_YamlIfc
+        Properties:
+          PositionOnly: true
+      - Name: Pset_BlueprintsBlind
+        Properties:
+          Actuator: C18-B
+          Window: WIN-OP01
+          Opening: OP01
+          Role: head
+  - id: BL-OP01
+    Name: "Žaluzie OP01"
+    Description: "Cloth of the exterior blind on west window OP01. Scales from the head; 0 % up, 100 % down."
+    PredefinedType: USERDEFINED
+    ObjectType: BlindCloth
+    ContainedInStructure: SP-1.11
+    Origin: [0.0, 4.425]
+    Elevation: 0.0
+    RefDirection: [0, 1]
+    Width: 2.4
+    Depth: 0.04
+    Height: 2.45
+    PropertySets:
+      - Name: Pset_YamlIfc
+        Properties:
+          PositionOnly: true
+      - Name: Pset_BlueprintsBlind
+        Properties:
+          Actuator: C18-B
+          Window: WIN-OP01
+          Opening: OP01
+          Role: cloth
+          ClosedHeight: 2.45
+  - id: BL-OP02-H
+    Name: "Žaluzie OP02 box"
+    Description: "Head box of the exterior blind on west window OP02 (WIN-OP02), linked to motor C16-B."
+    PredefinedType: USERDEFINED
+    ObjectType: BlindHead
+    ContainedInStructure: SP-1.11
+    Origin: [0.0, 8.45]
+    Elevation: 2.45
+    RefDirection: [0, 1]
+    Width: 0.9
+    Depth: 0.12
+    Height: 0.18
+    PropertySets:
+      - Name: Pset_YamlIfc
+        Properties:
+          PositionOnly: true
+      - Name: Pset_BlueprintsBlind
+        Properties:
+          Actuator: C16-B
+          Window: WIN-OP02
+          Opening: OP02
+          Role: head
+  - id: BL-OP02
+    Name: "Žaluzie OP02"
+    Description: "Cloth of the exterior blind on west window OP02. Scales from the head; 0 % up, 100 % down."
+    PredefinedType: USERDEFINED
+    ObjectType: BlindCloth
+    ContainedInStructure: SP-1.11
+    Origin: [0.0, 8.45]
+    Elevation: 0.0
+    RefDirection: [0, 1]
+    Width: 0.9
+    Depth: 0.04
+    Height: 2.45
+    PropertySets:
+      - Name: Pset_YamlIfc
+        Properties:
+          PositionOnly: true
+      - Name: Pset_BlueprintsBlind
+        Properties:
+          Actuator: C16-B
+          Window: WIN-OP02
+          Opening: OP02
+          Role: cloth
+          ClosedHeight: 2.45
+  - id: BL-OP05-H
+    Name: "Žaluzie OP05 box"
+    Description: "Head box of the exterior blind on south window OP05 (WIN-OP05), linked to motor C46-B."
+    PredefinedType: USERDEFINED
+    ObjectType: BlindHead
+    ContainedInStructure: SP-1.11
+    Origin: [1.45, 2.9]
+    Elevation: 2.45
+    RefDirection: [1, 0]
+    Width: 2.25
+    Depth: 0.12
+    Height: 0.18
+    PropertySets:
+      - Name: Pset_YamlIfc
+        Properties:
+          PositionOnly: true
+      - Name: Pset_BlueprintsBlind
+        Properties:
+          Actuator: C46-B
+          Window: WIN-OP05
+          Opening: OP05
+          Role: head
+  - id: BL-OP05
+    Name: "Žaluzie OP05"
+    Description: "Cloth of the exterior blind on south window OP05. Scales from the head; 0 % up, 100 % down."
+    PredefinedType: USERDEFINED
+    ObjectType: BlindCloth
+    ContainedInStructure: SP-1.11
+    Origin: [1.45, 2.9]
+    Elevation: 0.0
+    RefDirection: [1, 0]
+    Width: 2.25
+    Depth: 0.04
+    Height: 2.45
+    PropertySets:
+      - Name: Pset_YamlIfc
+        Properties:
+          PositionOnly: true
+      - Name: Pset_BlueprintsBlind
+        Properties:
+          Actuator: C46-B
+          Window: WIN-OP05
+          Opening: OP05
+          Role: cloth
+          ClosedHeight: 2.45
 furniture:
   - id: BED-1.11
     Name: "Postel"
