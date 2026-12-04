@@ -9,6 +9,7 @@
  */
 import { loadHomeCore } from "../../../vendor/home-core/HomeCore.mjs";
 import bindingsJson from "../../../vendor/home-core/SwitchBindings.json" with { type: "json" };
+import { createDeliveryBook } from "./outboxDrain.js";
 
 /** @typedef {"up" | "down"} RockerPosition */
 
@@ -84,6 +85,7 @@ export async function createSwitchRuntime(opts) {
   const core = await loadHomeCore(opts.wasmBytes);
   /** @type {Map<string, { node: any, globalId: string, rocker: string, profile: string, recent: object[], lastTransitionAt: number, heldSince: number | null, heldPosition: RockerPosition | null }>} */
   const nodes = new Map();
+  const deliveryBook = createDeliveryBook();
   /** @type {ReturnType<typeof setTimeout> | null} */
   let tickTimer = null;
   let destroyed = false;
@@ -125,31 +127,24 @@ export async function createSwitchRuntime(opts) {
   }
 
   /**
-   * Snapshot every pending outbox entry. Peek is sticky on the head, so we
-   * briefly ack-walk then re-queue (offline: kept local, not dropped).
-   * Cached on the entry so hold-UI refresh does not renumber every frame.
+   * Move every wasm outbox item into the JS delivery book and ack in wasm.
+   * Never re-puts into wasm — that raced the live drain (review MUST-FIX #1).
    * @param {object} entry
    */
-  function refreshOutboxCache(entry) {
-    const items = [];
-    const drained = [];
+  function harvestOutbox(entry) {
+    const rocker = nodeKey(entry.globalId, entry.rocker);
+    const targets = targetsOf(entry.globalId, entry.rocker, bindings);
     for (let i = 0; i < 32; i++) {
       const item = entry.node.peekOutbox();
       if (!item) break;
-      items.push({ ...item });
-      drained.push(item);
       entry.node.ackOutbox(item.seq);
+      deliveryBook.ingest({
+        rockerKey: rocker,
+        item,
+        targets,
+        output: entry.node.output(),
+      });
     }
-    const ob = core.exports.home_switch_node_outbox(entry.node.ptr);
-    for (const item of drained) {
-      if (item.is_event) {
-        core.exports.home_outbox_put_event(ob, item.key, item.value, item.t_ms);
-      } else {
-        core.exports.home_outbox_put_state(ob, item.key, item.value, item.t_ms);
-      }
-    }
-    entry._outbox = items;
-    return items;
   }
 
   function snapshotOf(entry) {
@@ -167,13 +162,6 @@ export async function createSwitchRuntime(opts) {
       const entered = entry._blindIdleSince ?? t;
       idleCountdown = Math.min(1, Math.max(0, (t - entered) / 10000));
     }
-    const pending = entry._outbox ? entry._outbox.slice() : refreshOutboxCache(entry);
-    const log = entry._outboxLog ? entry._outboxLog.slice() : [];
-    // Pending rows first (status pending), then recent sent/failed for the diagram.
-    const outbox = [
-      ...pending.map((item) => ({ ...item, status: item.status || "pending" })),
-      ...log.filter((row) => row.status === "sent" || row.status === "failed"),
-    ];
     return {
       globalId: entry.globalId,
       rocker: entry.rocker,
@@ -184,7 +172,7 @@ export async function createSwitchRuntime(opts) {
       lastTransitionAt: entry.lastTransitionAt,
       output,
       recent: entry.recent.slice(),
-      outbox,
+      outbox: deliveryBook.snapshotRows(nodeKey(entry.globalId, entry.rocker)),
       holdProgress,
       idleCountdown,
       held: entry.heldSince != null,
@@ -237,7 +225,7 @@ export async function createSwitchRuntime(opts) {
     rememberState(entry, result);
     recordActions(entry, result);
     applyLightEffects(entry, result);
-    refreshOutboxCache(entry);
+    harvestOutbox(entry);
     opts.onChange?.(key, snapshotOf(entry));
     scheduleTick();
     return result;
@@ -262,21 +250,9 @@ export async function createSwitchRuntime(opts) {
       _stateId: 0,
       _lastTransition: -1,
       _blindIdleSince: null,
-      _outbox: [],
-      _outboxLog: [],
     };
     nodes.set(key, entry);
     return entry;
-  }
-
-  /** First pending outbox head across nodes (for the live drain). */
-  function peekOutboxHead() {
-    for (const entry of nodes.values()) {
-      if (!entry.node.alive) continue;
-      const item = entry.node.peekOutbox();
-      if (item) return { entry, item, key: nodeKey(entry.globalId, entry.rocker) };
-    }
-    return null;
   }
 
   /**
@@ -330,6 +306,7 @@ export async function createSwitchRuntime(opts) {
   return {
     core,
     bindings,
+    deliveryBook,
     bindingOf: (gid) => bindingOf(gid, bindings),
     profileOf: (gid, rocker) => profileOf(gid, rocker, bindings),
     targetsOf: (gid, rocker) => targetsOf(gid, rocker, bindings),
@@ -339,7 +316,7 @@ export async function createSwitchRuntime(opts) {
     tap,
     tickDue,
     snapshot,
-    peekOutboxHead,
+    harvestOutbox,
     graph: (profile) => core.graph(profile),
     nodeKey,
     destroy,
@@ -359,8 +336,9 @@ export async function mountSwitchMachine(ctx) {
   const wasmMod = await import("../../../vendor/home-core/HomeCore.wasm");
   const wasmBytes = wasmMod.default ?? wasmMod;
 
-  /** @type {{ kick: () => void, stop: () => void } | null} */
+  /** @type {{ kick: () => void, stop: () => void, resume: () => void } | null} */
   let drain = null;
+  ctx.switchOutboxDrain?.stop?.();
 
   const runtime = await createSwitchRuntime({
     wasmBytes,
@@ -374,7 +352,7 @@ export async function mountSwitchMachine(ctx) {
     },
     applyLights: (lightIds, on, output) => {
       // Optimistic local look even while live; Home WebSocket state then
-      // overwrites via applyLiveDevice (SwitchBehaviorDesign async propagation).
+      // overwrites via applyLiveDevice once sentGen catches local gen (NICE 3).
       const level = on ? Math.min(1, Math.max(0, (output?.level_pct ?? 100) / 100)) : 0;
       const warm = (output?.warm_pct ?? 100) / 100;
       const cool = (output?.cool_pct ?? 100) / 100;
@@ -405,9 +383,18 @@ export async function mountSwitchMachine(ctx) {
     import("./outboxDrain.js"),
   ]);
   attachSwitchControls(ctx, runtime);
+
+  // Flush any presses that arrived while the chunk was still mounting (NICE 4).
+  const queued = ctx.pendingSwitchPresses || [];
+  ctx.pendingSwitchPresses = [];
+  for (const p of queued) {
+    if (!p?.element?.globalId || !p.target) continue;
+    runtime.tap(p.element.globalId, p.target.rocker, p.target.position);
+  }
+
   drain = attachOutboxDrain(runtime, {
     home: {
-      isLive: () => ctx.home?.isLive?.() === true,
+      isLive: () => ctx.home?.isLive?.() === true && ctx.homeMode !== "off",
       command: (gid, body) =>
         ctx.home?.command?.(gid, body) ?? Promise.resolve({ ok: false, status: 0 }),
     },
@@ -417,7 +404,13 @@ export async function mountSwitchMachine(ctx) {
     },
   });
   ctx.switchOutboxDrain = drain;
+  const prevDestroy = runtime.destroy;
+  runtime.destroy = () => {
+    drain?.stop();
+    if (ctx.switchOutboxDrain === drain) ctx.switchOutboxDrain = null;
+    prevDestroy();
+  };
   // If Home is already live when the chunk loads, drain any pending state.
-  drain.kick();
+  if (ctx.home?.isLive?.()) drain.kick();
   return runtime;
 }

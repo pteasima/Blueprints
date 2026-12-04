@@ -282,27 +282,43 @@ export function attachHomeInteractions(ctx) {
     return ctx.windowSlides.acceptsHit(element.id, ctx.meshesForElement(element), obj);
   }
 
-  function sendPress(element, target) {
+  /**
+   * Queue a rocker press for the C-machine. Never calls /simulate/.../press
+   * (PR E): while the wasm chunk is still mounting, presses wait in
+   * pendingSwitchPresses and are flushed in mountSwitchMachine.
+   */
+  function queueSwitchPress(element, target) {
     switchFeedback(element, target);
     pressSwitch(element);
     ctx.localPressAt.set(element.globalId, performance.now());
-    ctx.home.press(element.globalId, target).then(reportHomeFailure);
+    if (ctx.switchRuntime) {
+      ctx.switchRuntime.tap(element.globalId, target.rocker, target.position);
+      return;
+    }
+    if (!ctx.pendingSwitchPresses) ctx.pendingSwitchPresses = [];
+    ctx.pendingSwitchPresses.push({ element, target: { ...target, kind: "short" } });
+  }
+
+  function sendPress(element, target) {
+    // Kept for callers that still name sendPress; switches never simulate.
+    queueSwitchPress(element, target);
   }
 
   function liveSwitchTap(element, hit) {
-    const device = liveDevice(element);
     const target = pressTarget(element, switchHitOffsets(element, hit));
-    if (device?.deviceType !== "GenericSwitch" || !ctx.home.simulation()) {
-      switchFeedback(element, target);
-      pressSwitch(element);
+    // homeCapable models load the C-machine; never use the simulate route.
+    if (ctx.homeCapable) {
+      queueSwitchPress(element, target);
       return;
     }
-    sendPress(element, target);
+    switchFeedback(element, target);
+    pressSwitch(element);
   }
 
   function liveSwitchActions(element) {
-    const device = liveDevice(element);
-    if (device?.deviceType !== "GenericSwitch" || !ctx.home.simulation()) return null;
+    if (!ctx.homeCapable) return null;
+    // While the machine chunk mounts, still expose Up/Down that queue presses.
+    if (ctx.switchRuntime) return null; // switchControls owns these after mount
     const rockers = rockersOf(element);
     const actions = [];
     rockers.forEach((rocker, i) => {
@@ -312,7 +328,7 @@ export function attachHomeInteractions(ctx) {
           id: `switch-${rocker}-${position}`,
           labelKey: position === "up" ? "home.up" : "home.down",
           label: rockers.length > 1 ? `${i + 1} ${word}` : word,
-          run: () => sendPress(element, { rocker, position, kind: "short" }),
+          run: () => queueSwitchPress(element, { rocker, position, kind: "short" }),
         });
       }
     });
@@ -387,7 +403,11 @@ export function attachHomeInteractions(ctx) {
   function applyLiveDevice(device) {
     const element = ctx.ifcIndex.elements[device.globalId];
     if (!element) return;
-    if (device.deviceType === "ColorTemperatureLight") setLightLook(element, lightLook(device));
+    if (device.deviceType !== "ColorTemperatureLight") return;
+    // NICE 3: ignore stale WS while a newer local generation is still unsent.
+    const book = ctx.switchRuntime?.deliveryBook;
+    if (book && !book.canApplyRemote(device.globalId)) return;
+    setLightLook(element, lightLook(device));
   }
 
   /** Back to the offline view: every light in its model colour, as on load. */
@@ -467,8 +487,12 @@ export function attachHomeInteractions(ctx) {
       el.classList.toggle("is-active", /** @type {HTMLElement} */ (el).dataset.homeMode === mode);
     });
     if (!ctx.home) return;
-    if (mode === "live") ctx.home.start();
-    else {
+    if (mode === "live") {
+      if (ctx.switchOutboxDrain?.resume) ctx.switchOutboxDrain.resume();
+      else ctx.switchOutboxDrain?.kick?.();
+      ctx.home.start();
+    } else {
+      ctx.switchOutboxDrain?.stop?.();
       ctx.home.stop();
       resetToOffline();
     }
