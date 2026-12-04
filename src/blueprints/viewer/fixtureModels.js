@@ -233,6 +233,8 @@ export function createFixtureModels(opts) {
   const looks = new Map();
   /** @type {{ pivot: THREE.Object3D, sign: number, t0: number }[]} */
   const presses = [];
+  /** Held rocker tilts (PR D): key → { pivot, sign }. Stay tipped until release. */
+  const held = new Map();
   /** model → edge segments in the model frame (computed once). */
   const edgeCache = new Map();
   let mode = "solid";
@@ -434,26 +436,68 @@ export function createFixtureModels(opts) {
     applyLook(element.globalId, look);
   }
 
+  function rockerPivot(element, rocker) {
+    const p = element && placed.get(element.globalId);
+    if (!p || !p.holder.visible) return null;
+    return p.rockers.get(rocker) || p.rockers.get("rocker") || null;
+  }
+
+  function holdKey(element, rocker) {
+    return `${element.globalId}\0${rocker}`;
+  }
+
   /**
    * Tip the pressed rocker half in and let it spring back.
    * @param {any} element
    * @param {{ rocker: string, position: "up" | "down" }} target
    */
   function press(element, target) {
-    const p = element && placed.get(element.globalId);
-    if (!p || !p.holder.visible) return false;
-    const pivot = p.rockers.get(target.rocker) || p.rockers.get("rocker");
+    const pivot = rockerPivot(element, target.rocker);
     if (!pivot) return false;
+    if (held.has(holdKey(element, target.rocker))) return true;
     // Rotating about +X moves +Y toward +Z (out); pressing the top pushes it in.
     presses.push({ pivot, sign: target.position === "down" ? 1 : -1, t0: performance.now() });
     return true;
   }
 
+  /**
+   * Keep a rocker tipped while the pointer is held (PR D C-machine).
+   * @param {any} element
+   * @param {{ rocker: string, position: "up" | "down" }} target
+   * @param {boolean} isHeld
+   */
+  function setHeld(element, target, isHeld) {
+    const pivot = rockerPivot(element, target.rocker);
+    if (!pivot) return false;
+    const key = holdKey(element, target.rocker);
+    const sign = target.position === "down" ? 1 : -1;
+    // Drop any spring-back animation on this pivot.
+    for (let i = presses.length - 1; i >= 0; i--) {
+      if (presses[i].pivot === pivot) presses.splice(i, 1);
+    }
+    if (isHeld) {
+      held.set(key, { pivot, sign });
+      pivot.rotation.x = sign * ROCKER_TILT_RAD;
+    } else {
+      held.delete(key);
+      pivot.rotation.x = 0;
+    }
+    return true;
+  }
+
   /** Animation step; true while a rocker is moving. */
   function step(now) {
-    if (!presses.length) return false;
+    let busy = held.size > 0;
+    for (const h of held.values()) {
+      h.pivot.rotation.x = h.sign * ROCKER_TILT_RAD;
+    }
+    if (!presses.length) return busy;
     for (let i = presses.length - 1; i >= 0; i--) {
       const pr = presses[i];
+      if ([...held.values()].some((h) => h.pivot === pr.pivot)) {
+        presses.splice(i, 1);
+        continue;
+      }
       const u = (now - pr.t0) / ROCKER_PRESS_MS;
       if (u >= 1) {
         pr.pivot.rotation.x = 0;
@@ -463,8 +507,9 @@ export function createFixtureModels(opts) {
       // Quick in, slower out.
       const k = u < 0.3 ? u / 0.3 : 1 - (u - 0.3) / 0.7;
       pr.pivot.rotation.x = pr.sign * ROCKER_TILT_RAD * k;
+      busy = true;
     }
-    return true;
+    return busy;
   }
 
   /** Meshes drawn for an element (for the selection pulse). */
@@ -497,6 +542,7 @@ export function createFixtureModels(opts) {
     sync,
     setLightLook,
     press,
+    setHeld,
     step,
     displayMeshesFor,
     displayMeshesForMeshes,

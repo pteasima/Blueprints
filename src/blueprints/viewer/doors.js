@@ -1213,6 +1213,11 @@ function releaseProxy(binding) {
  *   isBlocked?: () => boolean,
  *   onLongPress?: (pt: { clientX: number, clientY: number, pointerId: number }) => void,
  *   onToggle?: (binding: object, move: { from: number, to: number }) => void,
+ *   onHoldStart?: (pt: { clientX: number, clientY: number, pointerId: number }) =>
+ *     | false
+ *     | { suppressLongPress?: boolean },
+ *   onHoldEnd?: (pt: { clientX: number, clientY: number, pointerId: number, cancelled?: boolean }) => void,
+ *   getRoot?: () => object | null,
  * }} opts
  */
 export function createDoorController(opts) {
@@ -1223,7 +1228,7 @@ export function createDoorController(opts) {
   const bindings = [];
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  /** @type {{ id: number, x: number, y: number, moved: number, pointers: number, modifiers: boolean, consumed: boolean } | null} */
+  /** @type {{ id: number, x: number, y: number, moved: number, pointers: number, modifiers: boolean, consumed: boolean, hold?: boolean } | null} */
   let gesture = null;
   let pointersDown = 0;
   /** @type {ReturnType<typeof setTimeout> | null} */
@@ -1384,8 +1389,26 @@ export function createDoorController(opts) {
       pointers: 1,
       modifiers: ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey,
       consumed: false,
+      hold: false,
     };
     clearPress();
+    // Switches (PR D): press on pointerdown; release on pointerup/cancel.
+    // While switch-focus is on that plate, suppress the inspector long-press
+    // so a held rocker can enter blind mode without opening a second sheet.
+    if (!isBlocked() && opts.onHoldStart) {
+      const hold = opts.onHoldStart({
+        clientX: ev.clientX,
+        clientY: ev.clientY,
+        pointerId: ev.pointerId,
+      });
+      if (hold) {
+        gesture.hold = true;
+        if (hold.suppressLongPress) {
+          gesture.consumed = true;
+          return;
+        }
+      }
+    }
     pressTimer = setTimeout(() => {
       pressTimer = null;
       if (!gesture || gesture.consumed) return;
@@ -1428,6 +1451,14 @@ export function createDoorController(opts) {
     if (!gesture || ev.pointerId !== gesture.id) return;
     const g = gesture;
     gesture = null;
+    if (g.hold) {
+      opts.onHoldEnd?.({
+        clientX: ev.clientX,
+        clientY: ev.clientY,
+        pointerId: ev.pointerId,
+      });
+      return;
+    }
     if (g.consumed) return;
     const dist = Math.max(g.moved, Math.hypot(ev.clientX - g.x, ev.clientY - g.y));
     const kind = classifyPointerGesture({
@@ -1442,43 +1473,73 @@ export function createDoorController(opts) {
     pick(ev);
   }
 
-  function onPointerCancel() {
+  function onPointerCancel(ev) {
     pointersDown = Math.max(0, pointersDown - 1);
+    clearPress();
+    const g = gesture;
     gesture = null;
+    if (g?.hold) {
+      opts.onHoldEnd?.({
+        clientX: g.x,
+        clientY: g.y,
+        pointerId: g.id,
+        cancelled: true,
+      });
+    }
+  }
+
+  /**
+   * Raycast + tap context at a client point (shared by pick and hold).
+   * @param {{ clientX: number, clientY: number }} pt
+   */
+  function sceneTop() {
+    let top = opts.getRoot?.() || bindings[0]?.pivot?.parent || null;
+    while (top?.parent) top = top.parent;
+    return top;
+  }
+
+  function hitContext(pt) {
+    const camera = opts.getCamera();
+    if (!camera) return null;
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width || canvas.clientWidth || 1;
+    const h = rect.height || canvas.clientHeight || 1;
+    pointer.x = ((pt.clientX - rect.left) / w) * 2 - 1;
+    pointer.y = -((pt.clientY - rect.top) / h) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const top = sceneTop();
+    return {
+      camera,
+      top,
+      hits: top ? raycaster.intersectObject(top, true) : [],
+      tapCtx: {
+        raycaster,
+        now: performance.now(),
+        camera,
+        root: top,
+        tap: { x: pt.clientX - rect.left, y: pt.clientY - rect.top },
+        size: { w, h },
+      },
+    };
   }
 
   /**
    * @param {PointerEvent} ev
    */
   function pick(ev) {
-    const camera = opts.getCamera();
-    if (!camera || !bindings.length) return;
-    const rect = canvas.getBoundingClientRect();
-    const w = rect.width || canvas.clientWidth || 1;
-    const h = rect.height || canvas.clientHeight || 1;
-    pointer.x = ((ev.clientX - rect.left) / w) * 2 - 1;
-    pointer.y = -((ev.clientY - rect.top) / h) * 2 + 1;
-    raycaster.setFromCamera(pointer, camera);
-    const sceneRoot = bindings[0]?.pivot?.parent;
-    // Raycast the whole loaded model, not only the pivot parent (a door may
-    // sit behind another part). The pivot's parent is the glTF root.
-    // Opening proxies are not in this graph.
-    let top = sceneRoot;
-    while (top?.parent) top = top.parent;
-    if (!top) return;
-    const hits = raycaster.intersectObject(top, true);
-    taps.dispatch(
-      hits,
-      {
-        raycaster,
-        now: performance.now(),
-        camera,
-        root: top,
-        tap: { x: ev.clientX - rect.left, y: ev.clientY - rect.top },
-        size: { w, h },
-      },
-      isDoorPickSolid,
-    );
+    const ctx = hitContext(ev);
+    if (!ctx?.top) return;
+    taps.dispatch(ctx.hits, ctx.tapCtx, isDoorPickSolid);
+  }
+
+  /**
+   * Resolve a tap target without running it (switch hold on pointerdown).
+   * @param {{ clientX: number, clientY: number }} pt
+   */
+  function resolveAt(pt) {
+    const ctx = hitContext(pt);
+    if (!ctx?.top) return null;
+    return taps.resolve(ctx.hits, ctx.tapCtx, isDoorPickSolid);
   }
 
   canvas.addEventListener("pointerdown", onPointerDown, true);
@@ -1497,5 +1558,5 @@ export function createDoorController(opts) {
     pick(/** @type {PointerEvent} */ ({ clientX, clientY }));
   }
 
-  return { bind, step, bindings, taps, pickAt };
+  return { bind, step, bindings, taps, pickAt, resolveAt };
 }

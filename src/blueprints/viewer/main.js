@@ -290,14 +290,19 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
    * @type {ReturnType<typeof createEditMode> | null}
    */
   ctx.editMode = null;
+  /** Filled by switchControls once the Home C-machine chunk loads (PR D). */
+  ctx.doorHold = null;
   ctx.doorCtrl = createDoorController({
     canvas,
     getCamera: () => ctx.camera,
+    getRoot: () => ctx.root,
     records: ctx.doorRecords,
     // Edit mode blocks door and switch taps but not pivotNav's zoom and pan.
     isBlocked: () => ctx.doorInputBlocked() || Boolean(ctx.editMode?.blocksTaps()),
     onLongPress: (pt) => ctx.inspectAt(pt),
     onToggle: (binding, move) => ctx.doorFeedback(binding, move),
+    onHoldStart: (pt) => ctx.doorHold?.onHoldStart?.(pt) || false,
+    onHoldEnd: (pt) => ctx.doorHold?.onHoldEnd?.(pt),
   });
   ctx.feedback = createFeedbackLayer({ canvas, getCamera: () => ctx.camera });
   /** Debugging: `blueprintsFeedback.showFeedback({ worldPos: [x, y, z], kind: "switch", direction: "up" })`. */
@@ -965,6 +970,9 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
       const device = ctx.home?.lastKnown(element.globalId);
       return device ? deviceLines(device, tr) : [];
     },
+    onInspectElement: (element) => ctx.switchInspect?.onInspectElement?.(element),
+    onLeaveInfo: () => ctx.switchInspect?.onLeaveInfo?.(),
+    switchPanel: (host, element) => ctx.switchPanel?.render?.(host, element),
   });
   ctx.ifcUiRef = ctx.ifcUi;
 
@@ -1015,6 +1023,14 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
     ctx.buildHomeSection();
     if (ctx.homeMode === "live") ctx.home.start();
     window.blueprintsHome = ctx.home;
+
+    // Home C switch machine (vendor/home-core/): lazy chunk so wasm stays out
+    // of the start-up bundle (docs/Home.md, PR D / SwitchBehaviorDesign).
+    ctx.switchReady = loadFeature(
+      "switchMachine",
+      () => import("./switchMachine.js"),
+      (mod) => mod.mountSwitchMachine(ctx),
+    );
   }
 
   onLocaleChange(() => ctx.ifcUi.refresh());
