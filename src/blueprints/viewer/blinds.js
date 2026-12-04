@@ -17,6 +17,9 @@ import * as THREE from "three";
 /** Full travel time used when interpolating between machine ticks (ms). */
 export const BLIND_TRAVEL_MS = 60000;
 
+/** Default Z90 slat pitch (m); matches catalogue blind-z90-slats tile V. */
+export const Z90_SLAT_PITCH_M = 0.09;
+
 /** Minimum scale so a fully-open cloth does not vanish from the scene graph. */
 const MIN_SCALE = 0.02;
 
@@ -52,6 +55,7 @@ export function travelAtEnd(motion, pct) {
  *   now?: () => number,
  *   travelMs?: number,
  *   onFrame?: () => void,
+ *   getUvRootInverse?: () => THREE.Matrix4 | null | undefined,
  *   requestFrame?: (cb: FrameRequestCallback) => number,
  *   cancelFrame?: (id: number) => void,
  * }} opts
@@ -130,11 +134,50 @@ export function createBlindControls(records, opts) {
     return pivot;
   }
 
+  /**
+   * Cloth UV: U = horizontal metres, V = world-up metres (slat pitch on V).
+   * Recomputed after every scale.y so catalogue tile V = 0.09 m stays constant
+   * (a one-shot Realistic bake would stretch with the pivot scale).
+   */
+  function applyBlindClothUv(mesh) {
+    const geo = mesh.geometry;
+    const pos = geo?.getAttribute("position");
+    if (!pos) return;
+    mesh.updateWorldMatrix(true, false);
+    const p = new THREE.Vector3();
+    const uv = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+      // Horizontal along the larger of X/Z; V is always world up (slats).
+      uv[i * 2] = Math.abs(p.x) >= Math.abs(p.z) ? p.z : p.x;
+      uv[i * 2 + 1] = p.y;
+    }
+    const attr = new THREE.BufferAttribute(uv, 2);
+    if (!("bpModelUv" in geo.userData)) geo.userData.bpModelUv = geo.getAttribute("uv") || null;
+    geo.userData.bpWorldUv = attr;
+    geo.userData.bpWorldUvAlign = false;
+    geo.userData.bpBlindClothUv = true;
+    geo.setAttribute("uv", attr);
+  }
+
+  function syncClothWorldUvs(pivot) {
+    if (!pivot) return;
+    pivot.updateWorldMatrix(true, true);
+    pivot.traverse((obj) => {
+      if (!obj.isMesh || !obj.geometry) return;
+      // Only rewrite when Realistic (or a prior sync) already installed world UVs.
+      if (!("bpWorldUv" in obj.geometry.userData) && !obj.geometry.userData.bpBlindClothUv) return;
+      applyBlindClothUv(obj);
+    });
+  }
+
   function applyVisual(entry, pct) {
     const pivot = ensurePivot(entry);
     if (!pivot) return;
     pivot.scale.y = scaleForPct(pct);
     entry.pct = pct;
+    syncClothWorldUvs(pivot);
+    opts.onFrame?.();
   }
 
   function samplePct(entry, at = nowFn()) {

@@ -219,6 +219,8 @@ export function attachPartsVisibility(ctx) {
     refreshEdges();
     syncSectionCaps(ctx.parts, ctx.lockedClipPlanes());
     if (ctx.materialMode === MODE_REALISTIC) ctx.realisticCtl?.afterRefresh();
+    // Blind cloth: rewrite world UVs for constant Z90 pitch after Realistic bakes.
+    ctx.blinds?.resync?.();
     ctx.reapplyLightLooks();
     ctx.viewDirty = true;
   }

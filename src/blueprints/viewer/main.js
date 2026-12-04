@@ -335,6 +335,7 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
   /** Exterior blind cloth scale (blinds.js); starts at 50 % estimated. */
   ctx.blinds = createBlindControls(ctx.blindRecords, {
     findMeshesById: (id) => ctx.meshesByKey.get(String(id)) || [],
+    getUvRootInverse: () => (ctx.root ? ctx.root.matrixWorld.clone().invert() : null),
     onFrame: () => {
       ctx.viewDirty = true;
     },

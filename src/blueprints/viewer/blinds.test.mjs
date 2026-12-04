@@ -10,10 +10,12 @@ import { fileURLToPath } from "node:url";
 import * as THREE from "three";
 import {
   BLIND_TRAVEL_MS,
+  Z90_SLAT_PITCH_M,
   createBlindControls,
   scaleForPct,
   travelAtEnd,
 } from "./blinds.js";
+import { worldSlatPitchM } from "./realistic.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -110,6 +112,71 @@ if (Array.isArray(committed) && committed.length) {
   // Force a tick via ensureAnim path: set motion that is already at end.
   blinds.setActuator("C18-B", 100, 2);
   assert.equal(travelAtEnd(2, blinds.pctOf("BL-OP01")), true);
+
+  blinds.destroy();
+}
+
+// Z90 pitch: world UVs reproject on scale so tile pitch stays ~0.09 m.
+// Plane in XY facing +Z: worldUv puts height on V (= p.y); catalogue V tile = 0.09.
+{
+  const tile = Z90_SLAT_PITCH_M;
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 2.45),
+    new THREE.MeshStandardMaterial({ map: new THREE.Texture() }),
+  );
+  mesh.material.map.repeat.set(1 / 1.0, 1 / tile);
+  mesh.position.set(0, 1.225, 0);
+  const scene = new THREE.Scene();
+  scene.add(mesh);
+
+  const blinds = createBlindControls(
+    [
+      {
+        id: "BL-OP01",
+        actuator: "C18-B",
+        top: [0, 2.45, 0],
+        closed_height_m: 2.45,
+        slat_width_m: tile,
+      },
+    ],
+    {
+      findMeshesById: (id) => (id === "BL-OP01" ? [mesh] : []),
+      getUvRootInverse: () => new THREE.Matrix4(),
+      now: () => 0,
+      requestFrame: () => 1,
+      cancelFrame: () => {},
+    },
+  );
+
+  // Mark as having world UVs (Realistic would), then sync from scale.
+  mesh.geometry.userData.bpWorldUv = true;
+  blinds.setActuator("C18-B", 50, 0);
+  scene.updateMatrixWorld(true);
+
+  for (const pct of [25, 50, 100]) {
+    blinds.setActuator("C18-B", pct, 0);
+    scene.updateMatrixWorld(true);
+    const pitch = worldSlatPitchM(mesh, { tileSizeM: tile });
+    assert.ok(pitch != null, `pitch at ${pct}%`);
+    assert.ok(
+      Math.abs(pitch - tile) < 0.015,
+      `Z90 world pitch at ${pct}% should be ~${tile} m, got ${pitch}`,
+    );
+  }
+
+  // Without reproject, scale-only stretches: bake at 50%, scale to 100%, keep UV.
+  blinds.setActuator("C18-B", 50, 0);
+  scene.updateMatrixWorld(true);
+  const uvFrozen = mesh.geometry.getAttribute("uv").clone();
+  blinds.setActuator("C18-B", 100, 0);
+  mesh.geometry.setAttribute("uv", uvFrozen);
+  delete mesh.geometry.userData.bpBlindClothUv;
+  scene.updateMatrixWorld(true);
+  const stretched = worldSlatPitchM(mesh, { tileSizeM: tile });
+  assert.ok(
+    stretched != null && stretched > tile * 1.5,
+    `frozen UV at 100% stretches, got ${stretched}`,
+  );
 
   blinds.destroy();
 }
