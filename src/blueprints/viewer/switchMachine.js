@@ -373,23 +373,31 @@ export async function mountSwitchMachine(ctx) {
     },
   });
 
-  ctx.switchRuntime = runtime;
+  // Do not publish ctx.switchRuntime until the mount queue is flushed —
+  // otherwise a press during the dynamic-import await runs before queued ones
+  // (review MUST-FIX: B-before-A).
+  ctx.switchPressReady = false;
   ctx.switchListeners = listeners;
-  window.blueprintsSwitch = runtime;
 
   // Same lazy chunk: focus, pointer hold, inspector diagram, live outbox drain.
   const [{ attachSwitchControls }, { attachOutboxDrain }] = await Promise.all([
     import("./switchControls.js"),
     import("./outboxDrain.js"),
   ]);
-  attachSwitchControls(ctx, runtime);
 
-  // Flush any presses that arrived while the chunk was still mounting (NICE 4).
-  const queued = ctx.pendingSwitchPresses || [];
-  ctx.pendingSwitchPresses = [];
-  for (const p of queued) {
-    if (!p?.element?.globalId || !p.target) continue;
-    runtime.tap(p.element.globalId, p.target.rocker, p.target.position);
+  // Flush presses that arrived while wasm/chunk was loading (FIFO). Keep
+  // switchPressReady false so a press during flush/attach still enqueues;
+  // drain until empty, attach controls, then publish runtime. Residual
+  // flush covers the window between the empty check and ready=true.
+  while ((ctx.pendingSwitchPresses || []).length) {
+    flushPendingSwitchPresses(ctx, runtime);
+  }
+  attachSwitchControls(ctx, runtime);
+  ctx.switchRuntime = runtime;
+  ctx.switchPressReady = true;
+  window.blueprintsSwitch = runtime;
+  if ((ctx.pendingSwitchPresses || []).length) {
+    flushPendingSwitchPresses(ctx, runtime);
   }
 
   drain = attachOutboxDrain(runtime, {
@@ -408,9 +416,29 @@ export async function mountSwitchMachine(ctx) {
   runtime.destroy = () => {
     drain?.stop();
     if (ctx.switchOutboxDrain === drain) ctx.switchOutboxDrain = null;
+    ctx.switchPressReady = false;
     prevDestroy();
   };
   // If Home is already live when the chunk loads, drain any pending state.
   if (ctx.home?.isLive?.()) drain.kick();
   return runtime;
+}
+
+/**
+ * Replay queued rocker presses in order, then clear the queue.
+ * Exported for tests (mount-window ordering).
+ * @param {object} ctx
+ * @param {{ tap: (gid: string, rocker: string, position: string) => unknown }} runtime
+ * @returns {object[]} the presses that were flushed (in order)
+ */
+export function flushPendingSwitchPresses(ctx, runtime) {
+  const queued = ctx.pendingSwitchPresses || [];
+  ctx.pendingSwitchPresses = [];
+  const flushed = [];
+  for (const p of queued) {
+    if (!p?.element?.globalId || !p.target) continue;
+    runtime.tap(p.element.globalId, p.target.rocker, p.target.position);
+    flushed.push(p);
+  }
+  return flushed;
 }

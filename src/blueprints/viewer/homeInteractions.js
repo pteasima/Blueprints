@@ -285,13 +285,15 @@ export function attachHomeInteractions(ctx) {
   /**
    * Queue a rocker press for the C-machine. Never calls /simulate/.../press
    * (PR E): while the wasm chunk is still mounting, presses wait in
-   * pendingSwitchPresses and are flushed in mountSwitchMachine.
+   * pendingSwitchPresses and are flushed in mountSwitchMachine (FIFO).
+   * Only tap the runtime once switchPressReady is set — publishing
+   * switchRuntime earlier would let a mid-mount press run before the queue.
    */
   function queueSwitchPress(element, target) {
     switchFeedback(element, target);
     pressSwitch(element);
     ctx.localPressAt.set(element.globalId, performance.now());
-    if (ctx.switchRuntime) {
+    if (ctx.switchPressReady && ctx.switchRuntime) {
       ctx.switchRuntime.tap(element.globalId, target.rocker, target.position);
       return;
     }

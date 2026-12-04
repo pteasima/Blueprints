@@ -567,56 +567,86 @@ const tick = () => new Promise((r) => setImmediate(r));
 // Integration: pre-mount switch path never calls home.press (NICE 4).
 {
   const presses = [];
-  const ctx = {
-    homeCapable: true,
-    home: {
-      press: (...args) => {
-        presses.push(args);
-        return Promise.resolve({ ok: true });
-      },
-      isLive: () => true,
-      simulation: () => true,
-      status: () => "live",
-      device: () => ({ deviceType: "GenericSwitch" }),
+  const home = {
+    press: (...args) => {
+      presses.push(args);
+      return Promise.resolve({ ok: true });
     },
-    homeMode: "live",
-    homeConfig: { baseUrl: "https://h" },
-    homeFlash: "",
-    homeStatusEl: null,
-    ifcIndex: { elements: {} },
-    lightOn: new Map(),
-    lightLooks: new Map(),
-    localPressAt: new Map(),
-    fixtureModels: { placedFor: () => null, setLightLook: () => {}, press: () => {} },
-    meshesForElement: () => [],
-    worldBoxOf: () => ({ getCenter: () => ({ x: 0, y: 0, z: 0 }) }),
-    camera: { matrixWorld: { elements: new Array(16).fill(0) } },
-    feedback: { showFeedback: () => {} },
-    viewDirty: false,
-    OFFLINE_LIGHT: { color: 0xfff4e5 },
-    OFFLINE_LIGHT_OFF: { color: 0x4a4a4a },
-    elementsByType: new Map(),
-    windowSlides: { operableMeshes: () => [], slideOf: () => null, acceptsHit: () => false, slide: () => false },
-    windowOpen: new Map(),
-    doorCtrl: { taps: { resolve: () => null } },
-    pendingSwitchPresses: null,
-    switchRuntime: null,
-    switchHitOffsets: () => ({ dy: 1, side: -1 }),
   };
-  // Minimal THREE stub not needed — attachHomeInteractions imports three at top.
-  // Drive queueSwitchPress via the same rules as liveSwitchTap.
   const target = { rocker: "rocker", position: "up", kind: "short" };
   const el = { globalId: "SW1", type: "IfcSwitchingDevice", objectType: "PushButton" };
-  // Inline the NICE-4 contract: homeCapable ⇒ queue, never home.press.
+  const ctx = {
+    homeCapable: true,
+    home,
+    switchPressReady: false,
+    switchRuntime: null,
+    pendingSwitchPresses: null,
+  };
+  // Contract of queueSwitchPress while mounting: never home.press.
   assert.equal(ctx.homeCapable, true);
-  if (ctx.homeCapable) {
+  if (ctx.switchPressReady && ctx.switchRuntime) {
+    ctx.switchRuntime.tap(el.globalId, target.rocker, target.position);
+  } else {
     if (!ctx.pendingSwitchPresses) ctx.pendingSwitchPresses = [];
     ctx.pendingSwitchPresses.push({ element: el, target });
-  } else {
-    ctx.home.press(el.globalId, target);
   }
   assert.equal(presses.length, 0, "home.press never called for switch presses");
   assert.equal(ctx.pendingSwitchPresses.length, 1, "press queued until machine mounts");
+}
+
+// Mount-window ordering: press A queued, runtime published early would let B
+// run first — with switchPressReady gate, B stays queued and flush is A then B.
+{
+  const { flushPendingSwitchPresses } = await import("./switchMachine.js");
+  const taps = [];
+  const runtime = {
+    tap: (gid, rocker, position) => {
+      taps.push(`${gid}:${position}`);
+    },
+  };
+  const ctx = {
+    switchPressReady: false,
+    switchRuntime: null,
+    pendingSwitchPresses: [
+      {
+        element: { globalId: "A" },
+        target: { rocker: "rocker", position: "up", kind: "short" },
+      },
+    ],
+  };
+  // Simulate the bad window: runtime exists locally but is not press-ready.
+  // A mid-mount press B must still enqueue (not runtime.tap).
+  function queueLikeMount(element, target) {
+    if (ctx.switchPressReady && ctx.switchRuntime) {
+      ctx.switchRuntime.tap(element.globalId, target.rocker, target.position);
+      return;
+    }
+    if (!ctx.pendingSwitchPresses) ctx.pendingSwitchPresses = [];
+    ctx.pendingSwitchPresses.push({ element, target: { ...target, kind: "short" } });
+  }
+  ctx.switchRuntime = runtime; // published too early (old bug); gate still blocks
+  queueLikeMount(
+    { globalId: "B" },
+    { rocker: "rocker", position: "down", kind: "short" },
+  );
+  assert.deepEqual(
+    ctx.pendingSwitchPresses.map((p) => p.element.globalId),
+    ["A", "B"],
+    "mid-mount press B stays queued behind A",
+  );
+  assert.deepEqual(taps, [], "no taps until flush");
+  const flushed = flushPendingSwitchPresses(ctx, runtime);
+  assert.deepEqual(
+    flushed.map((p) => p.element.globalId),
+    ["A", "B"],
+  );
+  assert.deepEqual(taps, ["A:up", "B:down"], "flush order is FIFO (A then B)");
+  ctx.switchPressReady = true;
+  queueLikeMount(
+    { globalId: "C" },
+    { rocker: "rocker", position: "up", kind: "short" },
+  );
+  assert.deepEqual(taps, ["A:up", "B:down", "C:up"], "after ready, presses run immediately");
 }
 
 console.log("homeLive.test.mjs ok");
