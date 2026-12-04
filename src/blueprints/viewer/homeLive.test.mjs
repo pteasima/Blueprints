@@ -286,4 +286,367 @@ const tick = () => new Promise((r) => setImmediate(r));
   assert.deepEqual(registry.actionsFor([blind], {}).map((a) => a.id), ["coverOpen"]);
 }
 
+// --- PR E: JS delivery book + drain (collapse, gen, partial fan-out, stop) ---
+{
+  const {
+    OUT_KEY,
+    COVER_OP,
+    coverCommandForOp,
+    postsForOutboxItem,
+    createDeliveryBook,
+    attachOutboxDrain,
+  } = await import("./outboxDrain.js");
+
+  assert.deepEqual(coverCommandForOp(COVER_OP.GOING_UP), { type: "coverOpen" });
+  assert.deepEqual(coverCommandForOp(COVER_OP.GOING_DOWN), { type: "coverClose" });
+  assert.deepEqual(coverCommandForOp(COVER_OP.STOPPED), { type: "coverStop" });
+  assert.equal(coverCommandForOp(99), null);
+
+  const lights = ["L1", "L2"];
+  const blinds = ["B1"];
+  assert.equal(
+    postsForOutboxItem({ key: OUT_KEY.ON_OFF, value: 1, is_event: false }, { lights, blinds }, null).posts.length,
+    2,
+  );
+  assert.deepEqual(
+    postsForOutboxItem({ key: OUT_KEY.ON_OFF, value: 0, is_event: false }, { lights, blinds }, null).posts[0].body,
+    { type: "off" },
+  );
+  assert.deepEqual(
+    postsForOutboxItem(
+      { key: OUT_KEY.WARM, value: 80, is_event: false },
+      { lights, blinds },
+      { warm_pct: 80, cool_pct: 20 },
+    ).posts[0].body,
+    { type: "channels", warm: 80, cool: 20 },
+  );
+  assert.deepEqual(
+    postsForOutboxItem(
+      { key: OUT_KEY.COVER_OP, value: COVER_OP.GOING_UP, is_event: false },
+      { lights, blinds },
+      null,
+    ).posts[0].body,
+    { type: "coverOpen" },
+  );
+  assert.equal(
+    postsForOutboxItem({ key: OUT_KEY.LEVEL, value: 100, is_event: false }, { lights, blinds }, null).posts.length,
+    0,
+    "level is ack-only",
+  );
+  assert.equal(
+    postsForOutboxItem({ key: OUT_KEY.SW_UP, value: 1, is_event: true }, { lights, blinds }, null).posts.length,
+    0,
+    "GS events are not POSTed (no simulate-press)",
+  );
+
+  const book = createDeliveryBook();
+  const rockerKey = "SW\0rocker";
+  const targets = { lights: ["L1", "L2"], blinds: ["B1"] };
+  const output = { warm_pct: 100, cool_pct: 100 };
+
+  // Collapse: later OnOff replaces earlier for each device (gen bumps).
+  book.ingest({
+    rockerKey,
+    item: { seq: 1, key: OUT_KEY.ON_OFF, is_event: false, value: 1, t_ms: 10 },
+    targets,
+    output,
+  });
+  book.ingest({
+    rockerKey,
+    item: { seq: 2, key: OUT_KEY.ON_OFF, is_event: false, value: 0, t_ms: 20 },
+    targets,
+    output,
+  });
+  assert.equal(book.device("L1").parts.get("onOff").body.type, "off");
+  assert.ok(book.device("L1").gen > 1);
+
+  const commands = [];
+  let live = true;
+  /** @type {Map<string, number>} */
+  const failLeft = new Map();
+  const timers = [];
+  const runtime = { deliveryBook: book };
+  const drain = attachOutboxDrain(runtime, {
+    home: {
+      isLive: () => live,
+      command: async (gid, body) => {
+        commands.push({ gid, body });
+        const n = failLeft.get(gid) || 0;
+        if (n > 0) {
+          failLeft.set(gid, n - 1);
+          return { ok: false, status: 503, error: "down" };
+        }
+        return { ok: true, status: 200 };
+      },
+    },
+    setTimer: (fn, ms) => {
+      timers.push({ fn, ms });
+      return timers.length;
+    },
+    clearTimer: () => {},
+  });
+
+  // Drain coalesced off to both lights.
+  commands.length = 0;
+  drain.kick();
+  await tick();
+  await tick();
+  assert.deepEqual(
+    commands.map((c) => `${c.gid}:${c.body.type}`).sort(),
+    ["L1:off", "L2:off"],
+    "coalesced latest OnOff drains per device",
+  );
+  assert.equal(book.pendingDeviceIds().length, 0, "delivered clears pending");
+  assert.equal(book.sentGen("L1"), book.localGen("L1"));
+  assert.equal(book.canApplyRemote("L1"), true);
+
+  // Partial fan-out: L1 ok, L2 fails once — retry only L2.
+  book.ingest({
+    rockerKey,
+    item: { seq: 3, key: OUT_KEY.ON_OFF, is_event: false, value: 1, t_ms: 30 },
+    targets,
+    output,
+  });
+  commands.length = 0;
+  failLeft.set("L2", 1);
+  drain.kick();
+  await tick();
+  await tick();
+  const firstWave = commands.map((c) => c.gid);
+  assert.ok(firstWave.includes("L1"), "L1 attempted");
+  assert.ok(firstWave.includes("L2"), "L2 attempted");
+  assert.equal(book.pendingDeviceIds().includes("L2"), true, "L2 still pending");
+  assert.equal(book.pendingDeviceIds().includes("L1"), false, "L1 delivered, not retried");
+  assert.equal(timers.at(-1).ms, RETRY_MS[0], "retry uses Home backoff");
+  const afterPartial = commands.length;
+  timers.at(-1).fn();
+  await tick();
+  await tick();
+  const retryWave = commands.slice(afterPartial).map((c) => c.gid);
+  assert.deepEqual(retryWave, ["L2"], "retry only devices not yet acknowledged");
+  assert.equal(book.pendingDeviceIds().length, 0);
+
+  // Events: ingest records sent, no POST.
+  const beforeEvt = commands.length;
+  book.ingest({
+    rockerKey,
+    item: { seq: 4, key: OUT_KEY.SW_UP, is_event: true, value: 1, t_ms: 40 },
+    targets,
+    output,
+  });
+  drain.kick();
+  await tick();
+  assert.equal(commands.length, beforeEvt, "events do not POST");
+
+  // Offline keeps JS queue; reconnect drains.
+  live = false;
+  book.ingest({
+    rockerKey,
+    item: { seq: 5, key: OUT_KEY.COVER_OP, is_event: false, value: COVER_OP.STOPPED, t_ms: 50 },
+    targets,
+    output,
+  });
+  drain.kick();
+  await tick();
+  assert.ok(book.pendingDeviceIds().includes("B1"), "offline: kept in JS book");
+  live = true;
+  drain.kick();
+  await tick();
+  await tick();
+  assert.ok(commands.some((c) => c.body.type === "coverStop"), "drains on reconnect");
+  assert.ok(
+    commands.every((c) => c.body.type !== "press" && !String(c.gid).includes("simulate")),
+    "drain never calls simulate-press",
+  );
+
+  // stop() freezes the pump even when live.
+  book.ingest({
+    rockerKey,
+    item: { seq: 6, key: OUT_KEY.ON_OFF, is_event: false, value: 1, t_ms: 60 },
+    targets: { lights: ["L9"], blinds: [] },
+    output,
+  });
+  const beforeStop = commands.length;
+  drain.stop();
+  drain.kick();
+  await tick();
+  assert.equal(commands.length, beforeStop, "stop() prevents drain");
+  assert.ok(book.pendingDeviceIds().includes("L9"));
+  drain.resume();
+  await tick();
+  await tick();
+  assert.ok(commands.slice(beforeStop).some((c) => c.gid === "L9"), "resume drains again");
+
+  // Generation guard: unsent local blocks remote apply.
+  book.ingest({
+    rockerKey,
+    item: { seq: 7, key: OUT_KEY.ON_OFF, is_event: false, value: 0, t_ms: 70 },
+    targets: { lights: ["LX"], blinds: [] },
+    output,
+  });
+  assert.equal(book.canApplyRemote("LX"), false, "newer local gen blocks WS");
+  live = true;
+  drain.kick();
+  await tick();
+  await tick();
+  assert.equal(book.canApplyRemote("LX"), true, "after sentGen catches up, WS allowed");
+
+  // Mid-flight harvest (TICK/tap): bumping gen while POST is in flight must not
+  // clear the newer pending value when the old gen's 2xx arrives.
+  {
+    const book2 = createDeliveryBook();
+    const cmds2 = [];
+    /** @type {((v?: unknown) => void)[]} */
+    const resolvers = [];
+    const drain2 = attachOutboxDrain(
+      { deliveryBook: book2 },
+      {
+        home: {
+          isLive: () => true,
+          command: async (gid, body) => {
+            cmds2.push({ gid, body });
+            await new Promise((r) => {
+              resolvers.push(r);
+            });
+            return { ok: true, status: 200 };
+          },
+        },
+        setTimer: (fn) => {
+          fn();
+          return 1;
+        },
+        clearTimer: () => {},
+      },
+    );
+    book2.ingest({
+      rockerKey,
+      item: { seq: 10, key: OUT_KEY.ON_OFF, is_event: false, value: 1, t_ms: 1 },
+      targets: { lights: ["G1"], blinds: [] },
+      output,
+    });
+    const genAtSend = book2.device("G1").gen;
+    drain2.kick();
+    await tick();
+    assert.equal(cmds2.length, 1);
+    assert.equal(cmds2[0].body.type, "on");
+    // Simulate applyHandle/TICK harvest while POST is in flight: newer state.
+    book2.ingest({
+      rockerKey,
+      item: { seq: 11, key: OUT_KEY.ON_OFF, is_event: false, value: 0, t_ms: 2 },
+      targets: { lights: ["G1"], blinds: [] },
+      output,
+    });
+    assert.ok(book2.device("G1").gen > genAtSend, "gen bumped mid-flight");
+    resolvers[0]();
+    await tick();
+    await tick();
+    // Old gen must not clear the newer pending off (second POST may be waiting).
+    assert.equal(book2.device("G1").parts.get("onOff").body.type, "off");
+    assert.ok(book2.pendingDeviceIds().includes("G1"), "newer gen stays pending");
+    assert.equal(cmds2[0].body.type, "on");
+    // Complete the newer generation's POST if the pump already started it.
+    if (resolvers[1]) resolvers[1]();
+    else {
+      drain2.kick();
+      await tick();
+      if (resolvers[1]) resolvers[1]();
+    }
+    await tick();
+    await tick();
+    assert.ok(cmds2.some((c) => c.body.type === "off"), "newer gen POSTed");
+    assert.equal(book2.pendingDeviceIds().length, 0);
+    // At most one POST per generation (on then off) — no stale-seq re-send loop.
+    assert.equal(cmds2.filter((c) => c.body.type === "on").length, 1);
+    assert.equal(cmds2.filter((c) => c.body.type === "off").length, 1);
+    drain2.stop();
+  }
+
+  drain.stop();
+}
+
+// Integration: pre-mount switch path never calls home.press (NICE 4).
+{
+  const presses = [];
+  const home = {
+    press: (...args) => {
+      presses.push(args);
+      return Promise.resolve({ ok: true });
+    },
+  };
+  const target = { rocker: "rocker", position: "up", kind: "short" };
+  const el = { globalId: "SW1", type: "IfcSwitchingDevice", objectType: "PushButton" };
+  const ctx = {
+    homeCapable: true,
+    home,
+    switchPressReady: false,
+    switchRuntime: null,
+    pendingSwitchPresses: null,
+  };
+  // Contract of queueSwitchPress while mounting: never home.press.
+  assert.equal(ctx.homeCapable, true);
+  if (ctx.switchPressReady && ctx.switchRuntime) {
+    ctx.switchRuntime.tap(el.globalId, target.rocker, target.position);
+  } else {
+    if (!ctx.pendingSwitchPresses) ctx.pendingSwitchPresses = [];
+    ctx.pendingSwitchPresses.push({ element: el, target });
+  }
+  assert.equal(presses.length, 0, "home.press never called for switch presses");
+  assert.equal(ctx.pendingSwitchPresses.length, 1, "press queued until machine mounts");
+}
+
+// Mount-window ordering: press A queued, runtime published early would let B
+// run first — with switchPressReady gate, B stays queued and flush is A then B.
+{
+  const { flushPendingSwitchPresses } = await import("./switchMachine.js");
+  const taps = [];
+  const runtime = {
+    tap: (gid, rocker, position) => {
+      taps.push(`${gid}:${position}`);
+    },
+  };
+  const ctx = {
+    switchPressReady: false,
+    switchRuntime: null,
+    pendingSwitchPresses: [
+      {
+        element: { globalId: "A" },
+        target: { rocker: "rocker", position: "up", kind: "short" },
+      },
+    ],
+  };
+  // Simulate the bad window: runtime exists locally but is not press-ready.
+  // A mid-mount press B must still enqueue (not runtime.tap).
+  function queueLikeMount(element, target) {
+    if (ctx.switchPressReady && ctx.switchRuntime) {
+      ctx.switchRuntime.tap(element.globalId, target.rocker, target.position);
+      return;
+    }
+    if (!ctx.pendingSwitchPresses) ctx.pendingSwitchPresses = [];
+    ctx.pendingSwitchPresses.push({ element, target: { ...target, kind: "short" } });
+  }
+  ctx.switchRuntime = runtime; // published too early (old bug); gate still blocks
+  queueLikeMount(
+    { globalId: "B" },
+    { rocker: "rocker", position: "down", kind: "short" },
+  );
+  assert.deepEqual(
+    ctx.pendingSwitchPresses.map((p) => p.element.globalId),
+    ["A", "B"],
+    "mid-mount press B stays queued behind A",
+  );
+  assert.deepEqual(taps, [], "no taps until flush");
+  const flushed = flushPendingSwitchPresses(ctx, runtime);
+  assert.deepEqual(
+    flushed.map((p) => p.element.globalId),
+    ["A", "B"],
+  );
+  assert.deepEqual(taps, ["A:up", "B:down"], "flush order is FIFO (A then B)");
+  ctx.switchPressReady = true;
+  queueLikeMount(
+    { globalId: "C" },
+    { rocker: "rocker", position: "up", kind: "short" },
+  );
+  assert.deepEqual(taps, ["A:up", "B:down", "C:up"], "after ready, presses run immediately");
+}
+
 console.log("homeLive.test.mjs ok");

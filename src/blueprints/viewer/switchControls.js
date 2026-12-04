@@ -1,6 +1,9 @@
 /**
- * Wire Home C-machine presses, switch focus, and inspector diagram (PR D).
+ * Wire Home C-machine presses, switch focus, and inspector diagram (PR D / E).
  * Loaded with the switchMachine feature chunk after the model is up.
+ *
+ * Live mode: FSM taps do not call /simulate/.../press (PR E); the outbox drain
+ * posts on/off, channels, and cover commands instead.
  */
 import { pressTarget, rockersOf } from "./homeLive.js";
 import { createSwitchFocus } from "./switchFocus.js";
@@ -39,25 +42,17 @@ export function attachSwitchControls(ctx, runtime) {
     return ctx.switchHitOffsets(element, hit);
   }
 
-  function fireLiveSim(element, target) {
-    const device = ctx.liveDevice?.(element);
-    if (device?.deviceType !== "GenericSwitch" || !ctx.home?.simulation?.()) return;
-    ctx.localPressAt.set(element.globalId, performance.now());
-    ctx.home.press(element.globalId, { ...target, kind: "short" }).then(ctx.reportHomeFailure);
-  }
-
   /**
    * @param {object} element
    * @param {{ rocker: string, position: "up" | "down" }} target
-   * @param {{ feedback?: boolean, simulate?: boolean }} [opts]
+   * @param {{ feedback?: boolean }} [opts]
    */
-  function beginPress(element, target, { feedback = true, simulate = false } = {}) {
+  function beginPress(element, target, { feedback = true } = {}) {
     if (!element?.globalId) return;
     runtime.press(element.globalId, target.rocker, target.position);
     ctx.fixtureModels.setHeld?.(element, target, true);
     if (feedback) ctx.switchFeedback(element, target);
-    if (simulate) fireLiveSim(element, target);
-    else if (!ctx.fixtureModels.placedFor?.(element)?.holder.visible) {
+    if (!ctx.fixtureModels.placedFor?.(element)?.holder.visible) {
       ctx.pressSwitch(element);
     }
     ctx.viewDirty = true;
@@ -71,13 +66,12 @@ export function attachSwitchControls(ctx, runtime) {
   }
 
   /** Release an in-flight canvas hold (leave focus, blur, cancel). */
-  function releaseActiveHold({ simulate = false } = {}) {
+  function releaseActiveHold() {
     stopHoldUi();
     if (!activeHold) return;
     const { element, rocker, position } = activeHold;
     activeHold = null;
     endPress(element, { rocker, position });
-    if (simulate) fireLiveSim(element, { rocker, position });
     ctx.switchUi?.refresh?.();
   }
 
@@ -97,30 +91,36 @@ export function attachSwitchControls(ctx, runtime) {
     const claim = claimFromResolved(found);
     if (!claim) return false;
     // Drop any previous stuck hold before starting a new one.
-    releaseActiveHold({ simulate: false });
+    releaseActiveHold();
     activeHold = {
       globalId: claim.element.globalId,
       rocker: claim.target.rocker,
       position: claim.target.position,
       element: claim.element,
     };
-    // No live sim on pointerdown: a long-press-to-inspect on an unfocused
-    // switch must not POST /simulate (today's behaviour). Sim fires on a
-    // completed (non-cancelled) hold end instead.
-    beginPress(claim.element, claim.target, { simulate: false });
+    beginPress(claim.element, claim.target);
     startHoldUi();
     return { suppressLongPress: focus.isFocused(claim.element.globalId) };
   }
 
   function onHoldEnd(detail = {}) {
     const cancelled = Boolean(detail.cancelled);
-    releaseActiveHold({ simulate: !cancelled });
+    if (cancelled) {
+      releaseActiveHold();
+      return;
+    }
+    stopHoldUi();
+    if (!activeHold) return;
+    const { element, rocker, position } = activeHold;
+    activeHold = null;
+    endPress(element, { rocker, position });
+    ctx.switchUi?.refresh?.();
   }
 
-  /** Walk / legacy tap path: press then release, with live sim. */
+  /** Walk / legacy tap path: press then release (outbox drain handles Home). */
   function switchTap(element, hit) {
     const target = pressTarget(element, switchHitOffsets(element, hit));
-    beginPress(element, target, { simulate: true });
+    beginPress(element, target);
     endPress(element, target);
   }
 
@@ -141,17 +141,15 @@ export function attachSwitchControls(ctx, runtime) {
             runtime.tap(element.globalId, rocker, position);
             ctx.fixtureModels.press?.(element, { rocker, position });
             ctx.switchFeedback(element, { rocker, position });
-            fireLiveSim(element, { rocker, position });
             ctx.switchUi?.refresh?.();
           },
           onHoldStart: () => {
-            beginPress(element, { rocker, position }, { simulate: false });
+            beginPress(element, { rocker, position });
             startHoldUi();
           },
           onHoldEnd: () => {
             stopHoldUi();
             endPress(element, { rocker, position });
-            fireLiveSim(element, { rocker, position });
             ctx.switchUi?.refresh?.();
           },
         });
@@ -166,7 +164,7 @@ export function attachSwitchControls(ctx, runtime) {
 
   function onInspectElement(element) {
     // Leaving or swapping focus mid-hold must release node + tilt.
-    releaseActiveHold({ simulate: false });
+    releaseActiveHold();
     if (element?.type === "IfcSwitchingDevice") {
       focus.enter(element);
       uiRocker = rockersOf(element)[0];
@@ -178,13 +176,13 @@ export function attachSwitchControls(ctx, runtime) {
   }
 
   function onLeaveInfo() {
-    releaseActiveHold({ simulate: false });
+    releaseActiveHold();
     focus.leave();
     uiRocker = null;
   }
 
   function onBlur() {
-    releaseActiveHold({ simulate: false });
+    releaseActiveHold();
   }
 
   if (typeof window !== "undefined") {
@@ -206,7 +204,8 @@ export function attachSwitchControls(ctx, runtime) {
       const rockers = rockersOf(element);
       if (!uiRocker || !rockers.includes(uiRocker)) uiRocker = rockers[0];
       const snap = runtime.snapshot(element.globalId, uiRocker);
-      renderSwitchPanel(host, snap, { t: tr });
+      const live = ctx.home?.isLive?.() === true;
+      renderSwitchPanel(host, snap, { t: tr, live });
 
       if (rockers.length > 1) {
         const seg = document.createElement("div");

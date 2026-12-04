@@ -177,13 +177,28 @@ export function renderSwitchDiagram(svg, snapshot, opts = {}) {
 }
 
 /**
+ * Status label for one outbox row (PR E: pending / sent / failed / offline).
+ * @param {object} item
+ * @param {(k: string) => string} t
+ * @param {boolean} live
+ */
+export function outboxStatusLabel(item, t, live) {
+  const status = item?.status;
+  if (status === "sent") return t("home.outboxSent");
+  if (status === "failed") return t("home.outboxFailed");
+  if (status === "pending" && live) return t("home.outboxPending");
+  return t("home.outboxOffline");
+}
+
+/**
  * Fill a host element with the diagram, action log, and outbox for one rocker.
  * @param {HTMLElement} host
  * @param {object} snapshot
- * @param {{ t: (k: string) => string }} opts
+ * @param {{ t: (k: string) => string, live?: boolean }} opts
  */
 export function renderSwitchPanel(host, snapshot, opts) {
   const t = opts.t;
+  const live = Boolean(opts.live);
   host.replaceChildren();
   host.className = "bp-switch-panel";
 
@@ -229,7 +244,11 @@ export function renderSwitchPanel(host, snapshot, opts) {
     out.textContent = t("home.outboxEmpty");
   } else {
     out.textContent = snapshot.outbox
-      .map((item) => `#${item.seq} key=${item.key} val=${item.value} (${t("home.outboxOffline")})`)
+      .slice(0, 16)
+      .map((item) => {
+        const st = outboxStatusLabel(item, t, live);
+        return `#${item.seq} key=${item.key} val=${item.value} (${st})`;
+      })
       .join("\n");
   }
   host.append(outKick, out);

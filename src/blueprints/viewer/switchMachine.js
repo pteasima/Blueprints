@@ -9,6 +9,7 @@
  */
 import { loadHomeCore } from "../../../vendor/home-core/HomeCore.mjs";
 import bindingsJson from "../../../vendor/home-core/SwitchBindings.json" with { type: "json" };
+import { createDeliveryBook } from "./outboxDrain.js";
 
 /** @typedef {"up" | "down"} RockerPosition */
 
@@ -84,6 +85,7 @@ export async function createSwitchRuntime(opts) {
   const core = await loadHomeCore(opts.wasmBytes);
   /** @type {Map<string, { node: any, globalId: string, rocker: string, profile: string, recent: object[], lastTransitionAt: number, heldSince: number | null, heldPosition: RockerPosition | null }>} */
   const nodes = new Map();
+  const deliveryBook = createDeliveryBook();
   /** @type {ReturnType<typeof setTimeout> | null} */
   let tickTimer = null;
   let destroyed = false;
@@ -125,31 +127,24 @@ export async function createSwitchRuntime(opts) {
   }
 
   /**
-   * Snapshot every pending outbox entry. Peek is sticky on the head, so we
-   * briefly ack-walk then re-queue (offline: kept local, not dropped).
-   * Cached on the entry so hold-UI refresh does not renumber every frame.
+   * Move every wasm outbox item into the JS delivery book and ack in wasm.
+   * Never re-puts into wasm — that raced the live drain (review MUST-FIX #1).
    * @param {object} entry
    */
-  function refreshOutboxCache(entry) {
-    const items = [];
-    const drained = [];
+  function harvestOutbox(entry) {
+    const rocker = nodeKey(entry.globalId, entry.rocker);
+    const targets = targetsOf(entry.globalId, entry.rocker, bindings);
     for (let i = 0; i < 32; i++) {
       const item = entry.node.peekOutbox();
       if (!item) break;
-      items.push({ ...item });
-      drained.push(item);
       entry.node.ackOutbox(item.seq);
+      deliveryBook.ingest({
+        rockerKey: rocker,
+        item,
+        targets,
+        output: entry.node.output(),
+      });
     }
-    const ob = core.exports.home_switch_node_outbox(entry.node.ptr);
-    for (const item of drained) {
-      if (item.is_event) {
-        core.exports.home_outbox_put_event(ob, item.key, item.value, item.t_ms);
-      } else {
-        core.exports.home_outbox_put_state(ob, item.key, item.value, item.t_ms);
-      }
-    }
-    entry._outbox = items;
-    return items;
   }
 
   function snapshotOf(entry) {
@@ -177,7 +172,7 @@ export async function createSwitchRuntime(opts) {
       lastTransitionAt: entry.lastTransitionAt,
       output,
       recent: entry.recent.slice(),
-      outbox: entry._outbox ? entry._outbox.slice() : refreshOutboxCache(entry),
+      outbox: deliveryBook.snapshotRows(nodeKey(entry.globalId, entry.rocker)),
       holdProgress,
       idleCountdown,
       held: entry.heldSince != null,
@@ -230,7 +225,7 @@ export async function createSwitchRuntime(opts) {
     rememberState(entry, result);
     recordActions(entry, result);
     applyLightEffects(entry, result);
-    refreshOutboxCache(entry);
+    harvestOutbox(entry);
     opts.onChange?.(key, snapshotOf(entry));
     scheduleTick();
     return result;
@@ -255,7 +250,6 @@ export async function createSwitchRuntime(opts) {
       _stateId: 0,
       _lastTransition: -1,
       _blindIdleSince: null,
-      _outbox: [],
     };
     nodes.set(key, entry);
     return entry;
@@ -312,6 +306,7 @@ export async function createSwitchRuntime(opts) {
   return {
     core,
     bindings,
+    deliveryBook,
     bindingOf: (gid) => bindingOf(gid, bindings),
     profileOf: (gid, rocker) => profileOf(gid, rocker, bindings),
     targetsOf: (gid, rocker) => targetsOf(gid, rocker, bindings),
@@ -321,6 +316,7 @@ export async function createSwitchRuntime(opts) {
     tap,
     tickDue,
     snapshot,
+    harvestOutbox,
     graph: (profile) => core.graph(profile),
     nodeKey,
     destroy,
@@ -340,6 +336,10 @@ export async function mountSwitchMachine(ctx) {
   const wasmMod = await import("../../../vendor/home-core/HomeCore.wasm");
   const wasmBytes = wasmMod.default ?? wasmMod;
 
+  /** @type {{ kick: () => void, stop: () => void, resume: () => void } | null} */
+  let drain = null;
+  ctx.switchOutboxDrain?.stop?.();
+
   const runtime = await createSwitchRuntime({
     wasmBytes,
     now: () => performance.now(),
@@ -347,10 +347,12 @@ export async function mountSwitchMachine(ctx) {
       for (const fn of listeners) fn(key, snap);
       ctx.viewDirty = true;
       ctx.switchUi?.refresh?.(snap);
+      // Live: push coalesced state to Home asynchronously (PR E).
+      drain?.kick();
     },
     applyLights: (lightIds, on, output) => {
-      // Live Home owns light looks while connected; local effects are offline.
-      if (ctx.home?.status?.() === "live") return;
+      // Optimistic local look even while live; Home WebSocket state then
+      // overwrites via applyLiveDevice once sentGen catches local gen (NICE 3).
       const level = on ? Math.min(1, Math.max(0, (output?.level_pct ?? 100) / 100)) : 0;
       const warm = (output?.warm_pct ?? 100) / 100;
       const cool = (output?.cool_pct ?? 100) / 100;
@@ -371,12 +373,72 @@ export async function mountSwitchMachine(ctx) {
     },
   });
 
-  ctx.switchRuntime = runtime;
+  // Do not publish ctx.switchRuntime until the mount queue is flushed —
+  // otherwise a press during the dynamic-import await runs before queued ones
+  // (review MUST-FIX: B-before-A).
+  ctx.switchPressReady = false;
   ctx.switchListeners = listeners;
-  window.blueprintsSwitch = runtime;
 
-  // Same lazy chunk: focus, pointer hold, inspector diagram.
-  const { attachSwitchControls } = await import("./switchControls.js");
+  // Same lazy chunk: focus, pointer hold, inspector diagram, live outbox drain.
+  const [{ attachSwitchControls }, { attachOutboxDrain }] = await Promise.all([
+    import("./switchControls.js"),
+    import("./outboxDrain.js"),
+  ]);
+
+  // Flush presses that arrived while wasm/chunk was loading (FIFO). Keep
+  // switchPressReady false so a press during flush/attach still enqueues;
+  // drain until empty, attach controls, then publish runtime. Residual
+  // flush covers the window between the empty check and ready=true.
+  while ((ctx.pendingSwitchPresses || []).length) {
+    flushPendingSwitchPresses(ctx, runtime);
+  }
   attachSwitchControls(ctx, runtime);
+  ctx.switchRuntime = runtime;
+  ctx.switchPressReady = true;
+  window.blueprintsSwitch = runtime;
+  if ((ctx.pendingSwitchPresses || []).length) {
+    flushPendingSwitchPresses(ctx, runtime);
+  }
+
+  drain = attachOutboxDrain(runtime, {
+    home: {
+      isLive: () => ctx.home?.isLive?.() === true && ctx.homeMode !== "off",
+      command: (gid, body) =>
+        ctx.home?.command?.(gid, body) ?? Promise.resolve({ ok: false, status: 0 }),
+    },
+    onUpdate: () => {
+      ctx.viewDirty = true;
+      ctx.switchUi?.refresh?.();
+    },
+  });
+  ctx.switchOutboxDrain = drain;
+  const prevDestroy = runtime.destroy;
+  runtime.destroy = () => {
+    drain?.stop();
+    if (ctx.switchOutboxDrain === drain) ctx.switchOutboxDrain = null;
+    ctx.switchPressReady = false;
+    prevDestroy();
+  };
+  // If Home is already live when the chunk loads, drain any pending state.
+  if (ctx.home?.isLive?.()) drain.kick();
   return runtime;
+}
+
+/**
+ * Replay queued rocker presses in order, then clear the queue.
+ * Exported for tests (mount-window ordering).
+ * @param {object} ctx
+ * @param {{ tap: (gid: string, rocker: string, position: string) => unknown }} runtime
+ * @returns {object[]} the presses that were flushed (in order)
+ */
+export function flushPendingSwitchPresses(ctx, runtime) {
+  const queued = ctx.pendingSwitchPresses || [];
+  ctx.pendingSwitchPresses = [];
+  const flushed = [];
+  for (const p of queued) {
+    if (!p?.element?.globalId || !p.target) continue;
+    runtime.tap(p.element.globalId, p.target.rocker, p.target.position);
+    flushed.push(p);
+  }
+  return flushed;
 }
