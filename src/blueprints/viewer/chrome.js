@@ -1022,6 +1022,24 @@ canvas {
   text-align: center;
 }
 .ifc-action:active, .ifc-menu-btn:active { background: var(--fill-active); }
+.bp-switch-host, .bp-switch-panel { margin-top: 0.65rem; }
+.bp-switch-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0.35rem 0 0.5rem;
+  overflow: visible;
+}
+.bp-sw-lane { fill: var(--fg-secondary); font-size: 10px; }
+.bp-sw-node rect { fill: var(--fill); stroke: var(--fg-secondary); stroke-width: 1; }
+.bp-sw-node.is-current rect { fill: var(--fill-active); stroke: var(--fg); stroke-width: 1.5; }
+.bp-sw-node-label { fill: var(--fg); font-size: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.bp-sw-edge { stroke: var(--fg-secondary); stroke-width: 1; opacity: 0.55; }
+.bp-sw-edge.is-active { stroke: var(--fg); stroke-width: 1.75; opacity: 1; }
+.bp-sw-edge-label { fill: var(--fg-secondary); font-size: 7px; }
+.bp-sw-edge-label.is-active { fill: var(--fg); }
+.bp-sw-hold { fill: #3b82f6; }
+.bp-sw-idle { fill: #f59e0b; }
 .ifc-menu { z-index: 8; padding: 0.45rem; touch-action: manipulation; }
 .ifc-tabs {
   margin: 0.15rem 0 0.35rem;

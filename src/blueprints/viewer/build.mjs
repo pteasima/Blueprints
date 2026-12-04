@@ -18,6 +18,7 @@ import { rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inlineAttachPlugin } from "./inlineAttachPlugin.mjs";
+import { wasmBinaryPlugin } from "./wasmBinaryPlugin.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "dist");
@@ -25,7 +26,17 @@ rmSync(dist, { recursive: true, force: true });
 
 // inlineAttachPlugin folds attach*(ctx) modules back into mountViewer so
 // minification can rename locals (ctx.property names cannot be shortened).
-const common = { absWorkingDir: here, bundle: true, minify: true, logLevel: "warning", legalComments: "none", plugins: [inlineAttachPlugin()] };
+// HomeCore.wasm is inlined (atob → Uint8Array) inside the lazy switchMachine
+// chunk so the offline IIFE still embeds the bytes, Safari does not need
+// Uint8Array.fromBase64, and the start-up bundle budget holds (docs/Home.md).
+const common = {
+  absWorkingDir: here,
+  bundle: true,
+  minify: true,
+  logLevel: "warning",
+  legalComments: "none",
+  plugins: [inlineAttachPlugin(), wasmBinaryPlugin()],
+};
 
 const esm = await esbuild.build({
   ...common,

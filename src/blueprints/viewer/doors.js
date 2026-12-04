@@ -1213,6 +1213,11 @@ function releaseProxy(binding) {
  *   isBlocked?: () => boolean,
  *   onLongPress?: (pt: { clientX: number, clientY: number, pointerId: number }) => void,
  *   onToggle?: (binding: object, move: { from: number, to: number }) => void,
+ *   onHoldStart?: (pt: { clientX: number, clientY: number, pointerId: number }) =>
+ *     | false
+ *     | { suppressLongPress?: boolean },
+ *   onHoldEnd?: (pt: { clientX: number, clientY: number, pointerId: number, cancelled?: boolean }) => void,
+ *   getRoot?: () => object | null,
  * }} opts
  */
 export function createDoorController(opts) {
@@ -1223,7 +1228,7 @@ export function createDoorController(opts) {
   const bindings = [];
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  /** @type {{ id: number, x: number, y: number, moved: number, pointers: number, modifiers: boolean, consumed: boolean } | null} */
+  /** @type {{ id: number, x: number, y: number, moved: number, pointers: number, modifiers: boolean, consumed: boolean, hold?: boolean, captured?: boolean } | null} */
   let gesture = null;
   let pointersDown = 0;
   /** @type {ReturnType<typeof setTimeout> | null} */
@@ -1232,6 +1237,28 @@ export function createDoorController(opts) {
   function clearPress() {
     if (pressTimer) clearTimeout(pressTimer);
     pressTimer = null;
+  }
+
+  function releaseCapture(g) {
+    if (!g?.captured) return;
+    try {
+      canvas.releasePointerCapture?.(g.id);
+    } catch {
+      /* already released */
+    }
+    g.captured = false;
+  }
+
+  /** End an in-flight hold (multi-pointer, cancel, lost capture). */
+  function endHoldGesture(g, detail = {}) {
+    if (!g?.hold) return;
+    releaseCapture(g);
+    opts.onHoldEnd?.({
+      clientX: detail.clientX ?? g.x,
+      clientY: detail.clientY ?? g.y,
+      pointerId: detail.pointerId ?? g.id,
+      cancelled: detail.cancelled !== false,
+    });
   }
   /** Tell the caller a leaf was driven (interaction feedback, feedback.js). */
   function report(binding, from, to) {
@@ -1373,7 +1400,11 @@ export function createDoorController(opts) {
     if (ev.button !== undefined && ev.button !== 0) return;
     pointersDown += 1;
     if (pointersDown > 1) {
+      // A second finger must not leave a switch hold stuck without release.
+      const g = gesture;
       gesture = null;
+      clearPress();
+      if (g?.hold) endHoldGesture(g, { cancelled: true });
       return;
     }
     gesture = {
@@ -1384,8 +1415,34 @@ export function createDoorController(opts) {
       pointers: 1,
       modifiers: ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey,
       consumed: false,
+      hold: false,
+      captured: false,
     };
     clearPress();
+    // Switches (PR D): press on pointerdown; release on pointerup/cancel/
+    // lostpointercapture. Capture so pointerup outside the canvas still ends
+    // the hold. While switch-focus is on that plate, suppress the inspector
+    // long-press so a held rocker can enter blind mode without a second sheet.
+    if (!isBlocked() && opts.onHoldStart) {
+      const hold = opts.onHoldStart({
+        clientX: ev.clientX,
+        clientY: ev.clientY,
+        pointerId: ev.pointerId,
+      });
+      if (hold) {
+        gesture.hold = true;
+        try {
+          canvas.setPointerCapture?.(ev.pointerId);
+          gesture.captured = true;
+        } catch {
+          gesture.captured = false;
+        }
+        if (hold.suppressLongPress) {
+          gesture.consumed = true;
+          return;
+        }
+      }
+    }
     pressTimer = setTimeout(() => {
       pressTimer = null;
       if (!gesture || gesture.consumed) return;
@@ -1401,6 +1458,18 @@ export function createDoorController(opts) {
       });
       if (kind !== "longpress") return;
       gesture.consumed = true;
+      // Long-press-to-inspect: if a switch hold was already started for the
+      // machine, release it first so live mode does not keep a sim-press from
+      // an inspect gesture (today's behaviour: inspect with no /simulate).
+      if (gesture.hold) {
+        endHoldGesture(gesture, {
+          clientX: gesture.x,
+          clientY: gesture.y,
+          pointerId: gesture.id,
+          cancelled: true,
+        });
+        gesture.hold = false;
+      }
       opts.onLongPress?.({
         clientX: gesture.x,
         clientY: gesture.y,
@@ -1428,6 +1497,16 @@ export function createDoorController(opts) {
     if (!gesture || ev.pointerId !== gesture.id) return;
     const g = gesture;
     gesture = null;
+    if (g.hold) {
+      releaseCapture(g);
+      opts.onHoldEnd?.({
+        clientX: ev.clientX,
+        clientY: ev.clientY,
+        pointerId: ev.pointerId,
+        cancelled: false,
+      });
+      return;
+    }
     if (g.consumed) return;
     const dist = Math.max(g.moved, Math.hypot(ev.clientX - g.x, ev.clientY - g.y));
     const kind = classifyPointerGesture({
@@ -1442,49 +1521,88 @@ export function createDoorController(opts) {
     pick(ev);
   }
 
-  function onPointerCancel() {
+  function onPointerCancel(ev) {
     pointersDown = Math.max(0, pointersDown - 1);
+    clearPress();
+    const g = gesture;
     gesture = null;
+    if (g?.hold) endHoldGesture(g, { cancelled: true, pointerId: ev?.pointerId ?? g.id });
+  }
+
+  function onLostPointerCapture(ev) {
+    if (!gesture || ev.pointerId !== gesture.id || !gesture.hold) return;
+    const g = gesture;
+    gesture = null;
+    clearPress();
+    // Capture already gone; still notify so the C-machine releases.
+    g.captured = false;
+    opts.onHoldEnd?.({
+      clientX: g.x,
+      clientY: g.y,
+      pointerId: g.id,
+      cancelled: true,
+    });
+  }
+
+  /**
+   * Raycast + tap context at a client point (shared by pick and hold).
+   * @param {{ clientX: number, clientY: number }} pt
+   */
+  function sceneTop() {
+    let top = opts.getRoot?.() || bindings[0]?.pivot?.parent || null;
+    while (top?.parent) top = top.parent;
+    return top;
+  }
+
+  function hitContext(pt) {
+    const camera = opts.getCamera();
+    if (!camera) return null;
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width || canvas.clientWidth || 1;
+    const h = rect.height || canvas.clientHeight || 1;
+    pointer.x = ((pt.clientX - rect.left) / w) * 2 - 1;
+    pointer.y = -((pt.clientY - rect.top) / h) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const top = sceneTop();
+    return {
+      camera,
+      top,
+      hits: top ? raycaster.intersectObject(top, true) : [],
+      tapCtx: {
+        raycaster,
+        now: performance.now(),
+        camera,
+        root: top,
+        tap: { x: pt.clientX - rect.left, y: pt.clientY - rect.top },
+        size: { w, h },
+      },
+    };
   }
 
   /**
    * @param {PointerEvent} ev
    */
   function pick(ev) {
-    const camera = opts.getCamera();
-    if (!camera || !bindings.length) return;
-    const rect = canvas.getBoundingClientRect();
-    const w = rect.width || canvas.clientWidth || 1;
-    const h = rect.height || canvas.clientHeight || 1;
-    pointer.x = ((ev.clientX - rect.left) / w) * 2 - 1;
-    pointer.y = -((ev.clientY - rect.top) / h) * 2 + 1;
-    raycaster.setFromCamera(pointer, camera);
-    const sceneRoot = bindings[0]?.pivot?.parent;
-    // Raycast the whole loaded model, not only the pivot parent (a door may
-    // sit behind another part). The pivot's parent is the glTF root.
-    // Opening proxies are not in this graph.
-    let top = sceneRoot;
-    while (top?.parent) top = top.parent;
-    if (!top) return;
-    const hits = raycaster.intersectObject(top, true);
-    taps.dispatch(
-      hits,
-      {
-        raycaster,
-        now: performance.now(),
-        camera,
-        root: top,
-        tap: { x: ev.clientX - rect.left, y: ev.clientY - rect.top },
-        size: { w, h },
-      },
-      isDoorPickSolid,
-    );
+    const ctx = hitContext(ev);
+    if (!ctx?.top) return;
+    taps.dispatch(ctx.hits, ctx.tapCtx, isDoorPickSolid);
+  }
+
+  /**
+   * Resolve a tap target without running it (switch hold on pointerdown).
+   * @param {{ clientX: number, clientY: number }} pt
+   */
+  function resolveAt(pt) {
+    const ctx = hitContext(pt);
+    if (!ctx?.top) return null;
+    return taps.resolve(ctx.hits, ctx.tapCtx, isDoorPickSolid);
   }
 
   canvas.addEventListener("pointerdown", onPointerDown, true);
   canvas.addEventListener("pointermove", onPointerMove, true);
   canvas.addEventListener("pointerup", onPointerUp, true);
   canvas.addEventListener("pointercancel", onPointerCancel, true);
+  canvas.addEventListener("lostpointercapture", onLostPointerCapture, true);
   canvas.addEventListener("contextmenu", (ev) => ev.preventDefault());
 
   /**
@@ -1497,5 +1615,5 @@ export function createDoorController(opts) {
     pick(/** @type {PointerEvent} */ ({ clientX, clientY }));
   }
 
-  return { bind, step, bindings, taps, pickAt };
+  return { bind, step, bindings, taps, pickAt, resolveAt };
 }

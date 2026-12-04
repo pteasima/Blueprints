@@ -48,13 +48,16 @@ import { LONG_PRESS_MS, classifyHold } from "./gesture.js";
  *   onFrame: (id: string) => void,
  *   onVisibility: () => void,
  *   openSheet: () => void,
- *   actionsFor: (element: object | null) => { id: string, labelKey: string, run: Function }[],
+ *   actionsFor: (element: object | null) => { id: string, labelKey: string, label?: string, run: Function, holdable?: boolean, onHoldStart?: Function, onHoldEnd?: Function }[],
  *   liveLines?: (element: object) => string[],
  *   locks?: {
  *     isLocked: (id: string) => boolean,
  *     isLockedSelf: (id: string) => boolean,
  *     toggle: (id: string) => void,
  *   },
+ *   onInspectElement?: (element: object | null) => void,
+ *   onLeaveInfo?: () => void,
+ *   switchPanel?: (host: HTMLElement, element: object) => void,
  * }} opts
  */
 export function mountIfcInspector(opts) {
@@ -620,17 +623,21 @@ export function mountIfcInspector(opts) {
   }
 
   function closeInfo() {
+    const had = Boolean(infoId) || infoMissing;
     infoId = null;
     infoStack = [];
     infoMissing = false;
     infoPartName = "";
     info.replaceChildren();
+    if (had) opts.onLeaveInfo?.();
   }
 
   function goBackFromInfo() {
     if (infoStack.length) {
       infoId = infoStack.pop();
       revealInTree(infoId, { switchTab: true, openInfo: false, animate: true });
+      const el = opts.index.elements[infoId];
+      opts.onInspectElement?.(el || null);
       render();
       return;
     }
@@ -657,6 +664,7 @@ export function mountIfcInspector(opts) {
     revealInTree(id, { switchTab: true, openInfo: false, animate: true });
     opts.openSheet();
     showInspector();
+    opts.onInspectElement?.(opts.index.elements[id]);
     render();
   }
 
@@ -743,6 +751,13 @@ export function mountIfcInspector(opts) {
     const live = opts.liveLines?.(element) || [];
     if (live.length) addInfoBlock(opts.t("home.live"), live);
 
+    if (element.type === "IfcSwitchingDevice" && opts.switchPanel) {
+      const panel = document.createElement("div");
+      panel.className = "bp-switch-host";
+      info.append(panel);
+      opts.switchPanel(panel, element);
+    }
+
     if (isGroup(element)) {
       addInfoLinks(opts.t("ui.parentGroups"), element.parentGroupIds || element.groups || []);
       addInfoLinks(opts.t("ui.childGroups"), element.childGroupIds || childGroupIds(opts.index, element.globalId));
@@ -803,13 +818,37 @@ export function mountIfcInspector(opts) {
       button.type = "button";
       button.className = "ifc-action";
       button.textContent = action.label || opts.t(action.labelKey);
-      button.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        action.run();
-        opts.onVisibility();
-        render();
-      });
+      if (action.holdable && action.onHoldStart && action.onHoldEnd) {
+        let holding = false;
+        const start = (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (holding) return;
+          holding = true;
+          action.onHoldStart();
+        };
+        const end = (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (!holding) return;
+          holding = false;
+          action.onHoldEnd();
+          opts.onVisibility();
+          render();
+        };
+        button.addEventListener("pointerdown", start);
+        button.addEventListener("pointerup", end);
+        button.addEventListener("pointercancel", end);
+        button.addEventListener("pointerleave", end);
+      } else {
+        button.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          action.run();
+          opts.onVisibility();
+          render();
+        });
+      }
       row.append(button);
     }
     info.append(row);
@@ -915,11 +954,13 @@ export function mountIfcInspector(opts) {
       infoId = id;
       revealInTree(id, { switchTab: true, openInfo: false, animate: false });
       opts.onFrame?.(id, { move: false });
+      opts.onInspectElement?.(opts.index.elements[id]);
     } else {
       infoId = null;
       infoStack = [];
       infoMissing = true;
       infoPartName = detail.partName || "";
+      opts.onLeaveInfo?.();
     }
     opts.openSheet();
     showInspector();

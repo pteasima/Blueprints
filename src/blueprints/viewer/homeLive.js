@@ -192,9 +192,9 @@ export function lightLook(device) {
 
 /**
  * Rocker names for a switch element. Home's hardware.yaml names a single
- * rocker `rocker` and a double one `rocker-1` / `rocker-2`. Which physical
- * half of a double is rocker 1 is not decided in Home yet; the viewer uses
- * the left half as seen facing the switch.
+ * rocker `rocker` and a double one `rocker-1` / `rocker-2`. The viewer uses
+ * the left half as seen facing the switch as `rocker-1` (SwitchBindings
+ * profiles: docs/Home.md).
  * @param {{ objectType?: string } | null | undefined} element
  * @returns {string[]}
  */
