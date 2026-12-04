@@ -124,18 +124,31 @@ export async function createSwitchRuntime(opts) {
     scheduleTick();
   }
 
-  function outboxEntries(node) {
+  /**
+   * Snapshot every pending outbox entry. Peek is sticky on the head, so we
+   * briefly ack-walk then re-queue (offline: kept local, not dropped).
+   * Cached on the entry so hold-UI refresh does not renumber every frame.
+   * @param {object} entry
+   */
+  function refreshOutboxCache(entry) {
     const items = [];
-    // Peek without ack: offline keeps entries local for the inspector.
-    const seen = new Set();
+    const drained = [];
     for (let i = 0; i < 32; i++) {
-      const item = node.peekOutbox();
-      if (!item || seen.has(item.seq)) break;
-      seen.add(item.seq);
-      items.push(item);
-      // Do not ack: Blueprints offline mode keeps them pending ("offline, kept local").
-      break;
+      const item = entry.node.peekOutbox();
+      if (!item) break;
+      items.push({ ...item });
+      drained.push(item);
+      entry.node.ackOutbox(item.seq);
     }
+    const ob = core.exports.home_switch_node_outbox(entry.node.ptr);
+    for (const item of drained) {
+      if (item.is_event) {
+        core.exports.home_outbox_put_event(ob, item.key, item.value, item.t_ms);
+      } else {
+        core.exports.home_outbox_put_state(ob, item.key, item.value, item.t_ms);
+      }
+    }
+    entry._outbox = items;
     return items;
   }
 
@@ -164,7 +177,7 @@ export async function createSwitchRuntime(opts) {
       lastTransitionAt: entry.lastTransitionAt,
       output,
       recent: entry.recent.slice(),
-      outbox: outboxEntries(entry.node),
+      outbox: entry._outbox ? entry._outbox.slice() : refreshOutboxCache(entry),
       holdProgress,
       idleCountdown,
       held: entry.heldSince != null,
@@ -217,6 +230,7 @@ export async function createSwitchRuntime(opts) {
     rememberState(entry, result);
     recordActions(entry, result);
     applyLightEffects(entry, result);
+    refreshOutboxCache(entry);
     opts.onChange?.(key, snapshotOf(entry));
     scheduleTick();
     return result;
@@ -241,6 +255,7 @@ export async function createSwitchRuntime(opts) {
       _stateId: 0,
       _lastTransition: -1,
       _blindIdleSince: null,
+      _outbox: [],
     };
     nodes.set(key, entry);
     return entry;

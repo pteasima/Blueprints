@@ -64,6 +64,10 @@ assert.ok(applied.some((a) => a.on === true));
 now = 20;
 result = runtime.release(C10, "rocker", "up", now);
 assert.equal(result.state, "LIGHT_IDLE");
+assert.ok(
+  runtime.snapshot(C10, "rocker").outbox.length > 1,
+  "outbox must list all pending entries after a press/release",
+);
 
 // Long-press down enters blind mode via tickDue (same path as the deadline timer).
 now = 1000;

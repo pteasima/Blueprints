@@ -90,7 +90,12 @@ export function createSwitchFocus(ctx) {
       return;
     }
     const pose = switchFocusPose(ctx, element);
-    if (!pose) return;
+    if (!pose) {
+      // Failed focus must not leave suppressLongPress / camera bound to a
+      // previous switch (review: clear or update focusedId on null pose).
+      leave();
+      return;
+    }
     if (focusedId !== element.globalId) {
       if (!saved) {
         const span = ctx.camera.position.distanceTo(ctx.controls.target);

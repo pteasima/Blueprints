@@ -1228,7 +1228,7 @@ export function createDoorController(opts) {
   const bindings = [];
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  /** @type {{ id: number, x: number, y: number, moved: number, pointers: number, modifiers: boolean, consumed: boolean, hold?: boolean } | null} */
+  /** @type {{ id: number, x: number, y: number, moved: number, pointers: number, modifiers: boolean, consumed: boolean, hold?: boolean, captured?: boolean } | null} */
   let gesture = null;
   let pointersDown = 0;
   /** @type {ReturnType<typeof setTimeout> | null} */
@@ -1237,6 +1237,28 @@ export function createDoorController(opts) {
   function clearPress() {
     if (pressTimer) clearTimeout(pressTimer);
     pressTimer = null;
+  }
+
+  function releaseCapture(g) {
+    if (!g?.captured) return;
+    try {
+      canvas.releasePointerCapture?.(g.id);
+    } catch {
+      /* already released */
+    }
+    g.captured = false;
+  }
+
+  /** End an in-flight hold (multi-pointer, cancel, lost capture). */
+  function endHoldGesture(g, detail = {}) {
+    if (!g?.hold) return;
+    releaseCapture(g);
+    opts.onHoldEnd?.({
+      clientX: detail.clientX ?? g.x,
+      clientY: detail.clientY ?? g.y,
+      pointerId: detail.pointerId ?? g.id,
+      cancelled: detail.cancelled !== false,
+    });
   }
   /** Tell the caller a leaf was driven (interaction feedback, feedback.js). */
   function report(binding, from, to) {
@@ -1378,7 +1400,11 @@ export function createDoorController(opts) {
     if (ev.button !== undefined && ev.button !== 0) return;
     pointersDown += 1;
     if (pointersDown > 1) {
+      // A second finger must not leave a switch hold stuck without release.
+      const g = gesture;
       gesture = null;
+      clearPress();
+      if (g?.hold) endHoldGesture(g, { cancelled: true });
       return;
     }
     gesture = {
@@ -1390,11 +1416,13 @@ export function createDoorController(opts) {
       modifiers: ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey,
       consumed: false,
       hold: false,
+      captured: false,
     };
     clearPress();
-    // Switches (PR D): press on pointerdown; release on pointerup/cancel.
-    // While switch-focus is on that plate, suppress the inspector long-press
-    // so a held rocker can enter blind mode without opening a second sheet.
+    // Switches (PR D): press on pointerdown; release on pointerup/cancel/
+    // lostpointercapture. Capture so pointerup outside the canvas still ends
+    // the hold. While switch-focus is on that plate, suppress the inspector
+    // long-press so a held rocker can enter blind mode without a second sheet.
     if (!isBlocked() && opts.onHoldStart) {
       const hold = opts.onHoldStart({
         clientX: ev.clientX,
@@ -1403,6 +1431,12 @@ export function createDoorController(opts) {
       });
       if (hold) {
         gesture.hold = true;
+        try {
+          canvas.setPointerCapture?.(ev.pointerId);
+          gesture.captured = true;
+        } catch {
+          gesture.captured = false;
+        }
         if (hold.suppressLongPress) {
           gesture.consumed = true;
           return;
@@ -1424,6 +1458,18 @@ export function createDoorController(opts) {
       });
       if (kind !== "longpress") return;
       gesture.consumed = true;
+      // Long-press-to-inspect: if a switch hold was already started for the
+      // machine, release it first so live mode does not keep a sim-press from
+      // an inspect gesture (today's behaviour: inspect with no /simulate).
+      if (gesture.hold) {
+        endHoldGesture(gesture, {
+          clientX: gesture.x,
+          clientY: gesture.y,
+          pointerId: gesture.id,
+          cancelled: true,
+        });
+        gesture.hold = false;
+      }
       opts.onLongPress?.({
         clientX: gesture.x,
         clientY: gesture.y,
@@ -1452,10 +1498,12 @@ export function createDoorController(opts) {
     const g = gesture;
     gesture = null;
     if (g.hold) {
+      releaseCapture(g);
       opts.onHoldEnd?.({
         clientX: ev.clientX,
         clientY: ev.clientY,
         pointerId: ev.pointerId,
+        cancelled: false,
       });
       return;
     }
@@ -1478,14 +1526,22 @@ export function createDoorController(opts) {
     clearPress();
     const g = gesture;
     gesture = null;
-    if (g?.hold) {
-      opts.onHoldEnd?.({
-        clientX: g.x,
-        clientY: g.y,
-        pointerId: g.id,
-        cancelled: true,
-      });
-    }
+    if (g?.hold) endHoldGesture(g, { cancelled: true, pointerId: ev?.pointerId ?? g.id });
+  }
+
+  function onLostPointerCapture(ev) {
+    if (!gesture || ev.pointerId !== gesture.id || !gesture.hold) return;
+    const g = gesture;
+    gesture = null;
+    clearPress();
+    // Capture already gone; still notify so the C-machine releases.
+    g.captured = false;
+    opts.onHoldEnd?.({
+      clientX: g.x,
+      clientY: g.y,
+      pointerId: g.id,
+      cancelled: true,
+    });
   }
 
   /**
@@ -1546,6 +1602,7 @@ export function createDoorController(opts) {
   canvas.addEventListener("pointermove", onPointerMove, true);
   canvas.addEventListener("pointerup", onPointerUp, true);
   canvas.addEventListener("pointercancel", onPointerCancel, true);
+  canvas.addEventListener("lostpointercapture", onLostPointerCapture, true);
   canvas.addEventListener("contextmenu", (ev) => ev.preventDefault());
 
   /**
