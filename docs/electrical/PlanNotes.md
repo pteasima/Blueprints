@@ -144,7 +144,7 @@ The drawing cites the short name.
 | `1350+71` | Next button, one pitch above. |
 | `in box` | The mmWave has no position of its own. It sits in the named switch box. |
 | `frame` | A contact is in the window or door frame, at the jamb. |
-| `facade` | A blind motor is outside, on the outer face, beside the window. The cloth is not drawn. |
+| `facade` | A blind motor is outside, on the outer face, beside the window. The cloth and head box are modelled on the facade ([design/blinds.md](../design/blinds.md)). |
 | `ceiling` | A light or the access point, in the room, off the wall. |
 | `bed-edge` | The LED strip follows the unfinished bed outline. |
 | `rail-up` | The LED strip runs the garnýž L along the west and south walls, on top of the rail, shining up. |

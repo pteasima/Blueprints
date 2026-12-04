@@ -131,6 +131,13 @@ def main(argv: list[str] | None = None) -> int:
         write_doors_json(
             model_name, window_motions, repo / "docs" / "models" / f"{model_name}.windows.json"
         )
+    blind_motions = meta.get("blind_motions")
+    if isinstance(blind_motions, list):
+        from blueprints.scenes import write_doors_json
+
+        write_doors_json(
+            model_name, blind_motions, repo / "docs" / "models" / f"{model_name}.blinds.json"
+        )
     # Cable routes (docs/electrical/CableRoutes.md): the model names the file.
     if getattr(mod, "CABLE_ROUTES", False):
         from blueprints.cable_routes import write_viewer_json

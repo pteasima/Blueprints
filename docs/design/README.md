@@ -13,6 +13,7 @@ Read the file for the area before changing a model. Each fact names a source. `g
 | Bathrooms 1.07 and 1.20 | [bathrooms.md](bathrooms.md) |
 | Room 1.15 Pracovna: west-wall REVEGO wardrobe and soffit | [pracovna.md](pracovna.md) |
 | Wave-study layout and what it assumes | [acoustics.md](acoustics.md) |
+| Exterior blinds on 1.11 (OP01, OP02, OP05) | [blinds.md](blinds.md) |
 | Surface materials for the realistic render (products, colours, assumptions) | [../materials/README.md](../materials/README.md) |
 
 ## Two plan frames

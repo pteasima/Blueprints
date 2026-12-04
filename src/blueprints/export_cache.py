@@ -30,6 +30,7 @@ VIEWER_SIDECARS = (
     ".ifc.json",
     ".doors.json",
     ".windows.json",
+    ".blinds.json",
     ".cables.json",
     ".scenes.json",
     ".parts.json",

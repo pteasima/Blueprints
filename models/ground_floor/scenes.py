@@ -138,6 +138,7 @@ def part_groups() -> list[dict]:
                 "sensor",
                 "outlet",
                 "actuator",
+                "blind",
             ],
         },
     ]

@@ -8,7 +8,7 @@ The realistic mode does not reuse the solid-mode colours. Solid colours are diag
 
 - **Materials are keyed by id, never baked into geometry.** The models keep emitting meshes named `<label>__<id>__` (e.g. `cabinet__KR-ISL-END-N__`) or just `<label>`. Each catalogue entry's `applies_to.selectors` says which meshes it covers: `{label}`, `{label, ids}` or `{label, id_pattern}` (a regex searched in the id). The most specific selector wins (ids, then pattern, then label). Every label the three models emit has exactly one label-only selector, so no mesh is left without a material; `python -m blueprints.materials` checks that against the committed GLBs.
 - **Real 3D fixtures later.** A glTF for a fixture (a tap, a light, a chair) names its material slots with catalogue ids (`chrome-polished`, `oak-natural-kaplan`, …). The viewer swaps each slot for the catalogue material with that id, so the fixture picks up the same finish and a later finish change is one catalogue edit. A slot with an unknown name keeps the glTF's own material. Nothing here assumes boxes.
-- **Entries with `pending`** describe surfaces the models do not build yet (room floors, ceilings, window frames, blinds, facade). They are in the catalogue now so the finish decision is written down once.
+- **Entries with `pending`** describe surfaces the models do not build yet (room floors, ceilings, window frames, facade). They are in the catalogue now so the finish decision is written down once.
 - **Fields.** The contract is the comment at the top of `catalogue.yaml`. `base_color` is the albedo whenever there is no colour map (several sets ship only normal/roughness so plain painted surfaces stay even). `tile_size_m` is the real size of one texture repeat. `rotation_deg` is given where direction matters (oak grain, brushed steel): at 0 the grain runs along texture V.
 
 ## Textures
@@ -50,6 +50,8 @@ Swatches (0.3 m crops of each colour map, or the flat `base_color`): [`docs/prev
 | **Window glass, insulated triple glazing** `glass-window-triple` | `#e6eeec` | 0.02 / 0.0 | none | `glazing` | [1](https://github.com/pteasima/Blueprints/blob/main/docs/design/ground-floor.md) |
 | **Aluminium window and door frames, anthracite (RAL 7016)** `aluminium-anthracite` | `#383e42` | 0.45 / 0.0 | none | `door` D-OP32, D-OP39a, D-OP20; pending | [1](https://github.com/pteasima/Blueprints/blob/main/docs/design/ground-floor.md) |
 | **Interior door leaves, white** `door-leaf-white` | `#f1f0ec` | 0.4 / 0.0 | none | `door` | [1](https://github.com/pteasima/Blueprints/blob/main/docs/OpeningsSpec.md) |
+| **Exterior Z90 blind slat pack, anthracite** `blind-z90-slats` | `#383e42` | 0.45 / 0.0 | color, normal, roughness | `blind` BL-OP01, BL-OP02, BL-OP05 | [1](https://github.com/pteasima/Blueprints/blob/main/docs/design/blinds.md) |
+| **Exterior blind cassette, guides, and motors, anthracite** `blind-anthracite` | `#383e42` | 0.45 / 0.0 | none | `blind`; `actuator` | [1](https://github.com/pteasima/Blueprints/blob/main/docs/design/blinds.md) |
 | **Jung LS, alpine white gloss (WW)** `jung-ls-alpine-white-gloss` | `#f1f0ea` | 0.15 / 0.0 | none | `switch`; `sensor`; `outlet` | [1](https://www.elanto24.de/Jung-LS1520KIWW-SCHUKO-Steckdose-Safety-Serie-LS-alpinweiss) [2](https://www.jung-group.com/de-DE/Produkte/Schalterprogramme/LS-990-aus-Kunststoff/) |
 | **Brushed stainless steel** `stainless-brushed` | `#c4c5c6` | 0.32 / 1.0 | color, normal, roughness | `sink`; `drain`; `profile`; `appliance`; `cabinet` /-LEG-/ | [1](https://www.teka.com/cs-cz/produkt/be-linea-rs15-71-40_115000004/) [2](https://www.teka.com/cs-cz/produkt/be-linea-rs15-18-40-ss_115000010/) [3](https://www.spotrebice-kuchyne.cz/p/25492/chladnicka-whirlpool-wq9i-mo2l-ef) [4](https://ambientcg.com/view?id=Metal009) |
 | **Black glass-ceramic (Miele KM 8665 FL hob)** `glass-ceramic-black` | `#18181b` | 0.06 / 0.0 | none | `hob` | [1](https://www.miele.cz/product/12911610/indukcni-varna-deska-km-8665-fl) |
@@ -69,7 +71,6 @@ Swatches (0.3 m crops of each colour map, or the flat `base_color`): [`docs/prev
 | **Interior plaster, white paint** `paint-interior-white` | `#f3f2ee` | 0.9 / 0.0 | normal, roughness | `masonry`; `prewall`; `soffit_naturheld_140`; `soffit_gkb`; pending | [1](https://ambientcg.com/view?id=Plaster001) |
 | **Exterior render, off-white** `facade-render-white` | `#eceae4` | 0.95 / 0.0 | normal | pending | none |
 | **Sectional garage doors, anthracite** `garage-door-anthracite` | `#383e42` | 0.5 / 0.0 | none | `door` D-OP49, D-OP50 | none |
-| **Exterior blinds and blind motors, anthracite** `blind-anthracite` | `#383e42` | 0.45 / 0.0 | none | `actuator`; pending | none |
 | **Light fittings, white housing with opal diffuser** `light-diffuser-opal` | `#f7f7f4` | 0.3 / 0.0 | none | `light` | [1](https://github.com/pteasima/Blueprints/blob/main/docs/electrical/PlanNotes.md) |
 | **Anodised aluminium, natural (LED profiles, curtain rails)** `aluminium-anodised` | `#b9bbbd` | 0.4 / 1.0 | none | `furniture` RAIL-S, RAIL-W; `appliance` /-LED\d+-PLATE$/ | none |
 | **Cuttable LED panel sheet (SMD dots on a white PCB)** `led-sheet-smd` | `#ece8d8` | 0.5 / 0.0 | none | `appliance` /-LED\d+-SHEET$/ | none |
@@ -113,5 +114,5 @@ Petr answered the first round of open questions on 2026-11-12. The catalogue ent
 5. **Door leaf finish.** White is decided; satin lacquer is assumed.
 6. **Sofa cover.** Which Livom fabric and colour (Cord, Bouclé, Linea, Fuego, Veluno)? Assumed a warm light grey weave.
 7. **Paffoni Tango finish.** Assumed chrome.
-8. **Rug, bed, vanity top, light housings, garage doors, blinds, facade, kitchen carcass interior**: all assumed (see the table). Any that are already chosen?
+8. **Rug, bed, vanity top, light housings, garage doors, facade, kitchen carcass interior**: still assumed (see the table). Exterior Z90 blinds are known (Petr, 2026-12-04: anthracite same as windows; `blind-z90-slats` / `blind-anthracite`).
 9. **Other wet rooms** (WC 1.06, 1.19, bathrooms 1.09, 1.21): same Poetry Stone Trani Beige as 1.07 and 1.20?

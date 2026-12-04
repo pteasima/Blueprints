@@ -42,7 +42,7 @@ Checked in this repo on 2026-11-11. Only items found here are marked existing.
 | House model (solids, furnishings, rooms) | Exists: `models/`, `inputs/`. |
 | ifc-yaml house documents | Exists: `inputs/ground_floor/*.yaml`. The format library is vendored from [pteasima/yaml-ifc](https://github.com/pteasima/yaml-ifc) at `0f96c26` (`vendor/yaml-ifc/`). The schema text is that repo's `docs/spec.md`; it is not copied into this tree. |
 | Generated IFC index | Exists: `docs/models/ground_floor.ifc.json`, including room 1.11 devices. Export builds it from the yaml-ifc documents. |
-| Electrical field devices in IFC | Room 1.11 only (`inputs/ground_floor/bedroom-1.11.yaml`): lights, buttons, sensors, outlets, blinds. No back boxes, wall hosts, or cable routes. |
+| Electrical field devices in IFC | Room 1.11 only (`inputs/ground_floor/bedroom-1.11.yaml`): lights, buttons, sensors, outlets, blinds. Exterior blind cloth/head boxes are `IfcCovering` on the facade ([design/blinds.md](design/blinds.md)). No back boxes, wall hosts, or cable routes. |
 | Electrical panels in IFC | The schema supports `IfcElectricDistributionBoard`. No `distributionBoards` in the house files. |
 | Circuits in IFC | The schema supports `IfcDistributionCircuit`. No `circuits` in the house files. Room 1.11 devices have `CableNumber` and `Panel` properties only. |
 | Client for the Home API | Exists since 2026-11-12: the viewer's live mode, `src/blueprints/viewer/homeLive.js` (see the viewer README, "Live Home"). Home Plan.md step 7. |

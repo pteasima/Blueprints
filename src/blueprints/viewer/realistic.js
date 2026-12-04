@@ -153,6 +153,83 @@ export function worldUvAttribute(mesh, rootInverse, alignLongest = false) {
 }
 
 /**
+ * Recompute world-metre UVs after a mesh transform changes (blind cloth
+ * `scale.y`). Keeps catalogue `map.repeat` (1 / tile_size_m) so Z90 pitch
+ * stays ~90 mm in world space instead of stretching with the cloth.
+ * @param {THREE.Mesh} mesh
+ * @param {THREE.Matrix4} rootInverse
+ * @param {boolean} [alignLongest]
+ * @returns {boolean}
+ */
+export function refreshWorldUv(mesh, rootInverse, alignLongest = false) {
+  const geo = mesh.geometry;
+  if (!geo) return false;
+  mesh.updateWorldMatrix(true, false);
+  const attr = worldUvAttribute(mesh, rootInverse, alignLongest);
+  if (!attr) return false;
+  if (!("bpModelUv" in geo.userData)) geo.userData.bpModelUv = geo.getAttribute("uv") || null;
+  geo.userData.bpWorldUv = attr;
+  geo.userData.bpWorldUvAlign = alignLongest;
+  geo.setAttribute("uv", attr);
+  return true;
+}
+
+/**
+ * Effective world-metre slat pitch from current UVs + map.repeat.y.
+ * After {@link refreshWorldUv}, this should stay near `tileSizeM` at any cloth scale.
+ * @param {THREE.Mesh} mesh
+ * @param {{ tileSizeM?: number }} [opts]
+ * @returns {number | null}
+ */
+export function worldSlatPitchM(mesh, opts = {}) {
+  const tileSizeM = opts.tileSizeM ?? 0.09;
+  const geo = mesh?.geometry;
+  if (!geo) return null;
+  mesh.updateWorldMatrix(true, false);
+  const box = new THREE.Box3().setFromObject(mesh);
+  const height = box.max.y - box.min.y;
+  const uv = geo.getAttribute("uv");
+  const nrm = geo.getAttribute("normal");
+  if (!uv || !nrm || height < 1e-6) return null;
+  if (!geo.getAttribute("normal")) geo.computeVertexNormals();
+  const nm = new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld);
+  const n = new THREE.Vector3();
+  // Prefer the UV axis that spans the cloth height. On vertical faces,
+  // worldUvAttribute puts height on U or V depending on the facade normal;
+  // take the larger UV span among wall verts (|n.y| small in world).
+  let uMin = Infinity;
+  let uMax = -Infinity;
+  let vMin = Infinity;
+  let vMax = -Infinity;
+  let wallVerts = 0;
+  for (let i = 0; i < uv.count; i++) {
+    n.fromBufferAttribute(nrm, i).applyMatrix3(nm).normalize();
+    if (Math.abs(n.y) > 0.5) continue; // skip floors/tops
+    wallVerts += 1;
+    const u = uv.getX(i);
+    const v = uv.getY(i);
+    if (u < uMin) uMin = u;
+    if (u > uMax) uMax = u;
+    if (v < vMin) vMin = v;
+    if (v > vMax) vMax = v;
+  }
+  if (wallVerts < 3) return null;
+  const uSpan = Math.abs(uMax - uMin);
+  const vSpan = Math.abs(vMax - vMin);
+  const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+  const repeatX = mat?.map?.repeat?.x ?? 1 / tileSizeM;
+  const repeatY = mat?.map?.repeat?.y ?? 1 / tileSizeM;
+  // Height-aligned UV span is the one closest to the world AABB height.
+  const useU = Math.abs(uSpan - height) <= Math.abs(vSpan - height);
+  const span = useU ? uSpan : vSpan;
+  const repeat = useU ? repeatX : repeatY;
+  if (span < 1e-9) return null;
+  const bands = span * Math.abs(repeat);
+  if (bands < 1e-9) return null;
+  return height / bands;
+}
+
+/**
  * @param {THREE.Texture} tex
  * @param {number} maxSize
  */
@@ -622,11 +699,9 @@ export function createRealistic(opts) {
     owners.set(geo, mesh);
     geo.userData.bpWorldUvOwner = mesh;
     if (!geo.userData.bpWorldUv || geo.userData.bpWorldUvAlign !== align) {
-      const attr = worldUvAttribute(mesh, rootInverse, align);
-      if (!attr) return;
-      if (!("bpModelUv" in geo.userData)) geo.userData.bpModelUv = geo.getAttribute("uv") || null;
-      geo.userData.bpWorldUv = attr;
-      geo.userData.bpWorldUvAlign = align;
+      if (!refreshWorldUv(mesh, rootInverse, align)) return;
+      worldUvOn.add(mesh);
+      return;
     }
     geo.setAttribute("uv", geo.userData.bpWorldUv);
     worldUvOn.add(mesh);

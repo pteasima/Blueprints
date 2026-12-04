@@ -30,6 +30,11 @@ write_doors_json(
     meta.get("window_motions") or [],
     repo / "docs" / "models" / f"{MODEL_NAME}.windows.json",
 )
+write_doors_json(
+    MODEL_NAME,
+    meta.get("blind_motions") or [],
+    repo / "docs" / "models" / f"{MODEL_NAME}.blinds.json",
+)
 write_lazy_layers(MODEL_NAME, meta.get("lazy_layers") or {}, repo / "docs" / "models")
 print(f"Built {MODEL_NAME}: {summarize_params(meta['derived'])}")
 if meta["openings_skipped"]:

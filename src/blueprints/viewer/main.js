@@ -25,6 +25,7 @@ import { createRealistic } from "./realistic.js";
 import { eyeHeightM, yawPitchOf } from "./walkBasics.js";
 import { createDoorController } from "./doors.js";
 import { createWindowSlides } from "./windows.js";
+import { createBlindControls } from "./blinds.js";
 import { createFeedbackLayer } from "./feedback.js";
 import { registerElementActions } from "./elementActions.js";
 import {
@@ -87,6 +88,8 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
   ctx.doorRecords = Array.isArray(options.doors) ? options.doors : [];
   /** Window panes: which open and how (`<id>.windows.json`, windows.js). */
   ctx.windowRecords = Array.isArray(options.windows) ? options.windows : [];
+  /** Exterior blinds (`<id>.blinds.json`, blinds.js; docs/design/blinds.md). */
+  ctx.blindRecords = Array.isArray(options.blinds) ? options.blinds : [];
   ctx.ifcIndex = normalizeIndex(options.ifc);
   /** Node-name key → yaml id for ids GLTFLoader renamed (dots dropped). */
   ctx.idForNodeKey = nodeKeyMap(Object.values(ctx.ifcIndex.elements || {}).map((element) => element?.id));
@@ -329,6 +332,18 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
   ctx.windowOpen = new Map();
   /** Pane slide animation per window (windows.js). */
   ctx.windowSlides = createWindowSlides(ctx.windowRecords);
+  /** Exterior blind cloth scale (blinds.js); starts at 50 % estimated. */
+  ctx.blinds = createBlindControls(ctx.blindRecords, {
+    findMeshesById: (id) => ctx.meshesByKey.get(String(id)) || [],
+    getUvRootInverse: () => (ctx.root ? ctx.root.matrixWorld.clone().invert() : null),
+    onFrame: () => {
+      ctx.viewDirty = true;
+    },
+  });
+  ctx.blinds.bindActuatorGlobalIds(ctx.ifcIndex.elements);
+  for (const rec of ctx.blindRecords) {
+    if (rec?.id) ctx.blinds.setCloth(rec.id, 50, 0);
+  }
   /**
    * Offline tap toggles between these. On is a warm 3000 K glow, off a dull
    * grey, the same looks live mode uses (homeLive.js lightOnHex).
@@ -482,6 +497,8 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
       ctx.zScaleGroup.add(ctx.root);
       ctx.doorCtrl.bind(ctx.root);
       ctx.root.traverse(ctx.registerMesh);
+      // Cloth meshes exist now: apply the starting 50 % (and any later machine state).
+      ctx.blinds?.resync?.();
       ctx.frameIso();
       ctx.buildMaterialToggle();
       ctx.buildEdgesToggle();
@@ -865,6 +882,8 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
   // Public hook for future agent-driven features (flyover, blink, …).
   ctx.api = {
     scene: ctx.scene,
+    /** Exterior blinds (blinds.js); headless setCloth / setActuator. */
+    blinds: ctx.blinds,
     /** Real fixture models (fixtureModels.js). */
     fixtureModels: ctx.fixtureModels,
     get camera() {

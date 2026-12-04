@@ -102,18 +102,26 @@ def test_boxes_sit_in_the_bay_and_round_trip(tmp_path, bedroom_111_parts):
     records = device_records()
     boxed = {record["id"] for record in records if _boxed(record)}
     furniture = {item["id"] for item in load_document()["furniture"] if _boxed(item)}
+    # Exterior Z90 blinds (docs/design/blinds.md): head+guides share BlindHead
+    # ids; cloth is BlindCloth. Multiple solids may share one covering id.
+    from bedroom_blinds import blind_parts
+
+    blinds = {item["id"] for item in load_document().get("coverings") or []}
+    expected_blind_parts = blind_parts()
     assert boxed.isdisjoint(_NO_BOX)
     strips = [part for part in placed if part.device_id in {"C3-S", "C7-S", "C8-S"}]
-    assert {part.device_id for part in placed} == boxed | furniture | {"C3-S", "C7-S", "C8-S"}
-    assert len(placed) == len(boxed) + len(furniture) + len(strips)
+    assert {part.device_id for part in placed} == boxed | furniture | blinds | {"C3-S", "C7-S", "C8-S"}
+    assert len([p for p in placed if p.device_id in blinds]) == len(expected_blind_parts)
+    assert len(placed) == len(boxed) + len(furniture) + len(expected_blind_parts) + len(strips)
     assert "C9-R" not in {part.device_id for part in placed}
 
     faces = room_faces()
     # Facade motors and the hallway switch sit just outside the inner faces.
+    # Blind head boxes sit on the 2.45 m window head (+180 mm).
     for part in placed:
         box = part.bounding_box()
-        assert box.min.Z > 0
-        assert box.max.Z <= 2.50 * 1000.0 + 1.0
+        assert box.min.Z > -1.0
+        assert box.max.Z <= 2.63 * 1000.0 + 1.0
         assert faces["west"] * 1000.0 - 600.0 <= box.min.X
         assert box.max.X <= faces["east"] * 1000.0 + 2200.0  # hallway switch
         assert faces["south"] * 1000.0 - 600.0 <= box.min.Y

@@ -300,6 +300,40 @@ Source: ambientCG "{a}", https://ambientcg.com/view?id={a} (CC0 1.0). Physical s
 Modified: colour set to stainless reflectance #c4c5c6, roughness re-centred on 0.32.""")
 
 
+def z90_slats() -> None:
+    """One tile = one 90 mm Z-profile slat (exterior Z90), anthracite #383e42.
+
+    Horizontal bands: face, Z-lip shadow, slight bevel. Used as world-UV
+    repeat on the cloth panel (docs/design/blinds.md); not per-slat meshes.
+    """
+    size = 512
+    base = hex_rgb("#383e42")
+    yy = np.linspace(0, 1, size, endpoint=False)[:, None]
+    # Face (most of the slat), then a darker Z-lip and a thin highlight.
+    face = (yy < 0.78).astype(np.float32)
+    lip = ((yy >= 0.78) & (yy < 0.92)).astype(np.float32)
+    edge = (yy >= 0.92).astype(np.float32)
+    colour = (
+        face[..., None] * base
+        + lip[..., None] * (base * 0.72)
+        + edge[..., None] * np.minimum(base * 1.18, 255)
+    )
+    colour = np.broadcast_to(colour, (size, size, 3)).copy()
+    # Slight horizontal grain so the face is not flat paint.
+    grain = fbm(size, 17, 1.6, lo=2.0, hi=size / 4) * 4.0
+    colour = np.clip(colour + grain[..., None], 0, 255)
+    height = face * 0.55 + lip * 0.15 + edge * 0.85
+    height = height + fbm(size, 19, 1.4, lo=2.0, hi=size / 6) * 0.04
+    save("blind-z90-slats", "color", colour, size)
+    save("blind-z90-slats", "normal", normal_from_height(height, 6.0), size)
+    save("blind-z90-slats", "roughness", gray3(np.full((size, size), 0.45 * 255)), size, gray=True)
+    license_txt(
+        "blind-z90-slats",
+        "Procedural Z90 exterior-slat tile (own work, CC0). One tile = 90 mm "
+        "slat pitch; anthracite #383e42 matches aluminium-anthracite window frames.",
+    )
+
+
 SETS = {
     "oak-natural-kaplan": oak,
     "silestone-blanco-maple": silestone,
@@ -310,6 +344,7 @@ SETS = {
     "fabric-sofa-livom-harvey": fabric,
     "rug-wool-oatmeal": rug,
     "stainless-brushed": steel,
+    "blind-z90-slats": z90_slats,
 }
 
 

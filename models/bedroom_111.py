@@ -21,8 +21,16 @@ from blueprints.ifc_helpers import (
     _axis_box,
     _pset_props,
     _solid_from_product,
+    _yaml_id,
 )
 from blueprints.scenes import cad_mm_to_gltf_m
+
+from bedroom_blinds import (
+    BLIND_COVERING_IDS,
+    LABEL_BLIND,
+    blind_motions,
+    blind_parts,
+)
 
 
 SOURCE_PATH = (
@@ -44,8 +52,6 @@ DEVICE_LISTS = (
     ("outlets", "outlet"),
     ("actuators", "actuator"),
 )
-
-
 def load_document(path: Path | None = None) -> dict:
     """The device YAML with Petr's edit-mode overrides applied.
 
@@ -174,7 +180,9 @@ def _rail_strips(doc: dict) -> list:
 def parts(path: Path | None = None) -> list:
     """One solid per boxed device, plus the bed, the rails, the under-bed U and the rail Ls."""
     doc = load_document(path)
-    if not doc or not any(doc.get(key) for key, _label in DEVICE_LISTS):
+    has_devices = any(doc.get(key) for key, _label in DEVICE_LISTS)
+    has_blinds = bool(doc.get("coverings"))
+    if not doc or not (has_devices or has_blinds):
         return []
     labels = {key: label for key, label in DEVICE_LISTS}
     if any(key not in _LIST_CLASS for key in labels):
@@ -190,9 +198,22 @@ def parts(path: Path | None = None) -> list:
             part = _solid_from_product(product, label, key)
             if part is not None:
                 found.append(part)
+    # Blind coverings: skip the PositionOnly yaml boxes; use facade solids.
+    for product in model.by_type(_LIST_CLASS["coverings"]):
+        if _yaml_id(product) in BLIND_COVERING_IDS:
+            continue
+        part = _solid_from_product(product, LABEL_BLIND, "coverings")
+        if part is not None:
+            found.append(part)
     found.extend(_under_bed_strip(doc))
     found.extend(_rail_strips(doc))
+    found.extend(blind_parts())
     return found
+
+
+def motions() -> list[dict]:
+    """Blind cloth motion records for ``ground_floor.blinds.json``."""
+    return blind_motions()
 
 
 def scenes() -> list[dict]:
