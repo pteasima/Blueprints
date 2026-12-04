@@ -1,0 +1,110 @@
+{
+  "0rrGAra69KtRb32JPs4SoS": {
+    "blueprintsId": "C10-V",
+    "rockers": {
+      "rocker": {
+        "profile": "full",
+        "lights": [
+          "14ZuYBBinKg8wsRph5kS9K",
+          "0VXuu0$YjGlh8xXatrQt$x",
+          "0jVzumPh1VnQaYXZPSitsY",
+          "0Ao1_o4KrLxxYy3bSpFv28",
+          "3n5xR6DMDV$gf6e5wuAhYc",
+          "2q2Jb8XAzJYuVacQ_MtcRD"
+        ],
+        "blinds": [
+          "25PHXKIb1TK9y4DRLd7PFd",
+          "2tkbIonljPzfvcJ8qYLMnx",
+          "0LUNTD8kPLG9jKqSMA4LXj"
+        ]
+      }
+    }
+  },
+  "1idg7xoMbG6ejEWIf1oOJn": {
+    "blueprintsId": "C32-V-1",
+    "rockers": {
+      "rocker": {
+        "profile": "full",
+        "lights": [
+          "14ZuYBBinKg8wsRph5kS9K",
+          "0VXuu0$YjGlh8xXatrQt$x",
+          "0jVzumPh1VnQaYXZPSitsY",
+          "0Ao1_o4KrLxxYy3bSpFv28",
+          "3n5xR6DMDV$gf6e5wuAhYc",
+          "2q2Jb8XAzJYuVacQ_MtcRD"
+        ],
+        "blinds": [
+          "25PHXKIb1TK9y4DRLd7PFd",
+          "2tkbIonljPzfvcJ8qYLMnx",
+          "0LUNTD8kPLG9jKqSMA4LXj"
+        ]
+      }
+    }
+  },
+  "2qvBt_mS1RzQtwdmwnjvA9": {
+    "blueprintsId": "C32-V-2",
+    "rockers": {
+      "rocker": {
+        "profile": "full",
+        "lights": [],
+        "blinds": []
+      }
+    }
+  },
+  "3quOjCxO1Oi8ChTQ0IXSaB": {
+    "blueprintsId": "C1-2V",
+    "rockers": {
+      "rocker-1": {
+        "profile": "lamp",
+        "lights": [
+          "0VXuu0$YjGlh8xXatrQt$x"
+        ],
+        "blinds": []
+      },
+      "rocker-2": {
+        "profile": "full",
+        "lights": [
+          "14ZuYBBinKg8wsRph5kS9K",
+          "0VXuu0$YjGlh8xXatrQt$x",
+          "0jVzumPh1VnQaYXZPSitsY",
+          "0Ao1_o4KrLxxYy3bSpFv28",
+          "3n5xR6DMDV$gf6e5wuAhYc",
+          "2q2Jb8XAzJYuVacQ_MtcRD"
+        ],
+        "blinds": [
+          "25PHXKIb1TK9y4DRLd7PFd",
+          "2tkbIonljPzfvcJ8qYLMnx",
+          "0LUNTD8kPLG9jKqSMA4LXj"
+        ]
+      }
+    }
+  },
+  "35qYqkTivTKQxSOKsdmWG4": {
+    "blueprintsId": "C4-2V",
+    "rockers": {
+      "rocker-1": {
+        "profile": "full",
+        "lights": [
+          "14ZuYBBinKg8wsRph5kS9K",
+          "0VXuu0$YjGlh8xXatrQt$x",
+          "0jVzumPh1VnQaYXZPSitsY",
+          "0Ao1_o4KrLxxYy3bSpFv28",
+          "3n5xR6DMDV$gf6e5wuAhYc",
+          "2q2Jb8XAzJYuVacQ_MtcRD"
+        ],
+        "blinds": [
+          "25PHXKIb1TK9y4DRLd7PFd",
+          "2tkbIonljPzfvcJ8qYLMnx",
+          "0LUNTD8kPLG9jKqSMA4LXj"
+        ]
+      },
+      "rocker-2": {
+        "profile": "lamp",
+        "lights": [
+          "0Ao1_o4KrLxxYy3bSpFv28"
+        ],
+        "blinds": []
+      }
+    }
+  }
+}

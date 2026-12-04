@@ -27,7 +27,7 @@ Model code hides reasons. Every real-world fact the model uses (dimensions, clea
 
 Design facts, one file per area: [docs/design/README.md](docs/design/README.md).
 
-The house model and the ifc-yaml documents stay in this repo. Home loads the IFC from here; this repo talks to Home's API only as a client. The split, the stable-GlobalId rule, and what does not exist yet: [docs/Home.md](docs/Home.md).
+The house model and the ifc-yaml documents stay in this repo. Home loads the IFC from here; this repo talks to Home's API only as a client. The one exception to "no code import in either direction" is the switch-logic WebAssembly artefact vendored at `vendor/home-core/` — only Cody bumps the pin, after the Home artefact changes, and CI verifies the hashes. The split, that exception, the stable-GlobalId rule, and what does not exist yet: [docs/Home.md](docs/Home.md).
 
 ## Measure first
 
@@ -147,7 +147,7 @@ This pytest lane is asynchronous and non-blocking. A pull request is done once i
 
 The suite was paused on 2026-11-11 (`gh workflow disable tests.yml`) after Ubuntu apt mirrors failed the Cairo install. `cairosvg` is lazy-imported; the Cairo/GLU apt step is now retried and cached so those flakes do not fail the run. The workflow file is on `main` again as this non-blocking lane; if GitHub still has it disabled, enable it with `gh workflow enable tests.yml`.
 
-The viewer's JS tests (`src/blueprints/viewer/*.test.mjs`) run in the separate `viewer-js` workflow, which needs only Node. It also builds the viewer bundle and checks its size budget (`scripts/bundle_budget.mjs`, [docs/viewer/Performance.md](docs/viewer/Performance.md#bundle-size-and-code-splitting)). That workflow, and `model-budget`, are the fast checks; they are not the pytest lane.
+The viewer's JS tests (`src/blueprints/viewer/*.test.mjs`) run in the separate `viewer-js` workflow, which needs only Node. It also builds the viewer bundle, checks its size budget (`scripts/bundle_budget.mjs`, [docs/viewer/Performance.md](docs/viewer/Performance.md#bundle-size-and-code-splitting)), and verifies the vendored Home core pin (`scripts/home_core_pin.mjs verify`, [docs/Home.md](docs/Home.md)). That workflow, and `model-budget`, are the fast checks; they are not the pytest lane.
 
 The viewer bundle is built, never committed: `npm ci && npm run build` in `src/blueprints/viewer` (the install script does it) writes `dist/` for the Pages site and `viewer.iife.js` for the offline HTML export, and `pages-content` builds it in CI. Rebuild after editing viewer JS before a local preview or export.
 

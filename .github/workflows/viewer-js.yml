@@ -1,20 +1,28 @@
 # Viewer JS: build the bundle, check its size budget, run the unit tests
-# (`src/blueprints/viewer/*.test.mjs`). Node only, no apt packages, so this
-# is the fast Node-only check (AGENTS.md, Tests). First
+# (`src/blueprints/viewer/*.test.mjs`), and verify the vendored Home core
+# WebAssembly pin (vendor/home-core/, docs/Home.md). Node only, no apt
+# packages, so this is the fast Node-only check (AGENTS.md, Tests). First
 # part of docs/TestSuitePlan.md item 2.
 name: viewer-js
 
 on:
+  # Backup when pull_request events are dropped (GitHub Actions incidents;
+  # pages-content already documents this). Same path filters as pull_request.
+  workflow_dispatch:
   pull_request:
     paths:
       - "src/blueprints/viewer/**"
       - "scripts/bundle_budget*.mjs"
+      - "scripts/home_core_pin.mjs"
+      - "vendor/home-core/**"
       - ".github/workflows/viewer-js.yml"
   push:
     branches: [main]
     paths:
       - "src/blueprints/viewer/**"
       - "scripts/bundle_budget*.mjs"
+      - "scripts/home_core_pin.mjs"
+      - "vendor/home-core/**"
       - ".github/workflows/viewer-js.yml"
 
 permissions:
@@ -34,6 +42,12 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: src/blueprints/viewer/package-lock.json
+
+      # Local SHA-256 check of vendor/home-core (docs/Home.md). Does not fetch
+      # from the private Home repo; public CI must not hold a Home token.
+      - name: Verify the Home core pin
+        working-directory: .
+        run: node scripts/home_core_pin.mjs verify
 
       - name: Install viewer dependencies
         run: npm ci
