@@ -1117,6 +1117,25 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
     refresh: () => ctx.ifcUi.refresh(),
     reveal: (id) => ctx.ifcUi.reveal(id),
     isOpen: () => ctx.ifcUi.isInspectorOpen(),
+    /**
+     * Client-pixel centre of an element's mesh (for canvas long-press smoke).
+     * @param {string} globalId
+     * @returns {{ x: number, y: number } | null}
+     */
+    projectScreen(globalId) {
+      const el = ctx.ifcIndex.elements[globalId];
+      const meshes = ctx.meshesForElement?.(el) || [];
+      if (!el || !meshes.length || !ctx.camera || !ctx.canvas) return null;
+      const box = ctx.worldBoxOf(meshes);
+      if (!box || box.isEmpty()) return null;
+      const center = box.getCenter(new THREE.Vector3());
+      center.project(ctx.camera);
+      const rect = ctx.canvas.getBoundingClientRect();
+      return {
+        x: (center.x * 0.5 + 0.5) * rect.width + rect.left,
+        y: (-center.y * 0.5 + 0.5) * rect.height + rect.top,
+      };
+    },
   };
   /** Resolves once the lazy feature chunks (edit, measure, walk, switch) are in. */
   ctx.api.featuresReady = Promise.all([

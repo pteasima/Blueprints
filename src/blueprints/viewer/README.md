@@ -57,3 +57,14 @@ npm run build
 
 Neither bundle is committed. `npm run build` writes `dist/viewer.js` (and chunks) for the Pages site and `viewer.iife.js` for the offline HTML export. CI builds them (`pages-content`, `viewer-js`, and `tests`). Copy/sync into `docs/viewer/` via `ensure_viewer_shell()` on publish, or copy manually after build.
 
+### Lazy features and the live `ctx` contract
+
+`inlineAttachPlugin.mjs` inlines `attach*(ctx)` into `mountViewer` and rewrites `ctx.foo` → locals so the entry can minify. The **live-`ctx` contract**:
+
+1. Keep `const ctx = { canvas, glbBuffer, options }` in the inlined body.
+2. After rewriting property reads/writes to locals, install `Object.defineProperties` getters/setters on that same object so it stays a live mirror of the locals.
+3. Lazy feature mounts that still take the session bag (today: `mountSwitchMachine(ctx)`) must receive that mirrored object — never a free `ctx` identifier and never a one-shot snapshot that goes stale after later assigns.
+4. Prefer explicit option objects (edit / measure / walk) for new features when practical; the mirror exists so older bag-style mounts keep working under minify.
+
+`loadFeature` logs `Viewer feature "…" did not load:` then **rethrows**, so `BlueprintsViewer.featuresReady` is not a silent success when a chunk dies. The `viewer-js` workflow builds with real `build.mjs`, serves `docs/`, and runs `scripts/smoke-switch-inspector.mjs` in headless Chromium: it asserts `window.blueprintsSwitch`, `BlueprintsViewer.edit`, and `BlueprintsViewer.walk` are published and fails on console `did not load` / `ReferenceError`.
+

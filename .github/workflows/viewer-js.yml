@@ -1,8 +1,9 @@
 # Viewer JS: build the bundle, check its size budget, run the unit tests
-# (`src/blueprints/viewer/*.test.mjs`), and verify the vendored Home core
-# WebAssembly pin (vendor/home-core/, docs/Home.md). Node only, no apt
-# packages, so this is the fast Node-only check (AGENTS.md, Tests). First
-# part of docs/TestSuitePlan.md item 2.
+# (`src/blueprints/viewer/*.test.mjs`), verify the vendored Home core
+# WebAssembly pin (vendor/home-core/, docs/Home.md), and smoke the real
+# production bundle in headless Chromium (lazy chunk mount + switch
+# inspector). Playwright needs Chromium; still no apt Cairo stack
+# (AGENTS.md, Tests). First part of docs/TestSuitePlan.md item 2.
 name: viewer-js
 
 on:
@@ -14,6 +15,11 @@ on:
       - "src/blueprints/viewer/**"
       - "scripts/bundle_budget*.mjs"
       - "scripts/home_core_pin.mjs"
+      - "scripts/smoke-switch-inspector.mjs"
+      - "scripts/build-preview-hub.py"
+      - "src/blueprints/preview_hub.py"
+      - "docs/models/ground_floor.glb"
+      - "docs/models/ground_floor.ifc.json"
       - "vendor/home-core/**"
       - ".github/workflows/viewer-js.yml"
   push:
@@ -22,6 +28,11 @@ on:
       - "src/blueprints/viewer/**"
       - "scripts/bundle_budget*.mjs"
       - "scripts/home_core_pin.mjs"
+      - "scripts/smoke-switch-inspector.mjs"
+      - "scripts/build-preview-hub.py"
+      - "src/blueprints/preview_hub.py"
+      - "docs/models/ground_floor.glb"
+      - "docs/models/ground_floor.ifc.json"
       - "vendor/home-core/**"
       - ".github/workflows/viewer-js.yml"
 
@@ -36,6 +47,9 @@ jobs:
         working-directory: src/blueprints/viewer
     steps:
       - uses: actions/checkout@v7
+        with:
+          # ground_floor.glb for the Playwright smoke (scripts/smoke-switch-inspector.mjs).
+          lfs: true
 
       - uses: actions/setup-node@v7
         with:
@@ -77,3 +91,23 @@ jobs:
             echo "::error::failed: ${failed[*]}"
             exit 1
           fi
+
+      # Production-bundle smoke: build.mjs plugins + lazy chunks must mount in
+      # a real browser (PR #197: Node tests stayed green while switchMachine
+      # died with ReferenceError: ctx is not defined).
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('src/blueprints/viewer/package-lock.json') }}
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium --with-deps
+
+      - name: Publish viewer shell into docs/
+        working-directory: .
+        run: python3 scripts/build-preview-hub.py
+
+      - name: Smoke switch inspector (production bundle)
+        working-directory: .
+        run: node scripts/smoke-switch-inspector.mjs
