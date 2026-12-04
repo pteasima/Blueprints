@@ -286,4 +286,163 @@ const tick = () => new Promise((r) => setImmediate(r));
   assert.deepEqual(registry.actionsFor([blind], {}).map((a) => a.id), ["coverOpen"]);
 }
 
+// --- PR E: outbox → Home commands (collapsing, ack after 2xx, retry, no sim) ---
+{
+  const {
+    OUT_KEY,
+    COVER_OP,
+    coverCommandForOp,
+    postsForOutboxItem,
+    attachOutboxDrain,
+  } = await import("./outboxDrain.js");
+
+  assert.deepEqual(coverCommandForOp(COVER_OP.GOING_UP), { type: "coverOpen" });
+  assert.deepEqual(coverCommandForOp(COVER_OP.GOING_DOWN), { type: "coverClose" });
+  assert.deepEqual(coverCommandForOp(COVER_OP.STOPPED), { type: "coverStop" });
+  assert.equal(coverCommandForOp(99), null);
+
+  const lights = ["L1", "L2"];
+  const blinds = ["B1"];
+  assert.deepEqual(
+    postsForOutboxItem({ key: OUT_KEY.ON_OFF, value: 1, is_event: false }, { lights, blinds }, null).posts,
+    [
+      { globalId: "L1", body: { type: "on" } },
+      { globalId: "L2", body: { type: "on" } },
+    ],
+  );
+  assert.deepEqual(
+    postsForOutboxItem({ key: OUT_KEY.ON_OFF, value: 0, is_event: false }, { lights, blinds }, null).posts[0].body,
+    { type: "off" },
+  );
+  assert.deepEqual(
+    postsForOutboxItem(
+      { key: OUT_KEY.WARM, value: 80, is_event: false },
+      { lights, blinds },
+      { warm_pct: 80, cool_pct: 20 },
+    ).posts[0].body,
+    { type: "channels", warm: 80, cool: 20 },
+  );
+  assert.deepEqual(
+    postsForOutboxItem(
+      { key: OUT_KEY.COVER_OP, value: COVER_OP.GOING_UP, is_event: false },
+      { lights, blinds },
+      null,
+    ).posts,
+    [{ globalId: "B1", body: { type: "coverOpen" } }],
+  );
+  assert.equal(
+    postsForOutboxItem({ key: OUT_KEY.LEVEL, value: 100, is_event: false }, { lights, blinds }, null).posts.length,
+    0,
+    "level is ack-only",
+  );
+  assert.equal(
+    postsForOutboxItem({ key: OUT_KEY.SW_UP, value: 1, is_event: true }, { lights, blinds }, null).posts.length,
+    0,
+    "GS events are not POSTed (no simulate-press)",
+  );
+
+  // Fake runtime + Home client for the drain loop.
+  const queue = [];
+  const acked = [];
+  const commands = [];
+  let live = true;
+  let failNext = 0;
+  const entry = {
+    globalId: "SW",
+    rocker: "rocker",
+    _outboxLog: [],
+    _outbox: null,
+    node: {
+      peekOutbox: () => queue[0] || null,
+      ackOutbox: (seq) => {
+        acked.push(seq);
+        if (queue[0]?.seq === seq) queue.shift();
+      },
+      output: () => ({ warm_pct: 100, cool_pct: 100, light_on: true }),
+    },
+  };
+  const runtime = {
+    bindings: {},
+    targetsOf: () => ({ lights: ["L1"], blinds: ["B1"] }),
+    peekOutboxHead: () => (queue[0] ? { entry, item: queue[0] } : null),
+  };
+  const timers = [];
+  const drain = attachOutboxDrain(runtime, {
+    home: {
+      isLive: () => live,
+      command: async (gid, body) => {
+        commands.push({ gid, body });
+        if (failNext > 0) {
+          failNext -= 1;
+          return { ok: false, status: 503, error: "down" };
+        }
+        return { ok: true, status: 200 };
+      },
+    },
+    setTimer: (fn, ms) => {
+      timers.push({ fn, ms });
+      return timers.length;
+    },
+    clearTimer: () => {},
+  });
+
+  // Collapsing: only the latest OnOff is queued (same as C outbox coalesce).
+  queue.push({ seq: 1, key: OUT_KEY.ON_OFF, is_event: false, value: 1, t_ms: 10 });
+  queue.length = 0;
+  queue.push({ seq: 2, key: OUT_KEY.ON_OFF, is_event: false, value: 0, t_ms: 20 });
+  drain.kick();
+  await tick();
+  await tick();
+  assert.deepEqual(
+    commands.map((c) => c.body),
+    [{ type: "off" }],
+    "coalesced outbox drains only the latest OnOff",
+  );
+  assert.deepEqual(acked, [2], "ack only after success");
+  assert.equal(queue.length, 0);
+
+  // Retry on failure, then succeed; no simulate press URLs.
+  commands.length = 0;
+  acked.length = 0;
+  failNext = 1;
+  queue.push({ seq: 3, key: OUT_KEY.COVER_OP, is_event: false, value: COVER_OP.STOPPED, t_ms: 30 });
+  drain.kick();
+  await tick();
+  await tick();
+  assert.equal(commands.length, 1);
+  assert.deepEqual(commands[0].body, { type: "coverStop" });
+  assert.equal(acked.length, 0, "no ack while failed");
+  assert.equal(timers.at(-1).ms, RETRY_MS[0], "retry uses Home backoff");
+  failNext = 0;
+  timers.at(-1).fn();
+  await tick();
+  await tick();
+  assert.ok(acked.includes(3), "acked after successful retry");
+  assert.ok(
+    commands.every((c) => c.body.type !== "press" && !String(c.gid).includes("simulate")),
+    "drain never calls simulate-press",
+  );
+
+  // Events retire locally with no Home POST.
+  const before = commands.length;
+  queue.push({ seq: 4, key: OUT_KEY.SW_UP, is_event: true, value: 1, t_ms: 40 });
+  drain.kick();
+  await tick();
+  await tick();
+  assert.equal(commands.length, before, "events do not POST");
+  assert.ok(acked.includes(4), "events are acked locally");
+
+  live = false;
+  queue.push({ seq: 5, key: OUT_KEY.ON_OFF, is_event: false, value: 1, t_ms: 50 });
+  drain.kick();
+  await tick();
+  assert.equal(queue.length, 1, "offline: outbox kept until live again");
+  live = true;
+  drain.kick();
+  await tick();
+  await tick();
+  assert.ok(acked.includes(5), "drains on reconnect");
+  drain.stop();
+}
+
 console.log("homeLive.test.mjs ok");

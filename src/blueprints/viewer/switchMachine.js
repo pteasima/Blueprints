@@ -167,6 +167,13 @@ export async function createSwitchRuntime(opts) {
       const entered = entry._blindIdleSince ?? t;
       idleCountdown = Math.min(1, Math.max(0, (t - entered) / 10000));
     }
+    const pending = entry._outbox ? entry._outbox.slice() : refreshOutboxCache(entry);
+    const log = entry._outboxLog ? entry._outboxLog.slice() : [];
+    // Pending rows first (status pending), then recent sent/failed for the diagram.
+    const outbox = [
+      ...pending.map((item) => ({ ...item, status: item.status || "pending" })),
+      ...log.filter((row) => row.status === "sent" || row.status === "failed"),
+    ];
     return {
       globalId: entry.globalId,
       rocker: entry.rocker,
@@ -177,7 +184,7 @@ export async function createSwitchRuntime(opts) {
       lastTransitionAt: entry.lastTransitionAt,
       output,
       recent: entry.recent.slice(),
-      outbox: entry._outbox ? entry._outbox.slice() : refreshOutboxCache(entry),
+      outbox,
       holdProgress,
       idleCountdown,
       held: entry.heldSince != null,
@@ -256,9 +263,20 @@ export async function createSwitchRuntime(opts) {
       _lastTransition: -1,
       _blindIdleSince: null,
       _outbox: [],
+      _outboxLog: [],
     };
     nodes.set(key, entry);
     return entry;
+  }
+
+  /** First pending outbox head across nodes (for the live drain). */
+  function peekOutboxHead() {
+    for (const entry of nodes.values()) {
+      if (!entry.node.alive) continue;
+      const item = entry.node.peekOutbox();
+      if (item) return { entry, item, key: nodeKey(entry.globalId, entry.rocker) };
+    }
+    return null;
   }
 
   /**
@@ -321,6 +339,7 @@ export async function createSwitchRuntime(opts) {
     tap,
     tickDue,
     snapshot,
+    peekOutboxHead,
     graph: (profile) => core.graph(profile),
     nodeKey,
     destroy,
@@ -340,6 +359,9 @@ export async function mountSwitchMachine(ctx) {
   const wasmMod = await import("../../../vendor/home-core/HomeCore.wasm");
   const wasmBytes = wasmMod.default ?? wasmMod;
 
+  /** @type {{ kick: () => void, stop: () => void } | null} */
+  let drain = null;
+
   const runtime = await createSwitchRuntime({
     wasmBytes,
     now: () => performance.now(),
@@ -347,10 +369,12 @@ export async function mountSwitchMachine(ctx) {
       for (const fn of listeners) fn(key, snap);
       ctx.viewDirty = true;
       ctx.switchUi?.refresh?.(snap);
+      // Live: push coalesced state to Home asynchronously (PR E).
+      drain?.kick();
     },
     applyLights: (lightIds, on, output) => {
-      // Live Home owns light looks while connected; local effects are offline.
-      if (ctx.home?.status?.() === "live") return;
+      // Optimistic local look even while live; Home WebSocket state then
+      // overwrites via applyLiveDevice (SwitchBehaviorDesign async propagation).
       const level = on ? Math.min(1, Math.max(0, (output?.level_pct ?? 100) / 100)) : 0;
       const warm = (output?.warm_pct ?? 100) / 100;
       const cool = (output?.cool_pct ?? 100) / 100;
@@ -375,8 +399,25 @@ export async function mountSwitchMachine(ctx) {
   ctx.switchListeners = listeners;
   window.blueprintsSwitch = runtime;
 
-  // Same lazy chunk: focus, pointer hold, inspector diagram.
-  const { attachSwitchControls } = await import("./switchControls.js");
+  // Same lazy chunk: focus, pointer hold, inspector diagram, live outbox drain.
+  const [{ attachSwitchControls }, { attachOutboxDrain }] = await Promise.all([
+    import("./switchControls.js"),
+    import("./outboxDrain.js"),
+  ]);
   attachSwitchControls(ctx, runtime);
+  drain = attachOutboxDrain(runtime, {
+    home: {
+      isLive: () => ctx.home?.isLive?.() === true,
+      command: (gid, body) =>
+        ctx.home?.command?.(gid, body) ?? Promise.resolve({ ok: false, status: 0 }),
+    },
+    onUpdate: () => {
+      ctx.viewDirty = true;
+      ctx.switchUi?.refresh?.();
+    },
+  });
+  ctx.switchOutboxDrain = drain;
+  // If Home is already live when the chunk loads, drain any pending state.
+  drain.kick();
   return runtime;
 }

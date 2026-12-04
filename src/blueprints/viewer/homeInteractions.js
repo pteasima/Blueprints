@@ -414,6 +414,8 @@ export function attachHomeInteractions(ctx) {
     ctx.homeStatusEl.textContent = ctx.homeFlash || tr(key);
     ctx.homeStatusEl.dataset.status = status;
     ctx.homeStatusEl.title = status === "off" ? "" : ctx.homeConfig.baseUrl;
+    // Reconnect: drain any coalesced outbox state that waited while unreachable (PR E).
+    if (status === "live") ctx.switchOutboxDrain?.kick?.();
   }
 
   function buildHomeSection() {
