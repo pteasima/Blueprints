@@ -106,13 +106,18 @@ def _parts_for_opening(row: dict) -> list:
     height = z1 - z0
     head_id = row["head_id"]
     cloth_id = row["cloth_id"]
+    # Guides sit on the reveal (inside the clear opening), not out on the
+    # facade beside the jamb — that strip is where the blind motors sit
+    # (C16-B north of OP02, C18-B north of OP01, C46-B west of OP05).
     if row["facade"] == "west":
         x_face = row["x0"]
         y0, y1 = row["y0"], row["y1"]
         width = y1 - y0
+        cloth_y0 = y0 + GUIDE_WIDTH_M
+        cloth_width = width - 2.0 * GUIDE_WIDTH_M
         cloth = _box_m(
-            (x_face - CLOTH_THICK_M - 0.015, y0, z0),
-            (CLOTH_THICK_M, width, height),
+            (x_face - CLOTH_THICK_M - 0.015, cloth_y0, z0),
+            (CLOTH_THICK_M, cloth_width, height),
             cloth_id,
         )
         head = _box_m(
@@ -120,14 +125,13 @@ def _parts_for_opening(row: dict) -> list:
             (HEAD_DEPTH_M, width + 2.0 * HEAD_OVERHANG_M, HEAD_HEIGHT_M),
             head_id,
         )
-        # Guide rails on the jamb faces (fixed with the head cassette).
         guide_l = _box_m(
-            (x_face - GUIDE_DEPTH_M, y0 - GUIDE_WIDTH_M, z0),
+            (x_face - GUIDE_DEPTH_M, y0, z0),
             (GUIDE_DEPTH_M, GUIDE_WIDTH_M, height),
             head_id,
         )
         guide_r = _box_m(
-            (x_face - GUIDE_DEPTH_M, y1, z0),
+            (x_face - GUIDE_DEPTH_M, y1 - GUIDE_WIDTH_M, z0),
             (GUIDE_DEPTH_M, GUIDE_WIDTH_M, height),
             head_id,
         )
@@ -136,9 +140,11 @@ def _parts_for_opening(row: dict) -> list:
         y_face = row["y0"]
         x0, x1 = row["x0"], row["x1"]
         width = x1 - x0
+        cloth_x0 = x0 + GUIDE_WIDTH_M
+        cloth_width = width - 2.0 * GUIDE_WIDTH_M
         cloth = _box_m(
-            (x0, y_face - CLOTH_THICK_M - 0.015, z0),
-            (width, CLOTH_THICK_M, height),
+            (cloth_x0, y_face - CLOTH_THICK_M - 0.015, z0),
+            (cloth_width, CLOTH_THICK_M, height),
             cloth_id,
         )
         head = _box_m(
@@ -147,12 +153,12 @@ def _parts_for_opening(row: dict) -> list:
             head_id,
         )
         guide_l = _box_m(
-            (x0 - GUIDE_WIDTH_M, y_face - GUIDE_DEPTH_M, z0),
+            (x0, y_face - GUIDE_DEPTH_M, z0),
             (GUIDE_WIDTH_M, GUIDE_DEPTH_M, height),
             head_id,
         )
         guide_r = _box_m(
-            (x1, y_face - GUIDE_DEPTH_M, z0),
+            (x1 - GUIDE_WIDTH_M, y_face - GUIDE_DEPTH_M, z0),
             (GUIDE_WIDTH_M, GUIDE_DEPTH_M, height),
             head_id,
         )
