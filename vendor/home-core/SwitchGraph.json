@@ -1,0 +1,955 @@
+{
+  "profiles": [
+    "full",
+    "lamp"
+  ],
+  "states": [
+    {
+      "id": 0,
+      "name": "LIGHT_IDLE",
+      "mode": "light",
+      "inProfiles": [
+        "full",
+        "lamp"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "LIGHT_UP_HELD",
+      "mode": "light",
+      "inProfiles": [
+        "full",
+        "lamp"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "LIGHT_DOWN_HELD",
+      "mode": "light",
+      "inProfiles": [
+        "full",
+        "lamp"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "BLIND_ENTER_HELD",
+      "mode": "blind",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "BLIND_IDLE",
+      "mode": "blind",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "BLIND_UP_HELD",
+      "mode": "blind",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "BLIND_DOWN_HELD",
+      "mode": "blind",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "BLIND_UP_JOG",
+      "mode": "blind",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "BLIND_DOWN_JOG",
+      "mode": "blind",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "BLIND_UP_TRAVEL",
+      "mode": "blind",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "BLIND_DOWN_TRAVEL",
+      "mode": "blind",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "BLIND_STOP_HELD",
+      "mode": "blind",
+      "inProfiles": [
+        "full"
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "index": 0,
+      "from": 0,
+      "fromName": "LIGHT_IDLE",
+      "to": 1,
+      "toName": "LIGHT_UP_HELD",
+      "trigger": "UP_PRESS",
+      "action": "LIGHTS_ON",
+      "profile": "both",
+      "inProfiles": [
+        "full",
+        "lamp"
+      ]
+    },
+    {
+      "index": 1,
+      "from": 1,
+      "fromName": "LIGHT_UP_HELD",
+      "to": 0,
+      "toName": "LIGHT_IDLE",
+      "trigger": "UP_RELEASE",
+      "action": "",
+      "profile": "both",
+      "inProfiles": [
+        "full",
+        "lamp"
+      ]
+    },
+    {
+      "index": 2,
+      "from": 1,
+      "fromName": "LIGHT_UP_HELD",
+      "to": 1,
+      "toName": "LIGHT_UP_HELD",
+      "trigger": "LONG_PRESS",
+      "action": "",
+      "profile": "both",
+      "inProfiles": [
+        "full",
+        "lamp"
+      ]
+    },
+    {
+      "index": 3,
+      "from": 0,
+      "fromName": "LIGHT_IDLE",
+      "to": 2,
+      "toName": "LIGHT_DOWN_HELD",
+      "trigger": "DOWN_PRESS",
+      "action": "",
+      "profile": "both",
+      "inProfiles": [
+        "full",
+        "lamp"
+      ]
+    },
+    {
+      "index": 4,
+      "from": 2,
+      "fromName": "LIGHT_DOWN_HELD",
+      "to": 0,
+      "toName": "LIGHT_IDLE",
+      "trigger": "DOWN_RELEASE",
+      "action": "LIGHTS_OFF",
+      "profile": "both",
+      "inProfiles": [
+        "full",
+        "lamp"
+      ]
+    },
+    {
+      "index": 5,
+      "from": 2,
+      "fromName": "LIGHT_DOWN_HELD",
+      "to": 3,
+      "toName": "BLIND_ENTER_HELD",
+      "trigger": "LONG_PRESS",
+      "action": "BLIND_MODE_ENTER",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 6,
+      "from": 3,
+      "fromName": "BLIND_ENTER_HELD",
+      "to": 4,
+      "toName": "BLIND_IDLE",
+      "trigger": "DOWN_RELEASE",
+      "action": "",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 7,
+      "from": 4,
+      "fromName": "BLIND_IDLE",
+      "to": 5,
+      "toName": "BLIND_UP_HELD",
+      "trigger": "UP_PRESS",
+      "action": "BLINDS_UP",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 8,
+      "from": 4,
+      "fromName": "BLIND_IDLE",
+      "to": 6,
+      "toName": "BLIND_DOWN_HELD",
+      "trigger": "DOWN_PRESS",
+      "action": "BLINDS_DOWN",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 9,
+      "from": 4,
+      "fromName": "BLIND_IDLE",
+      "to": 0,
+      "toName": "LIGHT_IDLE",
+      "trigger": "MODE_IDLE",
+      "action": "BLIND_MODE_EXIT",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 10,
+      "from": 5,
+      "fromName": "BLIND_UP_HELD",
+      "to": 9,
+      "toName": "BLIND_UP_TRAVEL",
+      "trigger": "UP_RELEASE",
+      "action": "",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 11,
+      "from": 5,
+      "fromName": "BLIND_UP_HELD",
+      "to": 7,
+      "toName": "BLIND_UP_JOG",
+      "trigger": "LONG_PRESS",
+      "action": "",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 12,
+      "from": 7,
+      "fromName": "BLIND_UP_JOG",
+      "to": 4,
+      "toName": "BLIND_IDLE",
+      "trigger": "UP_RELEASE",
+      "action": "BLINDS_STOP",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 13,
+      "from": 9,
+      "fromName": "BLIND_UP_TRAVEL",
+      "to": 11,
+      "toName": "BLIND_STOP_HELD",
+      "trigger": "UP_PRESS",
+      "action": "BLINDS_STOP",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 14,
+      "from": 9,
+      "fromName": "BLIND_UP_TRAVEL",
+      "to": 11,
+      "toName": "BLIND_STOP_HELD",
+      "trigger": "DOWN_PRESS",
+      "action": "BLINDS_STOP",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 15,
+      "from": 9,
+      "fromName": "BLIND_UP_TRAVEL",
+      "to": 4,
+      "toName": "BLIND_IDLE",
+      "trigger": "TRAVEL_DONE",
+      "action": "",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 16,
+      "from": 6,
+      "fromName": "BLIND_DOWN_HELD",
+      "to": 10,
+      "toName": "BLIND_DOWN_TRAVEL",
+      "trigger": "DOWN_RELEASE",
+      "action": "",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 17,
+      "from": 6,
+      "fromName": "BLIND_DOWN_HELD",
+      "to": 8,
+      "toName": "BLIND_DOWN_JOG",
+      "trigger": "LONG_PRESS",
+      "action": "",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 18,
+      "from": 8,
+      "fromName": "BLIND_DOWN_JOG",
+      "to": 4,
+      "toName": "BLIND_IDLE",
+      "trigger": "DOWN_RELEASE",
+      "action": "BLINDS_STOP",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 19,
+      "from": 10,
+      "fromName": "BLIND_DOWN_TRAVEL",
+      "to": 11,
+      "toName": "BLIND_STOP_HELD",
+      "trigger": "UP_PRESS",
+      "action": "BLINDS_STOP",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 20,
+      "from": 10,
+      "fromName": "BLIND_DOWN_TRAVEL",
+      "to": 11,
+      "toName": "BLIND_STOP_HELD",
+      "trigger": "DOWN_PRESS",
+      "action": "BLINDS_STOP",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 21,
+      "from": 10,
+      "fromName": "BLIND_DOWN_TRAVEL",
+      "to": 4,
+      "toName": "BLIND_IDLE",
+      "trigger": "TRAVEL_DONE",
+      "action": "",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 22,
+      "from": 11,
+      "fromName": "BLIND_STOP_HELD",
+      "to": 4,
+      "toName": "BLIND_IDLE",
+      "trigger": "UP_RELEASE",
+      "action": "",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    },
+    {
+      "index": 23,
+      "from": 11,
+      "fromName": "BLIND_STOP_HELD",
+      "to": 4,
+      "toName": "BLIND_IDLE",
+      "trigger": "DOWN_RELEASE",
+      "action": "",
+      "profile": "full",
+      "inProfiles": [
+        "full"
+      ]
+    }
+  ],
+  "byProfile": {
+    "full": {
+      "profile": "full",
+      "states": [
+        {
+          "id": 0,
+          "name": "LIGHT_IDLE",
+          "mode": "light",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        },
+        {
+          "id": 1,
+          "name": "LIGHT_UP_HELD",
+          "mode": "light",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        },
+        {
+          "id": 2,
+          "name": "LIGHT_DOWN_HELD",
+          "mode": "light",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        },
+        {
+          "id": 3,
+          "name": "BLIND_ENTER_HELD",
+          "mode": "blind",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "id": 4,
+          "name": "BLIND_IDLE",
+          "mode": "blind",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "id": 5,
+          "name": "BLIND_UP_HELD",
+          "mode": "blind",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "id": 6,
+          "name": "BLIND_DOWN_HELD",
+          "mode": "blind",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "id": 7,
+          "name": "BLIND_UP_JOG",
+          "mode": "blind",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "id": 8,
+          "name": "BLIND_DOWN_JOG",
+          "mode": "blind",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "id": 9,
+          "name": "BLIND_UP_TRAVEL",
+          "mode": "blind",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "id": 10,
+          "name": "BLIND_DOWN_TRAVEL",
+          "mode": "blind",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "id": 11,
+          "name": "BLIND_STOP_HELD",
+          "mode": "blind",
+          "inProfiles": [
+            "full"
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "index": 0,
+          "from": 0,
+          "fromName": "LIGHT_IDLE",
+          "to": 1,
+          "toName": "LIGHT_UP_HELD",
+          "trigger": "UP_PRESS",
+          "action": "LIGHTS_ON",
+          "profile": "both",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        },
+        {
+          "index": 1,
+          "from": 1,
+          "fromName": "LIGHT_UP_HELD",
+          "to": 0,
+          "toName": "LIGHT_IDLE",
+          "trigger": "UP_RELEASE",
+          "action": "",
+          "profile": "both",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        },
+        {
+          "index": 2,
+          "from": 1,
+          "fromName": "LIGHT_UP_HELD",
+          "to": 1,
+          "toName": "LIGHT_UP_HELD",
+          "trigger": "LONG_PRESS",
+          "action": "",
+          "profile": "both",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        },
+        {
+          "index": 3,
+          "from": 0,
+          "fromName": "LIGHT_IDLE",
+          "to": 2,
+          "toName": "LIGHT_DOWN_HELD",
+          "trigger": "DOWN_PRESS",
+          "action": "",
+          "profile": "both",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        },
+        {
+          "index": 4,
+          "from": 2,
+          "fromName": "LIGHT_DOWN_HELD",
+          "to": 0,
+          "toName": "LIGHT_IDLE",
+          "trigger": "DOWN_RELEASE",
+          "action": "LIGHTS_OFF",
+          "profile": "both",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        },
+        {
+          "index": 5,
+          "from": 2,
+          "fromName": "LIGHT_DOWN_HELD",
+          "to": 3,
+          "toName": "BLIND_ENTER_HELD",
+          "trigger": "LONG_PRESS",
+          "action": "BLIND_MODE_ENTER",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 6,
+          "from": 3,
+          "fromName": "BLIND_ENTER_HELD",
+          "to": 4,
+          "toName": "BLIND_IDLE",
+          "trigger": "DOWN_RELEASE",
+          "action": "",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 7,
+          "from": 4,
+          "fromName": "BLIND_IDLE",
+          "to": 5,
+          "toName": "BLIND_UP_HELD",
+          "trigger": "UP_PRESS",
+          "action": "BLINDS_UP",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 8,
+          "from": 4,
+          "fromName": "BLIND_IDLE",
+          "to": 6,
+          "toName": "BLIND_DOWN_HELD",
+          "trigger": "DOWN_PRESS",
+          "action": "BLINDS_DOWN",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 9,
+          "from": 4,
+          "fromName": "BLIND_IDLE",
+          "to": 0,
+          "toName": "LIGHT_IDLE",
+          "trigger": "MODE_IDLE",
+          "action": "BLIND_MODE_EXIT",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 10,
+          "from": 5,
+          "fromName": "BLIND_UP_HELD",
+          "to": 9,
+          "toName": "BLIND_UP_TRAVEL",
+          "trigger": "UP_RELEASE",
+          "action": "",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 11,
+          "from": 5,
+          "fromName": "BLIND_UP_HELD",
+          "to": 7,
+          "toName": "BLIND_UP_JOG",
+          "trigger": "LONG_PRESS",
+          "action": "",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 12,
+          "from": 7,
+          "fromName": "BLIND_UP_JOG",
+          "to": 4,
+          "toName": "BLIND_IDLE",
+          "trigger": "UP_RELEASE",
+          "action": "BLINDS_STOP",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 13,
+          "from": 9,
+          "fromName": "BLIND_UP_TRAVEL",
+          "to": 11,
+          "toName": "BLIND_STOP_HELD",
+          "trigger": "UP_PRESS",
+          "action": "BLINDS_STOP",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 14,
+          "from": 9,
+          "fromName": "BLIND_UP_TRAVEL",
+          "to": 11,
+          "toName": "BLIND_STOP_HELD",
+          "trigger": "DOWN_PRESS",
+          "action": "BLINDS_STOP",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 15,
+          "from": 9,
+          "fromName": "BLIND_UP_TRAVEL",
+          "to": 4,
+          "toName": "BLIND_IDLE",
+          "trigger": "TRAVEL_DONE",
+          "action": "",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 16,
+          "from": 6,
+          "fromName": "BLIND_DOWN_HELD",
+          "to": 10,
+          "toName": "BLIND_DOWN_TRAVEL",
+          "trigger": "DOWN_RELEASE",
+          "action": "",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 17,
+          "from": 6,
+          "fromName": "BLIND_DOWN_HELD",
+          "to": 8,
+          "toName": "BLIND_DOWN_JOG",
+          "trigger": "LONG_PRESS",
+          "action": "",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 18,
+          "from": 8,
+          "fromName": "BLIND_DOWN_JOG",
+          "to": 4,
+          "toName": "BLIND_IDLE",
+          "trigger": "DOWN_RELEASE",
+          "action": "BLINDS_STOP",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 19,
+          "from": 10,
+          "fromName": "BLIND_DOWN_TRAVEL",
+          "to": 11,
+          "toName": "BLIND_STOP_HELD",
+          "trigger": "UP_PRESS",
+          "action": "BLINDS_STOP",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 20,
+          "from": 10,
+          "fromName": "BLIND_DOWN_TRAVEL",
+          "to": 11,
+          "toName": "BLIND_STOP_HELD",
+          "trigger": "DOWN_PRESS",
+          "action": "BLINDS_STOP",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 21,
+          "from": 10,
+          "fromName": "BLIND_DOWN_TRAVEL",
+          "to": 4,
+          "toName": "BLIND_IDLE",
+          "trigger": "TRAVEL_DONE",
+          "action": "",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 22,
+          "from": 11,
+          "fromName": "BLIND_STOP_HELD",
+          "to": 4,
+          "toName": "BLIND_IDLE",
+          "trigger": "UP_RELEASE",
+          "action": "",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        },
+        {
+          "index": 23,
+          "from": 11,
+          "fromName": "BLIND_STOP_HELD",
+          "to": 4,
+          "toName": "BLIND_IDLE",
+          "trigger": "DOWN_RELEASE",
+          "action": "",
+          "profile": "full",
+          "inProfiles": [
+            "full"
+          ]
+        }
+      ]
+    },
+    "lamp": {
+      "profile": "lamp",
+      "states": [
+        {
+          "id": 0,
+          "name": "LIGHT_IDLE",
+          "mode": "light",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        },
+        {
+          "id": 1,
+          "name": "LIGHT_UP_HELD",
+          "mode": "light",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        },
+        {
+          "id": 2,
+          "name": "LIGHT_DOWN_HELD",
+          "mode": "light",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "index": 0,
+          "from": 0,
+          "fromName": "LIGHT_IDLE",
+          "to": 1,
+          "toName": "LIGHT_UP_HELD",
+          "trigger": "UP_PRESS",
+          "action": "LIGHTS_ON",
+          "profile": "both",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        },
+        {
+          "index": 1,
+          "from": 1,
+          "fromName": "LIGHT_UP_HELD",
+          "to": 0,
+          "toName": "LIGHT_IDLE",
+          "trigger": "UP_RELEASE",
+          "action": "",
+          "profile": "both",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        },
+        {
+          "index": 2,
+          "from": 1,
+          "fromName": "LIGHT_UP_HELD",
+          "to": 1,
+          "toName": "LIGHT_UP_HELD",
+          "trigger": "LONG_PRESS",
+          "action": "",
+          "profile": "both",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        },
+        {
+          "index": 3,
+          "from": 0,
+          "fromName": "LIGHT_IDLE",
+          "to": 2,
+          "toName": "LIGHT_DOWN_HELD",
+          "trigger": "DOWN_PRESS",
+          "action": "",
+          "profile": "both",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        },
+        {
+          "index": 4,
+          "from": 2,
+          "fromName": "LIGHT_DOWN_HELD",
+          "to": 0,
+          "toName": "LIGHT_IDLE",
+          "trigger": "DOWN_RELEASE",
+          "action": "LIGHTS_OFF",
+          "profile": "both",
+          "inProfiles": [
+            "full",
+            "lamp"
+          ]
+        }
+      ]
+    }
+  }
+}

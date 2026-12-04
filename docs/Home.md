@@ -10,11 +10,20 @@ Home's side of the split is in that private repo's `Spec.md`.
 
 ## Two-way relationship, not a code cycle
 
-Data (the IFC) flows from this repo to Home at build time. Control and live state flow the other way at runtime, through Home's API. There is no code import in either direction.
+Data (the IFC) flows from this repo to Home at build time. Control and live state flow the other way at runtime, through Home's API. There is no code import in either direction, with one recorded exception below.
 
 This repo consumes the Home API only as a client, to render and control home state in the viewer. Home owns the API schema and contract (for example OpenAPI or JSON Schema). Codegen here is optional. Petr: "Home happens to have the API component, but Blueprints is just a client connecting to it." The person implementing the client can read the Home API docs; there does not have to be a code dependency.
 
 The viewer must keep working when no Home instance is running.
+
+### Switch logic pin (`vendor/home-core/`)
+
+Petr, 2026-12-04, in Cody's chat (t916u): "Blueprints imports the C from Home to run locally in the website." That is a deliberate exception to the no-code-import rule, so the viewer's switch controls can run the same state machine as the firmware, even when Home is unreachable.
+
+The imported artefact is the committed WebAssembly build in Home's `core/wasm/artifact/` (`HomeCore.wasm`, `HomeCore.mjs`, `HomeCore.d.mts`, `SwitchBindings.json`, `SwitchGraph.json`). It is vendored here at `vendor/home-core/`, hashed in `vendor/home-core/pin.json` (`repo`, full-commit `ref`, and a SHA-256 per file), the same idea as Home's Blueprints IFC pin.
+
+- `node scripts/home_core_pin.mjs verify` recomputes the SHA-256 of each vendored file and fails on a hash mismatch, a missing file, or an extra file. The `viewer-js` workflow runs this. Verify is local-only: Blueprints is public and must not store a Home token, so CI does not fetch from the private Home repo.
+- `node scripts/home_core_pin.mjs bump <ref>` fetches those artefact files from Home at `<ref>` (`gh api repos/pteasima/Home/contents/core/wasm/artifact/<file>?ref=<ref>`) and rewrites `pin.json`. Only Cody bumps the pin, and only after the Home artefact changes. Do not edit the vendored files by hand.
 
 ## Stable GlobalIds
 
@@ -39,6 +48,7 @@ Checked in this repo on 2026-11-11. Only items found here are marked existing.
 | Client for the Home API | Exists since 2026-11-12: the viewer's live mode, `src/blueprints/viewer/homeLive.js` (see the viewer README, "Live Home"). Home Plan.md step 7. |
 | Home API schema | Does not belong in this repo. Home owns it: `api/openapi.yaml` and `api/schemas/` in Home. The client was written against Home `81f5b6a` (2026-11-11). |
 | Offline viewer | Exists. It must stay usable with no Home running. |
+| Switch state-machine wasm | Exists: `vendor/home-core/`, pinned to Home `24daca45471ebde1ffeaeef1a8a64dabf0f6372a` (the Home PR #23 merge, 2026-12-04). Bump with `scripts/home_core_pin.mjs`; only Cody bumps. |
 
 ## Live client
 
