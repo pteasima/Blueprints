@@ -188,7 +188,7 @@ SECTION_LAYERS: dict[str, dict[str, Any]] = {
         "roughness": 0.45,
         "metallic": 0.1,
     },
-    # Exterior blind cloth and head boxes (docs/design/blinds.md); RAL 7016-ish.
+    # Exterior Z90 blinds (docs/design/blinds.md); anthracite #383e42 (Petr 2026-12-04).
     "blind": {
         "fill": (56, 62, 66),
         "line": (30, 34, 36),

@@ -577,10 +577,37 @@
     Not chosen yet ("garážová vrata" is still on Petr's house to-do list).
     Assumed insulated steel sections in RAL 7016 to match the windows.
 
-- id: blind-anthracite
-  name: Exterior blinds and blind motors, anthracite
+- id: blind-z90-slats
+  name: Exterior Z90 blind slat pack, anthracite
   applies_to:
-    description: Exterior blinds, their head boxes, and the blind motors.
+    description: >-
+      Closed Z90 slat pack (the moving cloth panel) on bedroom windows
+      OP01, OP02, OP05.
+    selectors:
+      - {label: blind, ids: [BL-OP01, BL-OP02, BL-OP05]}
+  base_color: "#383e42"
+  roughness: 0.45
+  metalness: 0.0
+  maps:
+    color: docs/materials/blind-z90-slats/color.jpg
+    normal: docs/materials/blind-z90-slats/normal.jpg
+    roughness: docs/materials/blind-z90-slats/roughness.jpg
+  tile_size_m: [1.0, 0.09]
+  status: known
+  source:
+    - https://github.com/pteasima/Blueprints/blob/main/docs/design/blinds.md
+  notes: >-
+    Petr, 2026-12-04: "these are exterior Z90 blinds in anthracite (same as
+    windows) color btw." One cloth panel; the 90 mm Z-profile is this
+    repeating map (tile V = 0.09 m), not per-slat solids. Colour is the same
+    #383e42 as aluminium-anthracite window frames.
+
+- id: blind-anthracite
+  name: Exterior blind cassette, guides, and motors, anthracite
+  applies_to:
+    description: >-
+      Z90 head cassettes and guide rails (IfcCovering BlindHead) and the
+      blind motors (IfcActuator).
     selectors:
       - {label: blind}
       - {label: actuator}
@@ -588,13 +615,13 @@
   roughness: 0.45
   metalness: 0.0
   tile_size_m: [1.0, 1.0]
-  status: assumed
-  source: []
+  status: known
+  source:
+    - https://github.com/pteasima/Blueprints/blob/main/docs/design/blinds.md
   notes: >-
-    The electrical plan has motorised blinds (žaluzie) on the outer face
-    beside the windows; no product or colour. Assumed RAL 7016 to match the
-    frames. Geometry is a simplified external roller (head box + one cloth
-    panel); see docs/design/blinds.md.
+    Same anthracite as the window frames (aluminium-anthracite #383e42).
+    Petr, 2026-12-04 (P-t917u). Plain finish; the slat pack uses
+    blind-z90-slats.
 
 # --------------------------------------------------------------- electrical
 

@@ -1,8 +1,12 @@
-"""Exterior blinds for room 1.11 (docs/design/blinds.md).
+"""Exterior Z90 blinds for room 1.11 (docs/design/blinds.md).
 
-Cloth and head-box solids sit on the outer face of each bedroom window.
-The IFC rows live in ``bedroom-1.11.yaml`` (PositionOnly); this module
-builds the viewer solids and the ``blinds.json`` motion records.
+Product: exterior Z90 venetian (90 mm Z-profile slats), anthracite like the
+window frames. Petr, 2026-12-04: "these are exterior Z90 blinds in anthracite
+(same as windows) color btw."
+
+Geometry stays under the model triangle budget: one cloth panel per window
+(slat look is a repeating material), plus a head cassette and two guide
+rails. Individual slat meshes are not built.
 """
 
 from __future__ import annotations
@@ -12,17 +16,18 @@ from build123d import Align, Box, Plane, Pos
 from blueprints.ifc_helpers import _paint, MM, MESH_GAP_MM
 from blueprints.scenes import cad_mm_to_gltf_m
 
-# Product assumptions (docs/design/blinds.md): simplified external roller.
 LABEL_BLIND = "blind"
+# Z90 cassette and guides (typical exterior venetian package).
 HEAD_HEIGHT_M = 0.18
-HEAD_DEPTH_M = 0.12
-CLOTH_THICK_M = 0.04
-# Small overhang past the clear opening so the box reads as a cover.
+HEAD_DEPTH_M = 0.14
+GUIDE_WIDTH_M = 0.022
+GUIDE_DEPTH_M = 0.055
+# Closed slat pack depth; one solid — Z90 face is the material map.
+CLOTH_THICK_M = 0.05
+SLAT_WIDTH_M = 0.09
 HEAD_OVERHANG_M = 0.02
 
-# Opening clear rectangles (metres): (x0, x1, y0, y1, z0, z1, facade).
-# facade: "west" = outer face x = x0; "south" = outer face y = y0.
-# Sources: docs/electrical/rooms/1.11-geometry.md, OpeningsSpec head 2.45.
+# Opening clear rectangles (metres). Sources: 1.11-geometry.md, OpeningsSpec 2.45.
 _OPENINGS = {
     "OP01": {
         "x0": 0.0,
@@ -99,58 +104,64 @@ def _box_m(origin_xyz, size_xyz, element_id: str):
 def _parts_for_opening(row: dict) -> list:
     z0, z1 = row["z0"], row["z1"]
     height = z1 - z0
+    head_id = row["head_id"]
+    cloth_id = row["cloth_id"]
     if row["facade"] == "west":
-        # Outer face at x = x0; cloth and head project further west (−X).
         x_face = row["x0"]
         y0, y1 = row["y0"], row["y1"]
         width = y1 - y0
         cloth = _box_m(
-            (x_face - CLOTH_THICK_M - 0.02, y0, z0),
+            (x_face - CLOTH_THICK_M - 0.015, y0, z0),
             (CLOTH_THICK_M, width, height),
-            row["cloth_id"],
+            cloth_id,
         )
         head = _box_m(
-            (
-                x_face - HEAD_DEPTH_M,
-                y0 - HEAD_OVERHANG_M,
-                z1,
-            ),
-            (
-                HEAD_DEPTH_M,
-                width + 2.0 * HEAD_OVERHANG_M,
-                HEAD_HEIGHT_M,
-            ),
-            row["head_id"],
+            (x_face - HEAD_DEPTH_M, y0 - HEAD_OVERHANG_M, z1),
+            (HEAD_DEPTH_M, width + 2.0 * HEAD_OVERHANG_M, HEAD_HEIGHT_M),
+            head_id,
         )
-        return [head, cloth]
+        # Guide rails on the jamb faces (fixed with the head cassette).
+        guide_l = _box_m(
+            (x_face - GUIDE_DEPTH_M, y0 - GUIDE_WIDTH_M, z0),
+            (GUIDE_DEPTH_M, GUIDE_WIDTH_M, height),
+            head_id,
+        )
+        guide_r = _box_m(
+            (x_face - GUIDE_DEPTH_M, y1, z0),
+            (GUIDE_DEPTH_M, GUIDE_WIDTH_M, height),
+            head_id,
+        )
+        return [head, guide_l, guide_r, cloth]
     if row["facade"] == "south":
         y_face = row["y0"]
         x0, x1 = row["x0"], row["x1"]
         width = x1 - x0
         cloth = _box_m(
-            (x0, y_face - CLOTH_THICK_M - 0.02, z0),
+            (x0, y_face - CLOTH_THICK_M - 0.015, z0),
             (width, CLOTH_THICK_M, height),
-            row["cloth_id"],
+            cloth_id,
         )
         head = _box_m(
-            (
-                x0 - HEAD_OVERHANG_M,
-                y_face - HEAD_DEPTH_M,
-                z1,
-            ),
-            (
-                width + 2.0 * HEAD_OVERHANG_M,
-                HEAD_DEPTH_M,
-                HEAD_HEIGHT_M,
-            ),
-            row["head_id"],
+            (x0 - HEAD_OVERHANG_M, y_face - HEAD_DEPTH_M, z1),
+            (width + 2.0 * HEAD_OVERHANG_M, HEAD_DEPTH_M, HEAD_HEIGHT_M),
+            head_id,
         )
-        return [head, cloth]
+        guide_l = _box_m(
+            (x0 - GUIDE_WIDTH_M, y_face - GUIDE_DEPTH_M, z0),
+            (GUIDE_WIDTH_M, GUIDE_DEPTH_M, height),
+            head_id,
+        )
+        guide_r = _box_m(
+            (x1, y_face - GUIDE_DEPTH_M, z0),
+            (GUIDE_WIDTH_M, GUIDE_DEPTH_M, height),
+            head_id,
+        )
+        return [head, guide_l, guide_r, cloth]
     raise ValueError(row["facade"])
 
 
 def blind_parts() -> list:
-    """Head boxes and cloth panels for the three bedroom exterior blinds."""
+    """Head cassette, guide rails, and cloth pack for each bedroom Z90 blind."""
     found = []
     for row in _OPENINGS.values():
         found.extend(_parts_for_opening(row))
@@ -160,24 +171,25 @@ def blind_parts() -> list:
 def blind_motions() -> list[dict]:
     """Viewer records: cloth element id, actuator yaml id, closed height.
 
-    Centres are glTF metres (top of the closed cloth) so blinds.js can put
-    a scale pivot on the head line without reading the mesh bounds twice.
+    ``top`` is glTF **world** metres at the head of the closed cloth.
     """
     records = []
     for opening, row in _OPENINGS.items():
         z1 = row["z1"]
         if row["facade"] == "west":
             y_mid = 0.5 * (row["y0"] + row["y1"])
-            x_cloth = row["x0"] - CLOTH_THICK_M / 2.0 - 0.02
+            x_cloth = row["x0"] - CLOTH_THICK_M / 2.0 - 0.015
             top = cad_mm_to_gltf_m((x_cloth * MM, y_mid * MM, z1 * MM))
         else:
             x_mid = 0.5 * (row["x0"] + row["x1"])
-            y_cloth = row["y0"] - CLOTH_THICK_M / 2.0 - 0.02
+            y_cloth = row["y0"] - CLOTH_THICK_M / 2.0 - 0.015
             top = cad_mm_to_gltf_m((x_mid * MM, y_cloth * MM, z1 * MM))
         records.append(
             {
                 "id": row["cloth_id"],
                 "kind": "blind",
+                "product": "Z90",
+                "slat_width_m": SLAT_WIDTH_M,
                 "actuator": row["actuator"],
                 "window": row["window"],
                 "opening": opening,
