@@ -417,8 +417,10 @@ def _sikmina_plates(p: ObyvakParams, g: ObyvakLayout) -> list[dict]:
         ),
         (
             on_face(x_hang, y_note, t_hanger),
-            "Přímý závěs 200 mm (okna)\nDK Mont 3631100170\nNonius 540 mm (skříně)",
-            "Přímý závěs 200 mm (okna)\nDK Mont 3631100170\nNonius 540 mm (skříně)",
+            "Přímý závěs 200 mm (okna)\nDK Mont 3631100170\n"
+            "Nonius 540 mm (skříně), spodní díl čtyřbodový KB510194",
+            "Přímý závěs 200 mm (okna)\nDK Mont 3631100170\n"
+            "Nonius 540 mm (skříně), spodní díl čtyřbodový KB510194",
         ),
         (
             on_face(x_foil, y_note, t_foil),
