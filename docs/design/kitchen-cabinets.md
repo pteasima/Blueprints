@@ -989,7 +989,7 @@ Not drawn: the mineral wool, CD frame, ducts and lid behind the face (they are i
 |---|---|---|---|
 | SF-DH-S1 / S2 (dining, x 22.45–23.80 / 23.80–25.15, front y 15.250) | 890 and top 2450 when this section was written: peak 2466.5, 3.5 mm clear; Blum 8 mm into the soffit. **Since section 8**: 844 high, top 2404, under the oak lining (2432) | 844: peak 2420.5, **11.5 mm clear** of the lining, 38 under the soffit | 844: 2432, **0 mm, it fits** under the lining. `AcceptOpenClash` removed |
 | SF-AH850 / BH800 / CH850 (kitchen wall cabinets, west wall, y 13.0–13.85) | not under it: their north end is 1300 / 2150 / 2950 short of the face (y 15.150). They sit under the kitchen-gable bass trap and its 2450 line | peak 2466.5, 1300+ from the soffit | 1300 / 2150 / 2950 from the soffit; 142 from the kitchen bass trap |
-| KR-TALL-W / -F / KR-TALL (tall units, y 15.0–15.6, top 2450, hinged doors) | 20 under the underside; the 600 carcasses stand 150 proud of the face (by design, 2026-11-06). x 18.80–18.99 is under the kitchen bass trap | no lift fronts | — |
+| KR-TALL-W / -F / KR-TALL (tall units, y 15.0–15.6, top 2450) | 20 under the underside; the 600 carcasses stand 150 proud of the soffit face (by design, 2026-11-06). Since the 190 pre-wall the run is x 18.99–22.15; x 18.80–18.99 is the pre-wall itself | no lift fronts | — |
 | SF-TC, FN-BK (living, top 2450) | 20 under it up to x 29.45, then under the living bass trap | no lift fronts | — |
 
 Guesses:
@@ -1684,7 +1684,7 @@ Petr, 2026-11-22:
 
 From the earlier chat: the LED sheets are glued to an aluminium backing plate; the plate sits in a recess in the cabinet bottom behind a 3 mm opal acrylic diffuser, cut to size, flush with the underside in a rebate with 1–2 mm play; bare LED dots want 5–10 mm to the diffuser.
 
-Cabinets: the west wall cabinets `KR-WEST-H` (SF-CH850, SF-BH800, SF-AH850; fronts x 19.150, wall x 18.800, y 11.350–13.850) and the dining wall cabinet `KR-DH` (SF-DH, two sections; x 22.450–25.150, y 15.324–15.600). Both had an 18 bottom at 1560–1578.
+Cabinets: the west wall cabinets `KR-WEST-H` (SF-CH850, SF-BH800, SF-AH850; fronts were x 19.150 against the masonry at x 18.800, and since the 190 pre-wall are x 19.340 against x 18.990, y 11.350–13.850) and the dining wall cabinet `KR-DH` (SF-DH, two sections; x 22.450–25.150, y 15.324–15.600). Both had an 18 bottom at 1560–1578.
 
 ### One panel per run (2026-11-22 b)
 
@@ -1929,7 +1929,8 @@ Open HF fronts: previously the lower-leaf peak was 2420.5, 11.5 mm clear of the 
 | Island: SF-I500a-DOOR1, SF-I600a-D1…D3, SF-I500b-D1…D3, SF-I600b-D1…D3, SF-E600a/b/c-D1, SF-E700-D1 (14) | top | VOXTORP J cup: crest 21, bottom 28 from the edge, bowl R7, back wall 4, along the top edge |
 | Dining base: SF-F052-DOOR1, SF-DN-S1…S4-D1, SF-F053-FLIP (6) | top | same |
 | Tall: SF-T2/T3/T4-D1, -D2 (6 drawers under the doors) | top | same |
-| Tall doors: SF-T1-DOOR1 (101–2449), SF-T2-DOOR1, SF-T4-DOOR1 (911–2449), SF-TC-DOOR1 (701–2449) | side | the same along the latch edge, full height |
+| Tall doors: SF-T1-DOOR1 (101–2449), SF-T2-DOOR1, SF-TC-DOOR1 (701–2449) | side | the same along the latch edge, full height |
+| SF-T4-DISP1 (the DISPENSA front, from 798.5) | bottom | the tall-run handle line. Was a side grip on SF-T4-DOOR1 |
 | Upper doors: SF-T3-DOOR1 (1776–2449 since t870u; 1794 t869u, 1904 before), SF-TF-DOOR1/2 (1927–2449) | bottom | the same along the bottom edge (`guess:`) |
 
 33 fronts, about 23.5 m of grip.
@@ -2814,7 +2815,59 @@ The lowest drawers cannot take the mid-stack 13.5 mm offset: the cabinet profile
 `open:` intake panel thickness (12 mm compact HPL is a guess, not confirmed).
 
 
-## Tandem Side on SF-T2 and SF-T4 (2026-12-02, t1065u)
+## Kitchen shift, 190 mm (Petr t1108u, t1109u, t1110u)
+
+The room face of the kitchen gable moved from the masonry (x 18.80) to the pre-wall (x 18.99). See [ground-floor.md](ground-floor.md). The west-run fronts are at 19.59, the island west face at 20.69 (1890 mm from the masonry). The hood shelf's near edge is that face plus 250 mm (`SF-HOOD-SHELF`, x 20.94), so it still overhangs the island by 250 and still sits 2140 from the masonry. The aisle stays 1100. The Ø300 casing's 9 mm plan overlap of rafter 3 is acceptable (Petr, t1119u): the outer casing does not have to pass through the roof. `open:` a 700 mm west counter instead of 600 is not decided. It would move the island and the hood pipe 100 mm east (chain 2240, casing axis d 2440). Clearance to the second tie rod would drop from +157 mm (box) / +207 mm (casing) to +57 / +107, from `plan_clearances`. Petr measures on site.
+
+North tall run, 3160 mm, pier face x 22.15. The fridge stays centred on the aisle (centre x 20.14).
+
+| Part | x | Width | Note |
+| --- | --- | --- | --- |
+| SF-T1 | 18.990–19.6735 | 683.5 | Door 600 hinged L. The wall-side filler is 83.5 (was 96). Option (a): the 12.5 mm side gap comes out of T1 so the fridge stays centred. `open:` T1 could stay 696 and the fridge sit 12.5 mm off centre (T4 then 331) |
+| gap | 19.6735–19.686 | 12.5 | Ventilation. No filler solid |
+| EA-WQ9I | 19.686–20.594, front y 14.834 | 908 | Side 12.5 (Whirlpool WQ9I MO1L Use and Care p.12). Rear 50 (WQ9 EU guide CPDB39_WQ9_B2L_G: "The distance between the rear of the appliance and the wall behind the appliance should be 50 mm"). Back at y 15.550. `open:` the MO2L guide p.12 (12NC 859991663430) was not retrieved; a generic FAQ says 25 mm |
+| gap | 20.594–20.6065 | 12.5 | Ventilation |
+| SF-T2 | 20.6065–21.2065 | 600 | Unchanged. Tandem Side 600 still fits (clear 573, the 600 unit wants 562) |
+| SF-T3 | 21.2065–21.8065 | 600 | Unchanged. Shared dividers, 9 mm packers, clear niche 564, inside both Miele ranges 560–568 |
+| SF-T4 | 21.8065–22.150 | 343.5 | The remainder. Linked: X = SF-T3.East, East = SF-F052.X. Above the Blum SPACE TOWER minimum of 300 |
+| SF-TF | 19.6735–20.6065 | 933 | Hides the two gaps above the fridge. `guess:` Petr did not ask for this width |
+
+The side and rear gaps live once, on `EA-WQ9I` `Pset_ApplianceClearance`. The fridge stands 137 mm proud of the tall fronts (was 87) and its front is 116 mm south of the OP25 north jamb (y 14.950). `open:` Petr may accept less rear gap. The oven column is a 600 plus the 12.5 gap away from the fridge, so the "far from a cooker" note is met. `guess:` the doors hinge on the outer front corners and swing in front of the neighbouring fronts, so the guide's 95 mm "against a wall" does not add a side gap. `open:` hinge dimensions when the MO2L guide is found.
+
+**T4 upper band, product undecided** (Petr, t1117u: "Document this as undecided."). The lower band stays the MERIVOBOX drawer (`drawer 0.697 box=E inner=M`), so the split at about 800 is unchanged. The upper band is drawn as a Kesseböhmer DISPENSA so the preview has a shape. The decor front is the same cream front as T1–T3 (`grip=bottom` on the tall-run handle line). Behind it, open both sides: slim posts at the front and the back of the tray, a 35 mm bottom runner (travel 470 mm, runner 500 mm long), a top guide, and five hanging trays (252 × 464, rail about 108 high) spread over the 1617 mm band. The frame, runner, guides and baskets are white, the Démos K-Line set code 496493 (Petr, 2026-12-09, t1127u). Rail thickness and the 15 mm posts are not on the listing. The 252 / 464 / 108 / 35 / 470 figures are the 300 set's published sizes (t1121u). This drawing is not an order.
+
+The model's clear width is **316.5 mm** (343.5 minus 27, the end-bay rule: an 18 mm end panel plus half of the shared 18 mm divider). Two full 18 mm sides would leave **307.5 mm**, which is the "about 307". A 300 DISPENSA set needs at least **262 mm** inside, so it fits. The slack is about **54 mm** on the model's 316.5, or about **45 mm** on the 307 reading. A 400 set does not fit in 343.5. `open:` what to do with that slack (pad the frame or the front holder, or trim T4). The width stays 343.5.
+
+Prices below are CZK including 21 % VAT, Demos trade list prices, read 2026-12-09, except the two lines marked otherwise.
+
+**Drawn option, Kesseböhmer DISPENSA**, complete set for 1600–2000 mm inside height, nominal width 300:
+
+| Finish | Price | Source |
+| --- | --- | --- |
+| K-Line white, code 496493 | 15,018.42 Kč | [demos-trade.cz, kes-054382](https://www.demos-trade.cz/kes-054382-dispensa-ram-pro-potravinovou-skrin-1600-2000mm-bila/) |
+| Arena Pure anthracite | 17,430.98 Kč | same list |
+| Arena Style anthracite | 20,365.64 Kč | [demos-trade.cz, kes-004350](https://www.demos-trade.cz/kes-004350-dispensa-pridavny-drzak-cela-a-stabilizator-dveri-antracit/) |
+| Frame alone, 1600–2000, white | 4,371.93 Kč | same list |
+
+Height ranges sold: 1200–1600, 1600–2000, 1800–2200, and 1900–2300 on the maker's page. Set widths: 150 / 200 / 300 / 400. The upper band's 1617 mm sits in the 1600–2000 range.
+
+**Alternative A.** Blum SPACE TOWER MERIVOBOX set, cabinets up to KB 450 (1 low + 4 high inner drawers, hinges): **562.11 EUR** including VAT ([demos-trade.eu, KB450](https://www.demos-trade.eu/k-blum-spacetower-merivobox-dark-grey-og-kb450/)). The KB 1200 set is **19,676.71 Kč** ([demos-trade.cz, KB1200](https://www.demos-trade.cz/k-blum-spacetower-merivobox-svetle-seda-ig-kb1200/)).
+
+**Alternative B.** Older Blum SPACE TOWER Antaro, module 600, from about **7,795 Kč** ([hledejceny.cz](https://www.hledejceny.cz/blum-space-tower-antaro-bila-modul-600-mm-d1052127877)). Previous generation. `guess:` whether a narrow width exists was not verified.
+
+**Alternative C (budget).** A hinged door and 3–4 adjustable shelves. Hardware a few hundred Kč. `guess:`.
+
+For scale, one complete MERIVOBOX M 300 inner-drawer kit is **2,346.51 Kč** ([demos-trade.cz](https://www.demos-trade.cz/k-blum-merivobox-zasuvka-m-300mm-40kg-bila-vnitrni/)).
+
+Blum SPACE TWIN stays on the narrow base pull-outs only. Its catalogue limit is base cabinets KB 150–250 (catalogue 2024/25 p. 282), so it is not this tall pantry.
+
+The Tandem Side 500 (6,414.90 Kč, Loomah) is no longer in T4. T2 still has Tandem Side 600/1100. SPACE TOWER is alternative A above. It is not modelled.
+
+**Pull-out travel.** The frame is NL 600 deep and pulls south. The island's north end stays more than 500 mm clear of the open front. The pier W-052 and SF-F052 are behind the front plane.
+
+## Tandem Side on SF-T2 (2026-12-02, t1065u)
+
+T4 no longer carries a Tandem Side. See the kitchen-shift section above. The notes below still describe the fitting, which SF-T2 keeps.
 
 Petr (t1065u), after a review of the custom door racks against Blum's hinge-count chart and Kesseböhmer Tandem Side (t1060u) and a check of alternative brands (t1065u): use the **1100** Tandem Side, Arena classic; **600** for T2; **500** for T4; the very top shelf of each cabinet can be full depth. Widths are a non-issue for the choice of unit (the 597 cabinet should be 600 anyway; T4 is whatever is left) and will be settled after the fridge is chosen.
 
@@ -2822,7 +2875,7 @@ The carcasses are **not** resized in this change.
 
 **Why Tandem Side, not more or heavier cup hinges.** Blum's official CLIP top / CLIP top BLUMOTION count chart (catalogue 2024/2025, hinge-system planning; the same graph on the SPACE TOWER leaflet) **stops at 22 kg** front weight, including the handle. The T2/T4 leaves are already about **12 kg** of 18 mm MDF at 700 kg/m³ (model density; Blum's chipboard reference is 680). Door-mounted racks and their contents sit on that same chart. Tandem Side is a **carcass-side steel frame**: Kesseböhmer (product page) says the unit “can bear loads of up to **24 kg**. The forces do not act on the door hinges, but are transferred entirely via the shelf's cabinet-side mounting.” Catalogue / product page: **24 kg** per frame, **4 kg** per tray. Soft close is still on the furniture hinges (CLIP top BLUMOTION), not on the Tandem Side fitting. The door still needs ordinary hinges to swing.
 
-**What the model draws.** Code: `models/kitchen_cabinet/tandem_side.py`. Layout: `tandem_side=600/1100` on SF-T2, `tandem_side=500/1100` on SF-T4. Rebuilt 2026-12-02 (t1069u) from the official 600/1100 STEP (Hranipex F005255) and MA 406910, after the first model had invented a solid top, bottom and side panel.
+**What the model draws.** Code: `models/kitchen_cabinet/tandem_side.py`. Layout: `tandem_side=600/1100` on SF-T2. SF-T4 had `tandem_side=500/1100`; the upper band is now drawn as a DISPENSA and the product is undecided (t1117u). Rebuilt 2026-12-02 (t1069u) from the official 600/1100 STEP (Hranipex F005255) and MA 406910, after the first model had invented a solid top, bottom and side panel.
 
 The real fitting is an open ladder, not a box:
 
@@ -2870,8 +2923,8 @@ Démos Trade does not currently list Arena Classic Tandem Side III kits (Style a
 **Open, after the fridge is chosen (Petr, t1065u):**
 
 - T2 “should be 600 wide” (Petr). The bay is already **600 mm** in the model; the **597 mm** figure is the door leaf after the front gaps. The 600 unit's clear-width window is 562–568 mm; the bay's clear width is 573 mm (shared 18 mm divider), 5 mm over that window.
-- T4 width is whatever is left; use the **500** frame with packers. The bay is still **546 mm** (clear 519); the 500 unit wants 462–468 mm clear, so about 50 mm of packing on the latch side.
-- Final widths are settled after the fridge is chosen. This PR does not resize the carcasses.
+- T4 was whatever was left, then a **500** frame with packers in the **546 mm** bay. The bay is now **343.5 mm**. The upper band is drawn as a DISPENSA and the product is undecided (t1117u). See the kitchen-shift section.
+- Final widths were settled with the fridge clearances and the 190 pre-wall (t1109u, t1110u). T2 stayed 600.
 
 
 ## Earlier Petr decisions not recorded above (from Bob's memory, 2026-12-09)

@@ -50,6 +50,9 @@ def obstacles(room: tuple) -> list:
     top = 1e6
     _S = soffit.extents(room)
     return [
+        # Thickness is predstena_kitchen. PW-KITCHEN.Width is the same 190 mm;
+        # tests/test_kitchen_shift.py ties them. Reading the yaml here would
+        # cycle through the furnishing builder.
         ("kitchen-gable bass trap", x0, x0 + _P.predstena_kitchen, y0, y1, _P.predstena_bottom_z, top),
         ("living-gable bass trap", x1 - _P.predstena_living, x1, y0, y1, _P.predstena_bottom_z, top),
         # The modelled soffit (models/soffit.py, from the obývák model):

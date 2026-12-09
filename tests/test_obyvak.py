@@ -989,6 +989,17 @@ def test_3d_matches_section_and_elevation_masses(obyvak_model, obyvak_layout, ob
     assert abs(k_sdk.min.Y - (FACE_GAP + p.pouzdro_d)) < 1e-6
     assert k_sdk.min.Y >= max(part.bounding_box().max.Y for part in k_pouzdra) - 1e-6
     assert l_sdk.max.Y <= min(part.bounding_box().min.Y for part in l_pouzdra) + 1e-6
+    # Kitchen stack is predstena_kitchen deep; the SDK room face is the trap GKB face.
+    face_t = max(p.sdk_t, 12.5)
+    assert abs(l_sdk.min.Y - (p.room_length - p.predstena_kitchen + FACE_GAP)) < 1e-6
+    assert abs((p.room_length - l_sdk.min.Y + FACE_GAP) - p.predstena_kitchen) < 1e-6
+    assert abs((l_sdk.max.Y - l_sdk.min.Y) - face_t) < 1e-6
+    kitchen_gkb = [
+        c for c in _labeled(shape, LABEL_BASS_GKB)
+        if c.bounding_box().min.Y > p.room_length * 0.5 and c.bounding_box().size.Y < 30.0
+    ]
+    assert kitchen_gkb
+    assert abs(min(c.bounding_box().min.Y for c in kitchen_gkb) - l_sdk.min.Y) < 1.0
     # Walk-through door holes only: SDK volume well below a solid full-width board.
     full_sdk_vol = (p.room_width - 2 * FACE_GAP) * face_t * (p.pocket_door_h - FACE_GAP)
     assert sdk_faces[0].volume < full_sdk_vol * 0.9  # one living door hole at Y=0

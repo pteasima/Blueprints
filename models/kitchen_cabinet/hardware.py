@@ -290,7 +290,10 @@ DRAWER_KINDS = ("drawer", "pullout")
 
 # gap: a height placeholder with no front or box (a pending drawer).
 # No fixed board is inserted next to a gap or between drawers.
-ZONE_KINDS = ("drawer", "pullout", "door", "doors", "lift", "flipout", "niche", "front", "dock", "none", "gap")
+ZONE_KINDS = (
+    "drawer", "pullout", "door", "doors", "lift", "flipout", "niche", "front",
+    "dock", "dispensa", "none", "gap",
+)
 _NO_BOARD_BETWEEN = DRAWER_KINDS + ("gap",)
 
 # Blum planning drawings, "Space requirements in the cabinet" / front

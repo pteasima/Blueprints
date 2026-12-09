@@ -153,6 +153,10 @@ def zone_spec(element: dict) -> list[tuple[str, str, dict]]:
       opening with a packer on each side. The appliance names the bay and
       the band in its ``Pset_BuiltIn``;
     - ``front``: one plain slab, nothing decided behind it;
+    - ``dispensa``: a Kesseböhmer DISPENSA pull-out (one frame, open both
+      sides) instead of a door. ``shelves=N`` trays, evenly spaced
+      (heights are ``open:`` until the article is chosen). Does not combine
+      with ``racks=``, ``tandem_side=`` or ``space_tower=``;
     - ``none``: an open band;
     - ``gap``: height only, no front or box. Used to hold a lower
       drawer's band when the drawer above grew (t972u: island D2/D3

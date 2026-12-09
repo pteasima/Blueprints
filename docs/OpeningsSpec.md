@@ -22,8 +22,8 @@ Hinge sides are named by compass jamb. "Inward" means into the room the door ser
 | D-OP17 | 1.05 → 1.07 Koupelna | Hinged | As OP11, into 1.07 | 2.10 | Petr 2026-11-12; DWG as OP11 |
 | D-OP20 | 1.03 Spíž ↔ outside (D2) | Hinged, exterior | Hinge stays on the south jamb; opens inward, east into 1.03 | 2.15 | Petr 2026-11-12; DWG arc agrees |
 | D-OP23 | 1.05 → 1.04 Technická | Hinged | Hinge flipped to the east jamb; opens inward, into 1.04; leaf flush with the hallway face of W-024 | 2.10 | Petr 2026-11-12; DWG agrees |
-| D-OP24 | 1.02 living room | Pocket, single leaf (`SLIDING_TO_RIGHT`) | Slides north into the wall | 2.45 | Petr 2026-11-12 ("the three tall doors are pocket doors"); direction from the DWG's parked leaf (y 11.15–12.20) |
-| D-OP25 | 1.02 living room | Pocket, single leaf (`SLIDING_TO_LEFT`) | Slides south into the wall | 2.45 | As OP24; DWG leaf y 12.95–13.90 |
+| D-OP24 | 1.02 living room | Pocket, single leaf (`SLIDING_TO_RIGHT`) | Slides north into the 190 mm pre-wall, not into the 250 mm masonry. Leaf centred in the 120 cassette (`PocketHost: PW-KITCHEN`) | 2.45 | Petr 2026-11-12 (pocket doors); Petr t1108u (the 190 is a new layer in front of the 250). Direction from the DWG's parked leaf (y 11.15–12.20) |
+| D-OP25 | 1.02 living room | Pocket, single leaf (`SLIDING_TO_LEFT`) | Slides south into the same pre-wall cassette | 2.45 | As OP24; DWG leaf y 12.95–13.90 |
 | D-OP33 | 1.02 living room | Pocket, single leaf (`SLIDING_TO_RIGHT`) | Slides north into the wall | 2.45 | As OP24; DWG leaf y 11.05–12.20 |
 | D-OP32 | 1.01 Zádveří ↔ 1.24 Terasa (west) | Glazed hinged "balcony" door: glass pane in a 70 mm frame (`Pset_DoorCommon.GlazingAreaFraction` 0.8) | Hinge on the south jamb; opens inward, east into 1.01 | 2.50 | Petr 2026-11-12 ("a hinged door but made out of glass"); hinge and swing from Petr's 11:43 sketch (purple arcs on the PR 106 preview). Overrides the DWG (north hinge, out onto the terrace) |
 | D-OP34 | 1.01 Zádveří → 1.20 Koupelna | Hinged | Hinge on the east jamb; opens inward, south into 1.20; leaf flush with the zádveří face of W-015 | 2.10 | Petr's 11:43 sketch (purple arcs on the PR 106 preview) (the model had the west jamb, opening north into 1.01) |
@@ -114,4 +114,5 @@ Not changed, pending Petr:
 - [ ] Sectional track: 4 sections and a 0.3 m bend are a simplified animation, not a chosen product.
 - [ ] OP27/OP29 height: assumed 2.45 m, sill 0 (same as OP28).
 - [ ] Head of the sill-1.75 high windows and of D-OP32 (still 2.50; the tall windows are 2.45, see Window head).
-- [ ] Pocket doors OP24, OP25, OP33: the leaf runs in the wall's centre plane; the DWG draws it parked on the living-room face. Which is the real pocket?
+- [x] Pocket doors OP24 and OP25: the real pocket is the 190 mm pre-wall in front of the 250 mm masonry W-050, not a second leaf inside the masonry. The original drawing `220103 - D.1.1.03` shows a 250 mm wall and no partition. Petr, t1108u. The leaf is centred in the 120 mm cassette (`guess:`; `open:` the exact slot). OP33 is on W-056 and is not this pre-wall.
+- [ ] Pocket door OP33: the leaf still runs in W-056's centre plane; the DWG draws it parked on the living-room face. Which is the real pocket?

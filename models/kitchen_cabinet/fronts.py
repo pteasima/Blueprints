@@ -7,6 +7,7 @@ from dataclasses import replace
 from .drawers import (
     _drawer,
     bin_clearance,
+    drawer_box_length,
     drawer_boxes,
     drawer_system,
     gridfinity_baseplate,
@@ -43,7 +44,7 @@ from .tandem_side import (
     tandem_side_boxes,
     tray_floor_tops,
 )
-from .types import Bay, Grip, Leaf, LiftJoint, Part, Zone, grip_profile
+from .types import Bay, Drawer, Grip, Leaf, LiftJoint, Part, Zone, grip_profile
 
 
 def _grip_edge(zone: "Zone", role: str, box: tuple) -> str | None:
@@ -509,6 +510,8 @@ class _FrontsMixin:
                               extra_setback=extra, setback_until_z=setback_until,
                               align_tops=align_tops)
                 self.run.door_bands.append((bay, zone, in_z0, in_z1, back_y, extra))
+            elif zone.kind == "dispensa":
+                self._dispensa(bay, p, zone, front_box, in_z0, in_z1, back_y, base)
             elif zone.kind == "flipout":
                 self._flipout(bay, p, zone, front_box, in_z0, in_z1, back_y, base)
             elif zone.kind == "lift":
@@ -549,6 +552,116 @@ class _FrontsMixin:
                     self._shelves(bay, p, zone, in_z0, in_z1, back_y)
 
             # "none": an open band, nothing in front.
+
+    def _dispensa(self, bay: Bay, p: dict, zone: Zone, front_box: tuple,
+                  in_z0: float, in_z1: float, back_y: float, base: dict):
+        """Stand-in for a Kesseböhmer DISPENSA. The product is undecided.
+
+        The decor front is the same front box and grip as the other tall
+        fronts (cream, via the ``DISP`` id). Behind it: two slim posts at
+        the front and two at the back, a 35 mm bottom runner, a top guide,
+        and ``shelves=N`` hanging trays. Sides stay open. Sizes are the
+        300 set's published figures where named, otherwise ``guess:``
+        (Petr, t1121u). ``racks=`` / ``tandem_side=`` / ``space_tower=``
+        do not combine with it.
+        """
+        banned = [name for name in ("racks", "tandem_side", "space_tower") if zone.opts.get(name)]
+        if banned:
+            raise ValueError(f"{bay.id}: dispensa cannot combine with {', '.join(banned)}")
+        n = int(zone.opts.get("shelves", 5))
+        if n < 1:
+            raise ValueError(f"{bay.id}: dispensa needs shelves=N")
+        # 300-set listings (manomano / Demos). Unmarked sizes are guess:.
+        tray_w, tray_d, rail_h = 252.0, 464.0, 108.0
+        rail_t, bottom_t = 8.0, 8.0
+        post, runner_h, travel, runner_len, guide = 15.0, 35.0, 470.0, 500.0, 15.0
+        span = in_z1 - in_z0
+        gap = (span - n * rail_h) / (n + 1)
+        if gap < -TOL:
+            raise ValueError(f"{bay.id}: {n} dispensa trays do not fit in {span:.0f} mm")
+        lo, hi = bay.clear_lo, bay.clear_hi
+        if hi - lo < tray_w + 2 * post:
+            raise ValueError(f"{bay.id}: a {tray_w:.0f} mm tray does not fit the {hi - lo:.0f} mm opening")
+        if back_y - p["FrontThickness"] < 500.0 - TOL:
+            raise ValueError(f"{bay.id}: DISPENSA wants at least 500 mm clear inside depth")
+        tf = p["FrontThickness"]
+        bc0, bc1 = self.c_range(bay, tf, tf + runner_len)
+        c0s, c1s = (bc0, bc1) if bc0 <= bc1 else (bc1, bc0)
+        # Front of the frame is the end next to the decor front.
+        c_front = c0s if bay.front_low else c1s
+        c_back = c1s if bay.front_low else c0s
+        sign = 1.0 if c_back >= c_front else -1.0
+        mid = (lo + hi) / 2.0
+        a0, a1 = mid - tray_w / 2.0, mid + tray_w / 2.0
+        c_tray1 = c_front + sign * tray_d
+        boxes = []
+        # Posts at the four corners of the tray, open between them.
+        for a in (a0, a1 - post):
+            for c in (c_front, c_front + sign * (tray_d - post)):
+                c_a, c_b = (c, c + sign * post) if sign > 0 else (c + sign * post, c)
+                boxes.append((a, a + post, c_a, c_b, in_z0, in_z1))
+        # Fixed to the front at the top and the bottom (short brackets).
+        for z0b, z1b in ((in_z0, in_z0 + runner_h), (in_z1 - guide, in_z1)):
+            for a in (a0, a1 - post):
+                c_a, c_b = (c_front - sign * tf, c_front) if sign > 0 else (c_front, c_front - sign * tf)
+                if c_b < c_a:
+                    c_a, c_b = c_b, c_a
+                boxes.append((a, a + post, c_a, c_b, z0b, z1b))
+        # Bottom full-extension runner, 35 mm system height, 500 mm long.
+        boxes.append((a0, a1, c0s, c1s, in_z0, in_z0 + runner_h))
+        # Top guide.
+        boxes.append((a0, a1, c0s, c1s, in_z1 - guide, in_z1))
+        z = in_z0 + gap
+        for _i in range(n):
+            # Thin floor and a low rail. The middle stays open.
+            boxes.append((a0 + rail_t, a1 - rail_t, c_front + sign * rail_t, c_tray1 - sign * rail_t, z, z + bottom_t)
+                         if sign > 0 else
+                         (a0 + rail_t, a1 - rail_t, c_tray1 + rail_t, c_front - rail_t, z, z + bottom_t))
+            rail_z1 = z + rail_h
+            # Four sides of the rail.
+            if sign > 0:
+                sides = [
+                    (a0, a0 + rail_t, c_front, c_tray1, z, rail_z1),
+                    (a1 - rail_t, a1, c_front, c_tray1, z, rail_z1),
+                    (a0, a1, c_front, c_front + rail_t, z, rail_z1),
+                    (a0, a1, c_tray1 - rail_t, c_tray1, z, rail_z1),
+                ]
+            else:
+                sides = [
+                    (a0, a0 + rail_t, c_tray1, c_front, z, rail_z1),
+                    (a1 - rail_t, a1, c_tray1, c_front, z, rail_z1),
+                    (a0, a1, c_front - rail_t, c_front, z, rail_z1),
+                    (a0, a1, c_tray1, c_tray1 + rail_t, z, rail_z1),
+                ]
+            boxes.extend(sides)
+            z += rail_h + gap
+        out_dir = -1.0 if bay.front_low else 1.0
+        frame_box = (a0, a1, min(c_front, c_tray1), max(c_front, c_tray1), in_z0, in_z1)
+        dr = Drawer(
+            index=zone.index, content=zone.content or "", nominal=span, slot_z0=zone.slot_z0,
+            front=front_box, box=frame_box, extension=travel, out=out_dir, kind="pullout",
+            zone=zone.index, side="", nl=runner_len,
+            inside=(tray_w, tray_d, span), floor_z=in_z0,
+        )
+        grips, edge = self._grips(bay, p, zone, "PullOut", front_box)
+        props = dict(
+            base, System="Kesseböhmer DISPENSA",
+            Extension=round(travel / 1000.0, 6),
+            InsideHeight=round(span / 1000.0, 6),
+            InsideWidth=round(tray_w / 1000.0, 6),
+            Shelves=n, TrayWidth=round(tray_w / 1000.0, 6),
+            TrayDepth=round(tray_d / 1000.0, 6), RailHeight=round(rail_h / 1000.0, 6),
+            RunnerHeight=round(runner_h / 1000.0, 6),
+            Grip=_grip_label(edge), OpenSides=True, LoadClass=100,
+        )
+        self.add(Part(f"{bay.id}-DISP{zone.index}", "Dispensa", "PullOut",
+                      [front_box, *boxes], drawer=dr, grips=grips, props=props), bay)
+        self.run.notes.append(
+            f"open: {bay.id} upper-band product is undecided (Petr, t1117u). "
+            f"Drawn as a DISPENSA stand-in: {n} trays {tray_w:.0f}×{tray_d:.0f}, "
+            f"rail {rail_h:.0f}, runner {runner_h:.0f} high, travel {travel:.0f} "
+            f"(300-set figures; rail thickness and post size are guess:)"
+        )
 
     def _dock(self, bay: Bay, p: dict, zone: Zone, front_box: tuple, back_y: float, z0: float):
         """A ``dock`` band at the bottom of a bay: an opening from the floor

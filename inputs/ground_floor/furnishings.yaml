@@ -221,13 +221,15 @@ windows: []
 systemFurniture:
   - id: SF-T1
     Name: "Vysoká 750 dvere 60L"
-    Description: "Tall run, west end. Door 600 hinged on the left. Width is the gap from the west wall to the fridge, the note's ~75 (750 until 2026-11-20, now 696: the fridge is centred on the 1100 alley)."
+    Description: "Tall run, west end. Door 600 hinged on the left. Width is what is left once the fridge is centred on the 1100 aisle with a 12.5 mm side gap: 683.5 (was 696 before the pre-wall and the gap). The fixed cover on the wall side is 83.5."
     PredefinedType: USERDEFINED
     ObjectType: TallCabinet
     ContainedInStructure: SP-1.02
     # 2026-11-20: 750 -> 696, the fridge moved 54 west onto the alley axis.
-    Origin: [18.8, 14.971]
-    Width: 0.696
+    # 2026-12-09: x follows PW-KITCHEN.East (18.99). Width 683.5 is option (a):
+    # the 12.5 mm side clearance comes out of T1 so the fridge stays centred.
+    Origin: [18.99, 14.971]
+    Width: 0.6835
     # Petr, 2026-11-23 (t835u): "tall kitchen north run should use 600mm
     # also". MERIVOBOX NL 600 needs 603 inside: 18 front + 603 + 8 back =
     # 629 (600 until then); the back stays on the north wall y 15.600, so the
@@ -236,6 +238,11 @@ systemFurniture:
     Depth: 0.629
     Height: 2.45
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "PW-KITCHEN.East"
+          # 0.6 counter + half the 1.1 aisle − half the fridge − the side gap.
+          Width: "0.6 + 1.1 / 2 - EA-WQ9I.Width / 2 - EA-WQ9I.Pset_ApplianceClearance.SideGap"
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-TALL-W
@@ -269,7 +276,8 @@ systemFurniture:
     PredefinedType: USERDEFINED
     ObjectType: TallCabinet
     ContainedInStructure: SP-1.02
-    Origin: [20.404, 14.971]
+    # x follows the fridge's east face plus the side gap (D5).
+    Origin: [20.6065, 14.971]
     Width: 0.6
     # Petr, 2026-11-23 (t835u): "tall kitchen north run should use 600mm
     # also". MERIVOBOX NL 600 needs 603 inside: 18 front + 603 + 8 back =
@@ -279,6 +287,9 @@ systemFurniture:
     Depth: 0.629
     Height: 2.45
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "EA-WQ9I.East + EA-WQ9I.Pset_ApplianceClearance.SideGap"
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-TALL
@@ -324,7 +335,7 @@ systemFurniture:
     PredefinedType: USERDEFINED
     ObjectType: TallCabinet
     ContainedInStructure: SP-1.02
-    Origin: [21.004, 14.971]
+    Origin: [21.2065, 14.971]
     Width: 0.6
     # Petr, 2026-11-23 (t835u): "tall kitchen north run should use 600mm
     # also". MERIVOBOX NL 600 needs 603 inside: 18 front + 603 + 8 back =
@@ -334,6 +345,9 @@ systemFurniture:
     Depth: 0.629
     Height: 2.45
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "SF-T2.East"
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-TALL
@@ -366,16 +380,17 @@ systemFurniture:
           # SF-T4 inner drawers up 15: top 661 -> 676.
           Layout: "door * hinge=L shelves=1 | niche 0.356 clear=0.564 | niche 0.593 clear=0.564 | drawer 0.682 box=E shelf=0.676 front_top=0.7955"
   - id: SF-T4
-    Name: "Vysoká 500"
-    Description: "Tall run, east end. Note: zbyva sirka cca 50. Modelled 500 until 2026-11-20, now 546: the remainder up to pier W-052 after the fridge was centred on the alley (guess:). The same note allows 600 if a drinks fridge goes underneath."
+    Name: "Vysoká 340 dispensa"
+    Description: "Tall run, east end, the remainder up to pier W-052. 343.5 after the 190 pre-wall and the fridge side gaps (was 546). Lower band stays the MERIVOBOX drawer. Upper band is drawn as a Kesseböhmer DISPENSA pull-out (open both sides) so the preview has a shape. open: the upper-band product is undecided (Petr, t1117u). Alternatives and Demos trade prices, 2026-12-09: docs/design/kitchen-cabinets.md. The same old note allows 600 if a drinks fridge goes underneath."
     PredefinedType: USERDEFINED
     ObjectType: TallCabinet
     ContainedInStructure: SP-1.02
     # 2026-11-20: the run moved 54 west with the fridge; T4 takes the
     # remainder up to pier W-052 (x 22.15): 500 -> 546, no more nick.
     # The note's "zbyva sirka cca 50 (pokud je lednice na stredu)": guess:.
-    Origin: [21.604, 14.971]
-    Width: 0.546
+    # Width is the link: X from SF-T3, east face on the pier (SF-F052.X). Never typed.
+    Origin: [21.8065, 14.971]
+    Width: 0.3435
     # Petr, 2026-11-23 (t835u): "tall kitchen north run should use 600mm
     # also". MERIVOBOX NL 600 needs 603 inside: 18 front + 603 + 8 back =
     # 629 (600 until then); the back stays on the north wall y 15.600, so the
@@ -384,6 +399,10 @@ systemFurniture:
     Depth: 0.629
     Height: 2.45
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "SF-T3.East"
+          East: "SF-F052.X"
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-TALL
@@ -401,23 +420,23 @@ systemFurniture:
           # t874u: door racks like SF-T2's (Petr: "the same small hinged-door
           # shelves"), 4 over the door; the shelves stand back behind them.
           # t883u: upside-down J grip on the door's bottom edge (was side).
-          # t1065u: Tandem Side 1100 Arena classic, 500 wide (the leftover
-          # bay after the fridge is chosen; packers to the 500 frame, open:).
-          # Carcass width is not changed in this PR.
-          # t1071u: the three shortened shelves have their tops level with
-          # Tandem Side trays 2–4 (factory 1100 spacing); the top full-
-          # depth shelf is unchanged.
-          Layout: "door * hinge=R shelves=4 tandem_side=500/1100 grip=bottom | drawer 0.697 box=E inner=M"
+          # t1065u had Tandem Side 500/1100 on the upper door. Petr, t1110u:
+          # draw the upper band as a DISPENSA (one pull-out frame, open both
+          # sides) and keep the lower MERIVOBOX drawer. Petr, t1117u: the
+          # product is undecided. This layout is the stand-in, not the order.
+          # shelves=5 and the 20 mm posts are guess:. grip=bottom keeps the
+          # tall-run handle line at 798.5.
+          Layout: "dispensa * shelves=5 grip=bottom | drawer 0.697 box=E inner=M"
           Contents: "sladkosti, brambůrky, oříšky; sladkosti, brambůrky, oříšky"
   - id: SF-TF
-    Name: "Nad lednicí 908"
-    Description: "Cabinet over the Whirlpool fridge, between SF-T1 and SF-T2 (x 19.496–20.404, 54 west of 19.55–20.458 since 2026-11-20). Fronts flush with the tall run, top 2450. Bottom 1926: the fridge top 1876 + 50 clearance (guess:). Note: nahore prislusenstvi od robota, ryzovar."
+    Name: "Nad lednicí 933"
+    Description: "Cabinet over the Whirlpool fridge, from SF-T1's east face to SF-T2's west face (933: the 908 body plus the 12.5 gaps each side, so no slot shows above 1926). guess: Petr did not ask for the extra width. Fronts flush with the tall run, top 2450. Bottom 1926: the fridge top 1876 + 50 clearance (guess:). Note: nahore prislusenstvi od robota, ryzovar."
     PredefinedType: USERDEFINED
     ObjectType: WallCabinet
     ContainedInStructure: SP-1.02
-    Origin: [19.496, 14.971]
+    Origin: [19.6735, 14.971]
     Elevation: 1.926
-    Width: 0.908
+    Width: 0.933
     # Petr, 2026-11-23 (t835u): "tall kitchen north run should use 600mm
     # also". MERIVOBOX NL 600 needs 603 inside: 18 front + 603 + 8 back =
     # 629 (600 until then); the back stays on the north wall y 15.600, so the
@@ -426,6 +445,10 @@ systemFurniture:
     Depth: 0.629
     Height: 0.524
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "SF-T1.East"
+          East: "SF-T2.X"
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-TALL-F
@@ -441,7 +464,7 @@ systemFurniture:
     PredefinedType: USERDEFINED
     ObjectType: BaseCabinet
     ContainedInStructure: SP-1.02
-    Origin: [20.5, 13.8]
+    Origin: [20.69, 13.8]
     RefDirection: [0, -1]
     Width: 0.47
     # Petr, 2026-11-23 (t841u): widths for Gridfinity with 2 mm play
@@ -452,10 +475,13 @@ systemFurniture:
     # Petr, 2026-11-23 (t835u): "on island west side, use longest merivobox
     # (600mm)". Blum MERIVOBOX NL 600 needs 603 inside (NL + 3): 18 front +
     # 603 + 9 (half the central back) = 630 (567 since 2026-11-22 t803u, 586
-    # before). The west face stays at x 20.500.
+    # before). The west face is SF-C850.X + 1.1 (the 1100 aisle).
     Depth: 0.63
     Height: 0.93
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "SF-C850.X + 1.1"
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-ISL
@@ -475,7 +501,7 @@ systemFurniture:
     PredefinedType: USERDEFINED
     ObjectType: BaseCabinet
     ContainedInStructure: SP-1.02
-    Origin: [20.5, 13.33]
+    Origin: [20.69, 13.33]
     RefDirection: [0, -1]
     Width: 0.575
     # Petr, 2026-11-23 (t841u): widths for Gridfinity with 2 mm play
@@ -486,13 +512,16 @@ systemFurniture:
     # Petr, 2026-11-23 (t835u): "on island west side, use longest merivobox
     # (600mm)". Blum MERIVOBOX NL 600 needs 603 inside (NL + 3): 18 front +
     # 603 + 9 (half the central back) = 630 (567 since 2026-11-22 t803u, 586
-    # before). The west face stays at x 20.500.
+    # before). The west face is SF-C850.X + 1.1 (the 1100 aisle).
     Depth: 0.63
     Height: 0.93
     PropertySets:
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-ISL
+      - Name: Pset_Links
+        Properties:
+          X: "SF-C850.X + 1.1"
       # Petr, 2026-11-24 (t977u): north west stack, four drawers, 3 mm
       # gaps, D1 kept at 140 mm (768.5–908.5). D2 M 108 mm (657.5–765.5,
       # Blum minimum), D3 K 207 mm (447.5–654.5), D4 E front 100–444.5,
@@ -514,7 +543,7 @@ systemFurniture:
     PredefinedType: USERDEFINED
     ObjectType: BaseCabinet
     ContainedInStructure: SP-1.02
-    Origin: [20.5, 12.755]
+    Origin: [20.69, 12.755]
     RefDirection: [0, -1]
     Width: 0.533
     # Petr, 2026-11-23 (t841u): widths for Gridfinity with 2 mm play
@@ -525,13 +554,16 @@ systemFurniture:
     # Petr, 2026-11-23 (t835u): "on island west side, use longest merivobox
     # (600mm)". Blum MERIVOBOX NL 600 needs 603 inside (NL + 3): 18 front +
     # 603 + 9 (half the central back) = 630 (567 since 2026-11-22 t803u, 586
-    # before). The west face stays at x 20.500.
+    # before). The west face is SF-C850.X + 1.1 (the 1100 aisle).
     Depth: 0.63
     Height: 0.93
     PropertySets:
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-ISL
+      - Name: Pset_Links
+        Properties:
+          X: "SF-C850.X + 1.1"
       # Petr, 2026-11-24 (t977u): this is the middle west stack (between
       # SF-I600a and the hob SF-I600b). D1 M 140 mm kept; D2 E 318 mm
       # (447.5–765.5) for oils/condiments; D3 E, front 100–444.5, aligned
@@ -552,7 +584,7 @@ systemFurniture:
     PredefinedType: USERDEFINED
     ObjectType: BaseCabinet
     ContainedInStructure: SP-1.02
-    Origin: [20.5, 12.222]
+    Origin: [20.69, 12.222]
     RefDirection: [0, -1]
     Width: 0.617
     # Petr, 2026-11-23 (t841u): widths for Gridfinity with 2 mm play
@@ -563,13 +595,16 @@ systemFurniture:
     # Petr, 2026-11-23 (t835u): "on island west side, use longest merivobox
     # (600mm)". Blum MERIVOBOX NL 600 needs 603 inside (NL + 3): 18 front +
     # 603 + 9 (half the central back) = 630 (567 since 2026-11-22 t803u, 586
-    # before). The west face stays at x 20.500.
+    # before). The west face is SF-C850.X + 1.1 (the 1100 aisle).
     Depth: 0.63
     Height: 0.93
     PropertySets:
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-ISL
+      - Name: Pset_Links
+        Properties:
+          X: "SF-C850.X + 1.1"
       # Petr, 2026-11-24 (t977u): same four-drawer fronts as SF-I600a,
       # not the tall oils E (that is SF-I500b, the physical middle).
       # D1 N 140 mm kept (782–850.5) under a 12 mm compact-HPL intake
@@ -629,19 +664,22 @@ systemFurniture:
     PredefinedType: USERDEFINED
     ObjectType: BaseCabinet
     ContainedInStructure: SP-1.02
-    Origin: [20.5, 11.605]
+    Origin: [20.69, 11.605]
     RefDirection: [0, -1]
     Width: 0.305
     # Petr, 2026-11-23 (t835u): "on island west side, use longest merivobox
     # (600mm)". Blum MERIVOBOX NL 600 needs 603 inside (NL + 3): 18 front +
     # 603 + 9 (half the central back) = 630 (567 since 2026-11-22 t803u, 586
-    # before). The west face stays at x 20.500.
+    # before). The west face is SF-C850.X + 1.1 (the 1100 aisle).
     Depth: 0.63
     Height: 0.93
     PropertySets:
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-ISL
+      - Name: Pset_Links
+        Properties:
+          X: "SF-C850.X + 1.1"
       # Note: "alobal, folie, spejle, pytliky". One bullet, no front type:
       # open:, the slab front stays.
       # 2026-11-19 (best effort, see SF-T2): a full-height pull-out with
@@ -859,10 +897,9 @@ systemFurniture:
       # the end bays are 13 cells exact, the middle two 13 with 9 over.
       - Name: Pset_Links
         Properties:
-          # East face: west face 20.500 + west row 0.630 + east row 0.530
-          # (2026-11-23, t835u, MERIVOBOX; 21.653 since 2026-11-22 t803u,
-          # 21.672 before).
-          X: "0.0 + 21.66"
+          # East face: west face + west row depth + east row depth.
+          # Was "0.0 + 21.66" before the 190 pre-wall (21.85 after).
+          X: "SF-I500a.X + SF-I500a.Depth + Depth"
           Y: "(SF-I300.Y - SF-I300.Width)"
           # Petr, 2026-11-23 (t883u): the south three exactly 13 Gridfinity
           # columns + 2 (inside 548): SF-E700 626 (was 640, the rest), SF-E600b /
@@ -874,7 +911,7 @@ systemFurniture:
     PredefinedType: USERDEFINED
     ObjectType: BaseCabinet
     ContainedInStructure: SP-1.02
-    Origin: [19.4, 13.02]
+    Origin: [19.59, 13.02]
     RefDirection: [0, 1]
     # 2026-11-22 (FlushEnds): 250 -> 232, so the 600 dishwasher slot and its
     # 18 end panel fit before the OP25 jamb (y 13.85).
@@ -887,6 +924,9 @@ systemFurniture:
     Depth: 0.6
     Height: 0.93
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "SF-C850.X"
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-WEST
@@ -905,12 +945,15 @@ systemFurniture:
     PredefinedType: USERDEFINED
     ObjectType: ApplianceNiche
     ContainedInStructure: SP-1.02
-    Origin: [19.4, 13.232]
+    Origin: [19.59, 13.232]
     RefDirection: [0, 1]
     Width: 0.6
     Depth: 0.6
     Height: 0.93
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "SF-C850.X"
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-WEST
@@ -928,7 +971,7 @@ systemFurniture:
     PredefinedType: USERDEFINED
     ObjectType: WallCabinet
     ContainedInStructure: SP-1.02
-    Origin: [19.15, 13.02]
+    Origin: [19.34, 13.02]
     Elevation: 1.56
     RefDirection: [0, 1]
     Width: 0.83
@@ -940,6 +983,9 @@ systemFurniture:
     Depth: 0.35
     Height: 0.89
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "SF-C850.X - 0.25"
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-WEST-H
@@ -967,7 +1013,7 @@ systemFurniture:
     PredefinedType: USERDEFINED
     ObjectType: BaseCabinet
     ContainedInStructure: SP-1.02
-    Origin: [19.4, 12.185]
+    Origin: [19.59, 12.185]
     RefDirection: [0, 1]
     Width: 0.835
     # Petr, 2026-11-23 (t848u): "if we go 835, then all of our top cabinets
@@ -978,6 +1024,9 @@ systemFurniture:
     Depth: 0.6
     Height: 0.93
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "SF-C850.X"
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-WEST
@@ -1007,7 +1056,7 @@ systemFurniture:
     PredefinedType: USERDEFINED
     ObjectType: WallCabinet
     ContainedInStructure: SP-1.02
-    Origin: [19.15, 12.185]
+    Origin: [19.34, 12.185]
     Elevation: 1.56
     RefDirection: [0, 1]
     Width: 0.835
@@ -1019,6 +1068,9 @@ systemFurniture:
     Depth: 0.35
     Height: 0.89
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "SF-C850.X - 0.25"
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-WEST-H
@@ -1036,7 +1088,8 @@ systemFurniture:
     PredefinedType: USERDEFINED
     ObjectType: BaseCabinet
     ContainedInStructure: SP-1.02
-    Origin: [19.4, 11.35]
+    # Front face. X = pre-wall face + 600 carcass.
+    Origin: [19.59, 11.35]
     RefDirection: [0, 1]
     Width: 0.835
     # Petr, 2026-11-23 (t848u): "if we go 835, then all of our top cabinets
@@ -1047,6 +1100,9 @@ systemFurniture:
     Depth: 0.6
     Height: 0.93
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "PW-KITCHEN.East + 0.6"
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-WEST
@@ -1065,7 +1121,7 @@ systemFurniture:
     PredefinedType: USERDEFINED
     ObjectType: WallCabinet
     ContainedInStructure: SP-1.02
-    Origin: [19.15, 11.35]
+    Origin: [19.34, 11.35]
     Elevation: 1.56
     RefDirection: [0, 1]
     Width: 0.835
@@ -1077,6 +1133,9 @@ systemFurniture:
     Depth: 0.35
     Height: 0.89
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "SF-C850.X - 0.25"
       - Name: Pset_KitchenBay
         Properties:
           Run: KR-WEST-H
@@ -1397,7 +1456,7 @@ sanitaryTerminals:
     # guess:/open: ask the stone fabricator). Was c 20 (x 19.38) since
     # 2026-11-22 and c 80 (x 19.32) before.
     # Centred on SF-B800 (y 12.185-13.020 since t848u): 12.6025 - 0.375.
-    Origin: [19.359, 12.2275]
+    Origin: [19.549, 12.2275]
     # 0.93 counter − 0.02 worktop − 0.2 = 0.71 (rim under the stone).
     Elevation: 0.71
     RefDirection: [0, 1]
@@ -1405,6 +1464,9 @@ sanitaryTerminals:
     Depth: 0.44
     Height: 0.2
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "SF-C850.X - 0.041"
       # Teka (teka.com, product 115000004): bowl 710×400/200, overall
       # 750×440, undermount ("Spodní montáž, výřez 706×396 mm/R13").
       # Width is along this sink's RefDirection.
@@ -1436,12 +1498,16 @@ sanitaryTerminals:
     # cut-out edge >= 45 from the divider face (guess:, open: ask the stone
     # fabricator). SF-I500a 470: divider face a 461, cut-out a 240-416, rim
     # a 218-438 -> south rim y 13.8 - 0.438 = 13.362. Landing 258 (was 320).
-    Origin: [20.595, 13.362]
+    Origin: [20.785, 13.362]
     Elevation: 0.77
     Width: 0.44
     Depth: 0.22
     Height: 0.14
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          # 95 mm: half the 630 depth minus half the 440 overall.
+          X: "SF-I500a.X + 0.095"
       # Teka (teka.com, product 115000010): "Vana 180x400/140 mm, Rozměr
       # 220x440 mm, Spodní montáž (výřez 176x396 mm/R13)". Drain 115 mm
       # from the inner bowl back: official RS15 plan, the same 400 mm
@@ -1511,10 +1577,10 @@ sanitaryTerminals:
 electricAppliances:
   - id: EA-WQ9I
     Name: "Whirlpool WQ9I MO2L EF"
-    Description: "Side-by-side fridge-freezer, 908×716×1876. Note: naproti pruchodu (ne v rohu), with a water connection. Aligned to OP25. Since 2026-11-20 centred on the 1100 alley between the west-run fronts (x 19.40) and the island's west fronts (x 20.50): x 19.496–20.404, centre 19.95 (Petr: \"900mm wide fridge still centered in that alley\"). Not a cabinet."
+    Description: "Side-by-side fridge-freezer, 908×716×1876. Note: naproti pruchodu (ne v rohu), with a water connection. Centred on the 1100 aisle between the west-run fronts (PW-KITCHEN.East + 0.6) and the island's west fronts (that plus 1.1): centre x 20.14. Side gap 12.5 each side and 50 behind (Pset_ApplianceClearance). Not a cabinet. open: the MO2L guide p.12 was not retrieved; 12.5 is the sister model MO1L."
     PredefinedType: FRIDGE_FREEZER
     ContainedInStructure: SP-1.02
-    Origin: [19.496, 14.884]
+    Origin: [19.686, 14.834]
     Width: 0.908
     Depth: 0.716
     Height: 1.876
@@ -1523,6 +1589,21 @@ electricAppliances:
     # each hinged on its outer edge; split height, base and door depth are
     # guess: (Whirlpool photos, no drawing).
     PropertySets:
+      - Name: Pset_ApplianceClearance
+        Properties:
+          # Side: Whirlpool WQ9I MO1L Use and Care Guide p.12, "leave 1.25 cm
+          # on each side and above". open: confirm on the MO2L guide p.12
+          # (12NC 859991663430); the FAQ alternative is 25 mm.
+          # Rear: Whirlpool WQ9 Use and Care Guide, EU, CPDB39_WQ9_B2L_G:
+          # "The distance between the rear of the appliance and the wall
+          # behind the appliance should be 50 mm".
+          SideGap: 0.0125
+          RearGap: 0.050
+      - Name: Pset_Links
+        Properties:
+          X: "SF-T1.East + EA-WQ9I.Pset_ApplianceClearance.SideGap"
+          # North wall y 15.60. Back = Origin.Y + Depth, 50 mm short of the wall.
+          Y: "15.6 - Depth - EA-WQ9I.Pset_ApplianceClearance.RearGap"
       - Name: Pset_ApplianceDoors
         Properties:
           Layout: quad
@@ -1531,7 +1612,7 @@ electricAppliances:
           Thickness: 0.06
   - id: EA-SBD6ECX
     Name: "Bosch SBD6ECX12E"
-    Description: "Fully integrated dishwasher, 598×550×865 (Bosch), in the north 600 of section A. Right when facing the west wall. In the model the stainless body is 530 mm deep (x 18.800–19.330) so it sits fully behind the kickboard (back face x 19.332) and the decor panel; 1 mm clear of each side of the niche. The cream decor panel SF-A600-PANEL stays on the fronts' plane (19.382–19.400) and, since t1004u, covers the north end panel like the south drawer front."
+    Description: "Fully integrated dishwasher, 598×550×865 (Bosch), in the north 600 of section A. Right when facing the west wall. In the model the stainless body is 530 mm deep (x 18.990–19.520 after the 190 pre-wall; was 18.800–19.330) so it sits fully behind the kickboard and the decor panel; 1 mm clear of each side of the niche. The cream decor panel stays on the fronts' plane and, since t1004u, covers the north end panel like the south drawer front."
     PredefinedType: DISHWASHER
     ContainedInStructure: SP-1.02
     # 2026-11-22: 18 south with the slot (13.251 before).
@@ -1547,11 +1628,15 @@ electricAppliances:
     # visible stainless). Model body is now 530 mm, x 18.800–19.330: 2 mm
     # behind the kickboard's back face. The real Bosch depth stays 550 mm;
     # 530 is only how the body is drawn so it is concealed.
-    Origin: [19.33, 13.233]
+    Origin: [19.52, 13.233]
     RefDirection: [0, 1]
     Width: 0.598
     Depth: 0.53
     Height: 0.865
+    PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "SF-C850.X - 0.07"
   # Built-in appliances and sink fittings with no box: models/kitchen_cabinet/
   # lays each one out from its Pset_BuiltIn (the bay band or the sink it
   # belongs to) and models/kitchen_ifc.py gives it its body. Maker's numbers
@@ -1784,6 +1869,40 @@ electricAppliances:
     Depth: 0.35
     Height: 0.35
 furniture:
+  # Kitchen-gable pre-wall (předstěna), Petr t1108u. The one ground-floor
+  # number for the 190 mm. ObyvakParams.predstena_kitchen is the same 190;
+  # a test ties them. The generic builder skips PreWall; models/ground_floor/prewall.py
+  # builds the pocket stack (Height) and the bass trap above it.
+  # open: the slab runs to the room walls. Corner returns at W-020/W-029 and
+  # at pier W-052 are not drawn anywhere.
+  - id: PW-KITCHEN
+    Name: "Předstěna kuchyně"
+    Description: "190 mm pre-wall on the room face of masonry W-050 (x 18.80). Up to Height 2.45 it is the pocket-door stack (D-OP24, D-OP25); above that the bass trap, same thickness, up to the ceiling line. Origin is the masonry face at the south-west corner of room 1.02. Build-up is documented, not modelled as layers. guess: 190 includes the GKB finish. guess: the 57.5 mm behind the 120 cassette is the timber that carries the upper cabinets."
+    PredefinedType: USERDEFINED
+    ObjectType: PreWall
+    ContainedInStructure: SP-1.02
+    Origin: [18.8, 10.25]
+    Width: 0.19
+    Depth: 5.35
+    Height: 2.45
+  # Rough hood shelf (Petr, t1119u). The solids are obyvak.hood_shelf;
+  # this box is only the 400×2150×200 shelf. X is the near edge.
+  - id: SF-HOOD-SHELF
+    Name: "Police na digestoř"
+    Description: "Rough hood shelf over the island, the obývák shelf (models/obyvak/hood_shelf.py) in storey coordinates. Near edge is the island's west face plus 250 mm (20.94 while the aisle is 1100 and the counter is 600). Box 400 deep, underside 1850. The LED panel is C183-S, not a second solid. More detail later."
+    PredefinedType: USERDEFINED
+    ObjectType: HoodShelf
+    ContainedInStructure: SP-1.02
+    # Placeholder equals island west 20.69 + 0.25. Y is section X 1275.
+    Origin: [20.94, 11.525]
+    Elevation: 1.85
+    Width: 0.4
+    Depth: 2.15
+    Height: 0.2
+    PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "SF-I500a.X + 0.25"
   # Kitchen runs: one monoblock body each (Petr, 2026-11-12). No box: the
   # parts are laid out from the bays (Pset_KitchenBay.Run) by
   # models/kitchen_cabinet/. Lengths in metres. Sources:
@@ -2425,15 +2544,20 @@ furniture:
   # docs/design/furnishings.md "Table note on KitchenPlan.jpg".
   - id: FN-GATTA
     Name: "Stůl Gatta"
-    Description: "Kaplan 1934 Gatta, lacquered natural oak. 1100 × 2400, catalog height 760. y 11.35–13.75, x 23.087–24.187, centred, 1333 to the island and to the sofa. Top 30, apron 60×20 set in 40, legs 50 square set in 80."
+    Description: "Kaplan 1934 Gatta, lacquered natural oak. 1100 × 2400, catalog height 760. y 11.35–13.75. Centred between the island east face (SF-E700.X) and the sofa west face (FN-BW1.X), Petr t1110u. Top 30, apron 60×20 set in 40, legs 50 square set in 80."
     PredefinedType: TABLE
     ObjectType: DiningTable
     ContainedInStructure: SP-1.02
-    Origin: [23.087, 11.35]
+    # Placeholder: (21.85 + 25.52) / 2 - 0.55 = 23.135. The link is the source.
+    Origin: [23.135, 11.35]
     Width: 1.1
     Depth: 2.4
     Height: 0.76
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          # Petr, t1110u: centre the table between the island east face and the sofa.
+          X: "(SF-E700.X + FN-BW1.X) / 2 - Width / 2"
       - Name: Pset_Finish
         Properties:
           Material: "natural oak"
@@ -2450,7 +2574,7 @@ furniture:
     PredefinedType: CHAIR
     ObjectType: DiningChair
     ContainedInStructure: SP-1.02
-    Origin: [22.547, 11.51]
+    Origin: [22.595, 11.51]
     Width: 0.54
     Depth: 0.48
     Height: 0.86
@@ -2464,6 +2588,9 @@ furniture:
         Properties:
           Manufacturer: "Kaplan 1934"
           ModelLabel: "Ancora celodřevěná"
+      - Name: Pset_Links
+        Properties:
+          X: "FN-GATTA.X - Width"
       - Name: Pset_Chair
         Properties:
           Facing: "W"
@@ -2474,7 +2601,7 @@ furniture:
     PredefinedType: CHAIR
     ObjectType: DiningChair
     ContainedInStructure: SP-1.02
-    Origin: [22.547, 12.31]
+    Origin: [22.595, 12.31]
     Width: 0.54
     Depth: 0.48
     Height: 0.86
@@ -2488,6 +2615,9 @@ furniture:
         Properties:
           Manufacturer: "Kaplan 1934"
           ModelLabel: "Ancora celodřevěná"
+      - Name: Pset_Links
+        Properties:
+          X: "FN-GATTA.X - Width"
       - Name: Pset_Chair
         Properties:
           Facing: "W"
@@ -2498,7 +2628,7 @@ furniture:
     PredefinedType: CHAIR
     ObjectType: DiningChair
     ContainedInStructure: SP-1.02
-    Origin: [22.547, 13.11]
+    Origin: [22.595, 13.11]
     Width: 0.54
     Depth: 0.48
     Height: 0.86
@@ -2512,6 +2642,9 @@ furniture:
         Properties:
           Manufacturer: "Kaplan 1934"
           ModelLabel: "Ancora celodřevěná"
+      - Name: Pset_Links
+        Properties:
+          X: "FN-GATTA.X - Width"
       - Name: Pset_Chair
         Properties:
           Facing: "W"
@@ -2522,7 +2655,7 @@ furniture:
     PredefinedType: CHAIR
     ObjectType: DiningChair
     ContainedInStructure: SP-1.02
-    Origin: [24.187, 11.51]
+    Origin: [24.235, 11.51]
     Width: 0.54
     Depth: 0.48
     Height: 0.86
@@ -2536,6 +2669,9 @@ furniture:
         Properties:
           Manufacturer: "Kaplan 1934"
           ModelLabel: "Ancora celodřevěná"
+      - Name: Pset_Links
+        Properties:
+          X: "FN-GATTA.East"
       - Name: Pset_Chair
         Properties:
           Facing: "E"
@@ -2546,7 +2682,7 @@ furniture:
     PredefinedType: CHAIR
     ObjectType: DiningChair
     ContainedInStructure: SP-1.02
-    Origin: [24.187, 12.31]
+    Origin: [24.235, 12.31]
     Width: 0.54
     Depth: 0.48
     Height: 0.86
@@ -2560,6 +2696,9 @@ furniture:
         Properties:
           Manufacturer: "Kaplan 1934"
           ModelLabel: "Ancora celodřevěná"
+      - Name: Pset_Links
+        Properties:
+          X: "FN-GATTA.East"
       - Name: Pset_Chair
         Properties:
           Facing: "E"
@@ -2570,7 +2709,7 @@ furniture:
     PredefinedType: CHAIR
     ObjectType: DiningChair
     ContainedInStructure: SP-1.02
-    Origin: [24.187, 13.11]
+    Origin: [24.235, 13.11]
     Width: 0.54
     Depth: 0.48
     Height: 0.86
@@ -2584,6 +2723,9 @@ furniture:
         Properties:
           Manufacturer: "Kaplan 1934"
           ModelLabel: "Ancora celodřevěná"
+      - Name: Pset_Links
+        Properties:
+          X: "FN-GATTA.East"
       - Name: Pset_Chair
         Properties:
           Facing: "E"
@@ -2598,11 +2740,14 @@ furniture:
     PredefinedType: CHAIR
     ObjectType: DiningChair
     ContainedInStructure: SP-1.02
-    Origin: [23.407, 13.75]
+    Origin: [23.455, 13.75]
     Width: 0.46
     Depth: 0.49
     Height: 0.79
     PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "FN-GATTA.X + FN-GATTA.Width / 2 - Width / 2"
       - Name: Pset_Chair
         Properties:
           Facing: "N"

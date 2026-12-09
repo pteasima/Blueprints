@@ -1139,6 +1139,12 @@ doors:
     OverallWidth: 1.1
     OverallHeight: 2.45
     OperationType: SLIDING_TO_RIGHT
+    # Leaf centred in the 120 cassette of PW-KITCHEN (prewall.pocket_leaf_offset_m).
+    # guess: centred in the cassette. open: the real slot, masonry side or room side.
+    PropertySets:
+      - Name: Pset_BlueprintsDoor
+        Properties:
+          PocketHost: PW-KITCHEN
   # D-OP25 (1.03 Spíž → 1.02 living room): single pocket door. The DWG plan draws no swing
   # arc, only the leaf parked beside the opening on the living-room face of
   # the wall (y 12.95–13.90), so it slides south (toward the W-050 start jamb) into the wall.
@@ -1148,6 +1154,11 @@ doors:
     OverallWidth: 1.1
     OverallHeight: 2.45
     OperationType: SLIDING_TO_LEFT
+    # Same cassette centre as D-OP24. See docs/OpeningsSpec.md.
+    PropertySets:
+      - Name: Pset_BlueprintsDoor
+        Properties:
+          PocketHost: PW-KITCHEN
   # D-OP32 (1.01 Zádveří ↔ 1.24 Terasa, west). Petr 2026-11-12: the door onto
   # the terrace is a "balcony" door, a hinged door made of glass. Glazed leaf
   # from Pset_DoorCommon.GlazingAreaFraction (the frame is a 70 mm profile, so

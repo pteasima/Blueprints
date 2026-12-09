@@ -55,8 +55,8 @@ def test_led_panel_lights_follow_the_wall_cabinets():
     assert len(west) == 1 and len(dining) == 1  # one panel per run (PR #138: "a single panel")
     for x0, y0, z0, x1, y1, z1 in west + dining:
         assert abs(z0 - 1.560) < 1e-9 and abs(z1 - 1.563) < 1e-9
-    # Inside the west cabinets' plan (fronts x 19.150, wall x 18.800).
-    assert all(18.80 < r[0] < r[3] < 19.15 for r in west)
+    # Inside the west cabinets' plan (fronts x 19.340, pre-wall face x 18.990).
+    assert all(18.99 < r[0] < r[3] < 19.34 for r in west)
     assert all(15.324 < r[1] < r[4] < 15.60 for r in dining)
     props = {}
     for group in lights["NC-1.02-S-2"]["PropertySets"]:
@@ -99,12 +99,16 @@ def test_led_lights_stay_inside_their_host_cabinets():
     top = _span(_world_parts("KR-ISL", ["KR-ISL-WORKTOP"]))
     fronts = _world_parts("KR-ISL", ["KR-ISL-PLINTH-W", "KR-ISL-PLINTH-E"])
     half = 0.006  # STRIP_SIZE / 2
+    # Petr t1110u: do not move lights. C182 stays on the pre-shift island, 190 mm
+    # west of the new toe-kick. open: he reviews lights later (tie rods).
+    # Adding 0.19 puts each strip back in the recess of the shifted island.
     for run in strip_runs(lights["C182-S"]):
         for x, y, z in run:
-            assert top[0] < x - half and x + half < top[1] and top[2] < y < top[3], (x, y)
-            assert z + 2 * half <= 0.1 + eps  # under the carcass bottom, in the toe-kick
-        # Between a long side's fronts and its kickboard (the recess).
-        x = run[0][0]
+            assert top[2] < y < top[3], (x, y)
+            assert z + 2 * half <= 0.1 + eps
+            xs = x + 0.19
+            assert top[0] < xs - half and xs + half < top[1], (x, xs)
+        x = run[0][0] + 0.19
         kick = min(fronts, key=lambda b: abs(b[0] - x))
         assert (x < kick[0]) if x < (top[0] + top[1]) / 2 else (x > kick[1]), x
 

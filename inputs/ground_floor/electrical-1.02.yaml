@@ -1132,7 +1132,8 @@ outlets:
     PredefinedType: POWEROUTLET
     ObjectType: Socket
     ContainedInStructure: SP-1.02
-    Origin: [18.8, 11.6875]
+    # kitchen shift 190, see docs/design/ground-floor.md
+    Origin: [18.99, 11.6875]
     Elevation: 1.3645
     RefDirection: [0.0, -1.0]
     Width: 0.071
@@ -1149,7 +1150,8 @@ outlets:
     PredefinedType: POWEROUTLET
     ObjectType: Socket
     ContainedInStructure: SP-1.02
-    Origin: [18.8, 11.6875]
+    # kitchen shift 190, see docs/design/ground-floor.md
+    Origin: [18.99, 11.6875]
     Elevation: 1.4355
     RefDirection: [0.0, -1.0]
     Width: 0.071
@@ -1166,7 +1168,8 @@ outlets:
     PredefinedType: POWEROUTLET
     ObjectType: Socket
     ContainedInStructure: SP-1.02
-    Origin: [18.8, 13.2415]
+    # kitchen shift 190, see docs/design/ground-floor.md
+    Origin: [18.99, 13.2415]
     Elevation: 1.3645
     RefDirection: [0.0, -1.0]
     Width: 0.071
@@ -1183,7 +1186,8 @@ outlets:
     PredefinedType: POWEROUTLET
     ObjectType: Socket
     ContainedInStructure: SP-1.02
-    Origin: [18.8, 13.5825]
+    # kitchen shift 190, see docs/design/ground-floor.md
+    Origin: [18.99, 13.5825]
     Elevation: 1.3645
     RefDirection: [0.0, -1.0]
     Width: 0.071
@@ -1200,7 +1204,8 @@ outlets:
     PredefinedType: POWEROUTLET
     ObjectType: Socket
     ContainedInStructure: SP-1.02
-    Origin: [18.8, 13.5825]
+    # kitchen shift 190, see docs/design/ground-floor.md
+    Origin: [18.99, 13.5825]
     Elevation: 1.4355
     RefDirection: [0.0, -1.0]
     Width: 0.071
@@ -1217,7 +1222,8 @@ outlets:
     PredefinedType: POWEROUTLET
     ObjectType: Socket
     ContainedInStructure: SP-1.02
-    Origin: [21.023, 11.5985]
+    # kitchen shift 190, see docs/design/ground-floor.md
+    Origin: [21.213, 11.5985]
     Elevation: 0.2645
     RefDirection: [0.0, -1.0]
     Width: 0.071
@@ -1234,7 +1240,8 @@ outlets:
     PredefinedType: POWEROUTLET
     ObjectType: Socket
     ContainedInStructure: SP-1.02
-    Origin: [20.896, 12.9535]
+    # kitchen shift 190, see docs/design/ground-floor.md
+    Origin: [21.086, 12.9535]
     Elevation: 0.2645
     RefDirection: [0.0, -1.0]
     Width: 0.071
