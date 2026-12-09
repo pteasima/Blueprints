@@ -22,8 +22,6 @@ def _pocket_door_cutters(p: ObyvakParams, g: ObyvakLayout, gap: float) -> list:
     face that sits in front of the pocket (people walk through this hole).
     """
     face_t = max(p.sdk_t, 12.5)
-    # pouzdro against gable + clearance + SDK in front of pouzdro.
-    depth = p.pouzdro_d + face_t + 2 * gap + 2.0
     cutters = []
     for spec in p.pocket_doors:
         gable, x0, width = spec
@@ -31,8 +29,12 @@ def _pocket_door_cutters(p: ObyvakParams, g: ObyvakLayout, gap: float) -> list:
         if xb <= xa:
             continue
         if gable == "living":
+            # pouzdro against gable + clearance + SDK in front of pouzdro.
+            depth = p.pouzdro_d + face_t + 2 * gap + 2.0
             ya, yb = g.yl_eps - 1.0, gap + depth
         elif gable == "kitchen":
+            # The kitchen stack is predstena_kitchen deep, not pouzdro_d + SDK.
+            depth = p.predstena_kitchen + 2 * gap + 2.0
             ya, yb = p.room_length - gap - depth, g.yr_eps + 1.0
         else:
             raise ValueError(f"unknown pocket door gable: {gable!r}")
@@ -111,25 +113,31 @@ def _cut_wall_openings(parts: list, cutters: list, labels: set | None = None) ->
 def _gable_sdk_and_pouzdra(p: ObyvakParams, g: ObyvakLayout, gap: float) -> list:
     """Local pouzdro pockets against the gable, SDK skin in front covering them.
 
-    Stack (living Y=0 → into room, and kitchen Y=L → into room): gable →
-    pouzdro bay → thin SDK face. SDK is pierced only for walk-through door
-    openings — never for pouzdro bays. Does not touch or resize předstěny
+    Living (Y=0 → into room): gable → pouzdro 120 → SDK. Kitchen (Y=L → into
+    room): the whole stack is ``predstena_kitchen`` deep, so the SDK room
+    face is the trap GKB face. SDK is pierced only for walk-through door
+    openings — never for pouzdro bays. Does not resize the trap solids
     (Z≥2450; living 450 at Y=0, kitchen 190 at Y=L).
     """
     h = p.pocket_door_h - gap
     face_t = max(p.sdk_t, 12.5)
-    # Full pocket depth against the gable; SDK sits clearly in front (into the room).
-    pocket_d = max(p.pouzdro_d - gap, gap)
     pouzdra: list = []
     sdk_parts: list = []
 
     for end, _y_wall in (("living", gap), ("kitchen", p.room_length - gap)):
         if end == "living":
+            # Full pocket depth against the gable; SDK sits in front of it.
+            pocket_d = max(p.pouzdro_d - gap, gap)
             y_pocket = gap
             y_sdk = gap + p.pouzdro_d
         else:
-            y_sdk = p.room_length - gap - face_t - p.pouzdro_d
-            y_pocket = p.room_length - gap - pocket_d
+            # Kitchen stack total is predstena_kitchen. The SDK room face is
+            # the trap GKB room face (bass.py: L - predstena_kitchen + gap).
+            # The cavity behind the SDK is predstena_kitchen - face_t, less
+            # the same 1 mm gaps the living pocket uses.
+            y_sdk = p.room_length - p.predstena_kitchen + gap
+            y_pocket = y_sdk + face_t
+            pocket_d = (p.room_length - gap) - y_pocket
         sdk_parts.append(
             _box(gap, y_sdk, gap, p.room_width - 2 * gap, face_t, h, LABEL_WALL_GKF)
         )

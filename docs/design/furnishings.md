@@ -117,7 +117,11 @@ The east arm occupies y 13.99–14.85 and z 0–660. The panel’s north edge is
 
 ### Table, chairs, rug, subwoofer
 
-Gatta, Kaplan 1934. 1100 × 2400. Catalogue height 760; the plan’s figure is about 750, and the model uses 760. Long axis north-south, y 11.35–13.75. Centred in the island-to-sofa gap as it was: island east face x = 21.754, sofa west face x = 25.52, centre x = 23.637, top x 23.087–24.187. Each side gap was 1333 mm. Since 2026-11-19 the island's east face is x 21.740 (the east row is 586 deep), so the island side was 1347; since 2026-11-20 it is x 21.672 (the island moved 68 west), so the island side was 1415; since 2026-11-22 the east face is x 21.653 (the west row is 567 deep), so the island side is **1434** and the sofa side 1333; the table did not move. Lacquered natural oak.
+Gatta, Kaplan 1934. 1100 × 2400. Catalogue height 760; the plan’s figure is about 750, and the model uses 760. Long axis north-south, y 11.35–13.75. It was centred in the island-to-sofa gap: island east face x = 21.754, sofa west face x = 25.52, centre x = 23.637, top x 23.087–24.187. Each side gap was 1333 mm. Since 2026-11-19 the island's east face is x 21.740 (the east row is 586 deep), so the island side was 1347; since 2026-11-20 it is x 21.672 (the island moved 68 west), so the island side was 1415; since 2026-11-22 the east face is x 21.653 (the west row is 567 deep), so the island side is **1434** and the sofa side 1333; the table did not move then.
+
+**Since the 190 mm kitchen shift (Petr, t1110u)** the table and its chairs are centred again, between the island's east cabinet face (`SF-E700.X`, 21.85) and the sofa's west face (`FN-BW1.X`, 25.52). Centre x = 23.685, top x 23.135–24.235. Each side, to the table edge, is **1285 mm**. The worktop overhangs the cabinet face by 20 mm, so the gap at worktop height is **1265 mm**. The six Ancora chairs move with the table: west backs at x 22.595, east backs at x 24.775. Clearance from the cabinet face to a chair back is **745 mm** on both sides (725 mm from the worktop edge). The child's chair stays centred on the table. Lacquered natural oak.
+
+`open:` the dining pendant C184-S was not moved (Petr, t1110u: leave the lights; they line up with the tie rods). Its bar is x 23.217–23.267, centre 23.242, which is **443 mm** west of the new table centre 23.685. It was already 395 mm west of the old centre 23.637.
 
 `guess:` top 30, apron 60 high by 20 thick set in 40, legs 50 square set in 80. Stated as assumed in `living_geometry.py`, not measured off the plan.
 

@@ -7,6 +7,7 @@ from dataclasses import replace
 from .drawers import (
     _drawer,
     bin_clearance,
+    drawer_box_length,
     drawer_boxes,
     drawer_system,
     gridfinity_baseplate,
@@ -43,7 +44,7 @@ from .tandem_side import (
     tandem_side_boxes,
     tray_floor_tops,
 )
-from .types import Bay, Grip, Leaf, LiftJoint, Part, Zone, grip_profile
+from .types import Bay, Drawer, Grip, Leaf, LiftJoint, Part, Zone, grip_profile
 
 
 def _grip_edge(zone: "Zone", role: str, box: tuple) -> str | None:
@@ -509,6 +510,8 @@ class _FrontsMixin:
                               extra_setback=extra, setback_until_z=setback_until,
                               align_tops=align_tops)
                 self.run.door_bands.append((bay, zone, in_z0, in_z1, back_y, extra))
+            elif zone.kind == "dispensa":
+                self._dispensa(bay, p, zone, front_box, in_z0, in_z1, back_y, base)
             elif zone.kind == "flipout":
                 self._flipout(bay, p, zone, front_box, in_z0, in_z1, back_y, base)
             elif zone.kind == "lift":
@@ -549,6 +552,77 @@ class _FrontsMixin:
                     self._shelves(bay, p, zone, in_z0, in_z1, back_y)
 
             # "none": an open band, nothing in front.
+
+    def _dispensa(self, bay: Bay, p: dict, zone: Zone, front_box: tuple,
+                  in_z0: float, in_z1: float, back_y: float, base: dict):
+        """Stand-in for a Kesseböhmer DISPENSA: one pull-out frame, open sides.
+
+        A decor front plus a thin frame (side posts and a back rail) and
+        ``shelves=N`` boards, evenly spaced. The upper-band product is
+        undecided (Petr, t1117u); this is the shape in the model, not an
+        order. ``racks=`` / ``tandem_side=`` / ``space_tower=`` do not
+        combine with it.
+        """
+        banned = [name for name in ("racks", "tandem_side", "space_tower") if zone.opts.get(name)]
+        if banned:
+            raise ValueError(f"{bay.id}: dispensa cannot combine with {', '.join(banned)}")
+        n = int(zone.opts.get("shelves", 5))
+        if n < 1:
+            raise ValueError(f"{bay.id}: dispensa needs shelves=N")
+        t = p["BoardThickness"]
+        span = in_z1 - in_z0
+        gap = (span - n * t) / (n + 1)
+        if gap < -TOL:
+            raise ValueError(f"{bay.id}: {n} dispensa shelves do not fit in {span:.0f} mm")
+        # guess: 20 mm posts. The sides stay open between them.
+        post = 20.0
+        length = drawer_box_length(bay, p, back_y)
+        bc0, bc1 = self.c_range(bay, p["FrontThickness"], p["FrontThickness"] + length)
+        c0s, c1s = (bc0, bc1) if bc0 <= bc1 else (bc1, bc0)
+        lo, hi = bay.clear_lo, bay.clear_hi
+        if hi - lo < 2 * post + t:
+            raise ValueError(f"{bay.id}: dispensa frame does not fit the {hi - lo:.0f} mm opening")
+        # The back rail is the end away from the front. Sides stay open.
+        if bay.front_low:
+            back = (lo + post, hi - post, c1s - post, c1s, in_z0, in_z1)
+        else:
+            back = (lo + post, hi - post, c0s, c0s + post, in_z0, in_z1)
+        boxes = [
+            (lo, lo + post, c0s, c1s, in_z0, in_z1),
+            (hi - post, hi, c0s, c1s, in_z0, in_z1),
+            back,
+        ]
+        z = in_z0 + gap
+        for _i in range(n):
+            boxes.append((lo + post, hi - post, c0s, c1s, z, z + t))
+            z += t + gap
+        out_dir = -1.0 if bay.front_low else 1.0
+        frame_box = (lo, hi, c0s, c1s, in_z0, in_z1)
+        dr = Drawer(
+            index=zone.index, content=zone.content or "", nominal=span, slot_z0=zone.slot_z0,
+            front=front_box, box=frame_box, extension=length, out=out_dir, kind="pullout",
+            zone=zone.index, side="", nl=length,
+            inside=(hi - lo - 2 * post, length, span), floor_z=in_z0,
+        )
+        grips, edge = self._grips(bay, p, zone, "PullOut", front_box)
+        props = dict(
+            base, System="Kesseböhmer DISPENSA",
+            Extension=round(length / 1000.0, 6),
+            InsideHeight=round(span / 1000.0, 6),
+            InsideWidth=round((hi - lo - 2 * post) / 1000.0, 6),
+            Shelves=n, ShelfGap=round(gap / 1000.0, 6),
+            Post=round(post / 1000.0, 6),
+            LoadClass=100,
+            Grip=_grip_label(edge),
+            OpenSides=True,
+        )
+        self.add(Part(f"{bay.id}-DISP{zone.index}", "Dispensa", "PullOut",
+                      [front_box, *boxes], drawer=dr, grips=grips, props=props), bay)
+        self.run.notes.append(
+            f"open: {bay.id} upper-band product is undecided (Petr, t1117u). "
+            f"Drawn as a DISPENSA stand-in: inside {span:.0f} mm, {n} shelves {gap:.0f} mm apart, "
+            f"20 mm posts (guess:). Prices and the 300-vs-400 fit: docs/design/kitchen-cabinets.md"
+        )
 
     def _dock(self, bay: Bay, p: dict, zone: Zone, front_box: tuple, back_y: float, z0: float):
         """A ``dock`` band at the bottom of a bay: an opening from the floor

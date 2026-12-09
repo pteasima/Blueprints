@@ -38,6 +38,7 @@ from .constants import (
     SOURCE_REPO,
 )
 from .document import load_document, load_furnishings
+from .prewall import prewall_solids, with_pocket_leaf_offset
 from .doors import (
     _door_field,
     _door_motion,
@@ -181,7 +182,10 @@ def build(
                     # LeafOffset, if set, wins (OP11/OP17 on the W-017 line).
                     # docs/OpeningsSpec.md, Reverse interior doors.
                     leaf = _shift_door_leaf(
-                        leaf, filler, thick_m, axis_is_face=filled
+                        leaf,
+                        with_pocket_leaf_offset(filler, furnishings, sx, sy, ex, ey),
+                        thick_m,
+                        axis_is_face=filled,
                     )
                 if leaf is not None and is_sectional(filler):
                     opens = _opens_toward_plus_y(_door_field(filler, "Swing"))
@@ -246,6 +250,9 @@ def build(
     # out with the top cabinets." From the obývák model (models/soffit.py).
     soffit_parts = soffit_solids()
     parts.extend(soffit_parts)
+    # Kitchen gable pre-wall: pocket stack and bass trap (PW-KITCHEN).
+    prewall_parts = prewall_solids(furnishings, doc)
+    parts.extend(prewall_parts)
     # Petr, 2026-11-29 (t1025u): the 1.15 west-wall REVEGO wardrobe and its
     # soffit (models/pracovna_115.py, docs/design/pracovna.md).
     pracovna_parts = pracovna_115_parts()
@@ -282,6 +289,7 @@ def build(
             "bedroom_111": len(bed_parts),
             "electrical_rooms": len(room_device_parts),
             "soffit_parts": len(soffit_parts),
+            "prewall_parts": len(prewall_parts),
             "pracovna_115": len(pracovna_parts),
         },
         "footprints_omitted": omitted,

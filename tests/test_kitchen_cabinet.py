@@ -131,10 +131,10 @@ def test_tall_doors_hinge_as_the_notes_say():
     t2_brkt = runs["KR-TALL"].part("SF-T2-DOOR1-BRKT")
     assert t2_side.role == "TandemSide" and t2_side.props.get("Parent") == "SF-T2-DOOR1"
     assert t2_brkt.role == "TandemSideBracket" and t2_brkt.props.get("Parent") == "SF-T2-DOOR1"
-    t4 = runs["KR-TALL"].part("SF-T4-DOOR1")
-    assert t4.door.hinge == "R" and len(t4.boxes) == 1
-    assert round(t4.boxes[0][1] - t4.boxes[0][0]) == 543
-    assert t4.door.hinge_a == pytest.approx(t4.boxes[0][1])
+    # T4 upper band is a DISPENSA pull-out, not a hinged door (Petr, t1110u).
+    t4 = runs["KR-TALL"].part("SF-T4-DISP1")
+    assert t4.door is None and t4.role == "PullOut"
+    assert t4.boxes[0][1] - t4.boxes[0][0] == pytest.approx(340.5)  # 343.5 minus the 3 mm gaps
     shelves = [p for p in runs["KR-TALL"].parts if p.id.startswith("SF-T2-SH1-")]
     # t883u: four shelves again (the sealer moved to the island).
     assert len(shelves) == 4
@@ -541,7 +541,7 @@ def test_ifc_groups_and_assembly():
     tap = by_id["SN-TAP-I"]
     assert tap.is_a("IfcSanitaryTerminal") and not tap.Decomposes
     # The bay over the fridge is a new group under Furniture.
-    assert "Nad lednicí 908" in child_names
+    assert "Nad lednicí 933" in child_names
 
 
 EAST_SLIDE = 0.477  # MERIVOBOX NL 500: inside 458 + back wall 19 (t978u; was + 2 x 19)
@@ -595,8 +595,9 @@ def test_drawer_motions_in_model(ground_floor_model):
 def test_cabinet_door_motions_swing_outward(ground_floor_model):
     _shape, meta = ground_floor_model
     doors = {m["id"]: m for m in meta["door_motions"] if m["kind"] == "hinged" and m["id"].startswith("SF-")}
-    assert {"SF-T1-DOOR1", "SF-T2-DOOR1", "SF-TF-DOOR1", "SF-TF-DOOR2", "SF-T3-DOOR1", "SF-T4-DOOR1",
+    assert {"SF-T1-DOOR1", "SF-T2-DOOR1", "SF-TF-DOOR1", "SF-TF-DOOR2", "SF-T3-DOOR1",
             "SF-I500a-DOOR1", "SF-F052-DOOR1", "SF-TC-DOOR1"} <= set(doors)
+    assert "SF-T4-DOOR1" not in doors  # DISPENSA pull-out, not a hinge
     # SF-DH is AVENTOS HF since 2026-11-20; SF-LB dead space (no doors).
     assert not [d for d in doors if d.startswith(("SF-DH", "SF-LB", "SF-E600a"))]
     # T1 hinges on its west edge and opens toward the room (south, glTF +z).
@@ -1169,7 +1170,8 @@ def test_one_drawer_under_the_oven_line_and_the_sealer_in_the_pantry():
     oven_door = run.part("EA-DGC7465-DOOR").boxes[0]
     assert oven_door[4] - tops[1] == pytest.approx(3.0)
     assert run.part("SF-T3-BOARD3").boxes[0][4:] == pytest.approx((782.0, 800.0))
-    assert run.part("SF-T2-DOOR1").boxes[0][4] == pytest.approx(798.5) and run.part("SF-T4-DOOR1").boxes[0][4] == pytest.approx(798.5)
+    assert run.part("SF-T2-DOOR1").boxes[0][4] == pytest.approx(798.5)
+    assert run.part("SF-T4-DISP1").boxes[0][4] == pytest.approx(798.5)
     # t871u: the tray shelf is fixed in the carcass, not in the drawer.
     assert not run.part("SF-T3-D1").drawer.items and not run.part("SF-T3-D1").props.get("InnerDrawers")
     shelf = run.part("SF-T3-SH4-1")
@@ -1296,10 +1298,10 @@ def test_toekick_front_lip_east_overhang_and_drip_groove():
     dn = runs["KR-DN"]
     assert dn.part("KR-DN-PLINTH-S").props["Setback"] == pytest.approx(0.0)
     assert dn.part("SF-F052-DOOR1").boxes[0][4] == pytest.approx(101.5)
-    # East overhang 20; worktop 2540 × 1200, x 20.480–21.680.
+    # East overhang 20; worktop 2540 × 1200, x 20.670–21.870 after the 190 shift.
     a0, a1, c0, c1, z0, z1 = isl.worktop
     assert (c0, c1, c1 - c0) == pytest.approx((-20.0, 1180.0, 1200.0))
-    assert isl.frame.world(a0, c1, z1)[0] == pytest.approx(21680.0)
+    assert isl.frame.world(a0, c1, z1)[0] == pytest.approx(21870.0)
     # Drip grooves: guess: 5 × 3 mm, centreline 10 mm in, stopped 10 mm
     # short of the mitre's inner edge (island) or the square ends (west).
     # Dining Silestone has no overhang and is not cut.

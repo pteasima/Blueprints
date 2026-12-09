@@ -117,6 +117,11 @@ def part_groups() -> list[dict]:
             "id": "soffit",
             "children": [soffit.LABEL_FACE, soffit.LABEL_UNDERSIDE],
         },
+        # Kitchen gable pre-wall. Not the bathroom "prewall" (Přízdívka).
+        {
+            "id": "kitchen_prewall",
+            "children": ["kitchen_prewall_pouzdra", "kitchen_prewall_bass"],
+        },
         {
             "id": "bathroom",
             "children": [

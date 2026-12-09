@@ -218,6 +218,9 @@ def _furnishing_parts(doc: dict, motions: list | None = None, layers: dict | Non
             element = by_id.get(_yaml_id(product))
             label = FURNISHING_LABELS[key]
             object_type = element.get("ObjectType") if element is not None else None
+            # PW-KITCHEN is built by prewall_solids, not as a furnishing box.
+            if object_type == "PreWall":
+                continue
             if object_type in OAK_TYPES:
                 label = LABEL_OAK
             elif object_type in SOFA_TYPES:

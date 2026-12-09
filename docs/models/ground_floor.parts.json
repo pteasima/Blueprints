@@ -32,6 +32,13 @@
     ]
   },
   {
+    "id": "kitchen_prewall",
+    "children": [
+      "kitchen_prewall_pouzdra",
+      "kitchen_prewall_bass"
+    ]
+  },
+  {
     "id": "bathroom",
     "children": [
       "floor_tile",

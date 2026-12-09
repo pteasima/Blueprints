@@ -167,6 +167,10 @@ Bass traps are standalone CW walls on the gable only. They are not hung from the
 
 Source: the bass-trap comments on `ObyvakParams`. The tune note’s “kitchen 130 mm” is this 130.5 mm, rounded.
 
+The kitchen-gable pocket stack below z 2450 is the same 190 mm as the trap. The SDK room face is coplanar with the trap GKB face. The cavity behind that SDK is `predstena_kitchen − face_t` (177.5 mm: the 120 mm cassette plus `guess:` 57.5 mm of timber). The living gable stays `pouzdro_d` 120 and trap 450. Source: Petr t1108u; `models/obyvak/openings.py`.
+
+`open:` the obývák acoustics checklist says unused pocket volume must be filled (resonators). The deeper kitchen cassette increases that volume. The fill is not modelled.
+
 ## What the section does not include
 
 No exterior gable crown (those walls belong to the next rooms). No EPS on the gable shells. The floor slab is the clear room only. Source: `models/obyvak/` scope list.

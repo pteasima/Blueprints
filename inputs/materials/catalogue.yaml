@@ -75,8 +75,9 @@
   name: Kesseböhmer Tandem Side III, Arena classic (silver frame, chrome/white trays)
   applies_to:
     description: >-
-      The Tandem Side door-frame and trays that swing with SF-T2-DOOR1 and
-      SF-T4-DOOR1, as the door node's ``-SIDE`` child, and the carcass-side
+      The Tandem Side door-frame and trays that swing with SF-T2-DOOR1
+      (SF-T4 no longer has one; it is a DISPENSA), as the door node's
+      ``-SIDE`` child, and the carcass-side
       pivot brackets (``-BRKT``). One colour stands in for the silver frame
       and the white/chrome Arena classic trays (low-poly).
     selectors:
