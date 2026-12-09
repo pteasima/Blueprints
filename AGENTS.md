@@ -29,6 +29,8 @@ Model code hides reasons. Every real-world fact the model uses (dimensions, clea
 
 Design facts, one file per area: [docs/design/README.md](docs/design/README.md).
 
+Petr's Blueprints 3D house model is built with yaml-ifc.
+
 The house model and the ifc-yaml documents stay in this repo. Home loads the IFC from here; this repo talks to Home's API only as a client. The one exception to "no code import in either direction" is the switch-logic WebAssembly artefact vendored at `vendor/home-core/` — only Cody bumps the pin, after the Home artefact changes, and CI verifies the hashes. The split, that exception, the stable-GlobalId rule, and what does not exist yet: [docs/Home.md](docs/Home.md).
 
 ## Modelling rules
