@@ -16,10 +16,12 @@ Open every pull request as a draft. A draft means agents are still working. Read
 
 When a pull request branch is behind `main`, rebase that feature branch onto `main` and force-push the feature branch. Do not merge `main` into the feature branch. Pull requests merge to `main` only by squash, so a merge from `main` would fold upstream history into that squash; a rebase keeps the branch a linear stack of its own work. Force-push only the feature branch. The ruleset on `main` blocks force-pushes and deletion. The only exception is a branch that someone else is also committing to, because a rebase would rewrite commits they still have locally.
 
+Model and content pull requests stay open for Petr's review unless he says to merge; do not merge them on your own. Changes to the yaml-ifc schema and to tooling may be merged without waiting for his review. A small docs-only note (for example recording a product Petr chose) may be committed straight to `main` without a pull request.
+
 ## One source of truth
 
 The 3D model is the source: 2D drawings and any derived outputs (exports, quantities, labels, tests) are cut, projected or computed from it, and get updated in the same PR when the model changes.
-Updating those drawings must not delay the preview link; they can land in a later commit on the same PR.
+Updating those drawings must not delay the preview link; they can land in a later commit on the same PR. Do not add separate 2D-only geometry to a drawing; only labels and dimensions may be overlaid. Detail drawings match the 3D model exactly, and the house model is exact down to construction details (joints, vapour-brake connections, insulation fill), not just approximately right.
 
 ## Document the real world
 
@@ -28,6 +30,15 @@ Model code hides reasons. Every real-world fact the model uses (dimensions, clea
 Design facts, one file per area: [docs/design/README.md](docs/design/README.md).
 
 The house model and the ifc-yaml documents stay in this repo. Home loads the IFC from here; this repo talks to Home's API only as a client. The one exception to "no code import in either direction" is the switch-logic WebAssembly artefact vendored at `vendor/home-core/` — only Cody bumps the pin, after the Home artefact changes, and CI verifies the hashes. The split, that exception, the stable-GlobalId rule, and what does not exist yet: [docs/Home.md](docs/Home.md).
+
+## Modelling rules
+
+- Write repo content in English: code, commits, pull request titles and descriptions, and prompts to cloud agents, even when Petr and the assistant talk in Czech. Drawings and images for contractors are the exception and are in Czech.
+- Do Blueprints model tasks with the egm process, not as direct executor edits (Petr, 2026-12-02): a design doc, then a fresh cloud agent implements it, then a fresh reviewer checks it.
+- Model only what Petr agreed. When an agreed design leaves a detail unresolved (for example where an outlet goes), leave it out and mark it `open:` in the docs; do not change other finished elements, such as Silestone cladding, to solve it.
+- Model kitchen cabinets and living-room furniture parametrically, so that changing a dimension automatically updates drawers, fronts and similar details.
+- For tiling models and drawings, a quick and efficient result is enough: a floor plan plus one elevation per wall, without many extra views.
+- List every change to living-room furniture dimensions or module orientations explicitly in the report to Petr, not only in the pull request notes.
 
 ## Measure first
 
@@ -76,7 +87,7 @@ Re-exporting unchanged sources reuses `.cache/export/` (gitignored): the previou
 
 Solids land in `exports/<model>/` as STEP/STL plus USDZ/GLB/HTML for the viewer. 2D modules (`obyvak_section`, `obyvak_elevation`) still write layered SVG/DXF/PNG. The HTML viewer is a self-contained offline WebGL page (embedded GLB + custom Three.js shell) with part toggles, camera presets, and scene drawings; USDZ remains for Quick Look/AR. Contractor plates — labels, dimensions, a named orthographic scene — come from the viewer **Drawing** button (PNG and PDF of that view).
 
-The first reply after the push is a plain explanation of what was done, plus the preview URL. If that explanation would benefit from extra images (2D plans, renders, a viewer drawing), say you are continuing to work on those. Unless he asks to cancel that work, send the images later. Images must never block the preview link. If you do later send a drawing, capture the viewer drawing, not a hidden-line dump of the solid.
+The first reply after the push is a plain explanation of what was done, plus the preview URL. If that explanation would benefit from extra images (2D plans, renders, a viewer drawing), say you are continuing to work on those. Unless he asks to cancel that work, send the images later. Images must never block the preview link. For a model change, a rendered image is a standard follow-up: send it after the preview link, not instead of it. If you do later send a drawing, capture the viewer drawing, not a hidden-line dump of the solid.
 
 The viewer **Measure** tool (top bar, next to AR) is **experimental** and will be developed further — do not treat its current UX/snap behavior as a stable contract when changing the viewer. See `src/blueprints/viewer/README.md`.
 
