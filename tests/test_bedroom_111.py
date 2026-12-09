@@ -130,7 +130,11 @@ def test_boxes_sit_in_the_bay_and_round_trip(tmp_path, bedroom_111_parts):
     for index, left in enumerate(placed):
         for right in placed[index + 1 :]:
             common = left.intersect(right)
-            volume = 0.0 if common is None else sum(float(solid.volume) for solid in common)
+            if common is None or not common:
+                volume = 0.0
+            else:
+                solids = list(common.solids()) if hasattr(common, "solids") else [common]
+                volume = sum(float(solid.volume) for solid in solids if solid is not None)
             assert volume == pytest.approx(0.0, abs=1.0), (left.device_id, right.device_id, volume)
 
     original = load_yaml_ifc(SOURCE_PATH)

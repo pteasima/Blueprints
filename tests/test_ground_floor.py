@@ -138,13 +138,15 @@ def _wall_solids(shape):
 
 
 def _intersection_mm3(parts_a, parts_b) -> float:
+    """Sum overlap volumes. build123d 0.13: one shape; 0.14: ShapeList."""
     total = 0.0
     for left in parts_a:
         for right in parts_b:
             common = left.intersect(right)
-            if common is None:
+            if common is None or not common:
                 continue
-            total += sum(float(solid.volume) for solid in common)
+            solids = list(common.solids()) if hasattr(common, "solids") else [common]
+            total += sum(float(solid.volume) for solid in solids if solid is not None)
     return total
 
 
