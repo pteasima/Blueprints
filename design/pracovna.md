@@ -76,3 +76,10 @@ Simplified (guess:): the carrier hinge is replaced by a pivot that lands the fol
 - open: contacts C83-M (x 13.827, y 4.683) and C84-M (x 13.911, y 6.835) at z 1.0 are inside the wardrobe depth; they may be meant for these doors. Not moved.
 - open: Blum's free zone of front width + 300 (≈ 965) in front of each pocket, about x 13.965–14.930, must stay clear of furniture.
 - guess: the wall length 4675 is from the model; the fronts follow it if a site measurement differs (rerun the generator).
+
+## Cost comparison and timing (Petr, as of 2026-11-30; from Bob's memory, 2026-12-09)
+
+- Petr still does not plan to build the pocket wardrobe for a few years and is only comparing costs.
+- Blum REVEGO fittings were estimated at about 233k Kč excl. VAT. Hawa Folding Concepta (no TIP-ON) came out about 12.5–18k Kč more.
+- He is also looking for a cheaper Chinese bi-fold-then-slide-into-pocket mechanism and is willing to accept a less smooth action.
+- Petr describes the wardrobe as 4 doors made of 7 segments, one manual handle per door (not one per segment), fronts about 2440 mm, hanging from the top track with no floor rail so the two empty pockets stay walk-in.

@@ -8,6 +8,16 @@ Measured figures below come from constructing `ObyvakLayout(ObyvakParams())` whi
 
 > **Outdated and frozen.** `docs/obyvak-skladba-materialu.xlsx`, `docs/obyvak-skladba-souhrn.csv` and `docs/skladba.html` (from `scripts/export_obyvak_skladba.py`) are kept for reference. Their inputs have drifted from the current model. They may be rebuilt later; do not treat the quantities or prices as current.
 
+### Rules for the bill of materials and contractor drawings (Petr)
+
+- The bill of materials includes only parts of the current job, no already-built items such as the roof or rods.
+- Living-room NaturHeld is unified across both slopes, with no separate left/right items in the BOM or drawing labels.
+- BOM and drawing notes are worded so a contractor with no prior context understands them, without internal remarks or design history.
+- Open BOM items are resolved where possible; otherwise they carry a clear note of what needs deciding and by whom.
+- The living-room slopes section drawing shows the structural tie rods (ø14) without any label, since they are already built and not part of the current job, but the drawing must not hide them.
+
+Source: Petr, memory facts learned 2026-11-19 and 2026-11-20.
+
 ## Visual centre is the false ridge
 
 The room’s visual centre is the false ridge: the middle of the clear width, which is the room width minus the 450 mm north cabinets. It is not the middle of the wall-to-wall width.
