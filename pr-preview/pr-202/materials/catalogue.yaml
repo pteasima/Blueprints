@@ -71,25 +71,29 @@
     a guess. Until 2026-11-23 the boxes were drawn in the front cream.
 
 
-- id: kesseboehmer-dispensa-anthracite
-  name: Kesseböhmer DISPENSA frame, Arena Pure anthracite (stand-in)
+- id: kesseboehmer-dispensa-k-line-white
+  name: Kesseböhmer DISPENSA K-Line, white (bílá)
   applies_to:
     description: >-
-      The DISPENSA pull-out behind SF-T4-DISP1 (the ``-BOX`` child): slim
-      posts, the bottom runner, the top guide and the tray rails. The decor
-      front stays kitchen-front-cream. The product is undecided (Petr, t1117u).
+      The DISPENSA pull-out behind SF-T4-DISP1 (the ``-BOX`` child): the
+      frame, the bottom runner, the top guide and the baskets. The decor
+      front stays kitchen-front-cream.
     selectors:
       - {label: cabinet, id_pattern: "-DISP[0-9]+-BOX$"}
-  base_color: "#3c3e42"
-  roughness: 0.45
-  metalness: 0.35
+  base_color: "#f4f4f2"
+  roughness: 0.4
+  metalness: 0.0
   tile_size_m: [1.0, 1.0]
-  status: assumed
+  status: known
   source:
-    - https://www.demos-trade.cz/kes-004350-dispensa-pridavny-drzak-cela-a-stabilizator-dveri-antracit/
+    - https://www.demos-trade.cz/k-kes-dispensa-potravinova-skrin-k-line-bila-300-1600-2000/
   notes: >-
-    guess: Arena Pure anthracite, from the 300 set's listings (t1121u).
-    One colour for the frame and the tray rails. Not a purchased article.
+    Petr, 2026-12-09 (t1127u): the drawn set is the Démos white K-Line set,
+    code 496493. The listing calls the parts white (bílá): frame KES 054382,
+    runner KES 084235, five K-Line 300 baskets KES 002166, front holder
+    KES 232216. One white for the frame, runner, guides and baskets. The
+    sRGB hex is a stand-in; the page gives no colour value. The cabinet
+    front stays the cream decor.
 
 
 - id: kesseboehmer-tandem-side
