@@ -83,7 +83,41 @@ Every door Petr has specified, and its source, is listed in [OpeningsSpec.md](..
 | `Pset_DoorCommon.GlazingAreaFraction` | above 0: a glazed leaf, a glass pane (glazing material) in a 70 mm frame (`GLAZED_DOOR_FRAME_MM`), one `door__<id>__` node so frame and glass swing together. The terrace door OP32 |
 | `UserDefinedOperationType` | `SECTIONAL_OVERHEAD` with `OperationType: USERDEFINED`. IFC4 has no sectional door type |
 
-Sliding (`SLIDING_TO_LEFT`/`SLIDING_TO_RIGHT`): D-OP03 (double pocket) and the living-room pocket doors D-OP24, D-OP25, D-OP33. The leaf slides its full width inside the wall's centre plane. The DWG draws each leaf parked beside its opening on the living-room face, which gives the direction.
+Sliding (`SLIDING_TO_LEFT`/`SLIDING_TO_RIGHT`): D-OP03 (double pocket) and D-OP33 still slide inside their host wall. D-OP24 and D-OP25 slide inside the 190 mm kitchen pre-wall, not inside the 250 mm masonry. The DWG draws each leaf parked beside its opening, which gives the direction.
+
+## Kitchen pre-wall (předstěna), 190 mm
+
+Petr, t1108u: "250 wall isn't enough, we need to add the 190, add the basstrap of same thickness. shift the pocket doors and everything else accordingly."
+
+The original drawing `original/220103 - D.1.1.03` shows wall W-050 as 250 mm masonry and room 1.02 as 11100 × 5350 with no partition. In the model that masonry is x 18.55–18.80. On site the pocket-door stack plus the timber that carries the upper cabinets came out 190 mm, so there is a new layer in front of the masonry. Up to z 2450 it is the pocket frames (D-OP24, D-OP25). Above z 2450 it is the bass trap, the same 190, the same face. The obývák model already had `predstena_kitchen = 190`. The ground floor did not.
+
+**One number.** `PW-KITCHEN` in `inputs/ground_floor/furnishings.yaml` (`ObjectType: PreWall`, origin [18.80, 10.25], width 0.19, depth 5.35, height 2.45). `ObyvakParams.predstena_kitchen` is the same 190 mm. A test asserts they match. Nothing else types 190 / 0.19 / 18.99.
+
+`models/ground_floor/prewall.py` builds it. The generic furnishing builder skips `PreWall`.
+
+1. Pocket stack, x 18.80–18.99, z 0–2.45: one solid per wall run between OP24 and OP25. The openings stay voids through the 190. The masonry W-050 is not cut any further.
+2. Bass trap, same x, from z 2.45 up to `ceiling_line.ceiling_z`. The soffit already starts at x 18.99, the new face.
+
+Viewer group **Předstěna kuchyně** (`kitchen_prewall`): `kitchen_prewall_pouzdra` ("Předstěna kuchyně (pouzdra)") and `kitchen_prewall_bass` ("Předstěna kuchyně (basstrap)"). This is not the bathroom layer `prewall` ("Přízdívka").
+
+**Build-up**, documented, not drawn as separate solids on the ground floor. Sources: `ObyvakParams` and [obyvak.md](obyvak.md).
+
+| Layer | mm | Where |
+| --- | --- | --- |
+| Bass trap, above z 2450 | wool 130.5 + air 47 + GKB 12.5 = 190 | `bass_k_wool`, `bass_k_air`, `bass_k_gkb` |
+| Pocket cassette | 120 | `pouzdro_d`, right behind the masonry |
+| SDK / GKB face | 12.5 | `face_t` |
+| Timber behind the cassette | 57.5 | `guess:` 190 − 120 − 12.5, the timber Petr described for hanging the uppers |
+
+`guess:` 190 is to the visible face, finish included. `open:` whether the plaster/paint is inside the 190. `open:` the slab is modelled to the room walls (y 10.25–15.60). Corner returns at the south wall and at pier W-052 are not drawn anywhere.
+
+**Leaves.** D-OP24 and D-OP25 are centred in the 120 cassette (x 18.80–18.92), so the leaf centre is x 18.86. `LeafOffset` is computed from `PW-KITCHEN` and `pouzdro_d` (`PocketHost`), not typed. Wall-local +Y on W-050 is west, so the offset is −0.185 m. `guess:` centred in the cassette. `open:` the real slot may hang on the masonry side or the room side.
+
+**What moved with the face.** The kitchen (west run, island, north tall run, sink, dishwasher) follows `PW-KITCHEN` through `Pset_Links`. The aisle stays 1100. The north run is 3160 (18.99 to the pier at 22.15): T1 683.5, 12.5 gap, fridge 908, 12.5 gap, T2 600, T3 600, T4 343.5. Details and the fridge clearances: [kitchen-cabinets.md](kitchen-cabinets.md). The dining table and chairs are recentred between the island's east face and the sofa (Petr, t1110u): [furnishings.md](furnishings.md).
+
+**Not moved.** Dining pendant, ceiling downlights, the hood light C183-S, the island toe-kick strips C182-S, and the north-wall sockets. `open:` Petr reviews the lights later because they line up with the tie rods. C182-S is now 190 mm west of the shifted island toe-kick. The downlight pair C166-S was centred on the old fridge (19.95) and is 190 mm off the new centre 20.14. C168-S was about over the old T4 and is about 90 mm off the new T4 centre 21.978.
+
+**Sockets that did move** (`inputs/ground_floor/electrical-1.02.yaml`, comment `kitchen shift 190`): SOCK-1.02-K1/K2/K3 to the new face x 18.99, and the island sockets I1/I2 by +0.19. The south-wall switch C88 stays at x 19.30, about 310 mm from the new inner corner, which still matches the house rule of about 300 mm.
 
 Sectional overhead: the garage doors D-OP49 (D6) and D-OP50 (D5). `ground_floor.doors.json` writes them as `kind: "sectional"` with the opening's start, end, bottom and top, the inward direction, 4 sections and a 0.3 m bend. The viewer runs the sections up the opening, round the bend and level under the ceiling. It is a simplified animation, not a product's track. The leaf hangs on the garage face of W-067. Their height is still waiting on Petr.
 

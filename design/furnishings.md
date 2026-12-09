@@ -117,7 +117,11 @@ The east arm occupies y 13.99–14.85 and z 0–660. The panel’s north edge is
 
 ### Table, chairs, rug, subwoofer
 
-Gatta, Kaplan 1934. 1100 × 2400. Catalogue height 760; the plan’s figure is about 750, and the model uses 760. Long axis north-south, y 11.35–13.75. Centred in the island-to-sofa gap as it was: island east face x = 21.754, sofa west face x = 25.52, centre x = 23.637, top x 23.087–24.187. Each side gap was 1333 mm. Since 2026-11-19 the island's east face is x 21.740 (the east row is 586 deep), so the island side was 1347; since 2026-11-20 it is x 21.672 (the island moved 68 west), so the island side was 1415; since 2026-11-22 the east face is x 21.653 (the west row is 567 deep), so the island side is **1434** and the sofa side 1333; the table did not move. Lacquered natural oak.
+Gatta, Kaplan 1934. 1100 × 2400. Catalogue height 760; the plan’s figure is about 750, and the model uses 760. Long axis north-south, y 11.35–13.75. It was centred in the island-to-sofa gap: island east face x = 21.754, sofa west face x = 25.52, centre x = 23.637, top x 23.087–24.187. Each side gap was 1333 mm. Since 2026-11-19 the island's east face is x 21.740 (the east row is 586 deep), so the island side was 1347; since 2026-11-20 it is x 21.672 (the island moved 68 west), so the island side was 1415; since 2026-11-22 the east face is x 21.653 (the west row is 567 deep), so the island side is **1434** and the sofa side 1333; the table did not move then.
+
+**Since the 190 mm kitchen shift (Petr, t1110u)** the table and its chairs are centred again, between the island's east cabinet face (`SF-E700.X`, 21.85) and the sofa's west face (`FN-BW1.X`, 25.52). Centre x = 23.685, top x 23.135–24.235. Each side, to the table edge, is **1285 mm**. The worktop overhangs the cabinet face by 20 mm, so the gap at worktop height is **1265 mm**. The six Ancora chairs move with the table: west backs at x 22.595, east backs at x 24.775. Clearance from the cabinet face to a chair back is **745 mm** on both sides (725 mm from the worktop edge). The child's chair stays centred on the table. Lacquered natural oak.
+
+`open:` the dining pendant C184-S was not moved (Petr, t1110u: leave the lights; they line up with the tie rods). Its bar is x 23.217–23.267, centre 23.242, which is **443 mm** west of the new table centre 23.685. It was already 395 mm west of the old centre 23.637.
 
 `guess:` top 30, apron 60 high by 20 thick set in 40, legs 50 square set in 80. Stated as assumed in `living_geometry.py`, not measured off the plan.
 
@@ -194,7 +198,7 @@ The earlier paragraphs on this page keep the historical coordinates from when th
 
 ## Hood shelf
 
-The steel shelf that carries the island's extractor ("police na květiny + digestoř"). Rough massing in the obývák model (`models/obyvak/hood_shelf.py`), not in `furnishings.yaml`. Petr, t1103u: the ground-floor model gets the detailed shelf later. The drawing leaves anchoring to the manufacturer ("VÝROBCE ZODPOVÍDÁ ZA ÚNOSNOST A KOTVENÍ PRVKŮ"). Visible finish on the sheet: metal, matt lacquer, white, shade to match the hood ("kov, matný lak, bílá (odstín dle digestoře)").
+The steel shelf that carries the island's extractor ("police na květiny + digestoř"). Rough massing in the obývák model (`models/obyvak/hood_shelf.py`) and, since t1119u, the same solids in the ground-floor model (`SF-HOOD-SHELF`). The detailed shelf is still later. Petr, t1103u. The drawing leaves anchoring to the manufacturer ("VÝROBCE ZODPOVÍDÁ ZA ÚNOSNOST A KOTVENÍ PRVKŮ"). Visible finish on the sheet: metal, matt lacquer, white, shade to match the hood ("kov, matný lak, bílá (odstín dle digestoře)").
 
 Source of the sizes: Petr's PDF "00_digestoř vestavná 2", Kvartyr, drawing 01 "DIGESTOŘ", stage STUDIE, sheet date 21.05.2025. The PDF stays with Petr. Page 2 is the section, the plan and the exploded view.
 
@@ -219,7 +223,7 @@ One parameter places the shelf along the ridge: `HOOD_SHELF_NEAR_EDGE` = 2140 mm
 
 The box is one volume. `open:` OSB thickness, the doubled board, the ribs, and the glued sheet as its own skin. The white in the viewer stands in for that skin. Posts at X 1275 meet the window slope at about z 4090–4107; posts at X 3425 meet the cabinet slope at about z 4258–4274. Those are `plane_z` on the room face (offset 0), not retyped heights. The drawing's round figures (4090, 4258, 4467) match that plane at the post's downhill face and at the casing axis.
 
-`C183-S` is the same panel in the electrical plan. Its yaml origin is the plan corner `[20.990, 12.303]`, elevation 1.84, height 0.009, so the centre of the 300 mm side is storey x 21.140 and the top is 1 mm under the shelf. The shelf itself is not in the ground-floor model, so changing `HOOD_SHELF_NEAR_EDGE` does not rebuild the light; `tests/test_hood_shelf.py` fails if the two disagree. Nothing else in the electrical plan moved.
+`C183-S` is the same panel in the electrical plan. Its yaml origin is the plan corner `[20.990, 12.303]`, elevation 1.84, height 0.009, so the centre of the 300 mm side is storey x 21.140 and the top is 1 mm under the shelf. The ground-floor shelf does not draw a second panel. Changing `HOOD_SHELF_NEAR_EDGE` does not rebuild the light; `tests/test_hood_shelf.py` fails if the two disagree. The ground-floor near edge is `SF-I500a.X + 0.25`, which is 20.94 today, the same 2140 from the masonry.
 
 ### What is not modelled
 
@@ -229,7 +233,7 @@ The slope linings carry no shelf load. The posts and the casing hang from the ra
 
 ### The 190 mm the model does not have
 
-**Petr's chain counts a 190 mm sliding-door pocket at counter height (t1102u). On main the kitchen bass trap is 190 mm, but only above Z 2450, and the island's west carcass face is at storey x 20.500, which is 1700 mm from the gable, not 1890.** Counter depth 600 and the 1100 front-to-front aisle match the model. The whole 190 mm is that pocket. This shelf is placed from the gable at 2140, not from the island. Measured off the current island front, the near edge lands 440 mm away instead of 250. A separate change shifts the ground-floor kitchen. This one does not.
+**Petr's chain counts a 190 mm sliding-door pocket at counter height (t1102u).** The ground floor now has that pre-wall, and the island's west face is x 20.69, 1890 mm from the masonry. The shelf's near edge is that face plus 250 mm, x 20.94, which is still 2140 from the masonry. The obývák parameter `HOOD_SHELF_NEAR_EDGE` stays 2140.
 
 The PDF plan put the casing axis 2300 mm from the kitchen gable. Petr's chain puts it at 2340. Difference 40 mm. An earlier reading (Y ≈ 8646, 2454 from the gable) is superseded by t1101u.
 
@@ -243,11 +247,13 @@ Rafter centres are `rafter_y_stations` (spacing 875, first inset 200). The third
 | Casing Ø300 (Y 8610–8910) | −9 | +207 |
 | Ø340 envelope | −29 | +187 |
 
-The box is at z 1850–2050, so its plan overlap is not a clash with the rafter. The posts and the casing stop on the room face, short of the rafters, and the test checks they do not intersect a rafter or a tie solid. `open:` Petr measures from the gable to the nearest rafter face and to the second rod. Until then 2140 stands. To clear the rafter-3 face by 50 mm the casing would need the grid (or that rafter) 59 mm further toward the kitchen gable, or 79 mm for the Ø340 envelope, or 109 mm for the box footprint. No such move is made here.
+The box is at z 1850–2050, so its plan overlap is not a clash with the rafter. The posts and the casing stop on the room face, short of the rafters, and the test checks they do not intersect a rafter or a tie solid. Petr, t1119u: the Ø300 casing's plan overlap of rafter 3 (9 mm on this grid, `plan_clearances`) is acceptable. The outer casing does not have to pass through the roof. No rafter or shelf is moved for that overlap.
+
+`open:` a 700 mm west counter instead of 600 (Petr, t1119u, not decided). That would shift the island and the hood pipe 100 mm east. The chain would be 190 + 700 + 1100 + 250 = 2240, shelf box d 2240–2640, casing axis d 2440. `plan_clearances` at 2240: the box is +57 mm from the second tie rod's kitchen face and the Ø300 casing is +107 mm (at 2140 those are +157 and +207). Petr has to measure on site. Nothing in the model moves for this.
 
 Load shares at 2140, blocking between neighbouring rafters, lever rule, posts at Y 8560 and 8960: rafter 3 (Y 8951) 77 %, rafter 4 (Y 8076) 22 %, rafter 2 (Y 9826) 0.5 %. The same 77 % as the PDF's 2300 mm axis, so the check did not change with the 40 mm shift.
 
-Masses are `guess:` unless a product is named. Central values, kg: OSB box 35 (25–45; OSB/3 18 mm = 11.3 kg/m², Swiss Krono, thickness not on the sheet), sheet skin 12 (8–15), jekl frame 28 (20–40), LED and driver 4.5 (3–6), hood and motor 25 (12–40; the sheet names none; Falmec Skema 120 is 26.7–30.2 kg without the motor, Luxair Soffitto 120 is 23–29 kg), casing and hangers 27 (18–40), six planted planters 24 (18–30; Lechuza empty 0.7–0.93 kg, 1 l reservoir), cables and fixings 5 (2–8). The note's total is 160 kg, about 1.57 kN (the parts sum to 160.5). Service load `guess:` 0.5 kN on the whole assembly, short term. Split by the posts: left slope about 96 kg including the casing, right slope about 65 kg. The code keeps the central figures in `HOOD_SHELF_MASS_KG`. There is no IFC pset until the ground-floor element exists.
+Masses are `guess:` unless a product is named. Central values, kg: OSB box 35 (25–45; OSB/3 18 mm = 11.3 kg/m², Swiss Krono, thickness not on the sheet), sheet skin 12 (8–15), jekl frame 28 (20–40), LED and driver 4.5 (3–6), hood and motor 25 (12–40; the sheet names none; Falmec Skema 120 is 26.7–30.2 kg without the motor, Luxair Soffitto 120 is 23–29 kg), casing and hangers 27 (18–40), six planted planters 24 (18–30; Lechuza empty 0.7–0.93 kg, 1 l reservoir), cables and fixings 5 (2–8). The note's total is 160 kg, about 1.57 kN (the parts sum to 160.5). Service load `guess:` 0.5 kN on the whole assembly, short term. Split by the posts: left slope about 96 kg including the casing, right slope about 65 kg. The code keeps the central figures in `HOOD_SHELF_MASS_KG`. `SF-HOOD-SHELF` is the ground-floor element. These masses are not an IFC pset.
 
 Rafter check, recorded from that note, not recomputed here. C24 assumed, C16 shown beside it, wind qp 0.57 kN/m². At the 77 % share the most loaded rafter (3rd from the kitchen gable, left slope) goes from 48 % to 58 % utilisation (C24) and from 71 % to 86 % (C16). The right-slope rafter of the same pair goes from 51 % to 55 % (C24) and 76 % to 82 % (C16). Final deflection of that left rafter goes from 10.5 to 13.2 mm (C24) and 14.4 to 18.1 mm (C16); L/250 = 14.7. `open:` timber grade. The structural engineer has to confirm this. The calculation script was not in the repo.
 
