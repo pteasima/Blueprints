@@ -206,6 +206,11 @@ def test_layout_ceiling_and_gable(obyvak_layout):
 
 
 def _overlap_volume(a, b) -> float:
+    """Boolean overlap volume (mm³).
+
+    build123d 0.13 returns a single shape from ``intersect``; 0.14 returns a
+    ``ShapeList`` with no ``.volume``. Sum solid volumes; empty → 0.
+    """
     ba, bb = a.bounding_box(), b.bounding_box()
     if (
         min(ba.max.X, bb.max.X) <= max(ba.min.X, bb.min.X)
@@ -214,9 +219,10 @@ def _overlap_volume(a, b) -> float:
     ):
         return 0.0
     hit = a.intersect(b)
-    if hit is None:
+    if hit is None or not hit:
         return 0.0
-    return float(hit.volume)
+    solids = list(hit.solids()) if hasattr(hit, "solids") else [hit]
+    return sum(float(s.volume) for s in solids if s is not None)
 
 
 def test_tie_rods_and_slope_lights(obyvak_model, obyvak_layout):

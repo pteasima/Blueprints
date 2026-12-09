@@ -5,7 +5,9 @@ description = "Parametric 2D/3D house models (build123d) for the pteasima Bluepr
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "build123d>=0.13.0",
+    # 0.14 changed intersect() to ShapeList (no .volume). Cap below 0.15 so a
+    # future API break cannot silently turn main red; CI/tests cover 0.13–0.14.
+    "build123d>=0.13.0,<0.15",
     "cairosvg>=2.9.1",
     "openpyxl>=3.1.5",
     "PyYAML>=6.0.3",
