@@ -41,6 +41,7 @@ World:
   krokve 100/160 @ ~875                                     → `rafters`
   6× táhlo ø14 mezi pozednicemi, každé druhé pole,
   270 mm od bližšího líce krokve                            → `tie_rod`
+  Axis at mid-height of the wall plate (Z 3250). Petr, 2026-12-09.
   5 dvojic bodovek na šikminu, mezi táhly                   → `slope_light`
   zavětrovací pásky 40×2 @ 45° X across krokve (racking)    → `racking_strap`
   (střešní latě / kontralatě above rafters stay in roofing)
@@ -55,9 +56,12 @@ then end on a CD. The first axis stays within 100 mm of the eave.
 Right eave soffit box: 40 mm NaturHeld 140 + StoSilent on the side face.
 The underside is plain GKB, because the furniture covers it. Mineral wool
 in the cavity, a CD/UD rost (@500) hanging the box.
-The wool stops short of the ducts. Three Ø160 spiral ducts (HRV supply, HRV
-extract, AC) sit in a 2-over-1 pack against the cabinet eave, below the lid
-and above the column heads. They are already anchored to the wall; this box
+The wool stops short of the ducts. On the living stretch its top stays at
+the rail from before the ducts were lowered; on the kitchen stretch it steps
+down under the lower duct. Two Ø160 spiral ducts run the full soffit against
+the cabinet eave, crown 10 mm under the tie rods. The third duct sits in the
+valley and runs only from the kitchen-gable end of the soffit to just before
+the kitchen-side column. They are already anchored to the wall; this box
 does not hang them. The GKF lid is raised so its top is flush with the
 pozednice and its cut end meets the plate cheek — above the wall head, not
 on the plaster. The lid widens until the slope GKF, cut level, lands on it.
@@ -90,9 +94,11 @@ LABEL_PLENUM_WOOL = "plenum_wool"
 LABEL_RACKING_STRAP = "racking_strap"
 LABEL_TIE_ROD = "tie_rod"
 LABEL_SLOPE_LIGHT = "slope_light"
-# Pair of spots on the room face. The pair centre is this far vertically
-# above the tie axis; the two heads are this far apart along the room.
-TIE_LIGHT_ABOVE = 120.0
+# Pair of spots on the room face. The two heads are this far apart along the
+# room. The pair centre stays at SPOT_PAIR_Z. It used to sit 120 mm above the
+# tie axis (3291 + 120 = 3411). The ties moved to mid-plate; Petr did not ask
+# to move the spots (2026-12-09).
+SPOT_PAIR_Z = 3411.0
 TIE_LIGHT_PAIR = 140.0
 TIE_LIGHT_D = 70.0
 TIE_LIGHT_H = 28.0
@@ -342,6 +348,10 @@ class ObyvakParams:
     duct_od: float = 160.0
     duct_gap: float = 5.0
     duct_wall_gap: float = 6.0
+    # 10 mm clearance guess (parent, 2026-12-09), the old crown-to-lid gap.
+    # The upper crown now sits this far under the tie-rod bottom, and the
+    # lower duct stops this far before the kitchen-side column face. The gap
+    # from that crown up to the lid is larger. See docs/design/obyvak.md.
     duct_lid_gap: float = 10.0
     # Wall angle brackets at the eave (rear support only — not the hang point).
     wall_bracket_leg: float = 80.0
@@ -1056,23 +1066,15 @@ class ObyvakLayout:
         return self.y_stations(y0, y1, p.rafter_spacing, p.rafter_first_inset)
 
     def tie_axis_z(self, gap: float = 1.0) -> float:
-        """Tie centreline inside the pozednice, clear of the Ø160 ducts.
+        """Tie centreline at mid-height of the wall plate, both ends.
 
-        The sheet draws the bar at mid-plate (eave + plate_h/2 = 3250). That
-        line runs through the spiral ducts under the soffit lid. The only Ø14
-        that still lies in the plate and misses the pipes sits in the top of
-        the timber: the clearance hole stays 1 mm under the plate top.
+        Petr, 2026-12-09: the holes are in the middle of the wall-plate
+        height, and the bars run below the slope-to-soffit-lid joint.
+        ``gap`` is the radial clearance of the bored hole; it does not move
+        this axis.
         """
-        r = self.p.tie_d * 0.5
-        plate_top = self.p.eave_wall_z + self.p.plate_h
-        z_hi = plate_top - gap - (r + gap)
-        z_lo = self.z_soffit_duct_crown() + gap + r
-        if z_lo > z_hi + 1e-6:
-            raise ValueError(
-                f"ø{self.p.tie_d:g} tie cannot sit in the pozednice and clear the ducts "
-                f"(need Z≥{z_lo:.1f}, plate allows ≤{z_hi:.1f})"
-            )
-        return z_hi
+        del gap
+        return self.p.eave_wall_z + self.p.plate_h * 0.5
 
     def tie_x_ends(self, gap: float = 1.0) -> tuple[float, float]:
         """Bar ends 1 mm inside the outer cheeks of the two wall plates."""
@@ -1113,10 +1115,12 @@ class ObyvakLayout:
 
         Returns (x, y, z, nx, nz, side). ``(nx, nz)`` points into the room.
         Five sets per slope. Each set is two heads side by side along the
-        room (the ridge direction), both at the pair centre on the slope,
-        ``TIE_LIGHT_ABOVE`` vertically above the tie.
+        room (the ridge direction), both at the pair centre on the slope.
+        That centre stays at ``SPOT_PAIR_Z``; the tie axis moved to mid-plate
+        and Petr did not ask to move the spots (2026-12-09).
         """
-        z_mid = self.tie_axis_z(gap) + TIE_LIGHT_ABOVE
+        del gap
+        z_mid = SPOT_PAIR_Z
         half = TIE_LIGHT_PAIR * 0.5
         ys = self.light_y_between_ties(self.tie_y_stations(y0, y1))
         heads: list[tuple[float, float, float, float, float, str]] = []
@@ -1200,38 +1204,99 @@ class ObyvakLayout:
         """Centre spacing of the upper pair (OD + gap). The lower duct nests on this."""
         return self.p.duct_od + self.p.duct_gap
 
+    def _duct_nest_drop(self) -> float:
+        """Vertical centre offset from an upper duct down to the valley duct."""
+        pitch = self.soffit_duct_pitch()
+        return math.sqrt(max(pitch * pitch - (pitch * 0.5) ** 2, 0.0))
+
     def soffit_duct_centers(self) -> list[tuple[float, float]]:
         """XZ centres: wall-side upper, room-side upper, lower duct in the valley.
 
-        Packed against the cabinet plaster. The lid height is fixed by the
-        pozednice; this pack has to live under that board and above the columns.
+        Packed against the cabinet plaster. The upper crown is ``duct_lid_gap``
+        (10 mm, guess) below the tie-rod bottom, so the mid-plate bars clear
+        the pipes. The lower duct nests on the same pitch; it does not run
+        the full soffit (see ``soffit_duct_runs``).
         """
         p = self.p
         r = p.duct_od * 0.5
         pitch = self.soffit_duct_pitch()
         x_wall = p.room_width - p.duct_wall_gap - r
         x_room = x_wall - pitch
-        z_upper = self.z_soffit_lid - p.duct_lid_gap - r
-        vert = math.sqrt(max(pitch * pitch - (pitch * 0.5) ** 2, 0.0))
-        z_lower = z_upper - vert
+        z_crown = self.tie_axis_z() - p.tie_d * 0.5 - p.duct_lid_gap
+        z_upper = z_crown - r
+        z_lower = z_upper - self._duct_nest_drop()
         x_lower = 0.5 * (x_wall + x_room)
         return [(x_wall, z_upper), (x_room, z_upper), (x_lower, z_lower)]
+
+    def lower_duct_y_start(self) -> float:
+        """Living-gable end of the lower duct (higher Y is the kitchen gable).
+
+        The first concrete column from the north-west corner — kitchen gable
+        plus the cabinet wall — has its kitchen-gable face at
+        ``centre + furn_column_size/2``. The duct stops ``duct_lid_gap``
+        (10 mm, guess) short of that face. Petr, 2026-12-09: the bottom duct
+        terminates before that column. The end is a plain cut.
+        """
+        yc = max(self.eave_column_y_centres())
+        kitchen_face = yc + self.p.furn_column_size * 0.5
+        return kitchen_face + self.p.duct_lid_gap
+
+    def soffit_duct_runs(self, y0: float, y1: float) -> list[tuple[float, float, float, float]]:
+        """(cx, cz, y_start, y_end), same order as ``soffit_duct_centers``.
+
+        The upper pair spans the soffit. The lower duct runs from
+        ``lower_duct_y_start`` to the kitchen-gable end only.
+        """
+        ya, yb = (y0, y1) if y1 >= y0 else (y1, y0)
+        y_lower = self.lower_duct_y_start()
+        out: list[tuple[float, float, float, float]] = []
+        centers = self.soffit_duct_centers()
+        for i, (cx, cz) in enumerate(centers):
+            start = max(ya, y_lower) if i == len(centers) - 1 else ya
+            if yb - start <= 0.0:
+                continue
+            out.append((cx, cz, start, yb))
+        return out
 
     def z_soffit_duct_crown(self) -> float:
         r = self.p.duct_od * 0.5
         return max(z for _, z in self.soffit_duct_centers()) + r
 
     def z_soffit_duct_bot(self) -> float:
+        """Bottom of the lowest duct in the pack (the short lower duct)."""
         r = self.p.duct_od * 0.5
         return min(z for _, z in self.soffit_duct_centers()) - r
 
-    def z_soffit_rail(self) -> float:
-        """Top of the soffit mineral wool, clear of the lower duct.
+    def _z_soffit_rail_living(self) -> float:
+        """Wool top on the stretch where only the upper pair runs.
+
+        Kept from before the 2026-12-09 duct drop: 13 mm (``duct_gap`` + 8)
+        under the lower duct of a pack that sat 10 mm under the lid. The
+        upper pair's bottom is well above this line, so the wool is not
+        raised. The 10 mm here is that historical lid clearance. It is not
+        ``duct_lid_gap``, which is now the rod clearance and must not move
+        this rail if it is edited later.
+        """
+        p = self.p
+        r = p.duct_od * 0.5
+        historical_lid_gap = 10.0
+        z_upper = self.z_soffit_lid - historical_lid_gap - r
+        z_lower = z_upper - self._duct_nest_drop()
+        return (z_lower - r) - p.duct_gap - 8.0
+
+    def z_soffit_rail(self, y: float | None = None) -> float:
+        """Top of the soffit mineral wool, clear of the duct above it.
 
         There is no timber cap and no hanger under the pipes. The wool stops
         short of the metal so the wall-anchored ducts stay in an empty void.
+
+        ``y`` on the kitchen stretch (at or past ``lower_duct_y_start``) is
+        13 mm under the lower duct. Elsewhere, including ``y is None``, the
+        rail is the living-stretch top (the longer run).
         """
-        return self.z_soffit_duct_bot() - self.p.duct_gap - 8.0
+        if y is not None and y >= self.lower_duct_y_start():
+            return self.z_soffit_duct_bot() - self.p.duct_gap - 8.0
+        return self._z_soffit_rail_living()
 
     def soffit_duct_x_extent(self) -> tuple[float, float]:
         """Min/max X of the metal (not the centres)."""
@@ -1270,15 +1335,17 @@ class ObyvakLayout:
             (self.x_nh_inner, z0 + self.t_soffit_bottom),
         ]
 
-    def soffit_wool_pts(self) -> list[tuple[float, float]]:
+    def soffit_wool_pts(self, y: float | None = None) -> list[tuple[float, float]]:
         """Mineral wool in the acoustic cavity only, stopped short of the ducts.
 
         The service void above this line stays empty. The pipes are already
-        anchored to the wall and are not hung from this box.
+        anchored to the wall and are not hung from this box. ``y`` selects
+        the living-stretch rail or the stepped kitchen rail (see
+        ``z_soffit_rail``).
         """
         p = self.p
         t = self.t_soffit_bottom
-        z_top = self.z_soffit_rail()
+        z_top = self.z_soffit_rail(y)
         return [
             (self.x_nh_inner, self.z_nabeh_bot + t),
             (p.room_width, self.z_nabeh_bot + t),

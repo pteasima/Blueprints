@@ -54,7 +54,7 @@ from obyvak_geom import (  # noqa: E402
     LABEL_GLAZING,
     PART_GROUPS,
     ObyvakParams,
-    TIE_LIGHT_ABOVE,
+    SPOT_PAIR_Z,
     TIE_LIGHT_PAIR,
 )
 from blueprints.export_utils import export_shape  # noqa: E402
@@ -225,6 +225,25 @@ def _overlap_volume(a, b) -> float:
     return sum(float(s.volume) for s in solids if s is not None)
 
 
+def _axis_z_over_x(rod, x0: float, x1: float) -> float:
+    """Bounding-box centre Z of the rod where it crosses an X interval."""
+    from build123d import Align, Box, Location
+
+    bb = rod.bounding_box()
+    clip = Location((x0, bb.min.Y - 1.0, bb.min.Z - 1.0)) * Box(
+        x1 - x0,
+        bb.size.Y + 2.0,
+        bb.size.Z + 2.0,
+        align=(Align.MIN, Align.MIN, Align.MIN),
+    )
+    hit = rod.intersect(clip)
+    assert hit
+    solids = list(hit.solids()) if hasattr(hit, "solids") else [hit]
+    solids = [s for s in solids if s is not None and s.volume > 0.0]
+    assert solids
+    return max(solids, key=lambda s: s.volume).bounding_box().center().Z
+
+
 def test_tie_rods_and_slope_lights(obyvak_model, obyvak_layout):
     """Six ø14 ties in every other bay, and five spot pairs on each slope."""
     p, g = obyvak_layout
@@ -244,10 +263,12 @@ def test_tie_rods_and_slope_lights(obyvak_model, obyvak_layout):
         assert near == pytest.approx(p.tie_face_clear)
         assert near < far
     z = g.tie_axis_z(FACE_GAP)
-    # Mid-plate (3250) is inside the ducts. The bar sits in the top of the plate.
-    assert z > p.eave_wall_z + 0.5 * p.plate_h
-    assert z < p.eave_wall_z + p.plate_h
-    assert z > g.z_soffit_duct_crown() + 0.5 * p.tie_d + FACE_GAP - 1e-6
+    # Axis at mid-plate. Petr 2026-12-09: holes are in the middle of the wall-plate height.
+    assert z == pytest.approx(p.eave_wall_z + 0.5 * p.plate_h, abs=1.0)
+    crown = g.z_soffit_duct_crown()
+    rod_bottom = z - 0.5 * p.tie_d
+    assert crown == pytest.approx(rod_bottom - p.duct_lid_gap, abs=1.0)
+    assert crown <= rod_bottom - 10.0 + 1e-6
     light_ys = g.light_y_between_ties(ys)
     assert len(light_ys) == 5
     for y, a, b in zip(light_ys, ys, ys[1:]):
@@ -256,11 +277,9 @@ def test_tie_rods_and_slope_lights(obyvak_model, obyvak_layout):
     assert len(heads) == 20
     assert sum(1 for h in heads if h[5] == "L") == 10
     assert sum(1 for h in heads if h[5] == "R") == 10
-    # Pair centre is TIE_LIGHT_ABOVE above the tie; both heads stay above the bar.
-    assert min(h[2] for h in heads) > z + 40.0
-    assert abs(
-        sum(h[2] for h in heads if h[5] == "L") / 10.0 - (z + TIE_LIGHT_ABOVE)
-    ) < 1e-6
+    # Spot pairs stay at Z 3411. The tie axis moved; the spots did not.
+    assert all(abs(h[2] - SPOT_PAIR_Z) <= 1.0 for h in heads)
+    assert abs(sum(h[2] for h in heads if h[5] == "L") / 10.0 - SPOT_PAIR_Z) < 1e-6
 
     shape, _ = obyvak_model
     rods = _labeled(shape, LABEL_TIE_ROD)
@@ -274,8 +293,11 @@ def test_tie_rods_and_slope_lights(obyvak_model, obyvak_layout):
         assert bb.size.Y == pytest.approx(p.tie_d, abs=0.05)
         assert bb.size.Z == pytest.approx(p.tie_d, abs=0.05)
         assert bb.size.X == pytest.approx(x1 - x0, abs=0.05)
-        assert bb.min.Z > g.z_soffit_duct_crown() + FACE_GAP
-        assert bb.max.Z < p.eave_wall_z + p.plate_h
+        assert bb.size.X == pytest.approx(5768.0, abs=1.0)
+        assert bb.center().Z == pytest.approx(z, abs=1.0)
+        assert bb.max.Z <= z + 0.5 * p.tie_d + 1.0
+        assert bb.max.Z < g.z_soffit_lid
+        assert bb.min.Z >= crown + 10.0 - 1e-6
     assert sum(1 for lit in lights if lit.bounding_box().center().X < g.x_ridge) == 10
     assert sum(1 for lit in lights if lit.bounding_box().center().X > g.x_ridge) == 10
     assert min(lit.bounding_box().min.Z for lit in lights) > z
@@ -297,9 +319,23 @@ def test_tie_rods_and_slope_lights(obyvak_model, obyvak_layout):
     ducts = _labeled(shape, LABEL_SOFFIT_DUCT)
     rafters = _labeled(shape, LABEL_RAFTERS)
     boards = _labeled(shape, LABEL_SLOPE_NH)
+    lids = _labeled(shape, LABEL_SOFFIT_GKF)
+    lid_cds = [
+        c
+        for c in _labeled(shape, LABEL_SOFFIT_CD)
+        if c.bounding_box().min.Z >= g.z_soffit_lid - 1.0 and c.bounding_box().size.Y > 1000.0
+    ]
+    assert lid_cds
+    plates = _labeled(shape, LABEL_WALL_PLATE)
+    left_plate = min(plates, key=lambda s: s.bounding_box().center().X)
+    right_plate = max(plates, key=lambda s: s.bounding_box().center().X)
     for rod in rods:
-        for other in ducts + rafters:
+        for other in ducts + rafters + lids + lid_cds:
             assert _overlap_volume(rod, other) < 1.0
+        for plate in (left_plate, right_plate):
+            pb = plate.bounding_box()
+            # Axis over each wall plate, not only the full-bar centre.
+            assert _axis_z_over_x(rod, pb.min.X, pb.max.X) == pytest.approx(z, abs=1.0)
     for lit in lights:
         for board in boards:
             assert _overlap_volume(lit, board) < 1.0
@@ -666,25 +702,56 @@ def test_soffit_hangs_from_cd_not_furniture_or_pozednice(obyvak_model, obyvak_la
 
 
 def test_soffit_ducts_sit_under_lid_on_wall_plate(obyvak_model, obyvak_layout):
-    """Three Ø160 pipes under the GKF; the board ends on the pozednice, not the plaster."""
+    """Three Ø160 pipes under the GKF; the lower one stops before the kitchen column."""
     p, g = obyvak_layout
     shape, _ = obyvak_model
     ducts = _labeled(shape, LABEL_SOFFIT_DUCT)
     assert len(ducts) == 3
     r = p.duct_od * 0.5
-    for duct in ducts:
+    y0 = g.y_furn0 + FACE_GAP
+    y1 = g.y_furn1 - FACE_GAP
+    y_lower = g.lower_duct_y_start()
+    uppers = [d for d in ducts if d.bounding_box().max.Z > g.z_soffit_duct_crown() - 1.0]
+    lowers = [d for d in ducts if d not in uppers]
+    assert len(uppers) == 2 and len(lowers) == 1
+    for duct in uppers:
         bb = duct.bounding_box()
         assert abs(bb.size.X - p.duct_od) < 1.0
         assert abs(bb.size.Z - p.duct_od) < 1.0
-        # Warm side of the lid, clear of the column heads.
+        assert bb.max.Z == pytest.approx(3233.0, abs=1.0)
+        assert bb.min.Y == pytest.approx(y0, abs=1.0)
+        assert bb.max.Y == pytest.approx(y1, abs=1.0)
         assert bb.max.Z < g.z_soffit_lid - 5.0
-        assert bb.min.Z > g.column_top_z + 10.0
         assert bb.max.X < p.room_width - 4.0
         assert bb.min.X > g.x_nh_inner + p.cd_t + 5.0
+    lower_bb = lowers[0].bounding_box()
+    assert abs(lower_bb.size.X - p.duct_od) < 1.0
+    assert abs(lower_bb.size.Z - p.duct_od) < 1.0
+    assert lower_bb.min.Y == pytest.approx(8010.0, abs=1.0)
+    assert lower_bb.min.Y == pytest.approx(y_lower, abs=0.1)
+    assert lower_bb.max.Y == pytest.approx(y1, abs=1.0)
+    assert lower_bb.max.X < p.room_width - 4.0
+    assert lower_bb.min.X > g.x_nh_inner + p.cd_t + 5.0
     # 2-over-1: two crowns at the same height, one nested below.
     crowns = sorted(d.bounding_box().max.Z for d in ducts)
     assert abs(crowns[1] - crowns[2]) < 1.0
     assert crowns[0] < crowns[1] - r
+    columns = [
+        c
+        for c in _labeled(shape, LABEL_MASONRY)
+        if abs(c.bounding_box().size.Y - p.furn_column_size) < 2.0
+        and c.bounding_box().max.X <= p.room_width + 1.0
+        and c.bounding_box().min.X >= p.room_width - p.furn_column_size - 2.0
+    ]
+    assert len(columns) == 2
+    for duct in ducts:
+        db = duct.bounding_box()
+        for col in columns:
+            assert _overlap_volume(duct, col) < 1.0
+            cb = col.bounding_box()
+            y_overlap = min(db.max.Y, cb.max.Y) > max(db.min.Y, cb.min.Y) + 1e-6
+            if y_overlap:
+                assert db.min.Z >= g.column_top_z + 10.0 - 1e-6
     lids = [
         c
         for c in _labeled(shape, LABEL_SOFFIT_GKF)
@@ -704,6 +771,39 @@ def test_soffit_ducts_sit_under_lid_on_wall_plate(obyvak_model, obyvak_layout):
         if poz.bounding_box().min.X < p.room_width:
             continue
         assert poz.bounding_box().min.Z > g.z_soffit_rail()
+    # The transverse cut is on the living stretch, so it meets the upper pair only.
+    from obyvak import section_y
+
+    assert section_y(p) < y_lower - 100.0
+
+
+def test_soffit_wool_steps_with_the_lower_duct(obyvak_model, obyvak_layout):
+    """Cavity wool keeps the old rail until the short duct, then steps down under it."""
+    _p, g = obyvak_layout
+    shape, _ = obyvak_model
+    ducts = _labeled(shape, LABEL_SOFFIT_DUCT)
+    y_split = g.lower_duct_y_start()
+    cavity = [
+        w
+        for w in _labeled(shape, LABEL_SOFFIT_WOOL)
+        if w.bounding_box().min.X > g.x_furn - 5.0 and w.bounding_box().size.Y > 500.0
+    ]
+    assert len(cavity) == 2
+    living, kitchen = sorted(cavity, key=lambda w: w.bounding_box().min.Y)
+    living_bb = living.bounding_box()
+    kitchen_bb = kitchen.bounding_box()
+    assert living_bb.min.Y == pytest.approx(g.y_furn0 + FACE_GAP, abs=1.0)
+    assert living_bb.max.Y == pytest.approx(y_split - FACE_GAP, abs=1.0)
+    assert kitchen_bb.min.Y == pytest.approx(y_split, abs=1.0)
+    assert kitchen_bb.max.Y == pytest.approx(g.y_furn1 - FACE_GAP, abs=1.0)
+    # Solid top is the rail minus the 1 mm mate gap.
+    assert living_bb.max.Z == pytest.approx(g.z_soffit_rail(living_bb.center().Y) - FACE_GAP, abs=1.0)
+    assert kitchen_bb.max.Z == pytest.approx(g.z_soffit_rail(kitchen_bb.center().Y) - FACE_GAP, abs=1.0)
+    assert g.z_soffit_rail(5000.0) == pytest.approx(2961.6, abs=1.0)
+    assert g.z_soffit_rail(9000.0) == pytest.approx(2917.1, abs=1.0)
+    for wool in cavity:
+        for duct in ducts:
+            assert _overlap_volume(wool, duct) < 1.0
 
 
 def test_scenes_are_structural(tmp_path, obyvak_model):
