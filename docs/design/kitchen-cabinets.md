@@ -2873,3 +2873,8 @@ Démos Trade does not currently list Arena Classic Tandem Side III kits (Style a
 - T4 width is whatever is left; use the **500** frame with packers. The bay is still **546 mm** (clear 519); the 500 unit wants 462–468 mm clear, so about 50 mm of packing on the latch side.
 - Final widths are settled after the fridge is chosen. This PR does not resize the carcasses.
 
+
+## Earlier Petr decisions not recorded above (from Bob's memory, 2026-12-09)
+
+- **High wall cabinets: no pull-down shelves.** As of 2026-11-18 Petr decided pull-down shelf mechanisms (e.g. Kesseböhmer iMove) are not worth it for his high wall cabinets; he prefers removable boxes or trays on side rails (Trofast-style or Gratnells) that can be lifted entirely out, with hardware at the top and no fixed shelf or fixed drawers.
+- **Shallow hinged dining/kitchen cabinet detail.** As of 2026-11-26 Petr keeps it as drawn and will measure on site; worst case the hinges get embedded in small cavities in the back wall.
