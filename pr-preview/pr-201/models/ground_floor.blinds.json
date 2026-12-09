@@ -1,0 +1,50 @@
+[
+  {
+    "id": "BL-OP01",
+    "kind": "blind",
+    "product": "Z90",
+    "slat_width_m": 0.09,
+    "actuator": "C18-B",
+    "window": "WIN-OP01",
+    "opening": "OP01",
+    "head": "BL-OP01-H",
+    "closed_height_m": 2.45,
+    "top": [
+      -0.04,
+      2.45,
+      -5.625
+    ]
+  },
+  {
+    "id": "BL-OP02",
+    "kind": "blind",
+    "product": "Z90",
+    "slat_width_m": 0.09,
+    "actuator": "C16-B",
+    "window": "WIN-OP02",
+    "opening": "OP02",
+    "head": "BL-OP02-H",
+    "closed_height_m": 2.45,
+    "top": [
+      -0.04,
+      2.45,
+      -8.9
+    ]
+  },
+  {
+    "id": "BL-OP05",
+    "kind": "blind",
+    "product": "Z90",
+    "slat_width_m": 0.09,
+    "actuator": "C46-B",
+    "window": "WIN-OP05",
+    "opening": "OP05",
+    "head": "BL-OP05-H",
+    "closed_height_m": 2.45,
+    "top": [
+      2.575,
+      2.45,
+      -2.86
+    ]
+  }
+]
