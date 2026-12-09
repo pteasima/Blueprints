@@ -168,3 +168,7 @@ Source: the bass-trap comments on `ObyvakParams`. The tune note’s “kitchen 1
 ## What the section does not include
 
 No exterior gable crown (those walls belong to the next rooms). No EPS on the gable shells. The floor slab is the clear room only. Source: `models/obyvak/` scope list.
+
+## Hood shelf
+
+The steel shelf over the island is rough massing in this model: box, 20×20 frame, Ø300 casing, a placeholder hood, an LED panel and six planters. Posts and the casing stop on the slope room face (`plane_z` at offset 0). They are not continued into the rafters, and nothing is fixed to the CD profiles or the Nonius hangers. Placement, the open rafter overlap, and the load note: [furnishings.md](furnishings.md#hood-shelf). The ground-floor kitchen is not moved.

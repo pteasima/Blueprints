@@ -1352,7 +1352,7 @@ def test_part_groups_tree(obyvak_model):
     groups = part_groups()
     assert groups == PART_GROUPS
     ids = [g["id"] for g in groups]
-    assert ids == ["shell", "slopes", "soffit", "bass_traps", "furniture"]
+    assert ids == ["shell", "slopes", "soffit", "bass_traps", "furniture", "hood_shelf"]
     leaf_ids = {c for g in groups for c in g["children"]}
     shape, _ = obyvak_model
     for label in {c.label for c in shape.children}:

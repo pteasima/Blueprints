@@ -65,5 +65,17 @@
     "children": [
       "furniture"
     ]
+  },
+  {
+    "id": "hood_shelf",
+    "children": [
+      "hood_shelf_box",
+      "hood_shelf_post",
+      "hood_shelf_rail",
+      "hood_shelf_casing",
+      "hood_shelf_hood",
+      "hood_shelf_led",
+      "hood_shelf_planter"
+    ]
   }
 ]

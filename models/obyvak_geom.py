@@ -136,6 +136,15 @@ LABEL_BASS_TAPE = "bass_tape"
 LABEL_BASS_ACRYLIC = "bass_acrylic"
 # --- Furniture ---
 LABEL_FURNITURE = "furniture"
+# Hood shelf over the island. Rough massing in this model only (Petr, t1103u).
+# Facts: docs/design/furnishings.md "Hood shelf".
+LABEL_HOOD_SHELF_BOX = "hood_shelf_box"
+LABEL_HOOD_SHELF_POST = "hood_shelf_post"
+LABEL_HOOD_SHELF_RAIL = "hood_shelf_rail"
+LABEL_HOOD_SHELF_CASING = "hood_shelf_casing"
+LABEL_HOOD_SHELF_HOOD = "hood_shelf_hood"
+LABEL_HOOD_SHELF_LED = "hood_shelf_led"
+LABEL_HOOD_SHELF_PLANTER = "hood_shelf_planter"
 
 # Nested Parts outline (ids only; viewer localizes group/leaf labels).
 PART_GROUPS = [
@@ -203,6 +212,18 @@ PART_GROUPS = [
     {
         "id": "furniture",
         "children": [LABEL_FURNITURE],
+    },
+    {
+        "id": "hood_shelf",
+        "children": [
+            LABEL_HOOD_SHELF_BOX,
+            LABEL_HOOD_SHELF_POST,
+            LABEL_HOOD_SHELF_RAIL,
+            LABEL_HOOD_SHELF_CASING,
+            LABEL_HOOD_SHELF_HOOD,
+            LABEL_HOOD_SHELF_LED,
+            LABEL_HOOD_SHELF_PLANTER,
+        ],
     },
 ]
 
