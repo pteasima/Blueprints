@@ -51,6 +51,7 @@ from obyvak_geom import (
 )
 
 from .bass import _bass_trap_parts
+from .hood_shelf import hood_shelf_parts
 from .openings import (
     _cut_wall_openings,
     _eave_window_cutters,
@@ -971,6 +972,9 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
         for x in parts
     ]
     _add_ties_and_lights(parts, p, g, gap)
+    # After the ties, so a tie bore does not cut the shelf. The shelf is clear
+    # of the rods in plan; the test fails if that stops being true.
+    parts.extend(hood_shelf_parts(p, g))
     return parts
 
 

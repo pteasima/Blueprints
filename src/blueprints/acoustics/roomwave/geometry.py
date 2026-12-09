@@ -170,9 +170,10 @@ def load_shape() -> Shape:
     # Kept as solids: sofa, lamella wall, tall wood cabinets, kitchen counters
     # along both walls, rug (floor patch), TV, sub. Petr removed the island, the
     # dining table, the fridge, and the oven. Also omitted, because a solid box
-    # would invent a closed surface: hood, the open hanging shelf, dining chairs,
-    # plants, pendants, the person, the low bench under the TV. Cabinet-wall
-    # uppers over the white kitchen stay out for the same reason.
+    # would invent a closed surface: hood, the open hanging shelf, the kitchen
+    # hood shelf (box, casing, planters; docs/design/furnishings.md), dining
+    # chairs, plants, pendants, the person, the low bench under the TV.
+    # Cabinet-wall uppers over the white kitchen stay out for the same reason.
     #
     # The sofa is Petr's 4.0 × 4.0 m. It starts 0.40 m off the TV gable so the
     # sub at 0.30 m from both walls stays outside the sofa. The lamella is the

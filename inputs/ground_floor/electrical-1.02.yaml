@@ -521,15 +521,15 @@ lightFixtures:
           Question: "C182 island strips: plinth (0.10 m) or under the worktop overhang?"
   - id: C183-S
     Name: Světlo 183
-    Description: Plan mark 3(183). Plan symbol Panel 300x1200. In the steel shelf above the hood (Soupis); shelf height not known, 2.00 m used.
+    Description: Plan mark 3(183). Plan symbol Panel 300x1200. In the hood shelf over the island (Soupis). The shelf underside is 1.85 m; this 9 mm panel's bottom is 1.84 m. Origin is the plan corner. The 300 mm side is centred on the casing axis, storey x 21.140, from HOOD_SHELF_NEAR_EDGE 2140 mm (models/obyvak/hood_shelf.py). The across-room corner stays y 12.303.
     PredefinedType: POINTSOURCE
     ObjectType: Panel
     ContainedInStructure: SP-1.02
-    Origin: [20.647, 12.303]
-    Elevation: 2.0
+    Origin: [20.990, 12.303]
+    Elevation: 1.84
     Width: 0.3
     Depth: 1.2
-    Height: 0.03
+    Height: 0.009
     PropertySets:
       - Name: Pset_YamlIfc
         Properties:
@@ -538,8 +538,7 @@ lightFixtures:
           DeviceCode: "S"
           CableSpec: CYKY 4x2.5
           CableLength: 15
-          Note: pod strechou provlecen do jeklu police na digestor, detail zatim neni znam
-          Question: "C183 panel in the shelf over the hood: what height is the shelf?"
+          Note: In the hood-shelf underside. The cable runs inside the 20x20 frame. Shelf underside 1850 mm. Roof anchoring is still open.
   - id: C184-S
     Name: Světlo 184
     Description: Plan mark 3(184). Plan symbol Bar 2xL900. Suspended bar with 2x L900 (60 W) over the dining table; bottom 1.65 m assumed.

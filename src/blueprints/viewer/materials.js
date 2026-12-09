@@ -75,6 +75,14 @@ export const SOLID_COLORS = {
   // Exterior Z90 blinds (docs/design/blinds.md); same anthracite as frames.
   blind: [56, 62, 66],
   actuator: [140, 80, 180],
+  // Hood shelf. Box and casing share one white matt metal.
+  hood_shelf_box: [244, 244, 240],
+  hood_shelf_casing: [244, 244, 240],
+  hood_shelf_post: [64, 68, 74],
+  hood_shelf_rail: [64, 68, 74],
+  hood_shelf_hood: [120, 126, 132],
+  hood_shelf_led: [255, 236, 200],
+  hood_shelf_planter: [196, 186, 168],
 };
 
 /**
@@ -98,6 +106,13 @@ export const LAYER_DEPTH_BIAS = {
   soffit_gkf: 4,
   soffit_gkb: 4,
   furniture: 6,
+  hood_shelf_box: 6,
+  hood_shelf_casing: 6,
+  hood_shelf_post: 6,
+  hood_shelf_rail: 6,
+  hood_shelf_hood: 7,
+  hood_shelf_led: 8,
+  hood_shelf_planter: 7,
   cabinet: 6,
   gridfinity: 7,
   worktop: 6,
@@ -750,6 +765,48 @@ export const SHADED_PRESETS = {
     color: [140, 80, 180],
     roughness: 0.45,
     metalness: 0.1,
+    map: "none",
+  },
+  hood_shelf_box: {
+    color: [244, 244, 240],
+    roughness: 0.45,
+    metalness: 0.35,
+    map: "metal",
+  },
+  hood_shelf_casing: {
+    color: [244, 244, 240],
+    roughness: 0.45,
+    metalness: 0.35,
+    map: "metal",
+  },
+  hood_shelf_post: {
+    color: [64, 68, 74],
+    roughness: 0.4,
+    metalness: 0.85,
+    map: "metal",
+  },
+  hood_shelf_rail: {
+    color: [64, 68, 74],
+    roughness: 0.4,
+    metalness: 0.85,
+    map: "metal",
+  },
+  hood_shelf_hood: {
+    color: [120, 126, 132],
+    roughness: 0.35,
+    metalness: 0.6,
+    map: "metal",
+  },
+  hood_shelf_led: {
+    color: [255, 236, 200],
+    roughness: 0.3,
+    metalness: 0.05,
+    map: "none",
+  },
+  hood_shelf_planter: {
+    color: [196, 186, 168],
+    roughness: 0.6,
+    metalness: 0.0,
     map: "none",
   },
 };
