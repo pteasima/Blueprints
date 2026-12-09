@@ -71,6 +71,27 @@
     a guess. Until 2026-11-23 the boxes were drawn in the front cream.
 
 
+- id: kesseboehmer-dispensa-anthracite
+  name: Kesseböhmer DISPENSA frame, Arena Pure anthracite (stand-in)
+  applies_to:
+    description: >-
+      The DISPENSA pull-out behind SF-T4-DISP1 (the ``-BOX`` child): slim
+      posts, the bottom runner, the top guide and the tray rails. The decor
+      front stays kitchen-front-cream. The product is undecided (Petr, t1117u).
+    selectors:
+      - {label: cabinet, id_pattern: "-DISP[0-9]+-BOX$"}
+  base_color: "#3c3e42"
+  roughness: 0.45
+  metalness: 0.35
+  tile_size_m: [1.0, 1.0]
+  status: assumed
+  source:
+    - https://www.demos-trade.cz/kes-004350-dispensa-pridavny-drzak-cela-a-stabilizator-dveri-antracit/
+  notes: >-
+    guess: Arena Pure anthracite, from the 300 set's listings (t1121u).
+    One colour for the frame and the tray rails. Not a purchased article.
+
+
 - id: kesseboehmer-tandem-side
   name: Kesseböhmer Tandem Side III, Arena classic (silver frame, chrome/white trays)
   applies_to:
@@ -191,7 +212,7 @@
     selectors:
       # Not the oak runs' parts (oak-natural-kaplan). Doors, banded fronts
       # (FRONT1 …) and fillers too since 2026-11-19.
-      - {label: cabinet, id_pattern: "^(?!SF-(DN|F05[23]|LB|DH|TC)-|KR-(DN|LB|DH|TC)-).*-(FRONT[0-9]*|D[0-9]+|DOOR[0-9]+|FILLER[0-9]*|LIFT[0-9]*|PANEL|END-[NSEW]|PLINTH-[NSEW])$"}
+      - {label: cabinet, id_pattern: "^(?!SF-(DN|F05[23]|LB|DH|TC)-|KR-(DN|LB|DH|TC)-).*-(FRONT[0-9]*|D[0-9]+|DOOR[0-9]+|DISP[0-9]+|FILLER[0-9]*|LIFT[0-9]*|PANEL|END-[NSEW]|PLINTH-[NSEW])$"}
       # The dining and living bases, every part (2026-11-20).
       - {label: cabinet, id_pattern: "^(SF-(DN|DN70|F05[23]|LB|TC)|KR-(DN|LB|TC))-(?!.*-D[0-9]+(-BOX|-I[0-9]+)$)"}
       # The west run's end panels (Petr, 2026-11-20 f: "sides of western
@@ -438,6 +459,9 @@
       # StoSilent-finished NaturHeld face and the GKB underside, both painted.
       - {label: soffit_naturheld_140}
       - {label: soffit_gkb}
+      # Kitchen-gable pre-wall (pocket stack and bass trap), painted like the soffit GKB.
+      - {label: kitchen_prewall_pouzdra}
+      - {label: kitchen_prewall_bass}
     pending: >-
       Ceilings (CEIL-1.07, CEIL-1.20, SOFFIT-SH and the house ceilings) once
       they are built. The StoSilent face gets its own acoustic-plaster
@@ -707,6 +731,92 @@
   status: assumed
   source: []
   notes: No product is named; Petr has samples. Assumed a white PCB with yellow phosphor dots.
+
+# --------------------------------------------------------------- hood shelf (rough massing, t1119u)
+
+- id: hood-shelf-white-lacquer
+  name: Hood shelf, matt white lacquer on metal
+  applies_to:
+    description: >-
+      The hood-shelf box and the Ø300 exhaust casing. The sheet says metal,
+      matt lacquer, white, shade to match the hood. The detailed shelf is
+      still later.
+    selectors:
+      - {label: hood_shelf_box}
+      - {label: hood_shelf_casing}
+  base_color: "#f4f4f0"
+  roughness: 0.45
+  metalness: 0.05
+  tile_size_m: [1.0, 1.0]
+  status: assumed
+  source:
+    - https://github.com/pteasima/Blueprints/blob/main/docs/design/furnishings.md
+  notes: >-
+    guess: one white for the box skin and the casing, from the sheet line
+    "kov, matný lak, bílá (odstín dle digestoře)". The shade is not chosen.
+    The box is one volume; OSB thickness and a separate skin are open.
+
+
+- id: hood-shelf-jekl
+  name: Hood shelf frame, jekl 20×20
+  applies_to:
+    description: >-
+      The four 20×20 posts and the rails on the box top. Posts are drawn up
+      to the slope room face and labelled as continuing to the rafters.
+    selectors:
+      - {label: hood_shelf_post}
+      - {label: hood_shelf_rail}
+  base_color: "#40444a"
+  roughness: 0.55
+  metalness: 0.7
+  tile_size_m: [0.2, 0.2]
+  status: assumed
+  source:
+    - https://github.com/pteasima/Blueprints/blob/main/docs/design/furnishings.md
+  notes: >-
+    The sheet names "jeklová konstrukce zavěšení (jekl 20x20)" and leaves
+    the finish open. Dark grey stands in for bare or painted steel.
+
+
+- id: hood-shelf-hood-placeholder
+  name: Hood volume (placeholder)
+  applies_to:
+    description: >-
+      The 560 × 290 × 150 box in the bottom of the shelf at the casing axis.
+      The sheet names no hood.
+    selectors:
+      - {label: hood_shelf_hood}
+  base_color: "#787e84"
+  roughness: 0.5
+  metalness: 0.4
+  tile_size_m: [0.5, 0.5]
+  status: assumed
+  source:
+    - https://github.com/pteasima/Blueprints/blob/main/docs/design/furnishings.md
+  notes: >-
+    guess: one grey box. open: model, mass, remote motor or built-in motor.
+    Not a purchased article.
+
+
+- id: lechuza-cube-planter
+  name: Lechuza Cube Color Triple planter (stand-in)
+  applies_to:
+    description: >-
+      The six 400 × 140 × 135 planter boxes on the hood shelf. Count and
+      whether they stand or hang are open.
+    selectors:
+      - {label: hood_shelf_planter}
+  base_color: "#c4baa8"
+  roughness: 0.6
+  metalness: 0.0
+  tile_size_m: [0.4, 0.14]
+  status: assumed
+  source:
+    - https://github.com/pteasima/Blueprints/blob/main/docs/design/furnishings.md
+  notes: >-
+    The sheet names Lechuza Cube Color Triple (40 × 14 × 13.5 cm). The
+    colour is a stand-in; the product line has many. Count is a guess.
+
 
 # --------------------------------------------------------------- kitchen appliances, metal
 

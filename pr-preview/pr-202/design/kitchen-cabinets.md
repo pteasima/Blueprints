@@ -920,7 +920,7 @@ Knock-on effects:
 - **Island to the sofa** (x 25.52): 3780 → 3848.
 - **Island east row to the west chairs' backs** (x 22.547): 807 → **875** (787 → 855 from the worktop edge). A full-height east drawer pulled out (501) leaves 374 to the chair backs.
 - The tall run's fronts (y 15.00) and the island's north end (y 13.80) are as before: the island moved only in x.
-- Not moved: the electrical plan's island sockets SOCK-1.02-I1 (x 21.023) and I2 (x 20.896) are still inside the island (x 20.500–21.672); the hood shelf light C183-S (x 20.647, over the hob) and the floor cable path at x 20.328 / 21.299 were not shifted with the hob (68 west, now centred near x 20.79). `open:` move them in the electrical plan.
+- Not moved with the hob: the electrical plan's island sockets SOCK-1.02-I1 (x 21.023) and I2 (x 20.896) are still inside the island (x 20.500–21.672); the hood shelf light C183-S was then at x 20.647, and the floor cable path at x 20.328 / 21.299 was not shifted (hob 68 west, centred near x 20.79). `open:` move the sockets and that floor cable path. C183-S was placed later with the hood shelf. See [furnishings.md](furnishings.md#hood-shelf).
 
 ### 2. SF-DH, the dining wall cabinet: AVENTOS HF and the soffit
 
@@ -2042,7 +2042,7 @@ Petr, 2026-11-22 (t803u): “Ok, I want 1173. Make sure to keep distance of isla
 | Island to the sofa (x 25.52) | 3848 | **3867** |
 | Stone | island top 2540 × 1192 + 2 claddings 1192 × 930 | **2540 × 1173 + 2 × 1173 × 930**; the top still fits one 3270 × 1590 slab |
 
-- Not moved: the hob (its `FrontOffset` is from the west front), the hood shelf light C183-S, the electrical plan's island sockets SOCK-1.02-I1 (x 21.023) and I2 (x 20.896), both still inside the west row (x 20.500–21.058).
+- Not moved with the island: the hob (its `FrontOffset` is from the west front) and the electrical plan's island sockets SOCK-1.02-I1 (x 21.023) and I2 (x 20.896), both still inside the west row (x 20.500–21.058). The hood shelf light C183-S was not moved then; it was placed later with the hood shelf. See [furnishings.md](furnishings.md#hood-shelf).
 
 ## Cream more yellow: RAL 1015 (2026-11-22 g)
 
@@ -2817,7 +2817,7 @@ The lowest drawers cannot take the mid-stack 13.5 mm offset: the cabinet profile
 
 ## Kitchen shift, 190 mm (Petr t1108u, t1109u, t1110u)
 
-The room face of the kitchen gable moved from the masonry (x 18.80) to the pre-wall (x 18.99). See [ground-floor.md](ground-floor.md). The west-run fronts are at 19.59, the island west face at 20.69 (1890 mm from the masonry, so the hood shelf at 2140 from that masonry still overhangs the island by 250). The aisle stays 1100.
+The room face of the kitchen gable moved from the masonry (x 18.80) to the pre-wall (x 18.99). See [ground-floor.md](ground-floor.md). The west-run fronts are at 19.59, the island west face at 20.69 (1890 mm from the masonry). The hood shelf's near edge is that face plus 250 mm (`SF-HOOD-SHELF`, x 20.94), so it still overhangs the island by 250 and still sits 2140 from the masonry. The aisle stays 1100. The Ø300 casing's 9 mm plan overlap of rafter 3 is acceptable (Petr, t1119u): the outer casing does not have to pass through the roof. `open:` a 700 mm west counter instead of 600 is not decided. It would move the island and the hood pipe 100 mm east (chain 2240, casing axis d 2440). Clearance to the second tie rod would drop from +157 mm (box) / +207 mm (casing) to +57 / +107, from `plan_clearances`. Petr measures on site.
 
 North tall run, 3160 mm, pier face x 22.15. The fridge stays centred on the aisle (centre x 20.14).
 
@@ -2834,7 +2834,7 @@ North tall run, 3160 mm, pier face x 22.15. The fridge stays centred on the aisl
 
 The side and rear gaps live once, on `EA-WQ9I` `Pset_ApplianceClearance`. The fridge stands 137 mm proud of the tall fronts (was 87) and its front is 116 mm south of the OP25 north jamb (y 14.950). `open:` Petr may accept less rear gap. The oven column is a 600 plus the 12.5 gap away from the fridge, so the "far from a cooker" note is met. `guess:` the doors hinge on the outer front corners and swing in front of the neighbouring fronts, so the guide's 95 mm "against a wall" does not add a side gap. `open:` hinge dimensions when the MO2L guide is found.
 
-**T4 upper band, product undecided** (Petr, t1117u: "Document this as undecided."). The lower band stays the MERIVOBOX drawer (`drawer 0.697 box=E inner=M`), so the split at about 800 is unchanged. The upper band is drawn as a Kesseböhmer DISPENSA so the preview has a shape: one pull-out frame, open both sides, decor front with `grip=bottom` on the tall-run handle line, 20 mm posts and five shelves (`guess:`). The upper band inside height is 1617 mm. This drawing is not an order.
+**T4 upper band, product undecided** (Petr, t1117u: "Document this as undecided."). The lower band stays the MERIVOBOX drawer (`drawer 0.697 box=E inner=M`), so the split at about 800 is unchanged. The upper band is drawn as a Kesseböhmer DISPENSA so the preview has a shape. The decor front is the same cream front as T1–T3 (`grip=bottom` on the tall-run handle line). Behind it, open both sides: slim posts at the front and the back of the tray, a 35 mm bottom runner (travel 470 mm, runner 500 mm long), a top guide, and five hanging trays (252 × 464, rail about 108 high) spread over the 1617 mm band. `guess:` Arena Pure anthracite for the frame; rail thickness and the 15 mm posts are not on the listing. The 252 / 464 / 108 / 35 / 470 figures are the 300 set's published sizes (t1121u). This drawing is not an order.
 
 The model's clear width is **316.5 mm** (343.5 minus 27, the end-bay rule: an 18 mm end panel plus half of the shared 18 mm divider). Two full 18 mm sides would leave **307.5 mm**, which is the "about 307". A 300 DISPENSA set needs at least **262 mm** inside, so it fits. The slack is about **54 mm** on the model's 316.5, or about **45 mm** on the 307 reading. A 400 set does not fit in 343.5. `open:` what to do with that slack (pad the frame or the front holder, or trim T4). The width stays 343.5.
 
