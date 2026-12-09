@@ -38,6 +38,7 @@ from .constants import (
     SOURCE_REPO,
 )
 from .document import load_document, load_furnishings
+from .hood_shelf import hood_shelf_solids
 from .prewall import prewall_solids, with_pocket_leaf_offset
 from .doors import (
     _door_field,
@@ -253,6 +254,9 @@ def build(
     # Kitchen gable pre-wall: pocket stack and bass trap (PW-KITCHEN).
     prewall_parts = prewall_solids(furnishings, doc)
     parts.extend(prewall_parts)
+    # Rough hood shelf (t1119u), the obývák solids in storey coordinates.
+    hood_parts = hood_shelf_solids(furnishings)
+    parts.extend(hood_parts)
     # Petr, 2026-11-29 (t1025u): the 1.15 west-wall REVEGO wardrobe and its
     # soffit (models/pracovna_115.py, docs/design/pracovna.md).
     pracovna_parts = pracovna_115_parts()
@@ -290,6 +294,7 @@ def build(
             "electrical_rooms": len(room_device_parts),
             "soffit_parts": len(soffit_parts),
             "prewall_parts": len(prewall_parts),
+            "hood_shelf_parts": len(hood_parts),
             "pracovna_115": len(pracovna_parts),
         },
         "footprints_omitted": omitted,

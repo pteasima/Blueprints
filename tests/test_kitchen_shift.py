@@ -141,6 +141,12 @@ def test_dispensa_upper_band_and_oven_niche():
     assert disp.role == "PullOut" and disp.props["System"] == "Kesseböhmer DISPENSA"
     assert disp.props["OpenSides"] is True
     assert disp.props["Shelves"] == 5
+    assert disp.props["TrayWidth"] == pytest.approx(0.252)
+    assert disp.props["TrayDepth"] == pytest.approx(0.464)
+    assert disp.props["Extension"] == pytest.approx(0.470)
+    assert disp.props["RunnerHeight"] == pytest.approx(0.035)
+    # The front is a decor leaf, not a slab the full interior depth.
+    assert disp.boxes[0][3] - disp.boxes[0][2] == pytest.approx(18.0)
     inside = disp.props["InsideHeight"]
     assert 1.600 <= inside <= 2.000
     # Front is the carcass minus the 3 mm gaps (340.5 on a 343.5 bay).
@@ -173,6 +179,29 @@ def test_dispensa_upper_band_and_oven_niche():
     a0, a1, c0, c1, _z0, _z1 = isl.worktop
     island_north = max(isl.frame.world(a, c, 0.0)[1] for a in (a0, a1) for c in (c0, c1))
     assert (island_north - open_y) / 1000.0 >= 0.500 or (open_y - island_north) / 1000.0 >= 0.500
+
+
+def test_ground_floor_hood_shelf_follows_the_island(furn):
+    from obyvak.hood_shelf import plan_clearances
+    from obyvak_geom import ObyvakLayout
+
+    ids = _by_id(furn)
+    shelf = ids["SF-HOOD-SHELF"]
+    island = ids["SF-I500a"]["Origin"][0]
+    assert shelf["Origin"][0] == pytest.approx(island + 0.25)
+    assert shelf["Origin"][0] == pytest.approx(20.94)
+    assert shelf["Width"] == pytest.approx(0.4)
+    assert shelf["Elevation"] == pytest.approx(1.85)
+    # 2140 from the masonry, and the 700 mm counter is a documented what-if.
+    p = ObyvakParams()
+    g = ObyvakLayout(p)
+    now = plan_clearances(p, g, 2140.0)
+    wider = plan_clearances(p, g, 2240.0)
+    assert now["box_rod"] == pytest.approx(157.0)
+    assert now["casing_rod"] == pytest.approx(207.0)
+    assert now["casing_rafter"] == pytest.approx(-9.0)
+    assert wider["box_rod"] == pytest.approx(57.0)
+    assert wider["casing_rod"] == pytest.approx(107.0)
 
 
 def test_dispensa_rejects_tandem_and_racks():

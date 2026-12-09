@@ -123,6 +123,17 @@ def part_groups() -> list[dict]:
             "children": ["kitchen_prewall_pouzdra", "kitchen_prewall_bass"],
         },
         {
+            "id": "hood_shelf",
+            "children": [
+                "hood_shelf_box",
+                "hood_shelf_post",
+                "hood_shelf_rail",
+                "hood_shelf_casing",
+                "hood_shelf_hood",
+                "hood_shelf_planter",
+            ],
+        },
+        {
             "id": "bathroom",
             "children": [
                 LABEL_FLOOR,

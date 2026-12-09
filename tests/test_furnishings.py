@@ -157,11 +157,15 @@ def test_build_places_every_furnishing_inside_the_room(ground_floor_model):
     records = furnishing_records()
     placed = [child for child in shape.children if getattr(child, "furnishing_id", None)]
     placed_ids = {child.furnishing_id for child in placed}
+    element_ids = {getattr(child, "element_id", None) for child in shape.children}
     record_ids = {item["id"] for item in records}
     # A monoblock bay may be represented by several child parts (drawers, fronts).
+    # Pre-wall and hood-shelf solids are tagged by element_id (they are not
+    # the yaml box: the trap and the posts rise above it).
+    known = {pid for pid in placed_ids | element_ids if pid}
     for record_id in record_ids:
-        assert record_id in placed_ids or any(
-            pid == record_id or pid.startswith(record_id + "-") for pid in placed_ids
+        assert record_id in known or any(
+            pid == record_id or pid.startswith(record_id + "-") for pid in known
         ), record_id
     labels = {child.label for child in shape.children}
     assert {LABEL_MASONRY, LABEL_GLAZING, LABEL_DOOR, LABEL_CABINET, "appliance", "sink"} <= labels

@@ -1,7 +1,9 @@
-"""Rough hood shelf over the kitchen island, in the obývák model only.
+"""Rough hood shelf over the kitchen island.
 
-Petr, t1103u: correct outer dimensions here; the ground-floor model gets the
-detailed shelf later. One placement parameter, ``HOOD_SHELF_NEAR_EDGE``,
+The obývák model places it with ``HOOD_SHELF_NEAR_EDGE``. The ground floor
+reuses these solids (``models/ground_floor/hood_shelf.py``, ``SF-HOOD-SHELF``)
+and links the near edge to the island's west face. Petr, t1103u: correct
+outer dimensions here; the detailed shelf is still later. ``HOOD_SHELF_NEAR_EDGE``
 is the distance from the kitchen-gable inner face to the box's near edge.
 
 World matches the section: X window wall → cabinet wall, Y living gable →

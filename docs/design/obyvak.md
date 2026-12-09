@@ -169,7 +169,7 @@ Source: the bass-trap comments on `ObyvakParams`. The tune note’s “kitchen 1
 
 The kitchen-gable pocket stack below z 2450 is the same 190 mm as the trap. The SDK room face is coplanar with the trap GKB face. The cavity behind that SDK is `predstena_kitchen − face_t` (177.5 mm: the 120 mm cassette plus `guess:` 57.5 mm of timber). The living gable stays `pouzdro_d` 120 and trap 450. Source: Petr t1108u; `models/obyvak/openings.py`.
 
-`open:` the obývák acoustics checklist says unused pocket volume must be filled (resonators). The deeper kitchen cassette increases that volume. The fill is not modelled.
+Nothing below z 2450 needs fill. The strip behind the cassette is mostly the timber that carries the upper cabinets, and the remaining corner sliver is fully covered by furniture. Petr, 2026-12-09, t1122u. The acoustics checklist's resonator fill does not apply to this pocket.
 
 ## What the section does not include
 
@@ -177,4 +177,4 @@ No exterior gable crown (those walls belong to the next rooms). No EPS on the ga
 
 ## Hood shelf
 
-The steel shelf over the island is rough massing in this model: box, 20×20 frame, Ø300 casing, a placeholder hood, an LED panel and six planters. Posts and the casing stop on the slope room face (`plane_z` at offset 0). They are not continued into the rafters, and nothing is fixed to the CD profiles or the Nonius hangers. Placement, the open rafter overlap, and the load note: [furnishings.md](furnishings.md#hood-shelf). The ground-floor kitchen is not moved.
+The steel shelf over the island is rough massing in this model: box, 20×20 frame, Ø300 casing, a placeholder hood, an LED panel and six planters. Posts and the casing stop on the slope room face (`plane_z` at offset 0). They are not continued into the rafters, and nothing is fixed to the CD profiles or the Nonius hangers. Placement, the accepted rafter overlap, and the load note: [furnishings.md](furnishings.md#hood-shelf). The ground-floor kitchen is not moved.

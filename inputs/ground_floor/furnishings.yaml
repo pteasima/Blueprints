@@ -1885,6 +1885,24 @@ furniture:
     Width: 0.19
     Depth: 5.35
     Height: 2.45
+  # Rough hood shelf (Petr, t1119u). The solids are obyvak.hood_shelf;
+  # this box is only the 400×2150×200 shelf. X is the near edge.
+  - id: SF-HOOD-SHELF
+    Name: "Police na digestoř"
+    Description: "Rough hood shelf over the island, the obývák shelf (models/obyvak/hood_shelf.py) in storey coordinates. Near edge is the island's west face plus 250 mm (20.94 while the aisle is 1100 and the counter is 600). Box 400 deep, underside 1850. The LED panel is C183-S, not a second solid. More detail later."
+    PredefinedType: USERDEFINED
+    ObjectType: HoodShelf
+    ContainedInStructure: SP-1.02
+    # Placeholder equals island west 20.69 + 0.25. Y is section X 1275.
+    Origin: [20.94, 11.525]
+    Elevation: 1.85
+    Width: 0.4
+    Depth: 2.15
+    Height: 0.2
+    PropertySets:
+      - Name: Pset_Links
+        Properties:
+          X: "SF-I500a.X + 0.25"
   # Kitchen runs: one monoblock body each (Petr, 2026-11-12). No box: the
   # parts are laid out from the bays (Pset_KitchenBay.Run) by
   # models/kitchen_cabinet/. Lengths in metres. Sources:
