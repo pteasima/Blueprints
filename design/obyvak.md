@@ -141,6 +141,8 @@ The upper pair’s crown is at Z 3233, 10 mm below the rod bottom (`duct_lid_gap
 
 The GKF lid (2 × 12.5 mm, extra layer on the attic side) has its top flush with the wall plate. Its cut end meets the plate cheek, above the wall head, not on the plaster. The lid widens until the slope GKF, cut level, lands on it. Source: `z_soffit_lid`, PR #73 and PR #77.
 
+**Lowered-slope variant, wider soffit lid (Petr, 2026-11-02, PR #77 merged).** Petr chose the lowered living-room slope variant: the soffit lid stays at its current height but gets wider. As described when he chose it, the slope/soffit gypsum joint is simple, with both boards screwed to hidden brackets or a bent profile; the sloped CD at the joint carries the slope gypsum edge and, via an angle bracket, holds a short horizontal UD for the widened lid; the right-side NaturHeld runs all the way to the soffit side. The joint detail was later dropped: see the `open:` below. Source: Bob's memory (learned 2026-11-19); the memory text is cut off after "the leftover triangle filled wi", so what fills the leftover triangle is not recorded here.
+
 `open:` that slope-to-lid joint is intentionally not detailed. No angle, no UD. Finish of the edge is undecided. Source: PR #77 body (“Open: slope / lid joint”). PR #68 had specified a 40° UD screwed to the soffit CD with an acrylic joint; the later model removed that profile.
 
 The kastlík frame is CD 60×27 at the same 500 mm module, plus a UD on the eave wall. No timber. Furniture and the wall plate do not carry the box. The plate only fixes the board edge. Vertical CD studs hang from the lid CD and brace into the wall UD. Source: module notes in `obyvak_geom.py` and `models/obyvak/`.
