@@ -24,11 +24,14 @@ Physical assembly rules (also keep the web viewer free of z-fighting):
   cavity with 160+160+120 mm) → krokve 100/160 @ 875 + straps.
   No slope latě and no Flex. `rafters` = roof timber. Six ø14 ties run from
   wall plate to wall plate in every other rafter bay (270 mm off the nearer
-  rafter face). They sit in the top of the plate so they clear the Ø160 ducts.
-  Five pairs of spots on each slope sit on the ceiling between the ties.
+  rafter face). Their axis is at mid-plate (Z 3250). Petr, 2026-12-09: the
+  holes are in the middle of the wall-plate height.
+  Five pairs of spots on each slope sit on the ceiling between the ties,
+  still at Z 3411.
   The kastlík frame is CD 60×27 plus a UD channel on the eave wall — no timber battens.
 - Soffit box: 40 mm NH L over cabinets (20 mm gap); mineral wool + CD/UD rost
-  below a service void; three Ø160 spiral ducts (HRV + AC) in that void; GKF
+  below a service void; three Ø160 spiral ducts (HRV + AC) in that void, the
+  lower one only on the kitchen stretch; GKF
   lid raised onto the pozednice (above the wall head, not the plaster). Slope
   GKF butts the lid where the two planes meet, at full 12.5 mm. That joint is
   left floating: no angle and no UD. The lid CD keeps

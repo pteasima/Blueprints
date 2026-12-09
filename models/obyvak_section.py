@@ -8,8 +8,10 @@ Every drawn face is a section (or a seen-beyond section) of a solid in
 Šikminy: NaturHeld 140, 100 mm, screwed through GKF into CD ⊥ krokvím, závěsy,
 pásky (3D: 45° X; zde jen průřez). No slope latě and no Flex. Soffit: 40 mm
 NaturHeld on the side, plain GKB on the bottom, mineral wool in the cavity,
-GKF lid on the pozednice above three Ø160 ducts. The slope GKF lands on that
-lid. The joint is floating: no angle and no UD. CD/UD rost under the pipes,
+GKF lid on the pozednice above the upper Ø160 pair (the lower duct stops
+before the kitchen-side column, so this mid-room cut does not meet it).
+The slope GKF lands on that lid. The joint is floating: no angle and no UD.
+CD/UD rost under the pipes,
 hung from the lid CD and braced to the wall. 3D: `models/obyvak/`.
 
     python -m blueprints.export obyvak_section

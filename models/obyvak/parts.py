@@ -96,6 +96,35 @@ def _glass_panes(p: ObyvakParams, g: ObyvakLayout, gap: float) -> list:
     return panes
 
 
+def _guard_ducts_clear_column_heads(
+    p: ObyvakParams, g: ObyvakLayout, y0: float, y1: float
+) -> None:
+    """Reject a duct whose bottom meets a column it actually crosses.
+
+    The lower duct sits below the column heads, but it ends before the
+    kitchen-side column, so a room-wide bottom check would refuse a legal
+    pack. Only a duct that overlaps a cabinet column in X and Y has to
+    clear the head by 10 mm.
+    """
+    r = p.duct_od * 0.5
+    half_y = p.furn_column_size * 0.5
+    x_col0 = p.room_width - p.furn_column_size
+    x_col1 = p.room_width
+    limit = g.column_top_z + 10.0
+    spans = [(yc - half_y, yc + half_y) for yc in g.eave_column_y_centres()]
+    for cx, cz, ya, yb in g.soffit_duct_runs(y0, y1):
+        if cx + r <= x_col0 or cx - r >= x_col1:
+            continue
+        bot = cz - r
+        for c0, c1 in spans:
+            if ya >= c1 or yb <= c0 or bot >= limit - 1e-6:
+                continue
+            raise ValueError(
+                "soffit duct overlaps a column in Y "
+                f"({max(ya, c0):.0f}…{min(yb, c1):.0f}) with bottom {bot:.1f} < {limit:.1f}"
+            )
+
+
 def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     gap = FACE_GAP
     # Room-clear eave run: gable plaster owns y∈[-plaster,0] and [L, L+plaster].
@@ -592,10 +621,7 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
         )
     if x_duct1 > p.room_width - 4.0:
         raise ValueError(f"soffit ducts run through the plaster ({x_duct1:.1f})")
-    if g.z_soffit_duct_bot() < g.column_top_z + 10.0:
-        raise ValueError(
-            f"soffit ducts hit the column heads ({g.z_soffit_duct_bot():.1f} < {g.column_top_z + 10:.1f})"
-        )
+    _guard_ducts_clear_column_heads(p, g, y_soff0, y_soff1)
     if g.z_soffit_duct_crown() > g.z_soffit_lid - 5.0:
         raise ValueError("soffit ducts do not fit under the lid on the pozednice")
 
@@ -619,14 +645,30 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     parts.append(_extrude_y(xz_face(soffit_gkb, LABEL_SOFFIT_GKB), y_soff0, y_soff1, LABEL_SOFFIT_GKB))
 
     # Mineral wool in the acoustic cavity, stopped short of the pipes.
-    z_rail_top = g.z_soffit_rail()
-    wool_box = [
-        (g.x_nh_inner + gap, g.z_nabeh_bot + tb + gap),
-        (p.room_width - gap, g.z_nabeh_bot + tb + gap),
-        (p.room_width - gap, z_rail_top - gap),
-        (g.x_nh_inner + gap, z_rail_top - gap),
+    # Living stretch keeps the old rail (only the upper pair runs there).
+    # Kitchen stretch steps down under the short lower duct. The high piece
+    # stops 1 mm before that duct so the two materials do not share a plane.
+    y_split = g.lower_duct_y_start()
+
+    def _cavity_wool(z_top: float, ya: float, yb: float):
+        if yb - ya <= gap:
+            return None
+        box = [
+            (g.x_nh_inner + gap, g.z_nabeh_bot + tb + gap),
+            (p.room_width - gap, g.z_nabeh_bot + tb + gap),
+            (p.room_width - gap, z_top - gap),
+            (g.x_nh_inner + gap, z_top - gap),
+        ]
+        return _extrude_y(xz_face(box, LABEL_SOFFIT_WOOL), ya, yb, LABEL_SOFFIT_WOOL)
+
+    wool_solids = [
+        solid
+        for solid in (
+            _cavity_wool(g.z_soffit_rail(y_soff0), y_soff0, min(y_soff1, y_split - gap)),
+            _cavity_wool(g.z_soffit_rail(y_split), max(y_soff0, y_split), y_soff1),
+        )
+        if solid is not None
     ]
-    wool_solid = _extrude_y(xz_face(wool_box, LABEL_SOFFIT_WOOL), y_soff0, y_soff1, LABEL_SOFFIT_WOOL)
 
     # Lid from the plane intersection onto the plate. No vertical riser.
     # The joint angle on the rost CD holds the board edge.
@@ -717,6 +759,9 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     soffit_ys = g.soffit_rost_y_stations(
         y_soff0, y_soff1, g.sikmina_rost_y_stations(y_ceil0, y_ceil1)
     )
+    # The frame does not step with the wool. This gate uses the living-stretch
+    # rail, which is the top the box was built against.
+    z_rail_top = g.z_soffit_rail()
     if face_h > fd + gap and x_ud0 - (x_front + fd) > gap and z_rail_top - z_wood0 > fd:
         # UD channel along the eave wall. The bottom CDs socket into it.
         frame_parts.append(
@@ -779,11 +824,13 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
                 _box(x_wall - bt, ya, z_ang + bt, bt, yb - ya, leg - bt, LABEL_SOFFIT_NONIUS)
             )
 
-    # Ø160 spiral ducts along the soffit, 2-over-1. Already anchored to the wall.
+    # Ø160 spiral ducts, 2-over-1. Upper pair runs the soffit. The lower duct
+    # stops before the kitchen-side column. Already anchored to the wall.
+    # Plain cut end; no cap or bend.
     duct_parts: list = []
     r_duct = p.duct_od * 0.5
-    for cx, cz in g.soffit_duct_centers():
-        duct_parts.append(_cyl_y(cx, y_soff0, y_soff1, cz, r_duct, LABEL_SOFFIT_DUCT))
+    for cx, cz, ya, yb in g.soffit_duct_runs(y_soff0, y_soff1):
+        duct_parts.append(_cyl_y(cx, ya, yb, cz, r_duct, LABEL_SOFFIT_DUCT))
 
     # Continuous angle on the plate cheek, holding the board edge. Not the hang.
     cleat_parts: list = []
@@ -816,11 +863,13 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     if frame_parts:
         if service_steel:
             frame_parts = [_cut_away(f, service_steel, f.label) for f in frame_parts]
-        wool_solid = _cut_away(wool_solid, frame_parts + service_steel, LABEL_SOFFIT_WOOL)
-        parts.append(wool_solid)
+        wool_solids = [
+            _cut_away(wool, frame_parts + service_steel, LABEL_SOFFIT_WOOL) for wool in wool_solids
+        ]
+        parts.extend(wool_solids)
         parts.extend(frame_parts)
     else:
-        parts.append(wool_solid)
+        parts.extend(wool_solids)
     if wedge_solid is not None:
         if ud_parts:
             wedge_solid = _cut_away(wedge_solid, ud_parts, LABEL_SOFFIT_WOOL)
