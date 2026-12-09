@@ -920,7 +920,7 @@ Knock-on effects:
 - **Island to the sofa** (x 25.52): 3780 → 3848.
 - **Island east row to the west chairs' backs** (x 22.547): 807 → **875** (787 → 855 from the worktop edge). A full-height east drawer pulled out (501) leaves 374 to the chair backs.
 - The tall run's fronts (y 15.00) and the island's north end (y 13.80) are as before: the island moved only in x.
-- Not moved: the electrical plan's island sockets SOCK-1.02-I1 (x 21.023) and I2 (x 20.896) are still inside the island (x 20.500–21.672); the hood shelf light C183-S (x 20.647, over the hob) and the floor cable path at x 20.328 / 21.299 were not shifted with the hob (68 west, now centred near x 20.79). `open:` move them in the electrical plan.
+- Not moved with the hob: the electrical plan's island sockets SOCK-1.02-I1 (x 21.023) and I2 (x 20.896) are still inside the island (x 20.500–21.672); the hood shelf light C183-S was then at x 20.647, and the floor cable path at x 20.328 / 21.299 was not shifted (hob 68 west, centred near x 20.79). `open:` move the sockets and that floor cable path. C183-S was placed later with the hood shelf. See [furnishings.md](furnishings.md#hood-shelf).
 
 ### 2. SF-DH, the dining wall cabinet: AVENTOS HF and the soffit
 
@@ -2041,7 +2041,7 @@ Petr, 2026-11-22 (t803u): “Ok, I want 1173. Make sure to keep distance of isla
 | Island to the sofa (x 25.52) | 3848 | **3867** |
 | Stone | island top 2540 × 1192 + 2 claddings 1192 × 930 | **2540 × 1173 + 2 × 1173 × 930**; the top still fits one 3270 × 1590 slab |
 
-- Not moved: the hob (its `FrontOffset` is from the west front), the hood shelf light C183-S, the electrical plan's island sockets SOCK-1.02-I1 (x 21.023) and I2 (x 20.896), both still inside the west row (x 20.500–21.058).
+- Not moved with the island: the hob (its `FrontOffset` is from the west front) and the electrical plan's island sockets SOCK-1.02-I1 (x 21.023) and I2 (x 20.896), both still inside the west row (x 20.500–21.058). The hood shelf light C183-S was not moved then; it was placed later with the hood shelf. See [furnishings.md](furnishings.md#hood-shelf).
 
 ## Cream more yellow: RAL 1015 (2026-11-22 g)
 

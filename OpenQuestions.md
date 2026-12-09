@@ -98,7 +98,7 @@ From [electrical/Questions.md](electrical/Questions.md#all-rooms-except-111-2026
 9. **1.01** `Q92-V`: button marked 1(092); Soupis 92 is the 1.14 blind.
 10. **1.01** `NC-1.01-A`: key symbols with no cable. Door locks, or remove?
 11. **1.02** `C182-S`: island strips at the plinth or under the worktop overhang?
-12. **1.02** `C183-S`: what height is the shelf over the hood?
+12. **1.02** `C183-S`: ~~what height is the shelf over the hood?~~ Settled. The shelf underside is 1850 mm above the floor. [Hood shelf](design/furnishings.md#hood-shelf).
 13. **1.02** `C186-S`: strip to x 29.1 (sofa?); floor level assumed.
 14. **1.02** `NC-1.02-S`: “Panel 200×2500” with no cable mark; same as `NC-1.02-S-2`?
     - 14a. **`NC-1.02-S-2`**: missing Soupis cable for the SF-DH LED panel — add on site (TEMP-1.02-DH).
