@@ -124,8 +124,9 @@ NATUROLL039_160_KC_M2 = 141.49  # 815 Kč / 5.76 m² roll
 WOOL_WASTE_PCT = 5
 URL_NONIUS_TOP = "https://www.rigips.cz/produkty/nonius-horni-dil/"
 URL_NONIUS_TOP_SHOP = "https://www.izomat.cz/zaves-rigips-nonius-horni-340-mm-100-ks-baleni.html"
-URL_NONIUS_BOT = "https://www.rigips.cz/produkty/nonius-spodni-dil-pro-cd/"
-URL_NONIUS_BOT_DEK = "https://www.dek.cz/produkty/detail/3631100745-nonius-spodni-cd-dkm"
+# Four-point lower part, 0.40 kN (KB510194). The plain lower part KB510193 is 0.25 kN and is not used.
+URL_NONIUS_BOT = "https://www.rigips.cz/produkty/nonius-spodni-dil-pro-cd-ctyrbodovy/"
+NONIUS_LOWER_CS = "Nonius spodní díl pro CD čtyřbodový KB510194 (40 kg/závěs)"
 URL_NONIUS_PIN = "https://www.rigips.cz/produkty/nonius-pojistna-zavlacka/"
 URL_NONIUS_PIN_SHOP = "https://www.izomat.cz/pojistna-zavlacka-nonius-dk-mont-100-ks-baleni.html"
 URL_TRMEN = "https://www.rigips.cz/produkty/akusticky-trmen-se-sylomerem/"
@@ -422,7 +423,7 @@ PRICE = {
         15.68,
         f"IZOMAT Rigips Nonius horní 440 mm, 1 568,16 Kč/100 ks s DPH · {URL_NONIUS_TOP_SHOP}",
     ),
-    "nonius_bot_ks": (10.43, f"DEK spodní CD · {URL_NONIUS_BOT_DEK}"),
+    "nonius_bot_ks": (10.43, f"Rigips {NONIUS_LOWER_CS} · {URL_NONIUS_BOT}"),
     "nonius_pin_ks": (2.98, f"IZOMAT závlačka · {URL_NONIUS_PIN_SHOP}"),
     "trmen_ks": (477.0, "ceník Rigips KB517112 (sci-data / distributor) — ověřit nabídkou"),
     "strap_bm": (25.0, "orientační ocelová páska 40×2"),
@@ -638,7 +639,10 @@ def build_lines(q) -> dict[str, list[Line]]:
             8,
             "Závěs — šikmina u skříní",
             "Nonius sada (horní+spodní+2× závlačka)",
-            _product("Rigips Nonius horní 540 + spodní CD + 2× závlačka", URL_NONIUS_TOP),
+            _product(
+                f"Rigips Nonius horní 540 + {NONIUS_LOWER_CS} + 2× závlačka",
+                URL_NONIUS_TOP,
+            ),
             "horní 540 mm",
             q["n_slope_nonius"],
             "ks",
@@ -782,7 +786,10 @@ def build_lines(q) -> dict[str, list[Line]]:
             8,
             "Závěs CD → krokve",
             "Nonius sada",
-            _product("Rigips Nonius horní 440 + spodní CD + 2× závlačka", URL_NONIUS_TOP),
+            _product(
+                f"Rigips Nonius horní 440 + {NONIUS_LOWER_CS} + 2× závlačka",
+                URL_NONIUS_TOP,
+            ),
             "horní 440 mm",
             q["n_soffit_nonius"],
             "ks",
@@ -1139,7 +1146,11 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             "Nonius sada",
             "H+S+2× závlačka",
-            _product("Rigips Nonius horní 540 (šikmina) / 440 (kastlík)", URL_NONIUS_TOP),
+            _product(
+                "Rigips Nonius horní 540 (šikmina) / 440 (kastlík) + "
+                f"{NONIUS_LOWER_CS} + 2× závlačka",
+                URL_NONIUS_TOP,
+            ),
             "540 / 440",
             nonius_ks,
             "ks",
