@@ -98,8 +98,8 @@ Both slopes are 100 mm NaturHeld 140 with StoSilent Top Finish + Top Basic (2 + 
 | Vapour brake | Jutafol N AL 170 Speciál, about 1 mm, on the attic face of the CD, below the wool. Not a variable membrane. Continuous eave to eave. Commit `89330ae`’s subject says “Jutafol 145 Al”; the model and the bill do not. | module note; bill line in `docs/obyvak-skladba-souhrn.csv` |
 | Wool | Mineral wool λ 0.039. Left: 160 mm under the rafters, and the same in the rafter bays. Right cavity filled 160+160+120 mm. | `wool_below_left`, `vata_pts`, bill lines 12 and 12b |
 | Rafters | 100/160 mm at about 875 mm. First inset 200 mm. | `rafter_w`, `rafter_t`, `rafter_spacing` |
-| Ties | 6 × Ø14 from wall plate to wall plate, every other rafter bay, 270 mm clear of the nearer (living-gable) rafter face. Sheet note “6× táhlo ø14 z pozednice”. They sit in the top of the plate so they clear the Ø160 ducts. | `tie_d`, `tie_face_clear`, PR #79 |
-| Spot pairs | Five pairs on each slope, between the ties. Pair centre 120 mm vertically above the tie axis, heads 140 mm apart, head Ø70 mm, body 28 mm. | `TIE_LIGHT_*`, PR #79 |
+| Ties | 6 × Ø14 from wall plate to wall plate, every other rafter bay, 270 mm clear of the nearer (living-gable) rafter face. Sheet note “6× táhlo ø14 z pozednice”. Axis at mid-plate (Z 3250), both ends. Petr, 2026-12-09: the holes are in the middle of the wall-plate height. | `tie_d`, `tie_face_clear`, `tie_axis_z` |
+| Spot pairs | Five pairs on each slope, between the ties. Pair centre stays at Z 3411 (it was 120 mm above the old tie axis; the ties moved to mid-plate and the spots did not). Heads 140 mm apart, head Ø70 mm, body 28 mm. | `SPOT_PAIR_Z`, `TIE_LIGHT_*`, Petr 2026-12-09 |
 | Racking | 40×2 mm straps at 45°, X across the rafters. | module note |
 | Above the rafters | 40 mm vent, 1 mm DHV, 40 mm counter-battens, 40 mm battens, 22 mm tiles. Overhang past the EPS is 80 mm, gutter-sized only. | `vent_t` through `roof_overhang`, PR #37 |
 
@@ -123,9 +123,21 @@ Because both NaturHeld boards are 100 mm, the room faces and the NaturHeld butts
 
 ## Soffit over the north cabinets
 
-40 mm NaturHeld 140 + StoSilent on the side face. The underside is plain 12.5 mm GKB, because the furniture covers it. Mineral wool fills the acoustic cavity and stops short of the ducts. Source: `soffit_naturheld_t`, `soffit_bottom_t`, PR #71 (underside changed to GKB).
+40 mm NaturHeld 140 + StoSilent on the side face. The underside is plain 12.5 mm GKB, because the furniture covers it. Mineral wool fills the acoustic cavity and stops short of the ducts. On the kitchen stretch, where the lower duct runs, the wool top steps down with that duct. Source: `soffit_naturheld_t`, `soffit_bottom_t`, PR #71 (underside changed to GKB).
 
-Three Ø160 spiral ducts (HRV supply, HRV extract, AC) sit in a 2-over-1 pack against the cabinet eave, below the lid and above the column heads. They are already anchored to the wall. This box does not hang them. Gaps in the model: 5 mm between ducts, 6 mm off the wall, 10 mm off the lid, in the bay the 40 mm face leaves. Source: `duct_*` comments, PR #41.
+Three Ø160 spiral ducts (HRV supply, HRV extract, AC) sit in a 2-over-1 pack against the cabinet eave. They are already anchored to the wall. This box does not hang them. Gaps in the model: 5 mm between ducts, 6 mm off the wall, in the bay the 40 mm face leaves. Source: `duct_*` comments, PR #41.
+
+The upper pair’s crown is at Z 3233, 10 mm below the rod bottom (`duct_lid_gap`, guess). Both upper ducts run the soffit, Y 451 … 10909. The lower duct runs only from the kitchen-gable end of the soffit to 10 mm before the kitchen-side column (Y 8010); its end is a plain cut. Source: Petr, 2026-12-09 (t1096u): the bottom duct terminates before the first concrete column from the north-west corner. The wool top stays at the old rail (Z 2961.6) where only the upper pair runs, and steps down to 13 mm under the lower duct (Z 2917.1) on that kitchen stretch.
+
+`open:` the 10 mm rod-to-duct clearance is a guess, reused from the old crown-to-lid gap.
+
+`open:` the 10 mm between the lower duct’s end and the column face is a guess. Whether that end is a cap, a bend to an outlet, or a branch is not known. The model is a plain cut.
+
+`open:` the gap from the upper-duct crown up to the lid underside grows from 10 mm to 54.5 mm. The ducts cannot sit higher than crown 3233 without losing the 10 mm under the rods.
+
+`open:` section D.1.1.09 (“ocelové táhlo tyč ∅25”) draws the rod at the top edge of the 160/100 wall plate on both sides, not at mid-height. Petr says mid-height as built; the model follows that.
+
+`open:` the photo of the north-west corner is a private attachment. The duct length follows the description of that photo.
 
 The GKF lid (2 × 12.5 mm, extra layer on the attic side) has its top flush with the wall plate. Its cut end meets the plate cheek, above the wall head, not on the plaster. The lid widens until the slope GKF, cut level, lands on it. Source: `z_soffit_lid`, PR #73 and PR #77.
 
