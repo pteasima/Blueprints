@@ -28,8 +28,11 @@
       "eave_ud",
       "vapour_brake_tape",
       "eave_acrylic",
-      "slope_direct_hanger",
-      "slope_nonius"
+      "slope_batten",
+      "false_rafter",
+      "subframe_plate",
+      "seat_bearer",
+      "side_board"
     ]
   },
   {
