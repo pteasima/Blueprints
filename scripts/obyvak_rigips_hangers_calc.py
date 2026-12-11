@@ -82,12 +82,11 @@ HW_HANGER = 20.0   # guess: half the hanger footprint along the slope incl. scre
 clear = min(abs(r - sp) - PLATE_W / 2 - HW_HANGER for r in ROWS_R for sp in S_PL_RIDGE)
 P(f"hanger rows vs plates: smallest clear distance hanger edge -> plate edge {clear:.0f} mm (guess hanger half-width {HW_HANGER:.0f}); first row {ROWS_R[0]:.0f} from the false ridge; last row {ROWS_R[-1]:.0f} (board end at 2954)")
 P(f"across-slope top-joint plate pair stays dropped (it covers the hanger at s {ROWS_R[0]:.0f})")
-# Longitudinal top plate. guess: 450 mm along the FR (6 screws at 60, 50 mm ends, plus 50 mm clear of the cut).
-DOT_N = COS * COS - SIN * SIN
-N_RAF_SCREW = 50.0 / DOT_N
-N_PLATE = N_RAF_SCREW + 50.0
-TOP_PLATE_L = 450.0
-P(f"longitudinal top plate (bonus, +Y face): {TOP_PLATE_L:.0f} mm along the FR, {N_PLATE:.0f} mm across, OSB/3 22; one screw 50 mm into the left rafter, six in the FR")
+# Splice at the cut. guess: 100 x 300, long axis along the FR, 150 mm each side of the cut.
+# 2 x SPAX 5x60 into each member, on each of the two side plates.
+TOP_PLATE_L, TOP_PLATE_W = 300.0, 100.0
+N_SPLICE = 2
+P(f"splice plates (bonus, both side faces): 2 x {TOP_PLATE_W:.0f} x {TOP_PLATE_L:.0f} x 22, long axis along the FR; {N_SPLICE} x SPAX 5x60 into each member per plate")
 
 # ---- LEFT: Rigips 4.70.19 fit (unchanged content) ----
 def fit19(label, H, D, x=X_DESIGN):
@@ -414,8 +413,9 @@ P(f"  Spacing (EN 1995 Tab 8.2, d=5 no predrill, timber): ONE row, a1 >= 10d=50 
 # ------------------------------------------------------------- load-path cases for the along-slope force
 k_rot = KSER * J
 k_H = 2.0 / (LEVER**2 / (2 * k_rot) + 2 / (nsc * KSER))   # one hang point, two plates
-K_TOP = 2 * (nsc * KSER) / 2                                 # top joint: plate pair, 6 screws per end, in series, axial
-P(f"\n== Along-slope force paths ==\n  hang point sway stiffness {k_H:.0f} N/mm (x3 = {3*k_H:.0f}); top joint axial {K_TOP:.0f} N/mm")
+# Splice: two plates in parallel, two screw groups (FR and rafter) in series.
+K_TOP = (2 * N_SPLICE * KSER) / 2
+P(f"\n== Along-slope force paths ==\n  hang point sway stiffness {k_H:.0f} N/mm (x3 = {3*k_H:.0f}); splice joint axial {K_TOP:.0f} N/mm")
 share_c = K_TOP / (K_TOP + 3 * k_H)
 P(f"  plates only: each hang point {T_TOT/3:.0f} N char. The seat is removed.")
 P(f"  tight top joint, if it were engaged: share {share_c:.0%} -> {share_c*T_TOT:.0f} N; with 1 mm slack the share drops to "
@@ -423,14 +423,14 @@ P(f"  tight top joint, if it were engaged: share {share_c:.0%} -> {share_c*T_TOT
 # top joint sized for the full force (if tight)
 Ft = 1.35 * T_TOT / 2 / nsc
 ut("Top joint screws (pair of plates, 6 x SPAX 5x60 per end) for the full along-slope force, IF the across-slope pair is kept (it stays dropped)", Ft / FvRd)
-# The plate that is built: one longitudinal plate, not a beam support.
-# Six screws in the FR, one in the left rafter (a row along the FR leaves the left rafter).
-# The force passes through both groups; the single rafter screw governs. Bonus only.
-n_top_fr, n_top_raf = 6, 1
-Ft_long = 1.35 * T_TOT / min(n_top_fr, n_top_raf)
-ut("Longitudinal top plate, along-slope pull (bonus, not a support)", Ft_long / FvRd, f"{n_top_fr} x SPAX 5x60 in the FR, {n_top_raf} in the left rafter")
-TOP_PLATE_KG = (TOP_PLATE_L / 1000) * (N_PLATE / 1000) * 0.022 * 620
-P(f"  top plate {TOP_PLATE_L:.0f} x {N_PLATE:.0f} x 22: {TOP_PLATE_KG:.2f} kg; FR length {L_FR:.0f} mm, mass {FR_SELF * L_FR / 1000:.2f} kg each")
+# The joint that is built: two splice plates, not a beam support.
+# Two screws into each member on each plate. The force passes through both
+# groups; four screws govern. Bonus only.
+n_group = 2 * N_SPLICE
+Ft_splice = 1.35 * T_TOT / n_group
+ut("Splice plates, along-slope pull (bonus, not a support)", Ft_splice / FvRd, f"2 plates x {N_SPLICE} SPAX 5x60 into each member")
+TOP_PLATE_KG = 2 * (TOP_PLATE_L / 1000) * (TOP_PLATE_W / 1000) * 0.022 * 620
+P(f"  splice 2 x {TOP_PLATE_W:.0f} x {TOP_PLATE_L:.0f} x 22: {TOP_PLATE_KG:.2f} kg per FR; FR length {L_FR:.0f} mm, mass {FR_SELF * L_FR / 1000:.2f} kg each")
 # left rafter bending from that force near the apex: lever from apex ~ 250 mm, perpendicular-ish
 M_top = 1.35 * T_TOT * math.sin(math.radians(80)) * 250 * (ELL - 250) / ELL
 pass

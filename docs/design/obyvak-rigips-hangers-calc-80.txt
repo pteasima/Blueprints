@@ -5,7 +5,7 @@ plate stations along FR from the cut: [977, 1977, 2977] (from the false ridge [8
 right CD rows from the false ridge (s along slope): [90.0, 590.0, 1090.0, 1590.0, 2090.0, 2590.0]; FR underside starts -137 mm before the false ridge
 hanger rows vs plates: smallest clear distance hanger edge -> plate edge 30 mm (guess hanger half-width 20); first row 90 from the false ridge; last row 2590 (board end at 2954)
 across-slope top-joint plate pair stays dropped (it covers the hanger at s 90)
-longitudinal top plate (bonus, +Y face): 450 mm along the FR, 338 mm across, OSB/3 22; one screw 50 mm into the left rafter, six in the FR
+splice plates (bonus, both side faces): 2 x 100 x 300 x 22, long axis along the FR; 2 x SPAX 5x60 into each member per plate
 == Hanger fit LEFT, Rigips 4.70.19 (x = nastavec underside -> board back, design x = 80) ==
   left, rafter 100/160: timber depth 160, D 188 -> projection p = D - x = 108 (max 160), overlap o = 230 - p = 122 (min 70, max 160), D <= 240: OK
   nastavec screws (2 x FN 4.8x35): Rigips minima lower >= 20, upper >= 40 above the lower, strap overlap >= 70 (p.29 drawing, min 20 / min 40 / min 70).
@@ -105,10 +105,10 @@ Total lining on the rafters incl. new timber and bay wool: left 35.5, right 59.1
   Spacing (EN 1995 Tab 8.2, d=5 no predrill, timber): ONE row, a1 >= 10d=50 (60 used), a4,t >= 7d=35 from the FR underside (40 used), a4,c >= 5d=25 (FR top edge: 40); plate >= 6 x 60 + 2 x 50 end = 400
 
 == Along-slope force paths ==
-  hang point sway stiffness 1019 N/mm (x3 = 3058); top joint axial 6238 N/mm
+  hang point sway stiffness 1019 N/mm (x3 = 3058); splice joint axial 2079 N/mm
   plates only: each hang point 365 N char. The seat is removed.
-  tight top joint, if it were engaged: share 67% -> 734 N; with 1 mm slack the share drops to 0%
-  top plate 450 x 338 x 22: 2.07 kg; FR length 3443 mm, mass 11.57 kg each
+  tight top joint, if it were engaged: share 40% -> 443 N; with 1 mm slack the share drops to 0%
+  splice 2 x 100 x 300 x 22: 0.82 kg per FR; FR length 3443 mm, mass 11.57 kg each
 
 == Rafter with FR plate reactions (lid through the FR) ==
   stations from the rafter foot: [3128, 2128, 1128] mm
@@ -215,7 +215,7 @@ Total lining on the rafters incl. new timber and bay wool: left 35.5, right 59.1
 | OSB plate panel shear | 0.02 | OK |  |
 | OSB plate tension across the gap (normal load) | 0.01 | OK |  |
 | Top joint screws (pair of plates, 6 x SPAX 5x60 per end) for the full along-slope force, IF the across-slope pair is kept (it stays dropped) | 0.20 | OK |  |
-| Longitudinal top plate, along-slope pull (bonus, not a support) | 2.35 | FAIL | 6 x SPAX 5x60 in the FR, 1 in the left rafter |
+| Splice plates, along-slope pull (bonus, not a support) | 0.59 | OK | 2 plates x 2 SPAX 5x60 into each member |
 | Rafter typical (no hood) with FR reactions, left: bending + compression | 0.48 | OK | snow-lead +0.6W (kmod .9) |
 | Rafter typical (no hood) with FR reactions, right: bending + compression | 0.54 | OK | snow-lead +0.6W (kmod .9) |
 | Rafter rafter 3 (hood) with FR reactions, left: bending + compression | 0.58 | OK | snow-lead +0.6W (kmod .9) |

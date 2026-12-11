@@ -1,4 +1,5 @@
 from pathlib import Path
+import math
 import sys
 
 import pytest
@@ -506,10 +507,12 @@ def test_obyvak_hanger_fit(obyvak_model, obyvak_layout):
     assert zaves[0].volume == pytest.approx(150.0 * p.hanger_w * p.zaves_t, rel=0.02)
     assert trmeny[0].volume == pytest.approx((p.trmen_len - FACE_GAP) * p.hanger_w * p.zaves_t, rel=0.02)
     assert nast[0].volume == pytest.approx(p.nastavec_len * p.hanger_w * p.zaves_t, rel=0.02)
-    # Cross plates stay down the right slope. The longitudinal top plates sit at the cut.
+    # Cross plates stay down the right slope. The splice plates sit at the cut.
     assert min(pl.bounding_box().min.X for pl in plates) > 2800.0
     tops = _labeled(shape, LABEL_TOP_JOINT_PLATE)
-    assert len(tops) == 13
+    assert len(tops) == 26
+    # 100 mm along the cut, 300 mm along the false rafter, included angle 80°.
+    assert tops[0].volume == pytest.approx(100.0 * 300.0 * math.sin(math.radians(80)) * p.plate_t, rel=0.02)
     (x_bot, z_bot), (x_top, z_top) = g.false_rafter_cut()
     assert abs(z_bot - g.z_raf(x_bot)) < 0.05
     assert abs(z_top - g.z_raf(x_top)) < 0.05
@@ -562,7 +565,7 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     assert not _labeled(shape, LABEL_SEAT_BEARER)
     assert len(_labeled(shape, LABEL_SOFFIT_DUCT)) == 3
     assert len(_labeled(shape, LABEL_SUBFRAME_PLATE)) == 78
-    assert len(_labeled(shape, LABEL_TOP_JOINT_PLATE)) == 13
+    assert len(_labeled(shape, LABEL_TOP_JOINT_PLATE)) == 26
     assert len(_labeled(shape, LABEL_SLOPE_ZAVES)) == 13 * len(g.right_hanger_stations())
     assert len(_labeled(shape, LABEL_SLOPE_NASTAVEC)) == 13 * len(g.left_hanger_stations())
     assert len(_labeled(shape, LABEL_SLOPE_TRMEN)) == 13 * len(g.left_hanger_stations())

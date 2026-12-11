@@ -1353,29 +1353,33 @@ class ObyvakLayout:
         return [(x_bot, z_bot), (x_foot, z_foot), (x_foot_top, z_foot_top), (x_top, z_top)]
 
     def top_joint_plate_quad(self) -> list[tuple[float, float]]:
-        """One OSB plate along the false rafter, from the cut toward the foot.
+        """One OSB/3 22 splice on a side face of the cut. Two are built.
 
-        Long axis parallel to the false rafter. The across size reaches a
-        screw 50 mm inside the left rafter, plus 50 mm of plate past that
-        screw (same edge distance as the cross plates). guess: both the
-        450 mm length and that margin. docs/design/obyvak-rigips-hangers.md.
+        Parallelogram, 100 mm along the cut by 300 mm along the false rafter,
+        150 mm each side of the cut. The included angle is 80°, the angle
+        between the cut and the member. A right-angled plate along the cut
+        normal leaves a corner off the 100 mm depth; this one stays on the
+        timber. guess: the size, and 2 × SPAX 5×60 into each member per plate.
+        docs/design/obyvak-rigips-hangers.md.
         """
-        t0 = self.t_foil_outer_right
-        (x_bot, _), _top = self.false_rafter_cut()
-        # Right attic normal (sin, cos), left attic normal (−sin, cos).
-        # 50 mm along the left normal is this far along the right normal.
-        dot = self.cos * self.cos - self.sin * self.sin
-        n_screw = 50.0 / dot
-        n_edge = n_screw + 50.0
-        # 50 mm clear of the cut, then 6 screws at 60 mm, then 50 mm end distance.
-        length = 50.0 + 5.0 * 60.0 + 50.0 + 50.0
+        (x_bot, z_bot), (x_top, z_top) = self.false_rafter_cut()
+        dx, dz = x_top - x_bot, z_top - z_bot
+        cut = math.hypot(dx, dz)
+        ux, uz = dx / cut, dz / cut
+        mx, mz = 0.5 * (x_bot + x_top), 0.5 * (z_bot + z_top)
+        # Toward the foot. The rafter half is the opposite direction.
+        vx, vz = self.cos, -self.sin
+        half_w, half_l = 50.0, 150.0
 
-        def corner(s: float, n: float) -> tuple[float, float]:
-            x = x_bot + s * self.cos
-            z = self.plane_z(x, t0, right=True)
-            return (x + n * self.sin, z + n * self.cos)
+        def corner(su: float, sv: float) -> tuple[float, float]:
+            return (mx + ux * su + vx * sv, mz + uz * su + vz * sv)
 
-        return [corner(0.0, 0.0), corner(length, 0.0), corner(length, n_edge), corner(0.0, n_edge)]
+        return [
+            corner(-half_w, -half_l),
+            corner(half_w, -half_l),
+            corner(half_w, half_l),
+            corner(-half_w, half_l),
+        ]
 
     def false_rafter_s(self, x: float) -> float:
         return (x - self.p.false_rafter_x0) / self.cos

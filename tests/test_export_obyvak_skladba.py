@@ -30,7 +30,7 @@ UNPRICED_SOUHRN = {
     "Stavěcí třmen 65 mm (KB510144)",
     "Vrut FN 4,8×35 (závěs → bok podkrokevnice)",
     "Podkrokevnice KVH C24 100/100 (zavěšená přes OSB/3 22 desky 400 mm)",
-    "Příložka OSB/3 22, podélně u hřebene",
+    "Spojovací příložka OSB/3 22, cca 100×300, 2 ks na podkrokevnici",
 }
 
 

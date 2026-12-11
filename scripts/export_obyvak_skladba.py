@@ -707,17 +707,18 @@ def build_lines(q) -> dict[str, list[Line]]:
         ),
         Line(
             "8d",
-            "Příložka OSB/3 22, podélně u hřebene",
+            "Spojovací příložka OSB/3 22, cca 100×300, 2 ks na podkrokevnici",
             "OSB/3 22",
-            "Příložka podélná",
+            "Spojovací příložka",
             _top_plate_size(g),
             q["n_top_plates"],
             "ks",
             None,
             None,
             "ověřit nabídkou",
-            "Jedna deska na podkrokevnici, dlouhá osa podél ní, na boku ke kuchyňskému štítu. "
-            "6× SPAX 5×60 do podkrokevnice, 1× SPAX 5×60 do levé krokve (50 mm od jejího spodního líce). "
+            "Dvě desky na podkrokevnici, jedna na každý bok, přes seříznutí na levou krokev. "
+            "Dlouhá osa podél podkrokevnice, 150 mm na každou stranu řezu. "
+            "2× SPAX 5×60 do podkrokevnice a 2× SPAX 5×60 do levé krokve na každé desce. "
             "guess: rozměr a počet vrutů. Cena: ověřit nabídkou.",
             True,
         ),
@@ -1270,16 +1271,16 @@ def build_lines(q) -> dict[str, list[Line]]:
         ),
         Line(
             "9f",
-            "Příložka OSB/3 22, podélně u hřebene",
+            "Spojovací příložka OSB/3 22, cca 100×300, 2 ks na podkrokevnici",
             "OSB/3 22",
-            "Příložka podélná",
+            "Spojovací příložka",
             _top_plate_size(g),
             q["n_top_plates"],
             "ks",
             None,
             None,
             "ověřit nabídkou",
-            "guess: jedna deska na podkrokevnici, bok ke kuchyňskému štítu. Cena: ověřit nabídkou.",
+            "guess: dvě desky na podkrokevnici, oba boky. Cena: ověřit nabídkou.",
             True,
         ),
         Line(

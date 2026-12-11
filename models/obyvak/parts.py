@@ -418,9 +418,9 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     parts.extend(cd_parts)
 
     # 4b) Right false rafters. KVH 100/100 on the foil, hung by OSB/3 22 plate
-    # pairs on the rafter sides, square foot at the soffit lid. One longitudinal
-    # OSB plate on the +Y face at the left-rafter cut. No across-slope top-joint
-    # plates and no left side boards. docs/design/obyvak-rigips-hangers.md
+    # pairs on the rafter sides, square foot at the soffit lid. Two OSB splice
+    # plates at the left-rafter cut, one on each side face. No across-slope
+    # top-joint plates and no left side boards. docs/design/obyvak-rigips-hangers.md
     sub_parts: list = []
     fr_half = p.false_rafter_b * 0.5
     fr_face = xz_face(g.false_rafter_quad(), LABEL_FALSE_RAFTER)
@@ -432,14 +432,14 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
                 y_in = yc + sgn * (half_raf + gap)
                 ya, yb = sorted((y_in, y_in + sgn * p.plate_t))
                 sub_parts.append(_extrude_y(pf, ya, yb, LABEL_SUBFRAME_PLATE))
-        # Top joint: one OSB plate along the false rafter, on the kitchen-gable
-        # (+Y) face. The living-gable face carries the závěs at s 90.
+        # Top splice: one OSB plate on each side face, 100 × 300, across the cut.
         # Petr, 2026-12-11. docs/design/obyvak-rigips-hangers.md.
         top = xz_face(g.top_joint_plate_quad(), LABEL_TOP_JOINT_PLATE)
-        y_face = yc + fr_half
-        sub_parts.append(
-            _extrude_y(top, y_face + gap, y_face + gap + p.plate_t, LABEL_TOP_JOINT_PLATE)
-        )
+        for sgn in (-1.0, 1.0):
+            y_face = yc + sgn * fr_half
+            y_near = y_face + sgn * gap
+            ya, yb = sorted((y_near, y_near + sgn * p.plate_t))
+            sub_parts.append(_extrude_y(top, ya, yb, LABEL_TOP_JOINT_PLATE))
 
     # 5) Rigips hangers on the living-gable (−Y) side face of the timber.
     # Right: one závěs krokvový 150 per CD row per false rafter.
