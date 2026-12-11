@@ -444,9 +444,18 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
             sub_parts.append(_extrude_y(tf, ya, yb, LABEL_SUBFRAME_PLATE))
         # Seat bearer on the north plaster (anchored into the sand-lime wall).
         if p.room_width - p.bearer_d > 0:
+            # Shorten a bearer on the column side so it stays clear of the 300x300 columns.
+            by0, by1 = yc - p.bearer_l * 0.5, yc + p.bearer_l * 0.5
+            for cy in g.eave_column_y_centres():
+                c0, c1 = cy - p.furn_column_size * 0.5, cy + p.furn_column_size * 0.5
+                if by0 < c1 + 5.0 and by1 > c0 - 5.0:
+                    if yc < cy:
+                        by1 = min(by1, c0 - 5.0)
+                    else:
+                        by0 = max(by0, c1 + 5.0)
             sub_parts.append(
-                _box(p.room_width - p.bearer_d, yc - p.bearer_l * 0.5, p.bearer_top_z - p.bearer_h,
-                     p.bearer_d - gap, p.bearer_l, p.bearer_h - gap, LABEL_SEAT_BEARER)
+                _box(p.room_width - p.bearer_d, by0, p.bearer_top_z - p.bearer_h,
+                     p.bearer_d - gap, by1 - by0, p.bearer_h - gap, LABEL_SEAT_BEARER)
             )
         # Left side board on the living-gable side of the rafter.
         bf = xz_face(g.side_board_quad(), LABEL_SIDE_BOARD)
