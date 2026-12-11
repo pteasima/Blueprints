@@ -119,7 +119,7 @@ preview_url: https://pteasima.github.io/Blueprints/
 https://pteasima.github.io/Blueprints/pr-preview/pr-<N>/
 ```
 
-Publishing is automatic. Pushing the PR branch, or opening or closing the PR, runs `pages-content`. That workflow writes `pr-preview/pr-<N>/` and deploys GitHub Pages. A push to `main` updates the production site. Closing or merging the PR deletes that preview. Export’s printed `preview_url` is still the production root (no PR context locally).
+Publishing is automatic. Pushing the PR branch, or opening or closing the PR, runs `pages-content`. That workflow writes `pr-preview/pr-<N>/` and deploys GitHub Pages. A push to `main` updates the production site. Closing or merging the PR deletes that preview; every publish also prunes any leftover closed-PR folders so the Pages artifact cannot grow without bound (Pages has no incremental deploys — see [docs/Pages.md](docs/Pages.md#pruning-closed-pr-previews)). Export’s printed `preview_url` is still the production root (no PR context locally).
 
 Do not wait for `pages-content` to finish: right after the push, send the explanation of what was done with the PR preview URL, even if it is not serving the change yet (optionally say it is still deploying). Do not hold that message for images.
 

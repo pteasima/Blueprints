@@ -7,9 +7,11 @@ from pathlib import Path
 import pytest
 
 from blueprints.pages_site import (
+    list_preview_pr_numbers,
     merge_preview,
     merge_root,
     preview_url,
+    prune_closed_previews,
     remove_preview,
 )
 
@@ -78,6 +80,30 @@ def test_remove_preview_on_close(tmp_path: Path):
     assert (site / "pr-preview" / "pr-8" / "index.html").is_file()
 
     remove_preview(site, 8)
+    assert not (site / "pr-preview").exists()
+
+
+def test_prune_closed_previews_keeps_open_only(tmp_path: Path):
+    site = tmp_path / "pages-site"
+    merge_preview(_fake_docs(tmp_path, "a"), site, 10)
+    merge_preview(_fake_docs(tmp_path, "b"), site, 20)
+    merge_preview(_fake_docs(tmp_path, "c"), site, 30)
+
+    assert list_preview_pr_numbers(site) == [10, 20, 30]
+    removed = prune_closed_previews(site, [20, 30])
+    assert removed == [10]
+    assert list_preview_pr_numbers(site) == [20, 30]
+    assert (site / "pr-preview" / "pr-20" / "index.html").is_file()
+    assert (site / "pr-preview" / "pr-30" / "index.html").is_file()
+    assert not (site / "pr-preview" / "pr-10").exists()
+
+
+def test_prune_closed_previews_empty_keep_removes_all(tmp_path: Path):
+    site = tmp_path / "pages-site"
+    merge_preview(_fake_docs(tmp_path, "a"), site, 1)
+    merge_preview(_fake_docs(tmp_path, "b"), site, 2)
+    removed = prune_closed_previews(site, [])
+    assert removed == [1, 2]
     assert not (site / "pr-preview").exists()
 
 
