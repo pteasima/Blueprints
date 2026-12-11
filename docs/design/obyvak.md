@@ -86,6 +86,12 @@ The left stack is the tight one. StoSilent, 100 mm NaturHeld, one GKF, the CD, t
 
 `docs/acoustics/LAYOUT.md` and `docs/acoustics/obyvak-wave.md` are labeled as the ceiling before PR #77 (eave 3151 mm, false ridge height 5206 mm). Their tables were not recomputed. Do not copy those two heights into a new placement.
 
+## Slope subframe: timber (2026-12-11)
+
+**The rafters are C24, confirmed by the original designer on 2026-12-11** (phone call with Petr). He did not detail the right-slope lining support; a timber subframe seemed reasonable to him.
+
+The model now carries the slope linings on timber, per Petr's decisions of 2026-12-11: KVH 100/120 false rafters on OSB/3 22 side plates under each right rafter, running through the soffit box to a seat on a bearer at the north wall; KVH 60/240 side boards on the left rafters; battens 60/40 across them (right @ 400, left @ 500) instead of R-CD; under-rafter wool 147 mm left and 423.75 mm right (13 mm less, room face unchanged). The slope Nonius, the left direct hangers, the lid Nonius and the three Ø160 soffit ducts are removed from the model (Petr reroutes the ducts on site). NaturHeld and StoSilent on the room side are accepted by the fire engineer Ing. Peřina (per Petr, 2026-12-11). Design, calculations, fire-system check (**open:** not yet inside a declared EI15 system), clearances and cost: [obyvak-timber-subframe.md](obyvak-timber-subframe.md). The build-up and hanger text below describes the superseded CD/Nonius design and is kept until the fire option is chosen.
+
 ## Slope build-up, interior to attic
 
 Both slopes are 100 mm NaturHeld 140 with StoSilent Top Finish + Top Basic (2 + 2 mm), screwed through the GKF into CD profiles perpendicular to the rafters. There is no slope lath and no NaturHeld Flex. Source: `ObyvakParams.naturheld_left` / `naturheld_right`, module note, PR #77.

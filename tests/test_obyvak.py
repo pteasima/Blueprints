@@ -33,6 +33,11 @@ from obyvak_geom import (  # noqa: E402
     LABEL_SLOPE_GKF,
     LABEL_SLOPE_NH,
     LABEL_SLOPE_NONIUS,
+    LABEL_SLOPE_BATTEN,
+    LABEL_FALSE_RAFTER,
+    LABEL_SUBFRAME_PLATE,
+    LABEL_SEAT_BEARER,
+    LABEL_SIDE_BOARD,
     LABEL_SOFFIT_CD,
     LABEL_SOFFIT_UD,
     LABEL_SOFFIT_WOOL,
@@ -127,16 +132,16 @@ def test_layout_ceiling_and_gable(obyvak_layout):
     assert left_cds
     assert abs(left_cds[0][0] / g.cos - p.cd_first_inset) < 1e-6
     assert left_cds[0][0] / g.cos <= 100.0
-    # Right slope restarts at the false ridge: 90 mm, then even 500 mm steps.
+    # Right slope restarts at the false ridge: 90 mm, then even batten steps (timber subframe).
     rights = [st for st in g.sikmina_cd_stations() if st[0] > g.x_false]
     alongs = [(st[0] - g.x_false) / g.cos for st in rights]
     assert alongs
     assert abs(alongs[0] - p.cd_first_inset) < 1e-6
     for a, b in zip(alongs, alongs[1:]):
-        assert abs((b - a) - p.cd_spacing) < 1e-6
+        assert abs((b - a) - p.batten_spacing_right) < 1e-6
     board_end = g.right_slope_along_end()
-    assert alongs[-1] + p.cd_w * 0.5 < board_end - 5.0
-    assert alongs[-1] + p.cd_spacing + p.cd_w * 0.5 > board_end - 5.0
+    assert alongs[-1] + p.batten_w * 0.5 < board_end - 5.0
+    assert alongs[-1] + p.batten_spacing_right + p.batten_w * 0.5 > board_end - 5.0
     bottom = rights[-1]
     quad = g.sikmina_cd_quad(*bottom)
     assert max(x for x, _z in quad) < g.gkf_end_room[0] - 5.0
@@ -413,7 +418,7 @@ def test_plenum_fill_hangers_and_vent(obyvak_model, obyvak_layout):
     assert abs(g.wool_left - (g.t_left - g.t_foil_outer_left)) < 1e-6
     assert abs(g.wool_right - (g.t_right - g.t_foil_outer_right)) < 1e-6
     assert abs(g.wool_left - p.wool_below_left) < 0.05
-    assert 430.0 < g.wool_right < 445.0
+    assert 415.0 < g.wool_right < 445.0  # 423.75 with 40 mm battens
 
     def _lengths():
         found = []
@@ -476,19 +481,15 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     ]
     cds = _labeled(shape, LABEL_SLOPE_CD) + _labeled(shape, LABEL_SOFFIT_CD)
     zaves = _labeled(shape, LABEL_SLOPE_NONIUS) + _labeled(shape, LABEL_SOFFIT_NONIUS)
-    direct = _labeled(shape, LABEL_SLOPE_DIRECT)
-    assert direct
-    assert all(c.bounding_box().center().X <= g.x_stack_joint + 5.0 for c in direct)
-    # The eave CD is in the wall UD. No direct hanger remains inside the wall.
-    assert all(c.bounding_box().min.X >= -1.0 for c in direct)
-    slope_nonius = _labeled(shape, LABEL_SLOPE_NONIUS)
-    assert slope_nonius
-    assert all(c.bounding_box().center().X >= g.x_false - 1.0 for c in slope_nonius)
-    # First Nonius past the false ridge must use the true gap along the attic
-    # normal (not the face-X underestimate) — otherwise it looks like a Direct.
-    first_nonius = min(slope_nonius, key=lambda c: c.bounding_box().center().X)
-    fn = first_nonius.bounding_box()
-    assert (fn.size.X ** 2 + fn.size.Z ** 2) ** 0.5 > 250.0
+    # Timber subframe (2026-12-11): no slope or lid hangers; false rafters, plates,
+    # bearers and side boards carry the battens.
+    assert not zaves
+    assert not _labeled(shape, LABEL_SLOPE_DIRECT)
+    assert len(_labeled(shape, LABEL_FALSE_RAFTER)) == 13
+    assert len(_labeled(shape, LABEL_SEAT_BEARER)) == 13
+    assert len(_labeled(shape, LABEL_SIDE_BOARD)) == 13
+    assert len(_labeled(shape, LABEL_SUBFRAME_PLATE)) == 104
+    assert all(c.bounding_box().center().X <= g.x_false for c in _labeled(shape, LABEL_SIDE_BOARD))
     pasky = _labeled(shape, LABEL_RACKING_STRAP)
     assert len(nh) >= 2  # slope NH + soffit L
     assert len(wool) >= 2  # soffit cavity plus the one triangle under the lid
@@ -706,6 +707,9 @@ def test_soffit_ducts_sit_under_lid_on_wall_plate(obyvak_model, obyvak_layout):
     p, g = obyvak_layout
     shape, _ = obyvak_model
     ducts = _labeled(shape, LABEL_SOFFIT_DUCT)
+    # Ducts removed with the timber subframe (2026-12-11); Petr reroutes them on site.
+    assert len(ducts) == 0
+    return
     assert len(ducts) == 3
     r = p.duct_od * 0.5
     y0 = g.y_furn0 + FACE_GAP
@@ -857,10 +861,12 @@ def test_3d_matches_section_and_elevation_masses(obyvak_model, obyvak_layout, ob
         LABEL_SOFFIT_NH,
         LABEL_GLAZING,
         LABEL_SOFFIT_UD,
-        LABEL_SLOPE_CD,
+        LABEL_SLOPE_BATTEN,
+        LABEL_FALSE_RAFTER,
+        LABEL_SUBFRAME_PLATE,
+        LABEL_SEAT_BEARER,
+        LABEL_SIDE_BOARD,
         LABEL_SOFFIT_CD,
-        LABEL_SLOPE_NONIUS,
-        LABEL_SOFFIT_NONIUS,
         LABEL_RACKING_STRAP,
         LABEL_BASS_WOOL,
         LABEL_BASS_GKB,

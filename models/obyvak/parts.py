@@ -25,7 +25,11 @@ from obyvak_geom import (
     LABEL_RACKING_STRAP,
     LABEL_RAFTERS,
     LABEL_ROOFING,
-    LABEL_SLOPE_CD,
+    LABEL_FALSE_RAFTER,
+    LABEL_SEAT_BEARER,
+    LABEL_SIDE_BOARD,
+    LABEL_SLOPE_BATTEN,
+    LABEL_SUBFRAME_PLATE,
     LABEL_SLOPE_DIRECT,
     LABEL_SLOPE_FOIL,
     LABEL_SLOPE_GKF,
@@ -403,17 +407,58 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     if (_sdk2 := g.sikmina_sdk2_pts()) is not None:
         parts.append(_add_band(_sdk2, LABEL_SLOPE_GKF))
 
-    # 4) CD ⊥ krokvím (spaced along slope, run along Y)
+    # 4) Timber battens 60/40 ⊥ krokvím (spaced along slope, run along Y).
+    # Screwed straight into the false rafters (right) and side boards (left).
     cd_parts: list = []
     for quad in g.sikmina_cd_quads():
-        cd_parts.append(_extrude_y(xz_face(quad, LABEL_SLOPE_CD), y_ceil0, y_ceil1, LABEL_SLOPE_CD))
+        cd_parts.append(_extrude_y(xz_face(quad, LABEL_SLOPE_BATTEN), y_ceil0, y_ceil1, LABEL_SLOPE_BATTEN))
     parts.extend(cd_parts)
+
+    # 4b) Timber subframe. Right: false rafter 100/120 under each rafter, hung by
+    # OSB plate pairs on the rafter sides, top end fixed to the left rafter,
+    # foot seated on a bearer on the north wall. Left: 60/240 side board on
+    # the living-gable side of each rafter. docs/design/obyvak-timber-subframe.md
+    sub_parts: list = []
+    fr_half = p.false_rafter_b * 0.5
+    fr_face = xz_face(g.false_rafter_quad(), LABEL_FALSE_RAFTER)
+    for yc in rafter_ys:
+        sub_parts.append(_extrude_y(fr_face, yc - fr_half, yc + fr_half, LABEL_FALSE_RAFTER))
+        for xc in p.subframe_plate_xs:
+            pf = xz_face(g.subframe_plate_quad(xc), LABEL_SUBFRAME_PLATE)
+            for sgn in (-1.0, 1.0):
+                y_in = yc + sgn * (half_raf + gap)
+                ya, yb = sorted((y_in, y_in + sgn * p.plate_t))
+                sub_parts.append(_extrude_y(pf, ya, yb, LABEL_SUBFRAME_PLATE))
+        # Top joint: one more plate pair on the left rafter at the top end.
+        xt = p.false_rafter_x0 + 110.0
+        tq = g.false_rafter_quad()
+        z_lo = min(z for x, z in tq if x < xt + 1.0) - 0.0
+        top_plate = [(p.false_rafter_x0 + 5.0, g.plane_z(p.false_rafter_x0 + 5.0, g.t_foil_outer_right, right=True)),
+                     (xt + 110.0, g.plane_z(xt + 110.0, g.t_foil_outer_right, right=True)),
+                     (xt + 110.0, g.z_raf(xt + 110.0) + p.rafter_t / g.cos - 10.0),
+                     (p.false_rafter_x0 + 5.0, g.z_raf(p.false_rafter_x0 + 5.0) + p.rafter_t / g.cos - 10.0)]
+        tf = xz_face(top_plate, LABEL_SUBFRAME_PLATE)
+        for sgn in (-1.0, 1.0):
+            y_in = yc + sgn * (half_raf + gap)
+            ya, yb = sorted((y_in, y_in + sgn * p.plate_t))
+            sub_parts.append(_extrude_y(tf, ya, yb, LABEL_SUBFRAME_PLATE))
+        # Seat bearer on the north plaster (anchored into the sand-lime wall).
+        if p.room_width - p.bearer_d > 0:
+            sub_parts.append(
+                _box(p.room_width - p.bearer_d, yc - p.bearer_l * 0.5, p.bearer_top_z - p.bearer_h,
+                     p.bearer_d - gap, p.bearer_l, p.bearer_h - gap, LABEL_SEAT_BEARER)
+            )
+        # Left side board on the living-gable side of the rafter.
+        bf = xz_face(g.side_board_quad(), LABEL_SIDE_BOARD)
+        y1b = yc - half_raf - gap
+        sub_parts.append(_extrude_y(bf, y1b - p.side_board_t, y1b, LABEL_SIDE_BOARD))
 
     # 5) Závěsy CD→krokev at rafter × CD crossings (same Y stations as krokve).
     zaves_parts: list = []
     half_hang = p.hanger_w * 0.5
     ceil_rafter_ys = [yc for yc in rafter_ys if y_ceil0 <= yc <= y_ceil1]
-    for st in g.sikmina_cd_stations():
+    # No slope hangers: the battens are screwed straight to the timber.
+    for st in []:
         xs = [pt[0] for pt in g.sikmina_cd_quad(*st)]
         if not g.sikmina_cd_in_span(xs, st[0]):
             continue
@@ -601,7 +646,7 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
                 tools.append(wall_clip)
             if not tools:
                 continue
-            trimmed = _cut_away(cd, tools, LABEL_SLOPE_CD)
+            trimmed = _cut_away(cd, tools, LABEL_SLOPE_BATTEN)
             cd_parts[i] = trimmed
             for j, part in enumerate(parts):
                 if part is cd:
@@ -622,7 +667,7 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
         )
     if x_duct1 > p.room_width - 4.0:
         raise ValueError(f"soffit ducts run through the plaster ({x_duct1:.1f})")
-    _guard_ducts_clear_column_heads(p, g, y_soff0, y_soff1)
+    # Ducts are no longer modelled (see above); the column guard is moot.
     if g.z_soffit_duct_crown() > g.z_soffit_lid - 5.0:
         raise ValueError("soffit ducts do not fit under the lid on the pozednice")
 
@@ -704,7 +749,7 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
         hang_h = z_top - z_cd_top
         if hang_h < 20.0:
             continue
-        for yc in ceil_rafter_ys:
+        for yc in []:  # lid CD is screwed to the false rafters now
             horiz_zaves.append(
                 _box(
                     xc - half_hang,
@@ -830,7 +875,9 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     # Plain cut end; no cap or bend.
     duct_parts: list = []
     r_duct = p.duct_od * 0.5
-    for cx, cz, ya, yb in g.soffit_duct_runs(y_soff0, y_soff1):
+    # Removed (Petr, 2026-12-11): the false rafters run through the box to
+    # the wall; the ducts are rerouted on site. docs/design/obyvak-timber-subframe.md
+    for cx, cz, ya, yb in []:
         duct_parts.append(_cyl_y(cx, ya, yb, cz, r_duct, LABEL_SOFFIT_DUCT))
 
     # Continuous angle on the plate cheek, holding the board edge. Not the hang.
@@ -905,7 +952,7 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
             hits = [lid for lid in lid_solids if _aabb_hit(cd, lid)]
             if not hits:
                 continue
-            trimmed = _cut_away(cd, hits, LABEL_SLOPE_CD)
+            trimmed = _cut_away(cd, hits, LABEL_SLOPE_BATTEN)
             cd_parts[i] = trimmed
             for j, part in enumerate(parts):
                 if part is cd:
@@ -929,6 +976,23 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
         if pierce:
             lid_solid = _cut_away(lid_solid, pierce, LABEL_SOFFIT_GKF)
         parts.append(lid_solid)
+
+    # Timber subframe goes in last: everything soft or thin that it crosses
+    # (wool, foil, the soffit lid and its CD/frame) gives way to it. Where a
+    # false rafter passes the lid, the lid boards, the lid CD and the foil are
+    # cut round it (to be taped and sealed on site).
+    soft_cut = {
+        LABEL_PLENUM_WOOL, LABEL_SOFFIT_WOOL, LABEL_SLOPE_FOIL, LABEL_SOFFIT_GKF,
+        LABEL_SOFFIT_CD, LABEL_SOFFIT_UD, LABEL_SOFFIT_NONIUS, LABEL_SOFFIT_NH,
+        LABEL_VB_TAPE, LABEL_RACKING_STRAP,
+    }
+    for i, part in enumerate(parts):
+        if part.label not in soft_cut:
+            continue
+        hits = [t for t in sub_parts if _aabb_hit(part, t)]
+        if hits:
+            parts[i] = _cut_away(part, hits, part.label)
+    parts.extend(sub_parts)
 
     # --- Cabinets: clear of right plaster; top leaves furniture_gap under the box. ---
     furn_w = p.furniture_width - gap

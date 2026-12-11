@@ -115,6 +115,13 @@ LABEL_VB_TAPE = "vapour_brake_tape"
 LABEL_EAVE_ACRYLIC = "eave_acrylic"
 LABEL_SLOPE_DIRECT = "slope_direct_hanger"
 LABEL_SLOPE_NONIUS = "slope_nonius"
+# Timber subframe (Petr, 2026-12-11): battens instead of the CD grid and hangers,
+# false rafters on plates (right), side boards (left). docs/design/obyvak-timber-subframe.md
+LABEL_SLOPE_BATTEN = "slope_batten"
+LABEL_FALSE_RAFTER = "false_rafter"
+LABEL_SUBFRAME_PLATE = "subframe_plate"
+LABEL_SEAT_BEARER = "seat_bearer"
+LABEL_SIDE_BOARD = "side_board"
 # --- Soffit (podhled) ---
 LABEL_SOFFIT_NH = "soffit_naturheld_140"
 LABEL_SOFFIT_WOOL = "soffit_mineral_wool"
@@ -177,8 +184,11 @@ PART_GROUPS = [
             LABEL_EAVE_UD,
             LABEL_VB_TAPE,
             LABEL_EAVE_ACRYLIC,
-            LABEL_SLOPE_DIRECT,
-            LABEL_SLOPE_NONIUS,
+            LABEL_SLOPE_BATTEN,
+            LABEL_FALSE_RAFTER,
+            LABEL_SUBFRAME_PLATE,
+            LABEL_SEAT_BEARER,
+            LABEL_SIDE_BOARD,
         ],
     },
     {
@@ -264,7 +274,30 @@ class ObyvakParams:
     # under-rafter wool is fixed at 160 mm and sets the shared room-face height.
     naturheld_left: float = 100.0
     naturheld_right: float = 100.0
-    wool_below_left: float = 160.0
+    # Under-rafter wool on the left, rafter underside to the foil. Was 160 with
+    # the 27 mm CD; the 40 mm batten takes 13 mm of it so the room face stays put.
+    wool_below_left: float = 147.0
+    # Timber subframe (docs/design/obyvak-timber-subframe.md). Battens 60/40 C24
+    # across the false rafters (right, @400 for 2x GKF) and side boards (left, @500).
+    batten_t: float = 40.0
+    batten_w: float = 60.0
+    batten_spacing_right: float = 400.0
+    false_rafter_b: float = 100.0
+    false_rafter_h: float = 120.0
+    # Top end under the left rafter, plumb foot 10 mm off the north plaster.
+    false_rafter_x0: float = 2455.0
+    false_rafter_x1: float = 5340.0
+    # Plate-pair centres (X of the false-rafter axis); all above the soffit lid.
+    subframe_plate_xs: tuple[float, ...] = (2850.0, 3800.0, 4700.0)
+    plate_t: float = 22.0
+    subframe_plate_w: float = 300.0
+    # Seat bearer on the north wall: 80 deep, 140 high, 300 long, top at z 2980.
+    bearer_d: float = 80.0
+    bearer_h: float = 140.0
+    bearer_l: float = 300.0
+    bearer_top_z: float = 2980.0
+    side_board_t: float = 60.0
+    side_board_h: float = 240.0
     # Soffit side face only (NH + StoSilent). It butts the slope board at X_FURN.
     soffit_naturheld_t: float = 40.0
     # Soffit underside over the cabinets: plain GKB (furniture covers it anyway).
@@ -414,8 +447,9 @@ class ObyvakLayout:
         self.t_gkf_attic_right = self.t_gkf_room_right + self.t_gkf_right
         # Attic face of the first (room-side) right layer.
         self.t_gkf_mid_right = self.t_gkf_room_right + p.sdk_t
-        self.t_cd_outer_left = self.t_gkf_attic_left + p.cd_t
-        self.t_cd_outer_right = self.t_gkf_attic_right + p.cd_t
+        # Slope grid is timber battens now; the soffit keeps its CD.
+        self.t_cd_outer_left = self.t_gkf_attic_left + p.batten_t
+        self.t_cd_outer_right = self.t_gkf_attic_right + p.batten_t
         self.t_foil_outer_left = self.t_cd_outer_left + p.foil_t
         self.t_foil_outer_right = self.t_cd_outer_right + p.foil_t
         # Aliases used by callers that mean the right (cabinet) stack.
@@ -875,7 +909,7 @@ class ObyvakLayout:
     def sikmina_cd_band_pts(self) -> list[tuple[float, float]]:
         """CD grid zone thickness behind SDK."""
         t0 = self.t_gkf_attic_right
-        return self._slope_band_pts(t0, t0 + self.p.cd_t)
+        return self._slope_band_pts(t0, t0 + self.p.batten_t)
 
     def _path_stations(
         self, spacing: float, first_inset: float
@@ -916,7 +950,7 @@ class ObyvakLayout:
         p = self.p
         tx, tz = self.cos, -self.sin
         nx, nz = self.sin, self.cos
-        limit = self.right_slope_along_end() - p.cd_w * 0.5 - 5.0
+        limit = self.right_slope_along_end() - p.batten_w * 0.5 - 5.0
         stations = []
         s = p.cd_first_inset
         while s <= limit:
@@ -930,7 +964,7 @@ class ObyvakLayout:
                     nz,
                 )
             )
-            s += p.cd_spacing
+            s += p.batten_spacing_right
         return stations
 
     def right_top_cd_station(
@@ -999,8 +1033,8 @@ class ObyvakLayout:
         z, tx, tz, nx, nz, t0, _t_cd = self._frame_basis(x)
         cx = x + nx * t0
         cz = z + nz * t0
-        hw = p.cd_w * 0.5
-        d = p.cd_t
+        hw = p.batten_w * 0.5
+        d = p.batten_t
         return [
             (cx - tx * hw, cz - tz * hw),
             (cx + tx * hw, cz + tz * hw),
@@ -1024,7 +1058,7 @@ class ObyvakLayout:
         # of the open joint with the lid.
         if station_x > self.x_false:
             along = (self.gkf_end_room[0] - station_x) / self.cos
-            if along < self.p.cd_w * 0.5 + 5.0:
+            if along < self.p.batten_w * 0.5 + 5.0:
                 return False
         return True
 
@@ -1155,6 +1189,55 @@ class ObyvakLayout:
                 for sign in (-1.0, 1.0):
                     heads.append((x_mid, y + sign * half, z_mid, nx, nz, side))
         return heads
+
+    def false_rafter_quad(self) -> list[tuple[float, float]]:
+        """XZ outline of one right false rafter: on the battens, plumb top end,
+        birdsmouth on the seat bearer, plumb foot short of the north plaster."""
+        p = self.p
+        t0 = self.t_foil_outer_right
+        t1 = t0 + p.false_rafter_h
+        x0, x1 = p.false_rafter_x0, p.false_rafter_x1
+        zb = lambda x: self.plane_z(x, t0, right=True)  # noqa: E731
+        zt = lambda x: self.plane_z(x, t1, right=True)  # noqa: E731
+        xs = p.room_width - p.bearer_d  # bearer room face
+        zs = p.bearer_top_z
+        pts = [(x0, zb(x0)), (xs, zb(xs))]
+        if zs > zb(xs):
+            pts += [(xs, zs), (x1, zs)]
+        else:
+            pts += [(x1, zb(x1))]
+        pts += [(x1, zt(x1)), (x0, zt(x0))]
+        return pts
+
+    def false_rafter_s(self, x: float) -> float:
+        return (x - self.p.false_rafter_x0) / self.cos
+
+    def subframe_plate_quad(self, xc: float) -> list[tuple[float, float]]:
+        """Plate on the rafter side: from the false-rafter underside + 0 up to
+        the rafter top edge, plate_w wide along the slope, centred on xc."""
+        p = self.p
+        t_bot = self.t_foil_outer_right
+        hw = p.subframe_plate_w * 0.5
+        tx, tz = self.cos, -self.sin
+        nx, nz = self.sin, self.cos
+        x_room = xc - nx * 0  # stations measured on the room-face X
+        z_room = self.plane_z(x_room, 0.0, right=True)
+        t_top = self.t_right + p.rafter_t - 10.0
+        out = []
+        for a, t in ((-hw, t_bot), (hw, t_bot), (hw, t_top), (-hw, t_top)):
+            out.append((x_room + tx * a + nx * t, z_room + tz * a + nz * t))
+        return out
+
+    def side_board_quad(self) -> list[tuple[float, float]]:
+        """Left side board: from the batten back up the rafter side, eave to the
+        point where it meets the right false rafter top."""
+        p = self.p
+        t0 = self.t_foil_outer_left
+        t1 = t0 + p.side_board_h
+        x0, x1 = 160.0, self.x_false - 20.0
+        zb = lambda x: self.plane_z(x, t0, right=False)  # noqa: E731
+        zt = lambda x: self.plane_z(x, t1, right=False)  # noqa: E731
+        return [(x0, zb(x0)), (x1, zb(x1)), (x1, zt(x1)), (x0, zt(x0))]
 
     def hanger_quad(
         self,
