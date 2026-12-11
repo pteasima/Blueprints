@@ -1,5 +1,8 @@
 # Obývák slopes: timber subframe (false rafters, side boards, timber battens)
 
+> **Superseded in part (2026-12-11):** Petr chose Rigips 4.70.19 metal hangers on both slopes instead of timber battens and side boards. The battens, the left side boards, the top-joint plates and the false-rafter plane and size in this doc are replaced by [obyvak-rigips-hangers.md](obyvak-rigips-hangers.md). Kept as the record of the all-timber study.
+
+
 Status: draft for Petr's review (PR "Obývák: timber subframe for the slopes"). Author: Bob, 2026-12-11.
 Calculations: `scripts/obyvak_subframe_calc.py`, output in [obyvak-timber-subframe-calc.txt](obyvak-timber-subframe-calc.txt).
 Renders: `scripts/render_obyvak_subframe.py` → `docs/previews/obyvak-subframe-*.png`.
