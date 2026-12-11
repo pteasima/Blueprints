@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Obývák slopes on Rigips 4.70.19 metal hangers (Petr, 2026-12-11) — EN 1995 checks and the hanger fit.
+"""Obývák slopes on Rigips metal hangers (Petr, 2026-12-11): LEFT 4.70.19 (nastavec + trmen), RIGHT 4.70.14 (zaves krokvovy) on false rafters — EN 1995 checks and the hanger fit.
 
 Design: docs/design/obyvak-rigips-hangers.md. Adapted from obyvak_subframe_calc.py (timber battens).
 Run (one variant per call, output file per variant):
-    python scripts/obyvak_rigips_hangers_calc.py 100 > docs/design/obyvak-rigips-hangers-calc.txt        # design: false rafter 100/100
-    python scripts/obyvak_rigips_hangers_calc.py 80  > docs/design/obyvak-rigips-hangers-calc-80.txt     # Petr's 100/80 variant, for comparison
+    python scripts/obyvak_rigips_hangers_calc.py 100 > docs/design/obyvak-rigips-hangers-calc.txt        # design: false rafter 100/100, plates 400 wide, one screw row
+    python scripts/obyvak_rigips_hangers_calc.py 80  > docs/design/obyvak-rigips-hangers-calc-80.txt     # Petr's 100/80 variant, for comparison (does not fit the hanger screws)
 Argument = false-rafter depth in mm (the dimension normal to the slope). Pure Python + numpy. Units N, mm, MPa unless stated.
 Tags: S: source, guess:, open:.
 Rafter frame solver and hood masses are ported from Bob's slope study (2026-12-09, calc.py).
@@ -38,60 +38,69 @@ O_MIN = NAST_L - P_MAX  # D: 70 = the drawing's "min. 70" overlap on the timber 
 X_DESIGN = 80.0         # guess: třmen 65 (the sheet's maximum) -> x at its maximum; actual x for 35/65 třmen: open:
 FR_B = 100.0
 FR_H = float(sys.argv[1]) if len(sys.argv) > 1 else 100.0     # KVH width 100 = rafter width, plates lie flat on both
-# false rafter underside -> board back (D): strap top 10 mm below the false-rafter top edge -> overlap o = FR_H - 10
-O_DESIGN = FR_H - 10.0
-P_DESIGN = NAST_L - O_DESIGN
-D_FR = P_DESIGN + X_DESIGN                              # D: 220 for FR_H 100, 240 for FR_H 80
+# RIGHT: Rigips 4.70.14 (Petr, t1180u, 2026-12-11). Short rafter hanger -> false rafter stays at the PR #203 plane: underside D = 40 (batten) + 1 (foil) = 41 above the board back.
+D_FR = 41.0
 T_FR_BOT = T_BOARD_BACK_R + D_FR
 T_FR_TOP = T_FR_BOT + FR_H
 GAP_FR_RAF = T_ROOM_RAF_R - T_FR_TOP                   # clear gap false rafter top -> rafter underside
 def z_room_R(x): return Z_FALSE - (x - X_FALSE) * TAN
 Z_RAF_L = lambda x: Z_RAF_APEX - (X_RIDGE - x) * TAN   # left rafter underside (x <= ridge)
-# top end: top corner >= 10 mm (vertical) under the left rafter underside
-_zt = lambda x: z_room_R(x) + T_FR_TOP / COS
-X_FR_TOP = next(x for x in np.arange(2450.0, 2700.0, 0.5) if _zt(x) <= Z_RAF_L(x) - 10.0)
-X_FR_TOP = 5.0 * math.ceil(X_FR_TOP / 5.0)
+X_FR_TOP = 2455.0                                      # PR #203 top end (unchanged: the false rafter stays at its plane)
 X_FR_FOOT = 5340.0                                     # plumb end 10 mm off plaster (unchanged)
 L_FR = (X_FR_FOOT - X_FR_TOP) / COS
-# CD rows on the right: restarted at the false ridge; first row on the first FR timber, then 500 (the 4.70.19 system grid)
-S_ROW0 = 250.0                                         # guess: first right row 250 mm along the slope from the false ridge (today 90); open:
+# CD rows on the right: restarted at the false ridge, first row 90 mm along the slope from it (as today), then 500 (the system grid)
+S_ROW0 = 90.0
 ROWS_R = [S_ROW0 + 500.0 * k for k in range(0, 6)]
-# plate-pair centres: mid-gap between two CD rows (s along the slope from the false ridge)
-S_PL_RIDGE = [1000.0, 2000.0, 3000.0]
+# plate-pair centres in the gaps between CD rows (s along the slope from the false ridge): 840, 1840, 2340
+S_PL_RIDGE = [840.0, 1840.0, 2840.0]
 X_PLATES = tuple(X_FALSE + s * COS for s in S_PL_RIDGE)
 S_PL = [(x - X_FR_TOP) / COS for x in X_PLATES]
-PLATE_W = 400.0 if FR_H <= 80 else 300.0               # guess: 80 deep = one screw row of 6 (a1 60) -> 400; 100 deep = 2 rows x 3 -> 300
-X_LID = 4957.5                                         # soffit-lid CD (lid-edge support is open:; load kept on the FR, conservative)
+PLATE_W = 400.0                                        # Petr: wider OSB plates (~400) with ONE row of screws (his tentative choice, 2026-12-11)
+X_LID = 4957.5                                         # soffit-lid CD
 X_SEAT_FACE = 5270.0                                   # bearer room face
 P("== Geometry ==")
 P(f"rafter plate-mid->apex {ELL:.0f} mm; false rafter {FR_B:.0f}/{FR_H:.0f} (depth normal to the slope {FR_H:.0f}), length {L_FR:.0f} mm, top end x {X_FR_TOP:.0f}, gap to rafter {GAP_FR_RAF:.1f} mm")
-P(f"false rafter underside t {T_FR_BOT:.1f}, top t {T_FR_TOP:.1f} from the room face (board back {T_BOARD_BACK_R:.0f}); D = FR underside -> board back = {D_FR:.0f} mm")
+P(f"false rafter underside t {T_FR_BOT:.1f}, top t {T_FR_TOP:.1f} from the room face (board back {T_BOARD_BACK_R:.0f}); D = FR underside -> board back = {D_FR:.0f} mm (PR #203 plane)")
 P(f"plate stations along FR from top end: {[round(s) for s in S_PL]} (from the false ridge {S_PL_RIDGE}); foot overhang {L_FR - S_PL[-1]:.0f} mm; plate width {PLATE_W:.0f}")
 P(f"right CD rows from the false ridge (s along slope): {ROWS_R}; first FR timber at s = {(X_FR_TOP - X_FALSE) / COS:.0f}")
-HW_HANGER = 20.0   # guess: half the nastavec footprint along the slope incl. screws (open: width not on the sheet)
+HW_HANGER = 20.0   # guess: half the hanger footprint along the slope incl. screws (open: hanger width not in the sources)
 clear = min(abs(r - sp) - PLATE_W / 2 - HW_HANGER for r in ROWS_R for sp in S_PL_RIDGE)
-P(f"hanger rows vs plates: smallest clear distance hanger edge -> plate edge {clear:.0f} mm (guess hanger half-width {HW_HANGER:.0f}); first hanger {ROWS_R[0] - (X_FR_TOP - X_FALSE) / COS:.0f} mm from the FR top end; last row {ROWS_R[-1]:.0f} (board end at 2954)")
-# hanger fit on the false rafter (right) and on the rafter (left)
-def fit(label, H, D, x=X_DESIGN):
+P(f"hanger rows vs plates: smallest clear distance hanger edge -> plate edge {clear:.0f} mm (guess hanger half-width {HW_HANGER:.0f}); first row {ROWS_R[0]:.0f} from the false ridge; last row {ROWS_R[-1]:.0f} (board end at 2954)")
+P(f"top-joint plate pair of PR #203 covers s 13-294 from the false ridge -> overlaps the CD row at s {ROWS_R[0]:.0f} (hanger on the false-rafter side face): clash, so it is dropped in this design")
+
+# ---- LEFT: Rigips 4.70.19 fit (unchanged content) ----
+def fit19(label, H, D, x=X_DESIGN):
     p_ = D - x; o_ = NAST_L - p_
     P(f"  {label}: timber depth {H:.0f}, D {D:.0f} -> projection p = D - x = {p_:.0f} (max {P_MAX:.0f}), overlap o = 230 - p = {o_:.0f} (min {O_MIN:.0f}, max {H:.0f}), D <= {D_MAX:.0f}: "
       f"{'OK' if (p_ <= P_MAX + 1e-9 and o_ >= O_MIN - 1e-9 and o_ <= H and D <= D_MAX + 1e-9 and p_ >= 0) else 'DOES NOT FIT'}")
-P("== Hanger fit, Rigips 4.70.19 (x = nastavec underside -> board back, design x = 80) ==")
-fit(f"right, false rafter 100/{FR_H:.0f}", FR_H, D_FR)
-fit("right, false rafter 100/80 at D 41 (the PR #203 plane: batten 40 + foil 1)", 80.0, 41.0)
-fit("right, false rafter 100/120 at D 41", 120.0, 41.0)
-fit("left, rafter 100/160", RAF_H, T_ROOM_RAF_L - T_BOARD_BACK_L)
-# screw/edge distances for the nastavec screws (2 x FN, S: katalog 2025 p.~157 "vrut do svislych zavesu" 4.8 x 35, KB515707 -> d = 4.8 guess: it is the FN screw)
-d_fn = 4.8
-a4t = 7 * d_fn; a4c = 5 * d_fn    # EN 1995-1-1 Tab 8.2: loaded edge (screws push toward the underside) 7d, unloaded edge 5d (d<5, load perp to grain)
-low, up = max(20.0, a4t), None
-up = low + 40.0
-H_min_rigips = 20.0 + 40.0 + 20.0   # Rigips minima 20 / +40 and the 20 mm left above the upper screw in the 80 case (guess: no rule given)
-H_min_ec5 = low + 40.0 + a4c
-P(f"  nastavec screws (2 x FN 4.8x35, guess d = 4.8): Rigips minima lower >= 20, upper >= 40 above the lower, strap overlap >= 70.")
-P(f"  EN 1995 Tab 8.2 for d = 4.8: loaded edge (underside) a4,t = 7d = {a4t:.1f}; top edge a4,c = 5d = {a4c:.1f}")
-P(f"  minimum depth: Rigips minima only -> screws at 20 / 60, strap top at >= 70 -> {70+10:.0f} (strap top 10 under the edge, upper screw 20 from the top edge = {20/d_fn:.1f} d); "
-  f"with EN 1995 edges -> {low:.1f} + 40 + {a4c:.1f} = {H_min_ec5:.1f} -> next KVH depth 100")
+P("== Hanger fit LEFT, Rigips 4.70.19 (x = nastavec underside -> board back, design x = 80) ==")
+fit19("left, rafter 100/160", RAF_H, T_ROOM_RAF_L - T_BOARD_BACK_L)
+d_fn = 4.8   # guess: the FN screw is "vrut do svislych zavesu" 4.8 x 35, KB515707 (katalog 2025)
+a4t = 7 * d_fn; a4c = 5 * d_fn    # EN 1995-1-1 Tab 8.2: loaded edge (underside) 7d, unloaded edge 5d
+P(f"  nastavec screws (2 x FN 4.8x35): Rigips minima lower >= 20, upper >= 40 above the lower, strap overlap >= 70 (p.29 drawing, min 20 / min 40 / min 70).")
+P(f"  EN 1995 Tab 8.2 for d = 4.8: loaded edge a4,t = 7d = {a4t:.1f}; top edge a4,c = 5d = {a4c:.1f}")
+
+# ---- RIGHT: Rigips 4.70.14 fit ----
+# S: Rigips pozarni katalog 3/2025 p.103 (TL 2/2024 p.12 refers to 'strana 101' of the fire catalogue; the 3/2025 edition has the table on p.103),
+#    same table in Montazni prirucka sadrokartonare 2022 p.152.
+#    length / max projection V / screw spacing R / capacity kg per hanger:
+KTAB = [(150, 100, 20, 7.5), (150, 80, 40, 15), (170, 100, 40, 15), (200, 130, 40, 15), (250, 140, 80, 15)]
+P("== Hanger fit RIGHT, Rigips 4.70.14 (zaves krokvovy on the side of the false rafter) ==")
+P("  V = vylozeni, timber underside -> board back (max.); lower screw 20 above the timber underside; upper screw R above the lower one (drawing, prirucka 2022 p.152)")
+for Ln, V, R, cap in KTAB:
+    P(f"  hanger length {Ln}: V max {V}, R {R}, capacity {cap} kg/hanger")
+LH, VH, RH = 150.0, 80.0, 40.0       # chosen: shortest hanger, V 80 >= D 41, R 40 (the 15 kg variant; R 20 is only 7.5 kg)
+P(f"  chosen hanger {LH:.0f} mm, V max {VH:.0f} >= D {D_FR:.0f}: OK ({VH - D_FR:.0f} mm spare); top of hanger above the FR underside = {LH - D_FR:.0f} mm; gap FR top -> rafter underside {GAP_FR_RAF:.0f} mm")
+low_min = max(20.0, a4t)              # lower screw above the FR underside
+up_off = RH                           # upper screw above the lower one
+H_min_ec5 = low_min + up_off + a4c
+H_min_rigips = 20.0 + up_off + 20.0   # Rigips 20 for the lower screw; top edge distance not stated by Rigips
+P(f"  hanger screws (2 x FN, d = 4.8 guess): lower >= {low_min:.1f} (EN 1995 loaded edge 7d; Rigips drawing 20), upper R = {RH:.0f} above it, top edge >= {a4c:.1f} (EN 1995 a4,c = 5d)")
+P(f"  minimum false-rafter depth: {low_min:.1f} + {up_off:.0f} + {a4c:.1f} = {H_min_ec5:.1f} -> smallest round KVH depth 100; with only Rigips' 20 mm lower distance: {H_min_rigips:.0f} (upper screw at 60, 20 to the top edge)")
+for H_ in (80.0, 90.0, 100.0, 120.0):
+    lo = low_min; hi = lo + up_off
+    P(f"  depth {H_:.0f}: screws at {lo:.1f} / {hi:.1f}, top edge distance {H_ - hi:.1f} (need {a4c:.1f}) -> {'OK' if H_ - hi >= a4c - 1e-9 else 'DOES NOT FIT'}"
+      + (f"; hanger top {LH - D_FR:.0f} above the FR underside is {LH - D_FR - H_:.0f} mm above the FR top edge" if LH - D_FR > H_ else f"; hanger top {LH - D_FR:.0f} above the FR underside stays on the FR side ({H_ - (LH - D_FR):.0f} mm below its top edge)"))
 zb = lambda x: z_room_R(x) + T_FR_BOT / COS
 zt = lambda x: z_room_R(x) + T_FR_TOP / COS
 P(f"FR at wall face x=5350: underside z {zb(5350):.0f}, top z {zt(5350):.0f} (ring beam z 2950-3200 per D.1.1.09; plate top 3300)")
@@ -106,7 +115,8 @@ P("C24 per EN 338; OSB/3 22 per EN 12369-1 (in-plane: fm 9.4, fv 6.8 MPa); gamma
 
 # ------------------------------------------------------------- loads
 NAT = 12.4   # guess: Knauf NatuRoll Pro 039 density (repo constant)
-HANGER_SET_KG = 0.14 + 0.043 + 4 * 0.0038 + 2 * 0.0038   # S: katalog 2025 p.156 carton weights: nastavec 7.00 kg/50, trmen 65 4.30 kg/100, FN 4.8x35 1.90 kg/500; 2 LB screws assumed like FN (guess)
+HANGER_SET_KG = 0.14 + 0.043 + 4 * 0.0038 + 2 * 0.0038   # left, 4.70.19. S: katalog 2025 p.156 carton weights: nastavec 7.00 kg/50, trmen 65 4.30 kg/100, FN 4.8x35 1.90 kg/500; 2 LB screws assumed like FN (guess)
+HANGER_KG_R = 0.034 + 2 * 0.0038                          # right, 4.70.14: zaves krokvovy 150 (KB510181) 3.40 kg/100 (katalog 2025) + 2 FN screws
 CD_KG_M = 0.54                                         # S: katalog 2025: R-CD 27/60/27 0.54 kg/m
 def lining(side):
     nG = 2 if side == 'R' else 1
@@ -116,7 +126,7 @@ def lining(side):
          f'GKF/RF 12.5 x{nG} (S: Rigips katalog 2025, 10.5 kg/m2)': 10.5 * nG,
          'Jutafol N AL 170 (S: 170 g/m2)': 0.17,
          'R-CD 60/27 at 500 (S: katalog 0.54 kg/m)': CD_KG_M / 0.5,
-         'hanger sets nastavec+trmen+screws (S: carton weights, one per CD x rafter)': HANGER_SET_KG / bay,
+         ('hanger sets nastavec+trmen+screws (S: carton weights, one per CD x rafter)' if side == 'L' else 'zaves krokvovy 150 + 2 FN screws (S: carton weights, one per CD x rafter)'): (HANGER_SET_KG if side == 'L' else HANGER_KG_R) / bay,
          'board screws (guess)': 0.2}
     wool = (T_ROOM_RAF_R - T_BOARD_BACK_R - 41.0) if side == 'R' else 147.0   # foil plane unchanged: 41 above the board back
     d[f'wool on the foil, {wool:.0f} mm (guess: {NAT} kg/m3)'] = wool / 1000 * NAT
@@ -326,14 +336,14 @@ def beam(supports, n=200):
 d = 5.0
 KSER = C['rm']**1.5 * d**0.8 / 30          # S: EN 1995-1-1 Tab 7.1 (screws d<=6 like nails, no predrill)
 # screw pattern per plate end (x along the slope, y across the false-rafter depth from its mid-depth). guess: SPAX 5x60 as before.
-#   100 deep: 2 rows (a2 25 >= 5d) x 3 columns (a1 100 >= 10d); rows at 37.5 / 62.5 from the underside (>= a4,t 35, top edge >= a4,c 25)
-#   80 deep: ONE row (Petr's tentative choice) x 6 columns at a1 60 >= 10d, row at 40 (>= 35 / >= 25); needs a plate >= 400
-pos = [(x, y) for x in (-100, 0, 100) for y in (-12.5, 12.5)] if FR_H > 80 else [(x, 0.0) for x in (-150, -90, -30, 30, 90, 150)]
+#   ONE row (Petr's tentative choice) x 6 columns at a1 60 >= 10d; needs a plate >= 400.
+#   row position: 100 deep -> mid-depth 50 (>= a4,t 35, top edge 50 >= a4,c 25); 80 deep -> 40 (>= 35, top edge 40 >= 25)
+pos = [(x, 0.0) for x in (-150, -90, -30, 30, 90, 150)]
 J = sum(x * x + y * y for x, y in pos); nsc = len(pos)
 K_N = 2 * (nsc * KSER) / 2
 SEAT_K = 50000.0                            # guess: contact bearing, effectively rigid
 cases = {'(a) plates only': [(s, K_N) for s in S_PL],
-         '(b) HYPOTHETICAL plates + raised foot seat (open:)': [(s, K_N) for s in S_PL] + [(L_FR - 40, SEAT_K)]}
+         '(b) plates + foot seat': [(s, K_N) for s in S_PL] + [(L_FR - 40, SEAT_K)]}
 FRRES = {}
 for nm, sup in cases.items():
     R, Mmax, w = beam(sup)
@@ -348,12 +358,12 @@ SPAN_MAX = max(np.diff(S_PL))
 P(f"  FR own sag between supports is < {max(w)*(1+KDEF[1]):.2f} mm (incl. screw slip) -> span/{SPAN_MAX/max(max(w)*(1+KDEF[1]),1e-3):.0f} (longest plate span {SPAN_MAX:.0f} mm)")
 ut("False rafter w_fin / (span/300) between plates", max(w) * (1 + KDEF[1]) / (SPAN_MAX / 300), "incl. screw slip")
 # shear at the seat notch (case b)
-Rb = FRRES['(b) HYPOTHETICAL plates + raised foot seat (open:)'][0][-1]
+Rb = FRRES['(b) plates + foot seat'][0][-1]
 h_ef = FR_H - 40 * COS; alpha = h_ef / FR_H; kn = 5.0
 x_n = 0.0
 kv = min(1.0, kn / (math.sqrt(FR_H) * (math.sqrt(alpha * (1 - alpha)) + 0.8 * x_n / FR_H * math.sqrt(1 / alpha - alpha**2))))
 tau = 1.5 * 1.35 * Rb / (0.67 * FR_B * h_ef)
-ut("[only if the seat is raised, open:] False rafter shear at the seat notch (EN 1995 6.5.2)", tau / (kv * 0.6 * C['fv'] / GM), f"kv {kv:.2f}, h_ef {h_ef:.0f}")
+ut("False rafter shear at the seat notch (EN 1995 6.5.2)", tau / (kv * 0.6 * C['fv'] / GM), f"kv {kv:.2f}, h_ef {h_ef:.0f}")
 P(f"  seat notch 40 mm vertical: h_ef {h_ef:.0f}, kv {kv:.2f}, tau {tau:.2f} MPa")
 
 # ------------------------------------------------------------- plates and screws
@@ -379,10 +389,7 @@ ut("OSB plate in-plane bending (sway)", sig_pl / (0.6 * OSB['fm_in'] / OSB['GM']
 ut("OSB plate panel shear", tau_pl / (0.6 * OSB['fv_in'] / OSB['GM']))
 ut("OSB plate tension across the gap (normal load)", 1.35 * Rn_max / 2 / (t_osb * PLATE_W) / (0.6 * OSB['ft'] / OSB['GM']))
 P(f"  plate sigma_m {sig_pl:.2f}, tau {tau_pl:.3f} MPa; lever {LEVER:.0f} mm")
-if FR_H > 80:
-    P("  Spacing (EN 1995 Tab 8.2, d=5 no predrill, timber): a1 >= 10d=50 (100 used), a2 >= 5d=25 (25), a4,t >= 7d=35 from FR underside (37.5 used), a4,c >= 5d=25 (FR top edge: 37.5)")
-else:
-    P("  Spacing (EN 1995 Tab 8.2, d=5 no predrill, timber): ONE row, a1 >= 10d=50 (60 used), a4,t >= 7d=35 from the FR underside (40 used), a4,c >= 5d=25 (FR top edge: 40); plate >= 6 x 60 + 2 x 50 end = 400")
+P(f"  Spacing (EN 1995 Tab 8.2, d=5 no predrill, timber): ONE row, a1 >= 10d=50 (60 used), a4,t >= 7d=35 from the FR underside ({50 if FR_H > 80 else 40} used), a4,c >= 5d=25 (FR top edge: {50 if FR_H > 80 else 40}); plate >= 6 x 60 + 2 x 50 end = 400")
 
 # ------------------------------------------------------------- load-path cases for the along-slope force
 k_rot = KSER * J
@@ -396,7 +403,7 @@ P(f"  (c) tight top joint: share {share_c:.0%} -> {share_c*T_TOT:.0f} N; with 1 
   f"{max(0, (T_TOT*K_TOP/(K_TOP+3*k_H)) - 1.0*3*k_H*K_TOP/(K_TOP+3*k_H))/T_TOT:.0%}")
 # top joint sized for the full force (if tight)
 Ft = 1.35 * T_TOT / 2 / nsc
-P(f"  (top joint plate pair is NOT modelled in this design (hanger row 1 needs that face); screws would have been {Ft / FvRd:.2f})")
+ut("Top joint screws (pair of plates, 6 x SPAX 5x60 per end) for the full along-slope force, IF the top-joint plate pair is kept (dropped here: clashes with the hanger at s 90)", Ft / FvRd)
 # left rafter bending from that force near the apex: lever from apex ~ 250 mm, perpendicular-ish
 M_top = 1.35 * T_TOT * math.sin(math.radians(80)) * 250 * (ELL - 250) / ELL
 pass
@@ -406,13 +413,13 @@ Vseat = 1.35 * (Rseat_n * COS + Tseat * SIN); Hseat = 1.35 * (Tseat * COS - Rsea
 P(f"  seat (case b) ULS: vertical {Vseat:.0f} N, horizontal toward the wall {Hseat:.0f} N")
 def fc_alpha(al): return C['fc0'] / (C['fc0'] / (1.5 * C['fc90']) * math.sin(al)**2 + math.cos(al)**2)
 A_seat = FR_B * 75; A_plumb = FR_B * 40
-ut("[only if the seat is raised, open:] Seat bearing on the bearer top (grain at 40 deg)", Vseat / A_seat / (0.6 * fc_alpha(math.radians(40)) / GM))
-ut("[only if the seat is raised, open:] Plumb-cut bearing on the bearer face (grain at 50 deg)", max(Hseat, 0) / A_plumb / (0.6 * fc_alpha(math.radians(50)) / GM))
+ut("Seat bearing on the bearer top (grain at 40 deg)", Vseat / A_seat / (0.6 * fc_alpha(math.radians(40)) / GM))
+ut("Plumb-cut bearing on the bearer face (grain at 50 deg)", max(Hseat, 0) / A_plumb / (0.6 * fc_alpha(math.radians(50)) / GM))
 F_anchor_rec = 800.0   # guess: recommended shear per anchor in solid sand-lime brick (open: ETA-07/0121 class)
-ut("[only if the seat is raised, open:] Bearer anchors, 2 per bearer, vertical shear (guess: 0.8 kN recommended each)", Vseat / 1.35 / 2 / F_anchor_rec, "service vs recommended load")
+ut("Bearer anchors, 2 per bearer, vertical shear (guess: 0.8 kN recommended each)", Vseat / 1.35 / 2 / F_anchor_rec, "service vs recommended load")
 
 # ------------------------------------------------------------- hangers: loads, Table 1 and the hanger screws
-P("\n== Load check vs Rigips 4.70.19 Table 1 (S: TL 2/2024 p.28-29). NOT a compliance claim ==")
+P("\n== Load check vs Rigips Table 1: LEFT 4.70.19 (S: TL 2/2024 p.28-29), RIGHT 4.70.14 (S: TL 2/2024 p.12-13). NOT a compliance claim ==")
 NH_STO = 5.5 + 14.0   # NaturHeld + StoSilent: the "extra load" in Table 1 terms (guess: Rigips counts everything beyond the listed board build-up as extra)
 TABLE = {  # construction weight kg/m2 (S p.28), max extra load by Y column 750/900/1000/1200 (S p.29: 20 or 5)
     '1x RF 12.5': (14.0, {750: 20, 900: 20, 1000: 20, 1200: 20}),
@@ -424,13 +431,25 @@ for side, nm, nb in (('L', '1x RF 12.5', 1), ('R', '2x RF 12.5', 2)):
     tot_nowool = sum(vals) - wool; tot = sum(vals)
     cw, lim = TABLE[nm]
     allowed = cw + lim[Y_COL]
-    P(f"  {'left' if side == 'L' else 'right'} ({nm}): layers and weights kg/m2 of slope:")
+    if side == 'R':
+        # 4.70.14: Table 1 is "pro vodorovnou cast konstrukce"; "Vsechny plochy ve sklonu maji max. dovolene dodatecne pritizeni 5 kg/m2" (S: TL p.13)
+        allowed = cw + 5
+    P(f"  {'left, 4.70.19' if side == 'L' else 'right, 4.70.14'} ({nm}): layers and weights kg/m2 of slope:")
     for k, v in lin.items(): P(f"      {v:6.2f}  {k}")
     P(f"    carried by the CD grid and hangers: {tot_nowool:.1f} kg/m2 without the wool on the foil, {tot:.1f} with it (guess: wool 12.4 kg/m3)")
-    P(f"    table: construction {cw:.0f} + max extra {lim[Y_COL]} (column Y {Y_COL}; 750 column would allow +{lim[750]}) = {allowed:.0f} kg/m2")
-    P(f"    extra load as we count it (StoSilent + NaturHeld) {NH_STO:.1f} kg/m2 vs allowed extra {lim[Y_COL]} -> {NH_STO / lim[Y_COL]:.2f} x")
+    if side == 'L':
+        P(f"    table: construction {cw:.0f} + max extra {lim[Y_COL]} (column Y {Y_COL}; 750 column would allow +{lim[750]}) = {allowed:.0f} kg/m2")
+        lim_ex = lim[Y_COL]
+    else:
+        P(f"    Table 1 grid (horizontal part only): construction {cw:.0f} + max extra {lim[Y_COL]} (column Y {Y_COL}) = {cw + lim[Y_COL]:.0f} kg/m2; but on a SLOPE the note caps the extra load at +5 -> allowed {allowed:.0f} kg/m2")
+        lim_ex = 5
+    P(f"    extra load as we count it (StoSilent + NaturHeld) {NH_STO:.1f} kg/m2 vs allowed extra {lim_ex} -> {NH_STO / lim_ex:.2f} x")
     P(f"    total {tot_nowool:.1f} / {tot:.1f} vs allowed {allowed:.0f} -> {tot_nowool / allowed:.2f} / {tot / allowed:.2f}")
-    ut(f"Rigips Table 1 total weight {nm} at Y {Y_COL}: ours (no wool) / allowed {allowed:.0f} kg/m2", tot_nowool / allowed, f"with wool {tot / allowed:.2f}; extra {NH_STO / lim[Y_COL]:.2f} x its limit")
+    ut(f"Rigips Table 1 total weight {'left 4.70.19' if side == 'L' else 'right 4.70.14 (slope cap +5)'} {nm}: ours (no wool) / allowed {allowed:.0f} kg/m2", tot_nowool / allowed, f"with wool {tot / allowed:.2f}; extra {NH_STO / lim_ex:.2f} x its limit")
+    if side == 'R':
+        for cs in (500.0, 400.0):
+            area = B_RAF / 1000 * cs / 1000
+            P(f"    hanger capacity S (pozarni katalog p.103): 15 kg per hanger (150 mm hanger, R 40) -> load / 15 kg = {tot_nowool*area/15:.2f} (no wool), {tot*area/15:.2f} (with wool) at CD {cs:.0f}")
     for cs in (500.0, 400.0):
         area = B_RAF / 1000 * cs / 1000
         P(f"    per hanger at CD {cs:.0f} x rafters {B_RAF:.0f}: area {area:.4f} m2 -> {tot_nowool*area:.1f} kg (no wool), {tot*area:.1f} kg (with wool)")
@@ -438,11 +457,11 @@ P("  Per-hanger load that Rigips's own table already accepts (allowed kg/m2 x Y 
 for nm, (cw, lim) in TABLE.items():
     for Y, ex in lim.items():
         P(f"    {nm:11s} Y {Y:5d}: ({cw:.0f}+{ex}) x {Y/1000:.2f} x 0.5 = {(cw+ex)*Y/1000*0.5:.1f} kg")
-P("  Wool thickness: sheet says system valid for total mineral wool up to 400 mm (S p.28/29, rafter 160). "
+P("  Wool thickness: 4.70.19 sheet says system valid for total mineral wool up to 400 mm (S p.28/29, rafter 160); the 4.70.14 pages (p.12-13) give no total-wool limit. "
   f"Left: 160 + {T_ROOM_RAF_L - T_BOARD_BACK_L - 41:.0f} (foil to rafter underside) = {160 + T_ROOM_RAF_L - T_BOARD_BACK_L - 41:.0f} mm; "
   f"right: 160 + {T_ROOM_RAF_R - T_BOARD_BACK_R - 41:.0f} = {160 + T_ROOM_RAF_R - T_BOARD_BACK_R - 41:.0f} mm (wool above the foil, rafter top to foil) -> right exceeds 400")
 
-P("\n== Nastavec screws (guess: 2 x FN 4.8x35, S katalog 2025 'vrut do svislych zavesu' KB515707; thin steel strap, single shear) ==")
+P("\n== Hanger screws, nastavec (left) and zaves krokvovy (right) (guess: 2 x FN 4.8x35, S katalog 2025 'vrut do svislych zavesu' KB515707; thin steel strap, single shear) ==")
 fh_fn = 0.082 * C['rk'] * d_fn**-0.3
 My_fn = 0.3 * 600 * d_fn**2.6                            # guess: fu 600 N/mm2 (not given)
 t1 = 35.0 - 3.0                                           # penetration into the timber, guess 3 mm strap + head
@@ -452,7 +471,7 @@ for side, nm in (('R', 'right'), ('L', 'left')):
     kg = sum(LIN[side].values()) * B_RAF / 1000 * 0.5 + 0.0
     F = 1.35 * kg * g
     P(f"  {nm}: hanger load {kg:.1f} kg ULS {F:.0f} N, 2 screws Fv,Rd {2*Fv_fn_d:.0f} N (per screw {Fv_fn_d:.0f}) -> {F/(2*Fv_fn_d):.2f}  (loads perpendicular to grain; screw edge distances per above)")
-    ut(f"Nastavec screws 2 x FN 4.8x35 lateral ({nm}, guess: fu 600, no moment from the strap)", F / (2 * Fv_fn_d), "Rigips declares the hanger; this is only an EC5 sanity check")
+    ut(f"Hanger screws 2 x FN 4.8x35 lateral ({nm}, guess: fu 600, no moment from the strap)", F / (2 * Fv_fn_d), "Rigips declares the hanger; this is only an EC5 sanity check")
 
 # ------------------------------------------------------------- supporting members' bending stress (Rigips 4.70.14-19: <= 9 MPa, width >= 40)
 qkFR = qG_R * 1000 / 1000 * COS + s_plan * COS * COS * B_RAF / 1000   # N/mm normal, characteristic G + S
