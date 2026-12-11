@@ -10,7 +10,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from blueprints.pages_site import merge_preview, merge_root, remove_preview  # noqa: E402
+from blueprints.pages_site import (  # noqa: E402
+    merge_preview,
+    merge_root,
+    prune_closed_previews,
+    remove_preview,
+)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -30,14 +35,31 @@ def main(argv: list[str] | None = None) -> int:
     remove.add_argument("pages_site", type=Path)
     remove.add_argument("pr_number", type=int)
 
+    prune = sub.add_parser(
+        "prune-closed",
+        help="Remove pr-preview folders for PRs not listed as open",
+    )
+    prune.add_argument("pages_site", type=Path)
+    prune.add_argument(
+        "open_pr_numbers",
+        nargs="*",
+        type=int,
+        help="Open PR numbers to keep (space-separated)",
+    )
+
     args = parser.parse_args(argv)
     if args.mode == "root":
         path = merge_root(args.built_docs, args.pages_site)
+        print(path)
     elif args.mode == "preview":
         path = merge_preview(args.built_docs, args.pages_site, args.pr_number)
+        print(path)
+    elif args.mode == "prune-closed":
+        removed = prune_closed_previews(args.pages_site, args.open_pr_numbers)
+        print(" ".join(str(n) for n in removed))
     else:
         path = remove_preview(args.pages_site, args.pr_number)
-    print(path)
+        print(path)
     return 0
 
 

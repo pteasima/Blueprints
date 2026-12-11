@@ -214,6 +214,67 @@ jobs:
             echo "message=Publish production Pages root" >> "$GITHUB_OUTPUT"
           fi
 
+      # GitHub Pages has no incremental deploys: every run republishes the whole
+      # pages-site tree. Closed-PR folders that missed the close event used to
+      # accumulate (GLBs included) and stretch actions/deploy-pages to many
+      # minutes. Prune them on every publish so the artifact cannot grow again.
+      # Fail safe: if listing open PRs fails, leave every preview in place.
+      - name: Prune closed PR previews
+        if: steps.merge.outputs.mode != 'skip'
+        id: prune
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          before_bytes="$(du -sb pages-site | awk '{print $1}')"
+          before_previews="$(
+            find pages-site/pr-preview -mindepth 1 -maxdepth 1 -type d -name 'pr-*' 2>/dev/null \
+              | wc -l | tr -d ' '
+          )"
+          echo "pages-site before prune: ${before_previews} previews, ${before_bytes} bytes"
+          echo "before_bytes=${before_bytes}" >> "$GITHUB_OUTPUT"
+          echo "before_previews=${before_previews}" >> "$GITHUB_OUTPUT"
+
+          set +e
+          open_prs="$(
+            gh pr list \
+              --repo "$GITHUB_REPOSITORY" \
+              --state open \
+              --limit 1000 \
+              --json number \
+              --jq '.[].number' \
+              | tr '\n' ' '
+          )"
+          list_status=$?
+          set -e
+          if [[ "$list_status" -ne 0 ]]; then
+            echo "Open PR lookup failed (exit ${list_status}); prune skipped (fail safe)"
+            echo "pruned_count=0" >> "$GITHUB_OUTPUT"
+            echo "after_bytes=${before_bytes}" >> "$GITHUB_OUTPUT"
+            echo "after_previews=${before_previews}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "Open PRs kept: ${open_prs:-<none>}"
+          # Intentionally unquoted: pass each PR number as its own argv.
+          # shellcheck disable=SC2086
+          removed="$(python scripts/merge_pages_site.py prune-closed pages-site ${open_prs})"
+          after_bytes="$(du -sb pages-site | awk '{print $1}')"
+          after_previews="$(
+            find pages-site/pr-preview -mindepth 1 -maxdepth 1 -type d -name 'pr-*' 2>/dev/null \
+              | wc -l | tr -d ' '
+          )"
+          pruned_count=0
+          if [[ -n "${removed}" ]]; then
+            pruned_count="$(wc -w <<<"${removed}" | tr -d ' ')"
+          fi
+          echo "Pruned previews (${pruned_count}): ${removed:-<none>}"
+          echo "pages-site after prune: ${after_previews} previews, ${after_bytes} bytes"
+          echo "pruned_count=${pruned_count}" >> "$GITHUB_OUTPUT"
+          echo "pruned=${removed}" >> "$GITHUB_OUTPUT"
+          echo "after_bytes=${after_bytes}" >> "$GITHUB_OUTPUT"
+          echo "after_previews=${after_previews}" >> "$GITHUB_OUTPUT"
+
       - name: Push pages-site
         if: steps.merge.outputs.mode != 'skip'
         run: bash scripts/push_pages_site.sh pages-site "${{ steps.merge.outputs.message }}"
@@ -226,6 +287,7 @@ jobs:
           mkdir _deploy
           # Exclude .git from the Pages artifact.
           tar -C pages-site --exclude .git -cf - . | tar -C _deploy -xf -
+          echo "Deploy artifact size: $(du -sh _deploy | awk '{print $1}') ($(du -sb _deploy | awk '{print $1}') bytes)"
 
       - uses: actions/configure-pages@v6
         if: steps.merge.outputs.mode != 'skip'
@@ -258,39 +320,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      # A Pages deploy that times out in updating_pages can stay "in progress"
-      # after the action reports it canceled. The app token cannot cancel it.
-      # This job's token has pages:write, so clear that deployment before deploy.
-      - name: Clear a stuck Pages deployment
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const pages_deployment_id = "615f09af3a701f43fcf7a414dd32ab272e118a6b"
-            try {
-              const got = await github.request("GET /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}", {
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pages_deployment_id,
-              })
-              core.info(`stuck deployment status=${JSON.stringify(got.data)}`)
-            } catch (error) {
-              core.info(`stuck deployment lookup: ${error.status} ${error.message}`)
-            }
-            try {
-              await github.request("POST /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}/cancel", {
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pages_deployment_id,
-              })
-              core.info(`canceled ${pages_deployment_id}`)
-            } catch (error) {
-              core.warning(`cancel ${pages_deployment_id}: ${error.status} ${error.message}`)
-            }
-            await new Promise((resolve) => setTimeout(resolve, 20000))
       - id: deployment
         uses: actions/deploy-pages@v5
         with:
           # The whole site (GLBs included) can sit in syncing_files past the
           # action's 10 minute default. PR 85 hit that and was cancelled
-          # while Pages was still copying files.
+          # while Pages was still copying files. Shrinking the published tree
+          # (prune closed PR previews) is the main lever for deploy time.
           timeout: 1800000
