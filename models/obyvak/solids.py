@@ -189,6 +189,14 @@ def _screw_solids(g, quads, y0: float, y1: float, spacing: float = 300.0) -> lis
     return out
 
 
+def _fuse_list(solids: list):
+    """One solid from many. Used when a sheet is cut by a crowd of hangers."""
+    acc = solids[0]
+    for solid in solids[1:]:
+        acc = acc.fuse(solid)
+    return acc
+
+
 def _cut_away(solid: Solid, tools: list, label: str) -> Solid:
     """Remove tool volumes so roof packs sit on walls instead of through them."""
     out = solid

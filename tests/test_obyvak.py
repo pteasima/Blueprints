@@ -33,11 +33,12 @@ from obyvak_geom import (  # noqa: E402
     LABEL_SLOPE_GKF,
     LABEL_SLOPE_NH,
     LABEL_SLOPE_NONIUS,
-    LABEL_SLOPE_BATTEN,
+    LABEL_SLOPE_NASTAVEC,
+    LABEL_SLOPE_TRMEN,
+    LABEL_SLOPE_ZAVES,
     LABEL_FALSE_RAFTER,
     LABEL_SUBFRAME_PLATE,
     LABEL_SEAT_BEARER,
-    LABEL_SIDE_BOARD,
     LABEL_SOFFIT_CD,
     LABEL_SOFFIT_UD,
     LABEL_SOFFIT_WOOL,
@@ -132,19 +133,19 @@ def test_layout_ceiling_and_gable(obyvak_layout):
     assert left_cds
     assert abs(left_cds[0][0] / g.cos - p.cd_first_inset) < 1e-6
     assert left_cds[0][0] / g.cos <= 100.0
-    # Right slope restarts at the false ridge: 90 mm, then even batten steps (timber subframe).
+    # Right slope restarts at the false ridge: 90 mm, then the 500 mm R-CD module.
     rights = [st for st in g.sikmina_cd_stations() if st[0] > g.x_false]
     alongs = [(st[0] - g.x_false) / g.cos for st in rights]
     assert alongs
     assert abs(alongs[0] - p.cd_first_inset) < 1e-6
     for a, b in zip(alongs, alongs[1:]):
-        assert abs((b - a) - p.batten_spacing_right) < 1e-6
+        assert abs((b - a) - p.cd_spacing) < 1e-6
     board_end = g.right_slope_along_end()
-    assert alongs[-1] + p.batten_w * 0.5 < board_end - 5.0
-    assert alongs[-1] + p.batten_spacing_right + p.batten_w * 0.5 > board_end - 5.0
+    assert alongs[-1] + p.cd_w * 0.5 < board_end - 5.0
+    assert alongs[-1] + p.cd_spacing + p.cd_w * 0.5 > board_end - 5.0
     bottom = rights[-1]
     quad = g.sikmina_cd_quad(*bottom)
-    # 60/40 batten: its outer corner sits up to ~26 mm further along X than a CD.
+    # R-CD 60/27. Its outer corner stays on the board, short of the lid CD.
     assert max(x for x, _z in quad) < g.gkf_end_room[0] + 100.0
     assert max(x for x, _z in quad) < g.x_soffit_cd_room - 50.0
     for a, b in zip(left_cds, left_cds[1:]):
@@ -433,7 +434,7 @@ def test_plenum_fill_hangers_and_vent(obyvak_model, obyvak_layout):
             found.append((side, math.hypot(x1 - x0, z1 - z0)))
         return found
 
-    # Timber subframe (2026-12-11): no slope hangers; battens sit on false rafters / side boards.
+    # Slope hangers are the Rigips parts, not the old direct/Nonius lengths.
     assert _lengths is not None
     xc = g.horiz_cd_x_stations()[0]
     soffit_drop = g.horiz_hanger_top_z(xc) - g.horiz_hanger_bot_z()
@@ -462,6 +463,60 @@ def test_plenum_fill_hangers_and_vent(obyvak_model, obyvak_layout):
         assert _hit_volume(vent_pt) < 1.0
 
 
+def test_obyvak_hanger_fit(obyvak_model, obyvak_layout):
+    """Rigips hanger fit on the two slopes. docs/design/obyvak-rigips-hangers.md §12."""
+    p, g = obyvak_layout
+    fit = g.hanger_fit()
+    # Room face and the foil planes stay put.
+    assert abs(g.h_start - 3019.97) < 0.05
+    assert abs(g.t_foil_outer_left - (g.t_gkf_attic_left + p.batten_t + p.foil_t)) < 1e-6
+    assert abs(g.t_foil_outer_right - (g.t_gkf_attic_right + p.batten_t + p.foil_t)) < 1e-6
+    # Right: false-rafter underside 41 mm above the board back, závěs 150, V ≤ 80.
+    assert abs(fit["v_right"] - 41.0) < 0.05
+    assert fit["v_right"] <= 80.0
+    assert fit["hanger_len"] == 150.0
+    assert abs(fit["fr_t0"] - g.t_foil_outer_right) < 1e-6
+    assert abs(fit["fr_t1"] - (g.t_foil_outer_right + 100.0)) < 1e-6
+    assert p.false_rafter_b == 100.0 and p.false_rafter_h == 100.0
+    # Left: p ≤ 160, x ≤ 80, D ≤ 240, overlap ≥ 70.
+    assert fit["x"] <= 80.0
+    assert fit["p"] <= 160.0
+    assert fit["d_left"] <= 240.0
+    assert fit["overlap"] >= 70.0
+    # Plates: 400 mm at s 840 / 1840 / 2840. Room-face X as the design doc.
+    assert p.subframe_plate_w == 400.0
+    assert p.subframe_plate_s == (840.0, 1840.0, 2840.0)
+    xs = g.subframe_plate_xs()
+    assert [round(x, 1) for x in xs] == [3093.5, 3859.5, 4625.6]
+    rights = [(st[0] - g.x_false) / g.cos for st in g.right_hanger_stations()]
+    assert rights == pytest.approx([90, 590, 1090, 1590, 2090, 2590], abs=0.05)
+    left_cd = [st for st in g.sikmina_cd_stations() if st[0] <= g.x_false]
+    assert g.left_hanger_stations()[0][0] > left_cd[0][0]
+
+    shape, _ = obyvak_model
+    zaves = _labeled(shape, LABEL_SLOPE_ZAVES)
+    nast = _labeled(shape, LABEL_SLOPE_NASTAVEC)
+    trmeny = _labeled(shape, LABEL_SLOPE_TRMEN)
+    plates = _labeled(shape, LABEL_SUBFRAME_PLATE)
+    rafters = _labeled(shape, LABEL_RAFTERS)
+    false_rafters = _labeled(shape, LABEL_FALSE_RAFTER)
+    assert zaves and nast and trmeny and plates and false_rafters
+    # One závěs is the 150 × 20 × 1 strap. The třmen is 1 mm short of 65 (mate gap).
+    assert zaves[0].volume == pytest.approx(150.0 * p.hanger_w * p.zaves_t, rel=0.02)
+    assert trmeny[0].volume == pytest.approx((p.trmen_len - FACE_GAP) * p.hanger_w * p.zaves_t, rel=0.02)
+    assert nast[0].volume == pytest.approx(p.nastavec_len * p.hanger_w * p.zaves_t, rel=0.02)
+    # No top-joint plates: every plate is down the right slope, past the ridge.
+    assert min(pl.bounding_box().min.X for pl in plates) > 2800.0
+    hangers = zaves + nast + trmeny
+    for hanger in hangers:
+        for plate in plates:
+            assert _overlap_volume(hanger, plate) < 1.0
+        for timber in false_rafters + rafters:
+            assert _overlap_volume(hanger, timber) < 1.0
+    for a, b in zip(nast, trmeny):
+        assert _overlap_volume(a, b) < 1.0
+
+
 def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     """Šikminy NH screwed to CD, and the soffit box with mineral wool and its rost."""
     p, g = obyvak_layout
@@ -473,17 +528,20 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
         for c in _labeled(shape, LABEL_SOFFIT_CD)
         if c.bounding_box().size.Y < 500.0
     ]
-    cds = _labeled(shape, LABEL_SLOPE_BATTEN) + _labeled(shape, LABEL_SOFFIT_CD)
-    zaves = _labeled(shape, LABEL_SLOPE_NONIUS) + _labeled(shape, LABEL_SOFFIT_NONIUS)
-    # Timber subframe (2026-12-11): no slope or lid hangers; false rafters, plates,
-    # bearers and side boards carry the battens.
+    cds = _labeled(shape, LABEL_SLOPE_CD) + _labeled(shape, LABEL_SOFFIT_CD)
+    zaves = _labeled(shape, LABEL_SLOPE_ZAVES) + _labeled(shape, LABEL_SOFFIT_NONIUS)
+    # Rigips hangers (2026-12-11): R-CD, závěs on the false rafters, nástavec + třmen
+    # on the left rafters. No battens, no side boards, no top-joint plates.
     assert not _labeled(shape, LABEL_SLOPE_NONIUS)
     assert not _labeled(shape, LABEL_SLOPE_DIRECT)
+    assert not any(c.label == "slope_batten" for c in shape.children)
+    assert not any(c.label == "side_board" for c in shape.children)
     assert len(_labeled(shape, LABEL_FALSE_RAFTER)) == 13
     assert len(_labeled(shape, LABEL_SEAT_BEARER)) == 13
-    assert len(_labeled(shape, LABEL_SIDE_BOARD)) == 13
-    assert len(_labeled(shape, LABEL_SUBFRAME_PLATE)) == 104
-    assert all(c.bounding_box().center().X <= g.x_false for c in _labeled(shape, LABEL_SIDE_BOARD))
+    assert len(_labeled(shape, LABEL_SUBFRAME_PLATE)) == 78
+    assert len(_labeled(shape, LABEL_SLOPE_ZAVES)) == 13 * len(g.right_hanger_stations())
+    assert len(_labeled(shape, LABEL_SLOPE_NASTAVEC)) == 13 * len(g.left_hanger_stations())
+    assert len(_labeled(shape, LABEL_SLOPE_TRMEN)) == 13 * len(g.left_hanger_stations())
     pasky = _labeled(shape, LABEL_RACKING_STRAP)
     assert len(nh) >= 2  # slope NH + soffit L
     assert len(wool) >= 2  # soffit cavity plus the one triangle under the lid
@@ -540,7 +598,7 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     ]
     assert slope_carriers
     last_cd = max(slope_carriers, key=lambda c: c.bounding_box().max.X)
-    assert (g.x_gkf_kink - last_cd.bounding_box().max.X) / g.cos < p.batten_spacing_right
+    assert (g.x_gkf_kink - last_cd.bounding_box().max.X) / g.cos < p.cd_spacing
     soffit_cd_parts = _labeled(shape, LABEL_SOFFIT_CD)
     assert soffit_cd_parts
     # The lid CD is centred over the vertical CD, so it may reach past the NH face.
@@ -855,11 +913,13 @@ def test_3d_matches_section_and_elevation_masses(obyvak_model, obyvak_layout, ob
         LABEL_SOFFIT_NH,
         LABEL_GLAZING,
         LABEL_SOFFIT_UD,
-        LABEL_SLOPE_BATTEN,
+        LABEL_SLOPE_CD,
+        LABEL_SLOPE_ZAVES,
+        LABEL_SLOPE_NASTAVEC,
+        LABEL_SLOPE_TRMEN,
         LABEL_FALSE_RAFTER,
         LABEL_SUBFRAME_PLATE,
         LABEL_SEAT_BEARER,
-        LABEL_SIDE_BOARD,
         LABEL_SOFFIT_CD,
         LABEL_RACKING_STRAP,
         LABEL_BASS_WOOL,

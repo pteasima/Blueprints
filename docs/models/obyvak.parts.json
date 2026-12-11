@@ -28,11 +28,12 @@
       "eave_ud",
       "vapour_brake_tape",
       "eave_acrylic",
-      "slope_batten",
+      "slope_zaves_krokvovy",
+      "slope_nastavec",
+      "slope_trmen",
       "false_rafter",
       "subframe_plate",
-      "seat_bearer",
-      "side_board"
+      "seat_bearer"
     ]
   },
   {

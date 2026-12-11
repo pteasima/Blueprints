@@ -12,9 +12,15 @@ from obyvak_geom import (
     LABEL_RACKING_STRAP,
     LABEL_RAFTERS,
     LABEL_ROOFING,
+    LABEL_FALSE_RAFTER,
+    LABEL_SEAT_BEARER,
     LABEL_SLOPE_CD,
     LABEL_SLOPE_DIRECT,
     LABEL_SLOPE_FOIL,
+    LABEL_SLOPE_NASTAVEC,
+    LABEL_SLOPE_TRMEN,
+    LABEL_SLOPE_ZAVES,
+    LABEL_SUBFRAME_PLATE,
     LABEL_SLOPE_GKF,
     LABEL_SLOPE_NH,
     LABEL_SLOPE_NONIUS,
@@ -298,13 +304,13 @@ def _sikmina_plates(p: ObyvakParams, g: ObyvakLayout) -> list[dict]:
         ),
         (
             on_face(x_mid, y_lat, t_hanger),
-            "Přímý závěs 200 mm\nDK Mont 3631100170\nCD → bok krokve",
-            "Přímý závěs 200 mm\nDK Mont 3631100170\nCD → bok krokve",
+            "Krokvový nástavec 230 mm (KB515237)\nStavěcí třmen 65 mm (KB510144)\n4.70.19, bok krokve",
+            "Krokvový nástavec 230 mm (KB515237)\nStavěcí třmen 65 mm (KB510144)\n4.70.19, bok krokve",
         ),
         (
             on_face(x_in, y_lat, t_cd),
-            f"CD {cd_w}×{cd_t} mm @ {cd_sp}\n⊥ krokvím",
-            f"CD {cd_w}×{cd_t} mm @ {cd_sp}\n⊥ krokvím",
+            "Profil R-CD 60/27, rozteč 500 mm",
+            "Profil R-CD 60/27, rozteč 500 mm",
         ),
     ]
     lat_annotations = []
@@ -334,7 +340,10 @@ def _sikmina_plates(p: ObyvakParams, g: ObyvakLayout) -> list[dict]:
 
     lattice = {
         "id": "sikmina-lattice",
-        "title": _tx("Šikmina — CD a závěsy", "Šikmina — CD a závěsy"),
+        "title": _tx(
+            "Šikmina — CD a závěsy Rigips 4.70.14 / 4.70.19",
+            "Šikmina — CD a závěsy Rigips 4.70.14 / 4.70.19",
+        ),
         "project": "Obývák 1.02",
         "camera": lat_cam,
         "projection": "ortho",
@@ -345,8 +354,9 @@ def _sikmina_plates(p: ObyvakParams, g: ObyvakLayout) -> list[dict]:
         ],
         "opacity": {
             LABEL_SLOPE_CD: 1,
-            LABEL_SLOPE_DIRECT: 1,
-            LABEL_SLOPE_NONIUS: 1,
+            LABEL_SLOPE_NASTAVEC: 1,
+            LABEL_SLOPE_TRMEN: 1,
+            LABEL_SLOPE_ZAVES: 1,
             LABEL_RAFTERS: 1,
             LABEL_RACKING_STRAP: 1,
             LABEL_WALL_PLATE: 1,
@@ -417,10 +427,10 @@ def _sikmina_plates(p: ObyvakParams, g: ObyvakLayout) -> list[dict]:
         ),
         (
             on_face(x_hang, y_note, t_hanger),
-            "Přímý závěs 200 mm (okna)\nDK Mont 3631100170\n"
-            "Nonius 540 mm (skříně), spodní díl čtyřbodový KB510194",
-            "Přímý závěs 200 mm (okna)\nDK Mont 3631100170\n"
-            "Nonius 540 mm (skříně), spodní díl čtyřbodový KB510194",
+            "Okna: nástavec 230 + třmen 65\nKB515237 / KB510144, 4.70.19\n"
+            "Skříně: závěs krokvový 150\nKB510181, 4.70.14, bok podkrokevnice",
+            "Okna: nástavec 230 + třmen 65\nKB515237 / KB510144, 4.70.19\n"
+            "Skříně: závěs krokvový 150\nKB510181, 4.70.14, bok podkrokevnice",
         ),
         (
             on_face(x_foil, y_note, t_foil),
@@ -429,8 +439,8 @@ def _sikmina_plates(p: ObyvakParams, g: ObyvakLayout) -> list[dict]:
         ),
         (
             on_face(x_cd, y_note, t_cd),
-            f"CD {cd_w}×{cd_t} mm @ {cd_sp}\n⊥ krokvím",
-            f"CD {cd_w}×{cd_t} mm @ {cd_sp}\n⊥ krokvím",
+            "Profil R-CD 60/27, rozteč 500 mm",
+            "Profil R-CD 60/27, rozteč 500 mm",
         ),
         (
             on_face(x_gkf, y_note, t_gkf),
@@ -484,8 +494,12 @@ def _sikmina_plates(p: ObyvakParams, g: ObyvakLayout) -> list[dict]:
             LABEL_SOFFIT_UD: 1,
             LABEL_SLOPE_CD: 1,
             LABEL_SOFFIT_CD: 1,
-            LABEL_SLOPE_DIRECT: 1,
-            LABEL_SLOPE_NONIUS: 1,
+            LABEL_SLOPE_NASTAVEC: 1,
+            LABEL_SLOPE_TRMEN: 1,
+            LABEL_SLOPE_ZAVES: 1,
+            LABEL_FALSE_RAFTER: 1,
+            LABEL_SUBFRAME_PLATE: 1,
+            LABEL_SEAT_BEARER: 1,
             LABEL_SOFFIT_NONIUS: 1,
             LABEL_SOFFIT_DUCT: 1,
             LABEL_RACKING_STRAP: 1,

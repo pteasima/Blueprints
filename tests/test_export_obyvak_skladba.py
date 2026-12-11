@@ -25,6 +25,11 @@ UNPRICED_SOUHRN = {
     "Páska koutů StoSilent",
     "Akustický tmel obvodu",
     "Latě pod svítidla",
+    "Závěs krokvový 150 mm (KB510181)",
+    "Krokvový nástavec 230 mm (KB515237)",
+    "Stavěcí třmen 65 mm (KB510144)",
+    "Vrut FN 4,8×35 (závěs → bok podkrokevnice)",
+    "Podkrokevnice KVH C24 100/100 (zavěšená přes OSB/3 22 desky 400 mm)",
 }
 
 

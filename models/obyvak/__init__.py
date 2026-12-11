@@ -17,12 +17,14 @@ Physical assembly rules (also keep the web viewer free of z-fighting):
   two on the kitchen gable at Y=L), and terrace glazing on the X=0 eave
   (opposite cabinets).
 - Floor slab is the clear room only; perimeter walls own the strip below z=0.
-- Šikminy: NaturHeld 140, 100 mm, screwed through GKF into CD ⊥ krokvím
-  → Jutafol N AL 170 Speciál on the attic face of the CD → přímý závěs 200 on the
-  window slope, Nonius on the cabinet slope → minerální vata λ 0,039 (160 mm below
-  the window slope and between the rafters; the cabinet slope fills its deeper
-  cavity with 160+160+120 mm) → krokve 100/160 @ 875 + straps.
-  No slope latě and no Flex. `rafters` = roof timber. Six ø14 ties run from
+- Šikminy: NaturHeld 140, 100 mm, screwed through GKF into R-CD 60/27 ⊥ krokvím
+  → Jutafol N AL 170 Speciál on the attic face of the grid → Rigips hangers
+  (window slope 4.70.19, nástavec + třmen on the rafter side; cabinet slope
+  4.70.14, závěs krokvový 150 on false rafters 100/100) → minerální vata λ 0,039
+  (147 mm below the window slope and 160 mm between the rafters; the cabinet
+  slope fills its deeper cavity with 160+160+120 mm) → krokve 100/160 @ 875 + straps.
+  No slope latě and no side boards. Facts: docs/design/obyvak-rigips-hangers.md.
+  `rafters` = roof timber. Six ø14 ties run from
   wall plate to wall plate in every other rafter bay (270 mm off the nearer
   rafter face). Their axis is at mid-plate (Z 3250). Petr, 2026-12-09: the
   holes are in the middle of the wall-plate height.

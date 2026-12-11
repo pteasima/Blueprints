@@ -71,7 +71,11 @@ def test_obyvak_section_builds_and_exports(tmp_path, monkeypatch, obyvak_section
         LABEL_SLOPE_GKF,
         LABEL_SOFFIT_GKF,
         LABEL_SOFFIT_UD,
-        "slope_batten",
+        LABEL_SLOPE_CD,
+        "slope_zaves_krokvovy",
+        "slope_nastavec",
+        "slope_trmen",
+        "false_rafter",
         LABEL_SLOPE_FOIL,
         LABEL_SOFFIT_CD,
     ):
@@ -81,8 +85,9 @@ def test_obyvak_section_builds_and_exports(tmp_path, monkeypatch, obyvak_section
     assert "NaturHeld 140" not in labels
     assert "sdk" not in labels
     assert "soffit_battens" not in labels
-    # Slope CDs replaced by timber battens (2026-12-11); the 2D section is not redrawn yet.
-    assert meta["derived"]["cd_count"] >= 0
+    assert "slope_batten" not in labels
+    assert "side_board" not in labels
+    assert meta["derived"]["cd_count"] >= 1
     paths = export_section(shape, "obyvak_section")
     assert paths["svg"].exists()
     assert paths["dxf"].exists()

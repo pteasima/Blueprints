@@ -82,8 +82,8 @@
   {
     "id": "sikmina-lattice",
     "title": {
-      "en": "Šikmina — CD a závěsy",
-      "cs": "Šikmina — CD a závěsy"
+      "en": "Šikmina — CD a závěsy Rigips 4.70.14 / 4.70.19",
+      "cs": "Šikmina — CD a závěsy Rigips 4.70.14 / 4.70.19"
     },
     "project": "Obývák 1.02",
     "camera": {
@@ -148,8 +148,9 @@
     ],
     "opacity": {
       "slope_cd": 1,
-      "slope_direct_hanger": 1,
-      "slope_nonius": 1,
+      "slope_nastavec": 1,
+      "slope_trmen": 1,
+      "slope_zaves_krokvovy": 1,
       "rafters": 1,
       "racking_strap": 1,
       "wall_plate": 1,
@@ -181,8 +182,8 @@
           4254.9
         ],
         "text": {
-          "en": "Přímý závěs 200 mm\nDK Mont 3631100170\nCD → bok krokve",
-          "cs": "Přímý závěs 200 mm\nDK Mont 3631100170\nCD → bok krokve"
+          "en": "Krokvový nástavec 230 mm (KB515237)\nStavěcí třmen 65 mm (KB510144)\n4.70.19, bok krokve",
+          "cs": "Krokvový nástavec 230 mm (KB515237)\nStavěcí třmen 65 mm (KB510144)\n4.70.19, bok krokve"
         },
         "offset": [
           -0.275,
@@ -197,8 +198,8 @@
           3765.3
         ],
         "text": {
-          "en": "CD 60×27 mm @ 500\n⊥ krokvím",
-          "cs": "CD 60×27 mm @ 500\n⊥ krokvím"
+          "en": "Profil R-CD 60/27, rozteč 500 mm",
+          "cs": "Profil R-CD 60/27, rozteč 500 mm"
         },
         "offset": [
           -0.275,
@@ -296,8 +297,12 @@
       "soffit_ud": 1,
       "slope_cd": 1,
       "soffit_cd": 1,
-      "slope_direct_hanger": 1,
-      "slope_nonius": 1,
+      "slope_nastavec": 1,
+      "slope_trmen": 1,
+      "slope_zaves_krokvovy": 1,
+      "false_rafter": 1,
+      "subframe_plate": 1,
+      "seat_bearer": 1,
       "soffit_nonius": 1,
       "soffit_duct": 1,
       "racking_strap": 1,
@@ -340,12 +345,12 @@
           4727.8
         ],
         "text": {
-          "en": "Přímý závěs 200 mm (okna)\nDK Mont 3631100170\nNonius 540 mm (skříně), spodní díl čtyřbodový KB510194",
-          "cs": "Přímý závěs 200 mm (okna)\nDK Mont 3631100170\nNonius 540 mm (skříně), spodní díl čtyřbodový KB510194"
+          "en": "Okna: nástavec 230 + třmen 65\nKB515237 / KB510144, 4.70.19\nSkříně: závěs krokvový 150\nKB510181, 4.70.14, bok podkrokevnice",
+          "cs": "Okna: nástavec 230 + třmen 65\nKB515237 / KB510144, 4.70.19\nSkříně: závěs krokvový 150\nKB510181, 4.70.14, bok podkrokevnice"
         },
         "offset": [
           -0.377,
-          -0.007
+          -0.03
         ]
       },
       {
@@ -361,7 +366,7 @@
         },
         "offset": [
           -0.334,
-          -0.012
+          -0.059
         ]
       },
       {
@@ -372,12 +377,12 @@
           3888.6
         ],
         "text": {
-          "en": "CD 60×27 mm @ 500\n⊥ krokvím",
-          "cs": "CD 60×27 mm @ 500\n⊥ krokvím"
+          "en": "Profil R-CD 60/27, rozteč 500 mm",
+          "cs": "Profil R-CD 60/27, rozteč 500 mm"
         },
         "offset": [
           -0.297,
-          -0.021
+          -0.044
         ]
       },
       {
