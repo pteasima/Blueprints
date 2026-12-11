@@ -25,8 +25,14 @@ from obyvak_geom import (
     LABEL_RACKING_STRAP,
     LABEL_RAFTERS,
     LABEL_ROOFING,
+    LABEL_FALSE_RAFTER,
+    LABEL_SEAT_BEARER,
     LABEL_SLOPE_CD,
-    LABEL_SLOPE_DIRECT,
+    LABEL_SLOPE_NASTAVEC,
+    LABEL_SLOPE_TRMEN,
+    LABEL_SLOPE_ZAVES,
+    LABEL_SUBFRAME_PLATE,
+    LABEL_TOP_JOINT_PLATE,
     LABEL_SLOPE_FOIL,
     LABEL_SLOPE_GKF,
     LABEL_SLOPE_LIGHT,
@@ -65,6 +71,7 @@ from .solids import (
     _aabb_hit,
     _box,
     _cut_away,
+    _fuse_list,
     _cyl_x,
     _cyl_y,
     _extrude_y,
@@ -403,53 +410,67 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     if (_sdk2 := g.sikmina_sdk2_pts()) is not None:
         parts.append(_add_band(_sdk2, LABEL_SLOPE_GKF))
 
-    # 4) CD ⊥ krokvím (spaced along slope, run along Y)
+    # 4) R-CD 60/27 ⊥ krokvím (spaced along the slope, run along Y).
+    # 27 mm on the board back; the foil stays 40 mm out. docs/design/obyvak-rigips-hangers.md
     cd_parts: list = []
     for quad in g.sikmina_cd_quads():
         cd_parts.append(_extrude_y(xz_face(quad, LABEL_SLOPE_CD), y_ceil0, y_ceil1, LABEL_SLOPE_CD))
     parts.extend(cd_parts)
 
-    # 5) Závěsy CD→krokev at rafter × CD crossings (same Y stations as krokve).
+    # 4b) Right false rafters. KVH 100/100 on the foil, hung by OSB/3 22 plate
+    # pairs on the rafter sides, square foot at the soffit lid. Two OSB splice
+    # plates at the left-rafter cut, one on each side face. No across-slope
+    # top-joint plates and no left side boards. docs/design/obyvak-rigips-hangers.md
+    sub_parts: list = []
+    fr_half = p.false_rafter_b * 0.5
+    fr_face = xz_face(g.false_rafter_quad(), LABEL_FALSE_RAFTER)
+    for yc in rafter_ys:
+        sub_parts.append(_extrude_y(fr_face, yc - fr_half, yc + fr_half, LABEL_FALSE_RAFTER))
+        for xc in g.subframe_plate_xs():
+            pf = xz_face(g.subframe_plate_quad(xc), LABEL_SUBFRAME_PLATE)
+            for sgn in (-1.0, 1.0):
+                y_in = yc + sgn * (half_raf + gap)
+                ya, yb = sorted((y_in, y_in + sgn * p.plate_t))
+                sub_parts.append(_extrude_y(pf, ya, yb, LABEL_SUBFRAME_PLATE))
+        # Top splice: one OSB plate on each side face, 100 × 300, across the cut.
+        # Petr, 2026-12-11. docs/design/obyvak-rigips-hangers.md.
+        top = xz_face(g.top_joint_plate_quad(), LABEL_TOP_JOINT_PLATE)
+        for sgn in (-1.0, 1.0):
+            y_face = yc + sgn * fr_half
+            y_near = y_face + sgn * gap
+            ya, yb = sorted((y_near, y_near + sgn * p.plate_t))
+            sub_parts.append(_extrude_y(top, ya, yb, LABEL_TOP_JOINT_PLATE))
+
+    # 5) Rigips hangers on the living-gable (−Y) side face of the timber.
+    # Right: one závěs krokvový 150 per CD row per false rafter.
+    # Left: one nástavec and one třmen per CD row per rafter, except the eave row.
+    # Strap 20×1 is a guess. docs/design/obyvak-rigips-hangers.md §6.
     zaves_parts: list = []
-    half_hang = p.hanger_w * 0.5
     ceil_rafter_ys = [yc for yc in rafter_ys if y_ceil0 <= yc <= y_ceil1]
-    for st in g.sikmina_cd_stations():
-        xs = [pt[0] for pt in g.sikmina_cd_quad(*st)]
-        if not g.sikmina_cd_in_span(xs, st[0]):
-            continue
-        hang_quad = g.hanger_quad(*st)
-        # The eave CD is seated in the wall UD. Its direct hanger would run
-        # through the wall plate and the masonry; that hanger is not built.
-        if min(x for x, _z in hang_quad) < -0.5:
-            continue
-        plate_x0, plate_x1 = g.poz_l0, g.poz_l0 + p.plate_w
-        plate_z0, plate_z1 = p.eave_wall_z, g.z_plate_top
-        hxs = [x for x, _z in hang_quad]
-        hzs = [z for _x, z in hang_quad]
-        if (
-            max(hxs) > plate_x0
-            and min(hxs) < plate_x1
-            and max(hzs) > plate_z0
-            and min(hzs) < plate_z1
-        ):
-            continue
-        # Window slope stays parallel to the rafters. Direct hanger on that slope.
-        # Catalogue lengths are open: docs/design/obyvak.md.
-        # Cabinet slope opens toward the furniture line — Nonius from the false
-        # ridge onward (pack peak at x_false, left of the roof ridge).
-        # Direct hanger on the left plane, including the short run past the
-        # false ridge. Nonius starts where the right GKF plane takes over.
-        hang_label = LABEL_SLOPE_DIRECT if st[0] <= g.x_cd_joint else LABEL_SLOPE_NONIUS
+    strap_t = p.zaves_t
+
+    def _side_strap(quad, y_face: float, label: str):
+        # Outside the timber, thickness toward −Y, 1 mm off the face.
+        y_near = y_face - gap
+        return _extrude_y(xz_face(quad, label), y_near - strap_t, y_near, label)
+
+    t_z0, t_z1 = g.right_zaves_span()
+    for st in g.right_hanger_stations():
+        quad = g.slope_strap_quad(*st, t_z0, t_z1)
         for yc in ceil_rafter_ys:
-            zaves_parts.append(
-                _extrude_y(
-                    xz_face(hang_quad, hang_label),
-                    yc - half_hang,
-                    yc + half_hang,
-                    hang_label,
-                )
-            )
-    # Any other hanger that still meets the wall is trimmed back to the room.
+            zaves_parts.append(_side_strap(quad, yc - fr_half, LABEL_SLOPE_ZAVES))
+    t_tr0, t_tr1 = g.left_trmen_span()
+    t_na0, t_na1 = g.left_nastavec_span()
+    # 1 mm between the třmen and the nástavec. The třmen's top moves down.
+    t_tr1 -= gap
+    for st in g.left_hanger_stations():
+        q_tr = g.slope_strap_quad(*st, t_tr0, t_tr1)
+        q_na = g.slope_strap_quad(*st, t_na0, t_na1)
+        for yc in ceil_rafter_ys:
+            y_face = yc - half_raf
+            zaves_parts.append(_side_strap(q_tr, y_face, LABEL_SLOPE_TRMEN))
+            zaves_parts.append(_side_strap(q_na, y_face, LABEL_SLOPE_NASTAVEC))
+    # Any hanger that still meets the wall is trimmed back to the room.
     wall_solids = [
         s for s in parts if getattr(s, "label", None) in {LABEL_MASONRY, LABEL_PLASTER, LABEL_WALL_PLATE}
     ]
@@ -466,7 +487,9 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     foil_part = _extrude_y(xz_face(g.sikmina_foil_pts(), LABEL_SLOPE_FOIL), y_ceil0, y_ceil1, LABEL_SLOPE_FOIL)
     foil_tools = list(cd_parts) + [part for part in parts if part.label == LABEL_SLOPE_GKF]
     if zaves_parts:
-        foil_tools = zaves_parts + foil_tools
+        # One fused tool: each hanger crosses the foil, and cutting them one by
+        # one recuts the whole sheet. The foil is taped around the hanger on site.
+        foil_tools = [_fuse_list(zaves_parts)] + foil_tools
     if foil_tools:
         foil_part = _cut_away(foil_part, foil_tools, LABEL_SLOPE_FOIL)
     parts.append(foil_part)
@@ -567,14 +590,20 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
 
     # Guarantee FACE_GAP mates: shave float nicks against krokve / hangers.
     if paska_parts:
+        # Tapes stay on the rafter undersides. A left hanger on the rafter side
+        # can cross one; the tape is shaved there and is not moved.
         tools = list(krov_parts) + zaves_parts
-        paska_parts = [_cut_away(bar, tools, LABEL_RACKING_STRAP) for bar in paska_parts]
+        paska_parts = [
+            _cut_away(bar, [t for t in tools if _aabb_hit(bar, t)], LABEL_RACKING_STRAP)
+            for bar in paska_parts
+        ]
 
     parts.extend(paska_parts)
 
     # Mineral wool must not swallow CD / hangers / foil / pásky.
     if cd_parts or zaves_parts or paska_parts:
-        tools = cd_parts + zaves_parts + paska_parts + [foil_part]
+        hanger_tool = [_fuse_list(zaves_parts)] if zaves_parts else []
+        tools = cd_parts + hanger_tool + paska_parts + [foil_part]
         vata = _cut_away(vata, tools, LABEL_PLENUM_WOOL)
         for i, part in enumerate(parts):
             if part.label == LABEL_PLENUM_WOOL:
@@ -704,7 +733,7 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
         hang_h = z_top - z_cd_top
         if hang_h < 20.0:
             continue
-        for yc in ceil_rafter_ys:
+        for yc in []:  # lid CD is screwed to the false rafters now
             horiz_zaves.append(
                 _box(
                     xc - half_hang,
@@ -830,6 +859,8 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     # Plain cut end; no cap or bend.
     duct_parts: list = []
     r_duct = p.duct_od * 0.5
+    # Back in (Petr, 2026-12-11): the false rafters stop at the lid, so the
+    # three ducts stay where they are installed. docs/design/obyvak.md.
     for cx, cz, ya, yb in g.soffit_duct_runs(y_soff0, y_soff1):
         duct_parts.append(_cyl_y(cx, ya, yb, cz, r_duct, LABEL_SOFFIT_DUCT))
 
@@ -911,6 +942,19 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
                 if part is cd:
                     parts[j] = trimmed
                     break
+    # The závěs and the třmen run through the CD zone (the clip). Notch the
+    # profile so the two solids do not share volume.
+    if zaves_parts:
+        for i, cd in enumerate(cd_parts):
+            hits = [h for h in zaves_parts if _aabb_hit(cd, h)]
+            if not hits:
+                continue
+            trimmed = _cut_away(cd, hits, LABEL_SLOPE_CD)
+            cd_parts[i] = trimmed
+            for j, part in enumerate(parts):
+                if part is cd:
+                    parts[j] = trimmed
+                    break
     if bracket_parts and cd_parts:
         for i, bracket in enumerate(bracket_parts):
             hits = [cd for cd in cd_parts if _aabb_hit(bracket, cd)]
@@ -929,6 +973,23 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
         if pierce:
             lid_solid = _cut_away(lid_solid, pierce, LABEL_SOFFIT_GKF)
         parts.append(lid_solid)
+
+    # Timber subframe goes in last: everything soft or thin that it crosses
+    # (wool, foil, the soffit lid and its CD/frame) gives way to it. Where a
+    # false rafter passes the lid, the lid boards, the lid CD and the foil are
+    # cut round it (to be taped and sealed on site).
+    soft_cut = {
+        LABEL_PLENUM_WOOL, LABEL_SOFFIT_WOOL, LABEL_SLOPE_FOIL, LABEL_SOFFIT_GKF,
+        LABEL_SOFFIT_CD, LABEL_SOFFIT_UD, LABEL_SOFFIT_NONIUS, LABEL_SOFFIT_NH,
+        LABEL_VB_TAPE, LABEL_RACKING_STRAP,
+    }
+    for i, part in enumerate(parts):
+        if part.label not in soft_cut:
+            continue
+        hits = [t for t in sub_parts if _aabb_hit(part, t)]
+        if hits:
+            parts[i] = _cut_away(part, hits, part.label)
+    parts.extend(sub_parts)
 
     # --- Cabinets: clear of right plaster; top leaves furniture_gap under the box. ---
     furn_w = p.furniture_width - gap

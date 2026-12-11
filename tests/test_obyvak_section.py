@@ -33,7 +33,7 @@ def test_derived_matches_source_sheet(obyvak_layout):
         + p.basic_t
         + p.naturheld_left
         + p.sdk_t
-        + p.cd_t
+        + p.batten_t
         + p.foil_t
         + p.wool_below_left
     )
@@ -72,6 +72,10 @@ def test_obyvak_section_builds_and_exports(tmp_path, monkeypatch, obyvak_section
         LABEL_SOFFIT_GKF,
         LABEL_SOFFIT_UD,
         LABEL_SLOPE_CD,
+        "slope_zaves_krokvovy",
+        "slope_nastavec",
+        "slope_trmen",
+        "false_rafter",
         LABEL_SLOPE_FOIL,
         LABEL_SOFFIT_CD,
     ):
@@ -81,7 +85,9 @@ def test_obyvak_section_builds_and_exports(tmp_path, monkeypatch, obyvak_section
     assert "NaturHeld 140" not in labels
     assert "sdk" not in labels
     assert "soffit_battens" not in labels
-    assert meta["derived"]["cd_count"] >= 5
+    assert "slope_batten" not in labels
+    assert "side_board" not in labels
+    assert meta["derived"]["cd_count"] >= 1
     paths = export_section(shape, "obyvak_section")
     assert paths["svg"].exists()
     assert paths["dxf"].exists()

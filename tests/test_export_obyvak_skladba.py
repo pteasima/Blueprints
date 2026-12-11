@@ -25,6 +25,12 @@ UNPRICED_SOUHRN = {
     "Páska koutů StoSilent",
     "Akustický tmel obvodu",
     "Latě pod svítidla",
+    "Závěs krokvový 150 mm (KB510181)",
+    "Krokvový nástavec 230 mm (KB515237)",
+    "Stavěcí třmen 65 mm (KB510144)",
+    "Vrut FN 4,8×35 (závěs → bok podkrokevnice)",
+    "Podkrokevnice KVH C24 100/100 (zavěšená přes OSB/3 22 desky 400 mm)",
+    "Spojovací příložka OSB/3 22, cca 100×300, 2 ks na podkrokevnici",
 }
 
 
@@ -83,7 +89,7 @@ def test_souhrn_total_includes_naturheld_and_lists_other_gaps(bom):
     assert "Táhlo ø14 z pozednice" not in names
     assert "Krov (nosná konstrukce)" not in names
     assert "Zavětrovací pásky 40×2" not in names
-    assert "Spirála Ø160" not in names
+    assert "Spirála Ø160" in names
     assert any("NatuRoll" in ln.product for ln in lines)
     assert any(ln.layer == "Latě pod svítidla" and ln.qty_net == 10 for ln in lines)
     priced = sum(ln.line_total for ln in lines if ln.line_total is not None)
