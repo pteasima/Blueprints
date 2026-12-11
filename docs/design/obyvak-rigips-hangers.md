@@ -27,9 +27,9 @@ Then Petr asks Rigips to approve the result in writing (the right side is outsid
    for the right (2×12.5 at Y 875 → 900 column) the 4.70.19 table also gives only +5 kg/m², so 4.70.19 gains nothing on the right, while the short 4.70.14 hanger lets the false rafters stay
    near their PR #203 position instead of rising about 180 mm. This replaces the earlier choice of 4.70.19 on both sides (t1174u/t1176u).
    Note: 4.70.14's Table 1 is subtitled "pro vodorovnou část konstrukce" and the sheet says "Všechny plochy ve sklonu mají max. dovolené dodatečné přitížení 5 kg/m²" (S: TL p.13).
-3. **Right false rafters: KVH C24, width 100.** Petr's tentative choice was 100 × 80 deep with one screw row and wider OSB plates. The fit check (section 5) shows the 4.70.14 hanger screws
+3. **Right false rafters: KVH C24, 100 × 100.** Petr's tentative choice was 100 × 80 deep with one screw row and wider OSB plates. The fit check (section 5) shows the 4.70.14 hanger screws
    need about 98 mm of depth with EN 1995 edge distances. This doc therefore **designs with 100 × 100**, one screw row per plate end and 400 mm plates as Petr asked.
-   **open: pending Petr's confirmation of 100 × 100.**
+   **Decided (Petr, 2026-12-11): 100 × 100, not 100 × 80.** The 80 mm depth does not fit the hanger screws, and it also fails the deflection check (section 13, 1.06).
 4. **Layers unchanged.** Right: StoSilent, NaturHeld 140 (100 mm), 2 × GKF/RF 12.5, foil, wool as in the model. Left: StoSilent, NaturHeld, 1 × GKF/RF 12.5, foil, wool.
 5. **Pipes and ducts: out of scope**, the three Ø160 ducts stay removed.
 6. **The 60 soffit Nonius hangers** over the cabinets (X 4948–5419) are not decided by Petr: keep as they are, listed under open.
@@ -127,7 +127,7 @@ On 100 deep the row sits at mid-depth, 50 from the underside and 50 from the top
 **Right slope (4.70.14):**
 - **R-CD 60/27 at 500** (system grid; PR #203 battens were 400). CD occupies t 129 → 156; foil stays at t 170; the 13 mm between CD and foil stays empty (`batten_t` 40 kept as the grid depth so foil and wool do not move).
 - **Rows:** restart at the false ridge, **first row at s = 90** as today, then 590, 1090, 1590, 2090, 2590 (6 rows; room-side board end at s = 2954). The false rafter starts at s ≈ 7, so all rows are on timber.
-- **False rafter** KVH C24 **100 × 100** (**open: pending Petr**), underside t = 170, top t = 270; top end x = 2455, foot end x = 5340, length 3766 mm, seat on the bearer as PR #203.
+- **False rafter** KVH C24 **100 × 100** (**decided, Petr 2026-12-11**), underside t = 170, top t = 270; top end x = 2455, foot end x = 5340, length 3766 mm, seat on the bearer as PR #203.
 - **Hangers:** one závěs krokvový 150 per row per false rafter, on the **living-gable (−Y) side face** (**guess:** any side works), from t = 129 (board back) up to t = 170 + 109 = 279.
   Width and thickness of the strap are not in the sources: **guess:** 20 mm wide, 1 mm thick (S: 1 mm sheet for závěs T and zaoblený), **open:** real values. The foil is cut by the hanger solids as the model does for hangers.
 - **OSB/3 22 plate pairs, 400 wide along the slope, one row of 6 × SPAX 5×60 per plate end**, centres at **s = 840, 1840, 2840** from the false ridge (X = 3093.5, 3859.5, 4625.6). They sit in the gaps between hanger rows
@@ -145,7 +145,7 @@ Nástavec from t = 304.5 + 122 = 426.5 down to t = 196.5.
 
 | Question | Previous design (4.70.19 right, false rafter raised, top end at x 2570) | Now (4.70.14 right, false rafter at PR #203 position, top end x 2455) |
 |---|---|---|
-| Dropping the top-joint plate pair on the left rafter | Yes: hanger row 1 needed that face | **Still arises.** The top-joint plate pair covers s 13–294 from the false ridge, and the first CD row is at s 90 with its hanger on the side face: clash. Dropping it is the design; the calc keeps its screw check only "if kept" (0.22). **open:** Petr to confirm. Alternative: move the first row past s ≈ 294, which is worse for the board end. |
+| Dropping the top-joint plate pair on the left rafter | Yes: hanger row 1 needed that face | **Decided (Petr, 2026-12-11): dropped.** The pair covers s 13–294 from the false ridge, and the first CD row is at s 90 with its hanger on the side face. The three remaining pairs stay at s 840 / 1840 / 2840, 400 mm wide, one screw row. The calc keeps the top-joint screw check only "if kept" (0.22). |
 | Eave bearers floating | Yes: raised false rafter 185 mm above the bearer top | **No longer arises.** The false rafter stays at its plane: underside at the bearer face (X 5270) Z 2931, bearer top Z 2980, so the 40 mm birdsmouth seat still bears. Bearers, seat and anchors unchanged from PR #203. |
 | First right CD row at 250 from the false ridge | Yes: false rafter started at s 157, so s 90 had no timber | **No longer arises.** The false rafter starts at s ≈ 7; the first row stays at **s = 90** as today. |
 
@@ -241,11 +241,11 @@ The 100 depth is set by the hanger-screw edge distances, not by strength. The 80
 
 ## 14. Open list (for Petr unless stated)
 
-1. **open:** confirm **100 × 100** false rafters (Petr prefers 100 × 80; section 5: 80 does not fit the hanger screws with EN 1995 edge distances).
+1. **Decided (Petr, 2026-12-11):** false rafters are **100 × 100**, not 100 × 80. Section 5: 80 does not fit the hanger screws with EN 1995 edge distances. Section 13: 80 also fails deflection (1.06).
 2. **open:** the right side exceeds the 4.70.14 slope limit (+5 kg/m²; extra 19.5), the hanger carries 18–21 kg against its 15 kg rating at CD 500, and the supporting member is a false rafter: written approval from Rigips (the TL lists ctp@rigips.cz and 226 292 224).
 3. **open:** Rigips to confirm: the reading of V / 20 / R in the p.103 drawing; the hanger width, hole pitch and hole positions; whether the FN screw is 4.8 × 35; whether two hangers per point (both sides) are allowed for the 150 mm hanger; the maximum distance from the board end or eave UD to the first row; for the left 4.70.19: the reading of min 20 / 40 / 70 and the real x for the 35 / 65 třmen.
-4. **open:** top-joint plate pair on the left rafter dropped (it clashes with the hanger at s 90).
-5. **open:** plate positions s 840 / 1840 / 2840 and the 400 mm plates with one screw row (design choice to keep plates clear of the hanger rows).
+4. **Decided (Petr, 2026-12-11):** the top-joint plate pair on the left rafter is dropped (it clashes with the hanger at s 90).
+5. **Decided (Petr, 2026-12-11), with item 4:** the three remaining plate pairs stay at s 840 / 1840 / 2840, 400 mm wide, one screw row.
 6. **open:** left lining end at the wall: keep as is or ask Rigips.
 7. **open:** the 60 soffit Nonius over the cabinets.
 8. **open:** foil and hanger: the right hanger passes through the foil at the false-rafter side; taped on site. Left: the třmen passes through the foil (Rigips draws the foil at the nástavec's lower flange).
