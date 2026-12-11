@@ -418,8 +418,9 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     parts.extend(cd_parts)
 
     # 4b) Right false rafters. KVH 100/100 on the foil, hung by OSB/3 22 plate
-    # pairs on the rafter sides, foot seated on the north-wall bearer. No
-    # top-joint plates and no left side boards. docs/design/obyvak-rigips-hangers.md
+    # pairs on the rafter sides, square foot at the soffit lid. One longitudinal
+    # OSB plate on the +Y face at the left-rafter cut. No across-slope top-joint
+    # plates and no left side boards. docs/design/obyvak-rigips-hangers.md
     sub_parts: list = []
     fr_half = p.false_rafter_b * 0.5
     fr_face = xz_face(g.false_rafter_quad(), LABEL_FALSE_RAFTER)
@@ -439,21 +440,6 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
         sub_parts.append(
             _extrude_y(top, y_face + gap, y_face + gap + p.plate_t, LABEL_TOP_JOINT_PLATE)
         )
-        # Seat bearer on the north plaster (anchored into the sand-lime wall).
-        if p.room_width - p.bearer_d > 0:
-            # Shorten a bearer on the column side so it stays clear of the 300x300 columns.
-            by0, by1 = yc - p.bearer_l * 0.5, yc + p.bearer_l * 0.5
-            for cy in g.eave_column_y_centres():
-                c0, c1 = cy - p.furn_column_size * 0.5, cy + p.furn_column_size * 0.5
-                if by0 < c1 + 5.0 and by1 > c0 - 5.0:
-                    if yc < cy:
-                        by1 = min(by1, c0 - 5.0)
-                    else:
-                        by0 = max(by0, c1 + 5.0)
-            sub_parts.append(
-                _box(p.room_width - p.bearer_d, by0, p.bearer_top_z - p.bearer_h,
-                     p.bearer_d - gap, by1 - by0, p.bearer_h - gap, LABEL_SEAT_BEARER)
-            )
 
     # 5) Rigips hangers on the living-gable (−Y) side face of the timber.
     # Right: one závěs krokvový 150 per CD row per false rafter.
@@ -665,7 +651,7 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
         )
     if x_duct1 > p.room_width - 4.0:
         raise ValueError(f"soffit ducts run through the plaster ({x_duct1:.1f})")
-    # Ducts are no longer modelled (see above); the column guard is moot.
+    _guard_ducts_clear_column_heads(p, g, y_soff0, y_soff1)
     if g.z_soffit_duct_crown() > g.z_soffit_lid - 5.0:
         raise ValueError("soffit ducts do not fit under the lid on the pozednice")
 
@@ -873,9 +859,9 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     # Plain cut end; no cap or bend.
     duct_parts: list = []
     r_duct = p.duct_od * 0.5
-    # Removed (Petr, 2026-12-11): the false rafters run through the box to
-    # the wall; the ducts are rerouted on site. docs/design/obyvak-timber-subframe.md
-    for cx, cz, ya, yb in []:
+    # Back in (Petr, 2026-12-11): the false rafters stop at the lid, so the
+    # three ducts stay where they are installed. docs/design/obyvak.md.
+    for cx, cz, ya, yb in g.soffit_duct_runs(y_soff0, y_soff1):
         duct_parts.append(_cyl_y(cx, ya, yb, cz, r_duct, LABEL_SOFFIT_DUCT))
 
     # Continuous angle on the plate cheek, holding the board edge. Not the hang.

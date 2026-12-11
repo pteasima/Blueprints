@@ -45,7 +45,9 @@ T_FR_TOP = T_FR_BOT + FR_H
 GAP_FR_RAF = T_ROOM_RAF_R - T_FR_TOP                   # clear gap false rafter top -> rafter underside
 def z_room_R(x): return Z_FALSE - (x - X_FALSE) * TAN
 Z_RAF_L = lambda x: Z_RAF_APEX - (X_RIDGE - x) * TAN   # left rafter underside (x <= ridge)
-X_FR_FOOT = 5340.0                                     # plumb end 10 mm off plaster (unchanged)
+# Square foot at the soffit lid (Petr, 2026-12-11): s = 3306 mm from the false ridge.
+FOOT_S = 3306.0
+X_FR_FOOT = X_FALSE + FOOT_S * COS
 # Extended through the false ridge to the left rafter underside (Petr, 2026-12-11).
 # The end face is that underside. Length is measured on the underside.
 def _meet_left_rafter(t_off):
@@ -248,7 +250,7 @@ s_plan = MU * SK                              # kN/m2 plan
 def q_snow(full=True): return s_plan * COS * 0.875 * (1 if full else 0.5)   # N/mm along slope (vertical)
 COMBOS = {'perm (kmod .6)': (1.35, 0, 0, 0, .6), 'snow-lead +0.6W (kmod .9)': (1.35, 1.5, .9, 0, .9),
           'wind-lead +0.5S (kmod 1.0)': (1.35, .75, 1.5, 0, 1.0), 'service-lead +0.5S (kmod .9)': (1.35, .75, 0, 1.5, .9)}
-def rafter_case(roof_kgm2, linL, linR, grade, hood_frac=0.0, which=1, lid_kg=39.0, qp=QP, Bw_L=RB, Bw_R=RB, asym=False):
+def rafter_case(roof_kgm2, linL, linR, grade, hood_frac=0.0, which=1, lid_kg=39.0, qp=QP, Bw_L=RB, Bw_R=RB, asym=False, extra_R=None):
     L_, R_, D_ = hood_split(which); tot = L_ + R_ + D_
     best = {}
     for cn, (fG, fS, fW, fQ, km) in COMBOS.items():
@@ -257,7 +259,12 @@ def rafter_case(roof_kgm2, linL, linR, grade, hood_frac=0.0, which=1, lid_kg=39.
                 cp = (CPE_W, CPE_L) if wd == 'left' else (CPE_L, CPE_W)
                 gL = (roof_kgm2 + linL) * g * 0.875 / 1000; gR = (roof_kgm2 + linR) * g * 0.875 / 1000
                 pL = [(fG * hood_frac * L_ * g, a_foot(X_LP, 'L')), (fG * hood_frac * D_ * g, a_foot(X_DUCT, 'L'))]
-                pR = [(fG * hood_frac * R_ * g, a_foot(X_RP, 'R')), (fG * lid_kg * g, (X_PL_R - 4957.5) / COS)]
+                pR = [(fG * hood_frac * R_ * g, a_foot(X_RP, 'R'))]
+                if extra_R:
+                    # Lid edge is inside these reactions. Do not add it again.
+                    pR.extend((fG * Pk, z) for Pk, z in extra_R)
+                else:
+                    pR.append((fG * lid_kg * g, (X_PL_R - 4957.5) / COS))
                 if fQ: pL.append((fQ * 500 * hood_frac * (L_ + D_) / tot, a_foot(X_LP, 'L'))); pR.append((fQ * 500 * hood_frac * R_ / tot, a_foot(X_RP, 'R')))
                 EL = elems('L', fG * gL + fS * q_snow(sn[0]), fW * qp * cp[0] * 0.875, pL)
                 ER = elems('R', fG * gR + fS * q_snow(sn[1]), fW * qp * cp[1] * 0.875, pR)
@@ -267,7 +274,7 @@ def rafter_case(roof_kgm2, linL, linR, grade, hood_frac=0.0, which=1, lid_kg=39.
                     k = s
                     if k not in best or u > best[k][0]: best[k] = (u, us, cn, rx['HA'])
     return best
-def defl_fin(roof_kgm2, lin, grade, hood_frac, side, which=1, kdef=0.6, Bw=RB, lid_kg=39.0):
+def defl_fin(roof_kgm2, lin, grade, hood_frac, side, which=1, kdef=0.6, Bw=RB, lid_kg=39.0, extra_R=None):
     gr = GR[grade]; E = gr['E']; I_ = Bw * RH**3 / 12; x = np.linspace(0, ELL, 401)
     qG = (roof_kgm2 + lin) * g * 0.875 / 1000 * COS; qS = q_snow() * COS
     wudl = lambda qq: qq * x * (ELL**3 - 2 * ELL * x**2 + x**3) / (24 * E * I_)
@@ -275,8 +282,12 @@ def defl_fin(roof_kgm2, lin, grade, hood_frac, side, which=1, kdef=0.6, Bw=RB, l
         bb = ELL - a
         return np.where(x <= a, Pp * bb * x * (ELL**2 - bb**2 - x**2) / (6 * E * I_ * ELL), Pp * a * (ELL - x) * (ELL**2 - a**2 - (ELL - x)**2) / (6 * E * I_ * ELL))
     L_, R_, D_ = hood_split(which)
-    pts = [(hood_frac * L_ * g * COS, a_foot(X_LP, 'L')), (hood_frac * D_ * g * COS, a_foot(X_DUCT, 'L'))] if side == 'L' else \
-          [(hood_frac * R_ * g * COS, a_foot(X_RP, 'R')), (lid_kg * g * COS, (X_PL_R - 4957.5) / COS)]
+    if side == 'L':
+        pts = [(hood_frac * L_ * g * COS, a_foot(X_LP, 'L')), (hood_frac * D_ * g * COS, a_foot(X_DUCT, 'L'))]
+    elif extra_R:
+        pts = [(hood_frac * R_ * g * COS, a_foot(X_RP, 'R'))] + [(Pk * COS, z) for Pk, z in extra_R]
+    else:
+        pts = [(hood_frac * R_ * g * COS, a_foot(X_RP, 'R')), (lid_kg * g * COS, (X_PL_R - 4957.5) / COS)]
     wP = sum(wpt(Pp, a) for Pp, a in pts)
     f = 1 + 0.96 * (E / gr['G']) * (RH / ELL)**2      # shear deflection add-on
     fin = (wudl(qG) * (1 + kdef) + wP * (1 + kdef) + wudl(qS)) * f
@@ -360,9 +371,8 @@ KSER = C['rm']**1.5 * d**0.8 / 30          # S: EN 1995-1-1 Tab 7.1 (screws d<=6
 pos = [(x, 0.0) for x in (-150, -90, -30, 30, 90, 150)]
 J = sum(x * x + y * y for x, y in pos); nsc = len(pos)
 K_N = 2 * (nsc * KSER) / 2
-SEAT_K = 50000.0                            # guess: contact bearing, effectively rigid
-cases = {'(a) plates only': [(s, K_N) for s in S_PL],
-         '(b) plates + foot seat': [(s, K_N) for s in S_PL] + [(L_FR - 40, SEAT_K)]}
+# Seat is gone (Petr, 2026-12-11). Plates only. Overhang past the last plate is the foot.
+cases = {'plates only': [(s, K_N) for s in S_PL]}
 FRRES = {}
 for nm, sup in cases.items():
     R, Mmax, w = beam(sup)
@@ -370,20 +380,11 @@ for nm, sup in cases.items():
     sig = 1.35 * Mmax / W_FR; fmd = 0.6 * C['fm'] / GM
     wrel = (w.max() - 0) * (1 + KDEF[1])
     P(f"  {nm}: reactions normal {[round(r) for r in R]} N; M_max {Mmax/1e3:.1f} Nm; ULS sigma {sig:.2f} MPa -> {sig/fmd:.2f}; w_fin incl. spring {wrel:.2f} mm")
-    ut(f"False rafter 100/{FR_H:.0f} bending, {nm}", sig / fmd, f"M_k {Mmax/1e3:.0f} Nm")
-# deflection between plates relative to supports
-R, Mmax, w = FRRES['(a) plates only']
-SPAN_MAX = max(np.diff(S_PL))
-P(f"  FR own sag between supports is < {max(w)*(1+KDEF[1]):.2f} mm (incl. screw slip) -> span/{SPAN_MAX/max(max(w)*(1+KDEF[1]),1e-3):.0f} (longest plate span {SPAN_MAX:.0f} mm)")
+    ut(f"False rafter 100/{FR_H:.0f} bending, plates only", sig / fmd, f"M_k {Mmax/1e3:.0f} Nm")
+R, Mmax, w = FRRES['plates only']
+SPAN_MAX = max(np.diff(list(S_PL) + [L_FR]))
+P(f"  foot overhang {L_FR - S_PL[-1]:.0f} mm; FR sag (incl. screw slip) {max(w)*(1+KDEF[1]):.2f} mm")
 ut("False rafter w_fin / (span/300) between plates", max(w) * (1 + KDEF[1]) / (SPAN_MAX / 300), "incl. screw slip")
-# shear at the seat notch (case b)
-Rb = FRRES['(b) plates + foot seat'][0][-1]
-h_ef = FR_H - 40 * COS; alpha = h_ef / FR_H; kn = 5.0
-x_n = 0.0
-kv = min(1.0, kn / (math.sqrt(FR_H) * (math.sqrt(alpha * (1 - alpha)) + 0.8 * x_n / FR_H * math.sqrt(1 / alpha - alpha**2))))
-tau = 1.5 * 1.35 * Rb / (0.67 * FR_B * h_ef)
-ut("False rafter shear at the seat notch (EN 1995 6.5.2)", tau / (kv * 0.6 * C['fv'] / GM), f"kv {kv:.2f}, h_ef {h_ef:.0f}")
-P(f"  seat notch 40 mm vertical: h_ef {h_ef:.0f}, kv {kv:.2f}, tau {tau:.2f} MPa")
 
 # ------------------------------------------------------------- plates and screws
 t_osb = 22.0; fh_osb = 65 * d**-0.7 * t_osb**0.1         # S: EN 1995-1-1 eq. 8.22
@@ -394,7 +395,7 @@ FvRk = johansen(t_osb, lef, fh_osb, fh_t, d, My, Fax)
 FvRd = 0.6 * FvRk / GM
 P(f"\n== Plates (pair of OSB/3 22, {PLATE_W:.0f} x {PLATE_H:.0f}) and {nsc} x SPAX 5x60 per plate end ==\n  Fv,Rk {FvRk:.0f} N, Fv,Rd (kmod 0.6) {FvRd:.0f} N per screw")
 LEVER = FR_H / 2 + GAP_FR_RAF + 80                              # FR group centroid -> rafter group centroid
-Rn_max = max(FRRES['(a) plates only'][0])
+Rn_max = max(FRRES['plates only'][0])
 H_pt = T_TOT / 3                                          # case (a): along-slope force shared by 3 hang points
 for nmM, frac in (('sway (M = H L/2)', 0.5), ('cantilever (M = H L)', 1.0)):
     V = 1.35 * H_pt / 2; N = 1.35 * Rn_max / 2; M = V * LEVER * frac
@@ -414,11 +415,10 @@ P(f"  Spacing (EN 1995 Tab 8.2, d=5 no predrill, timber): ONE row, a1 >= 10d=50 
 k_rot = KSER * J
 k_H = 2.0 / (LEVER**2 / (2 * k_rot) + 2 / (nsc * KSER))   # one hang point, two plates
 K_TOP = 2 * (nsc * KSER) / 2                                 # top joint: plate pair, 6 screws per end, in series, axial
-P(f"\n== Along-slope force paths ==\n  hang point sway stiffness {k_H:.0f} N/mm (x3 = {3*k_H:.0f}); top joint axial {K_TOP:.0f} N/mm; seat contact ~rigid")
+P(f"\n== Along-slope force paths ==\n  hang point sway stiffness {k_H:.0f} N/mm (x3 = {3*k_H:.0f}); top joint axial {K_TOP:.0f} N/mm")
 share_c = K_TOP / (K_TOP + 3 * k_H)
-P(f"  (a) plates only: each hang point {T_TOT/3:.0f} N char.")
-P(f"  (b) seat bearing: seat takes ~{SEAT_K/(SEAT_K+3*k_H):.0%} -> {T_TOT*SEAT_K/(SEAT_K+3*k_H):.0f} N along the FR (compression)")
-P(f"  (c) tight top joint: share {share_c:.0%} -> {share_c*T_TOT:.0f} N; with 1 mm slack/shrinkage the share drops to "
+P(f"  plates only: each hang point {T_TOT/3:.0f} N char. The seat is removed.")
+P(f"  tight top joint, if it were engaged: share {share_c:.0%} -> {share_c*T_TOT:.0f} N; with 1 mm slack the share drops to "
   f"{max(0, (T_TOT*K_TOP/(K_TOP+3*k_H)) - 1.0*3*k_H*K_TOP/(K_TOP+3*k_H))/T_TOT:.0%}")
 # top joint sized for the full force (if tight)
 Ft = 1.35 * T_TOT / 2 / nsc
@@ -434,16 +434,37 @@ P(f"  top plate {TOP_PLATE_L:.0f} x {N_PLATE:.0f} x 22: {TOP_PLATE_KG:.2f} kg; F
 # left rafter bending from that force near the apex: lever from apex ~ 250 mm, perpendicular-ish
 M_top = 1.35 * T_TOT * math.sin(math.radians(80)) * 250 * (ELL - 250) / ELL
 pass
-# seat
-Rseat_n = Rb; Tseat = T_TOT
-Vseat = 1.35 * (Rseat_n * COS + Tseat * SIN); Hseat = 1.35 * (Tseat * COS - Rseat_n * SIN)
-P(f"  seat (case b) ULS: vertical {Vseat:.0f} N, horizontal toward the wall {Hseat:.0f} N")
-def fc_alpha(al): return C['fc0'] / (C['fc0'] / (1.5 * C['fc90']) * math.sin(al)**2 + math.cos(al)**2)
-A_seat = FR_B * 75; A_plumb = FR_B * 40
-ut("Seat bearing on the bearer top (grain at 40 deg)", Vseat / A_seat / (0.6 * fc_alpha(math.radians(40)) / GM))
-ut("Plumb-cut bearing on the bearer face (grain at 50 deg)", max(Hseat, 0) / A_plumb / (0.6 * fc_alpha(math.radians(50)) / GM))
-F_anchor_rec = 800.0   # guess: recommended shear per anchor in solid sand-lime brick (open: ETA-07/0121 class)
-ut("Bearer anchors, 2 per bearer, vertical shear (guess: 0.8 kN recommended each)", Vseat / 1.35 / 2 / F_anchor_rec, "service vs recommended load")
+# Plate reactions onto the right rafter. The lining the FR carries, the FR
+# self-weight and the lid are inside these reactions, so they are not also a
+# UDL or a lid point on the rafter. Roof, bay wool and the plates' own mass
+# stay distributed. z is along the rafter from its foot.
+# Each plate delivers the normal reaction and an equal share of the
+# along-slope force; both have a vertical component.
+Z_ON_RAFTER = [a_foot(x, 'R') for x in X_PLATES]
+R_NORM = FRRES['plates only'][0]
+H_EACH = T_TOT / 3.0
+P(f"\n== Rafter with FR plate reactions (lid through the FR) ==")
+P(f"  stations from the rafter foot: {[round(z) for z in Z_ON_RAFTER]} mm")
+P(f"  normal reactions {[round(r) for r in R_NORM]} N; along-slope share {H_EACH:.0f} N each")
+lin_on_fr = sum(LIN['R'].values()) + FR_SELF / 0.875
+linR_via_plates = linR - lin_on_fr
+P(f"  right UDL kept on the rafter {linR_via_plates:.1f} kg/m2 (roof stays separate; {lin_on_fr:.1f} kg/m2 arrives at the plates)")
+# Bob's study (cut-short, plates only, no ridge extension): FR bending 0.09,
+# w_fin 0.99 mm, plate screws 0.32 / 0.52, rafter 3 right SC2 0.96, bending 0.58.
+EXTRA_R = [(abs(r) * COS + H_EACH * SIN, z) for r, z in zip(R_NORM, Z_ON_RAFTER)]
+P(f"  vertical point loads {[round(p) for p, _ in EXTRA_R]} N")
+P("  Bob's cut-short study: FR bending 0.09, w_fin 0.99 mm, screws 0.32/0.52; rafter 3 right SC2 0.96, bending 0.58")
+for nm, frac in (('typical (no hood)', 0.0), ('rafter 3 (hood)', r3), ('rafter 4 (hood)', r4)):
+    b = rafter_case(ROOF, linL, linR_via_plates, 'C24', hood_frac=frac, asym=True, lid_kg=0, extra_R=EXTRA_R)
+    for s in ('L', 'R'):
+        u, us, cn, _ = b[s]
+        P(f"  {nm:18s} {s}: bending+compr {u:.2f}, shear {us:.2f}  [{cn}]")
+        ut(f"Rafter {nm} with FR reactions, {'left' if s=='L' else 'right'}: bending + compression", u, cn)
+    for sc in (1, 2):
+        w = defl_fin(ROOF, linR_via_plates, 'C24', frac, 'R', kdef=KDEF[sc], lid_kg=0, extra_R=EXTRA_R)
+        P(f"    right SC{sc}: w_fin {w:.1f} mm = L/{ELL/max(w,1e-6):.0f}")
+        if sc == 2 and nm.startswith('rafter 3'):
+            ut("Rafter 3 right with FR reactions: w_fin / (L/250), SC2", w / (ELL / 250), f"{w:.1f} mm")
 
 # ------------------------------------------------------------- hangers: loads, Table 1 and the hanger screws
 P("\n== Load check vs Rigips Table 1: LEFT 4.70.19 (S: TL 2/2024 p.28-29), RIGHT 4.70.14 (S: TL 2/2024 p.12-13). NOT a compliance claim ==")

@@ -698,7 +698,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             None,
             None,
             "ověřit nabídkou",
-            f"{q['n_false_rafter']} podkrokevnic, spodek na fólii, pata na opěrném hranolu, "
+            f"{q['n_false_rafter']} podkrokevnic, spodek na fólii, pata kolmo u víka podhledu (s 3306 od zalomení), "
             f"horní konec seříznutý na spodní líc levé krokve. "
             f"Zavěšeno {q['n_plates']} deskami OSB/3 22 mm, šířka 400 mm, "
             "jeden řádek 6× SPAX 5×60 na každý konec desky. "
@@ -1281,6 +1281,20 @@ def build_lines(q) -> dict[str, list[Line]]:
             "ověřit nabídkou",
             "guess: jedna deska na podkrokevnici, bok ke kuchyňskému štítu. Cena: ověřit nabídkou.",
             True,
+        ),
+        Line(
+            "16b",
+            "Spirála Ø160",
+            "VZT potrubí",
+            "Výrobce VZT dosud nezvolen",
+            "Ø160",
+            q["duct_lm"],
+            "bm",
+            8,
+            PRICE["duct_bm"][0],
+            PRICE["duct_bm"][1],
+            f"{q['n_ducts']} trubky: přívod a odtah VZT přes celý kastlík, klimatizace jen po sloupec. "
+            "Už jsou osazené; podkrokevnice končí u víka.",
         ),
         Line(
             10,

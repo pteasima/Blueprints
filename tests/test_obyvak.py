@@ -514,8 +514,13 @@ def test_obyvak_hanger_fit(obyvak_model, obyvak_layout):
     assert abs(z_bot - g.z_raf(x_bot)) < 0.05
     assert abs(z_top - g.z_raf(x_top)) < 0.05
     assert x_bot < x_top < g.x_false
+    (x_foot, _z_foot), (x_foot_top, _z_ft) = g.false_rafter_foot()
+    assert g.false_rafter_length() == pytest.approx(3443.0, abs=2.0)
+    assert x_foot == pytest.approx(4982.5, abs=1.0)
+    assert x_foot < x_foot_top < 5050.0
     for fr in false_rafters:
         assert fr.bounding_box().min.X < x_bot + 2.0
+        assert x_foot < fr.bounding_box().max.X < x_foot_top + 2.0
         for raf in rafters:
             assert _overlap_volume(fr, raf) < 1.0
     for top in tops:
@@ -554,7 +559,8 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     assert not any(c.label == "slope_batten" for c in shape.children)
     assert not any(c.label == "side_board" for c in shape.children)
     assert len(_labeled(shape, LABEL_FALSE_RAFTER)) == 13
-    assert len(_labeled(shape, LABEL_SEAT_BEARER)) == 13
+    assert not _labeled(shape, LABEL_SEAT_BEARER)
+    assert len(_labeled(shape, LABEL_SOFFIT_DUCT)) == 3
     assert len(_labeled(shape, LABEL_SUBFRAME_PLATE)) == 78
     assert len(_labeled(shape, LABEL_TOP_JOINT_PLATE)) == 13
     assert len(_labeled(shape, LABEL_SLOPE_ZAVES)) == 13 * len(g.right_hanger_stations())
@@ -777,9 +783,6 @@ def test_soffit_ducts_sit_under_lid_on_wall_plate(obyvak_model, obyvak_layout):
     p, g = obyvak_layout
     shape, _ = obyvak_model
     ducts = _labeled(shape, LABEL_SOFFIT_DUCT)
-    # Ducts removed with the timber subframe (2026-12-11); Petr reroutes them on site.
-    assert len(ducts) == 0
-    return
     assert len(ducts) == 3
     r = p.duct_od * 0.5
     y0 = g.y_furn0 + FACE_GAP
@@ -818,7 +821,13 @@ def test_soffit_ducts_sit_under_lid_on_wall_plate(obyvak_model, obyvak_layout):
         and c.bounding_box().min.X >= p.room_width - p.furn_column_size - 2.0
     ]
     assert len(columns) == 2
+    false_rafters = _labeled(shape, LABEL_FALSE_RAFTER)
+    tops = _labeled(shape, LABEL_TOP_JOINT_PLATE)
     for duct in ducts:
+        for fr in false_rafters:
+            assert _overlap_volume(duct, fr) < 1.0
+        for top in tops:
+            assert _overlap_volume(duct, top) < 1.0
         db = duct.bounding_box()
         for col in columns:
             assert _overlap_volume(duct, col) < 1.0
@@ -836,6 +845,9 @@ def test_soffit_ducts_sit_under_lid_on_wall_plate(obyvak_model, obyvak_layout):
     # Bottom layer top flush with the plate; the next layers stack on the attic side.
     assert abs(lids[0].bounding_box().max.Z - (g.z_plate_top - FACE_GAP)) < 1.0
     assert abs(lids[-1].bounding_box().max.Z - (g.z_soffit_cd_bot - FACE_GAP)) < 1.0
+    for duct in ducts:
+        for lid_solid in lids:
+            assert _overlap_volume(duct, lid_solid) < 1.0
     lid = lids[0].bounding_box()
     assert lid.min.Z > p.eave_wall_z + 50.0
     assert abs(lid.max.X - (g.poz_r0 - FACE_GAP)) < 1.0
@@ -938,8 +950,8 @@ def test_3d_matches_section_and_elevation_masses(obyvak_model, obyvak_layout, ob
         LABEL_FALSE_RAFTER,
         LABEL_SUBFRAME_PLATE,
         LABEL_TOP_JOINT_PLATE,
-        LABEL_SEAT_BEARER,
         LABEL_SOFFIT_CD,
+        LABEL_SOFFIT_DUCT,
         LABEL_RACKING_STRAP,
         LABEL_BASS_WOOL,
         LABEL_BASS_GKB,

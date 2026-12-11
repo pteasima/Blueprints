@@ -89,7 +89,7 @@ def test_souhrn_total_includes_naturheld_and_lists_other_gaps(bom):
     assert "Táhlo ø14 z pozednice" not in names
     assert "Krov (nosná konstrukce)" not in names
     assert "Zavětrovací pásky 40×2" not in names
-    assert "Spirála Ø160" not in names
+    assert "Spirála Ø160" in names
     assert any("NatuRoll" in ln.product for ln in lines)
     assert any(ln.layer == "Latě pod svítidla" and ln.qty_net == 10 for ln in lines)
     priced = sum(ln.line_total for ln in lines if ln.line_total is not None)

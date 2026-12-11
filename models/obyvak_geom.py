@@ -292,7 +292,9 @@ class ObyvakParams:
     false_rafter_b: float = 100.0
     false_rafter_h: float = 100.0
     false_rafter_x0: float = 2455.0
-    false_rafter_x1: float = 5340.0
+    # Foot, along the false rafter from the false ridge. Plain square cut,
+    # 33 mm past the lid CD (open: the connector's end distance). Petr, 2026-12-11.
+    false_rafter_foot_s: float = 3306.0
     # Plate-pair centres, along the right slope from the false ridge (mm).
     # 400 mm wide, one screw row, clear of the hanger rows. Petr, 2026-12-11.
     subframe_plate_s: tuple[float, ...] = (840.0, 1840.0, 2840.0)
@@ -1322,34 +1324,33 @@ class ObyvakLayout:
         t1 = t0 + self.p.false_rafter_h
         return self._meet_left_rafter(t0), self._meet_left_rafter(t1)
 
+    def false_rafter_foot(self) -> tuple[tuple[float, float], tuple[float, float]]:
+        """Square cut at ``false_rafter_foot_s``: underside corner, then top corner.
+
+        The cut is perpendicular to the false rafter. Petr, 2026-12-11.
+        """
+        t0 = self.t_foil_outer_right
+        s = self.p.false_rafter_foot_s
+        x = self.x_false + s * self.cos
+        z0 = self.plane_z(x, t0, right=True)
+        # One depth along the right attic normal, so the end face is square to the member.
+        return (x, z0), (x + self.p.false_rafter_h * self.sin, z0 + self.p.false_rafter_h * self.cos)
+
     def false_rafter_length(self) -> float:
-        """Underside length, from the cut to the plumb foot."""
+        """Underside length, from the ridge cut to the square foot."""
         (x0, _), _top = self.false_rafter_cut()
-        return (self.p.false_rafter_x1 - x0) / self.cos
+        (x1, _), _ft = self.false_rafter_foot()
+        return (x1 - x0) / self.cos
 
     def false_rafter_quad(self) -> list[tuple[float, float]]:
         """XZ outline of one right false rafter.
 
-        Underside on the foil, extended through the false ridge to an angled
-        cut on the left rafter underside. Birdsmouth on the seat bearer,
-        plumb foot short of the north plaster.
+        Underside on the foil. Top end is the angled cut on the left rafter
+        underside. Foot is a square cut at the soffit lid. No seat.
         """
-        p = self.p
-        t0 = self.t_foil_outer_right
-        t1 = t0 + p.false_rafter_h
         (x_bot, z_bot), (x_top, z_top) = self.false_rafter_cut()
-        x1 = p.false_rafter_x1
-        zb = lambda x: self.plane_z(x, t0, right=True)  # noqa: E731
-        zt = lambda x: self.plane_z(x, t1, right=True)  # noqa: E731
-        xs = p.room_width - p.bearer_d  # bearer room face
-        zs = p.bearer_top_z
-        pts = [(x_bot, z_bot), (xs, zb(xs))]
-        if zs > zb(xs):
-            pts += [(xs, zs), (x1, zs)]
-        else:
-            pts += [(x1, zb(x1))]
-        pts += [(x1, zt(x1)), (x_top, z_top)]
-        return pts
+        (x_foot, z_foot), (x_foot_top, z_foot_top) = self.false_rafter_foot()
+        return [(x_bot, z_bot), (x_foot, z_foot), (x_foot_top, z_foot_top), (x_top, z_top)]
 
     def top_joint_plate_quad(self) -> list[tuple[float, float]]:
         """One OSB plate along the false rafter, from the cut toward the foot.
