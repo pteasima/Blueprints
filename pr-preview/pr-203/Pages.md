@@ -11,6 +11,16 @@ PR previews: https://pteasima.github.io/Blueprints/pr-preview/pr-\<N\>/ (removed
 
 `pages-content` updates the `pages-site` content branch and deploys it: the site root on a `main` push, `pr-preview/pr-<N>/` when a PR opens or its branch is pushed, and deletion of that folder when the PR closes. A feature-branch push publishes the open PR even if the `pull_request` event never arrives. `workflow_dispatch` is not available to the cloud agent token. `pages` is only a manual redeploy of whatever is already on `pages-site`.
 
+### Why preview size matters
+
+GitHub Pages has **no incremental deploys**: each `actions/deploy-pages` run republishes the entire `pages-site` tree (production hub plus every `pr-preview/pr-<N>/`, GLBs included). Deploy time tracks that publish size. Closed-PR folders that missed the close event used to stay forever and slow every later deploy.
+
+### Pruning closed PR previews
+
+On every successful `pages-content` publish (before staging the Pages artifact), the workflow lists open PRs via the GitHub API and removes `pr-preview/pr-<N>/` folders whose PRs are no longer open. The production root and every open PR's preview stay. Per-PR deletion on `pull_request` close still runs; the open-PR sweep is the backstop so the tree cannot accumulate again.
+
+Fail safe: if the open-PR lookup fails, pruning is skipped entirely so a transient API error cannot delete live previews.
+
 The rule to send the PR preview link right after the push, without waiting for this workflow, lives only in [AGENTS.md](../AGENTS.md#export-and-the-preview-link).
 
 ## Layout
