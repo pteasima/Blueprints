@@ -398,6 +398,14 @@ SECTION_LAYERS: dict[str, dict[str, Any]] = {
         "roughness": 0.58,
         "metallic": 0.0,
     },
+    "top_joint_plate": {
+        "fill": (200, 170, 120),
+        "line": (110, 40, 0),
+        "dxf": ColorIndex.YELLOW,
+        "weight": SECTION_LINE_WEIGHT,
+        "roughness": 0.58,
+        "metallic": 0.0,
+    },
     "seat_bearer": {
         "fill": (170, 100, 40),
         "line": (110, 40, 0),
@@ -754,6 +762,7 @@ SECTION_LAYER_ORDER = [
     "slope_batten",
     "false_rafter",
     "subframe_plate",
+    "top_joint_plate",
     "seat_bearer",
     "side_board",
     "soffit_naturheld_140",

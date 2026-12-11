@@ -58,6 +58,7 @@ export const SOLID_COLORS = {
   slope_batten: [225, 170, 90],
   false_rafter: [215, 120, 40],
   subframe_plate: [190, 160, 110],
+  top_joint_plate: [200, 170, 120],
   seat_bearer: [170, 100, 40],
   side_board: [230, 150, 60],
   soffit_naturheld_140: [15, 85, 245],
@@ -145,6 +146,7 @@ export const LAYER_DEPTH_BIAS = {
   slope_batten: 11,
   false_rafter: 11,
   subframe_plate: 11,
+  top_joint_plate: 11,
   seat_bearer: 11,
   side_board: 11,
   soffit_nonius: 9,
@@ -680,6 +682,12 @@ export const SHADED_PRESETS = {
   },
   subframe_plate: {
     color: [190, 160, 110],
+    roughness: 0.55,
+    metalness: 0.0,
+    map: "wood",
+  },
+  top_joint_plate: {
+    color: [200, 170, 120],
     roughness: 0.55,
     metalness: 0.0,
     map: "wood",

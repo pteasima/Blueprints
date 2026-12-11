@@ -32,6 +32,7 @@ from obyvak_geom import (
     LABEL_SLOPE_TRMEN,
     LABEL_SLOPE_ZAVES,
     LABEL_SUBFRAME_PLATE,
+    LABEL_TOP_JOINT_PLATE,
     LABEL_SLOPE_FOIL,
     LABEL_SLOPE_GKF,
     LABEL_SLOPE_LIGHT,
@@ -430,6 +431,14 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
                 y_in = yc + sgn * (half_raf + gap)
                 ya, yb = sorted((y_in, y_in + sgn * p.plate_t))
                 sub_parts.append(_extrude_y(pf, ya, yb, LABEL_SUBFRAME_PLATE))
+        # Top joint: one OSB plate along the false rafter, on the kitchen-gable
+        # (+Y) face. The living-gable face carries the závěs at s 90.
+        # Petr, 2026-12-11. docs/design/obyvak-rigips-hangers.md.
+        top = xz_face(g.top_joint_plate_quad(), LABEL_TOP_JOINT_PLATE)
+        y_face = yc + fr_half
+        sub_parts.append(
+            _extrude_y(top, y_face + gap, y_face + gap + p.plate_t, LABEL_TOP_JOINT_PLATE)
+        )
         # Seat bearer on the north plaster (anchored into the sand-lime wall).
         if p.room_width - p.bearer_d > 0:
             # Shorten a bearer on the column side so it stays clear of the 300x300 columns.

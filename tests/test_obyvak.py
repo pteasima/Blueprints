@@ -38,6 +38,7 @@ from obyvak_geom import (  # noqa: E402
     LABEL_SLOPE_ZAVES,
     LABEL_FALSE_RAFTER,
     LABEL_SUBFRAME_PLATE,
+    LABEL_TOP_JOINT_PLATE,
     LABEL_SEAT_BEARER,
     LABEL_SOFFIT_CD,
     LABEL_SOFFIT_UD,
@@ -505,8 +506,24 @@ def test_obyvak_hanger_fit(obyvak_model, obyvak_layout):
     assert zaves[0].volume == pytest.approx(150.0 * p.hanger_w * p.zaves_t, rel=0.02)
     assert trmeny[0].volume == pytest.approx((p.trmen_len - FACE_GAP) * p.hanger_w * p.zaves_t, rel=0.02)
     assert nast[0].volume == pytest.approx(p.nastavec_len * p.hanger_w * p.zaves_t, rel=0.02)
-    # No top-joint plates: every plate is down the right slope, past the ridge.
+    # Cross plates stay down the right slope. The longitudinal top plates sit at the cut.
     assert min(pl.bounding_box().min.X for pl in plates) > 2800.0
+    tops = _labeled(shape, LABEL_TOP_JOINT_PLATE)
+    assert len(tops) == 13
+    (x_bot, z_bot), (x_top, z_top) = g.false_rafter_cut()
+    assert abs(z_bot - g.z_raf(x_bot)) < 0.05
+    assert abs(z_top - g.z_raf(x_top)) < 0.05
+    assert x_bot < x_top < g.x_false
+    for fr in false_rafters:
+        assert fr.bounding_box().min.X < x_bot + 2.0
+        for raf in rafters:
+            assert _overlap_volume(fr, raf) < 1.0
+    for top in tops:
+        assert top.bounding_box().min.X < g.x_false
+        for raf in rafters:
+            assert _overlap_volume(top, raf) < 1.0
+        for hanger in nast + trmeny + zaves:
+            assert _overlap_volume(top, hanger) < 1.0
     hangers = zaves + nast + trmeny
     for hanger in hangers:
         for plate in plates:
@@ -539,6 +556,7 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     assert len(_labeled(shape, LABEL_FALSE_RAFTER)) == 13
     assert len(_labeled(shape, LABEL_SEAT_BEARER)) == 13
     assert len(_labeled(shape, LABEL_SUBFRAME_PLATE)) == 78
+    assert len(_labeled(shape, LABEL_TOP_JOINT_PLATE)) == 13
     assert len(_labeled(shape, LABEL_SLOPE_ZAVES)) == 13 * len(g.right_hanger_stations())
     assert len(_labeled(shape, LABEL_SLOPE_NASTAVEC)) == 13 * len(g.left_hanger_stations())
     assert len(_labeled(shape, LABEL_SLOPE_TRMEN)) == 13 * len(g.left_hanger_stations())
@@ -919,6 +937,7 @@ def test_3d_matches_section_and_elevation_masses(obyvak_model, obyvak_layout, ob
         LABEL_SLOPE_TRMEN,
         LABEL_FALSE_RAFTER,
         LABEL_SUBFRAME_PLATE,
+        LABEL_TOP_JOINT_PLATE,
         LABEL_SEAT_BEARER,
         LABEL_SOFFIT_CD,
         LABEL_RACKING_STRAP,

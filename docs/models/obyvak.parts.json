@@ -33,6 +33,7 @@
       "slope_trmen",
       "false_rafter",
       "subframe_plate",
+      "top_joint_plate",
       "seat_bearer"
     ]
   },

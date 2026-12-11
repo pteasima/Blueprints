@@ -302,6 +302,7 @@
       "slope_zaves_krokvovy": 1,
       "false_rafter": 1,
       "subframe_plate": 1,
+      "top_joint_plate": 1,
       "seat_bearer": 1,
       "soffit_nonius": 1,
       "soffit_duct": 1,
@@ -334,7 +335,7 @@
         },
         "offset": [
           -0.419,
-          0.026
+          0.04
         ]
       },
       {
@@ -350,7 +351,7 @@
         },
         "offset": [
           -0.377,
-          -0.03
+          0.014
         ]
       },
       {
@@ -366,7 +367,7 @@
         },
         "offset": [
           -0.334,
-          -0.059
+          0.007
         ]
       },
       {
@@ -382,7 +383,23 @@
         },
         "offset": [
           -0.297,
-          -0.044
+          0.034
+        ]
+      },
+      {
+        "kind": "callout",
+        "anchor": [
+          2345.4,
+          4696.0,
+          5385.5
+        ],
+        "text": {
+          "en": "Podkrokevnice 100/100\nseříznutá na levou krokev\nOSB/3 22 podélně, bok +Y",
+          "cs": "Podkrokevnice 100/100\nseříznutá na levou krokev\nOSB/3 22 podélně, bok +Y"
+        },
+        "offset": [
+          -0.442,
+          -0.397
         ]
       },
       {
@@ -398,7 +415,7 @@
         },
         "offset": [
           -0.264,
-          -0.018
+          -0.051
         ]
       },
       {
@@ -414,7 +431,7 @@
         },
         "offset": [
           -0.235,
-          -0.059
+          -0.074
         ]
       }
     ]

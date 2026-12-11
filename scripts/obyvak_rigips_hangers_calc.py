@@ -45,8 +45,21 @@ T_FR_TOP = T_FR_BOT + FR_H
 GAP_FR_RAF = T_ROOM_RAF_R - T_FR_TOP                   # clear gap false rafter top -> rafter underside
 def z_room_R(x): return Z_FALSE - (x - X_FALSE) * TAN
 Z_RAF_L = lambda x: Z_RAF_APEX - (X_RIDGE - x) * TAN   # left rafter underside (x <= ridge)
-X_FR_TOP = 2455.0                                      # PR #203 top end (unchanged: the false rafter stays at its plane)
 X_FR_FOOT = 5340.0                                     # plumb end 10 mm off plaster (unchanged)
+# Extended through the false ridge to the left rafter underside (Petr, 2026-12-11).
+# The end face is that underside. Length is measured on the underside.
+def _meet_left_rafter(t_off):
+    lo, hi = 1800.0, X_RIDGE
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        z = z_room_R(mid) + t_off / COS
+        if z > Z_RAF_L(mid):
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+X_FR_TOP = _meet_left_rafter(T_FR_BOT)                 # underside corner of the cut
+X_FR_TOP_FACE = _meet_left_rafter(T_FR_TOP)            # top corner of the cut
 L_FR = (X_FR_FOOT - X_FR_TOP) / COS
 # CD rows on the right: restarted at the false ridge, first row 90 mm along the slope from it (as today), then 500 (the system grid)
 S_ROW0 = 90.0
@@ -59,14 +72,20 @@ PLATE_W = 400.0                                        # Petr: wider OSB plates 
 X_LID = 4957.5                                         # soffit-lid CD
 X_SEAT_FACE = 5270.0                                   # bearer room face
 P("== Geometry ==")
-P(f"rafter plate-mid->apex {ELL:.0f} mm; false rafter {FR_B:.0f}/{FR_H:.0f} (depth normal to the slope {FR_H:.0f}), length {L_FR:.0f} mm, top end x {X_FR_TOP:.0f}, gap to rafter {GAP_FR_RAF:.1f} mm")
+P(f"rafter plate-mid->apex {ELL:.0f} mm; false rafter {FR_B:.0f}/{FR_H:.0f} (depth normal to the slope {FR_H:.0f}), length {L_FR:.0f} mm, underside cut x {X_FR_TOP:.1f}, top-of-cut x {X_FR_TOP_FACE:.1f}, gap to the right rafter {GAP_FR_RAF:.1f} mm")
 P(f"false rafter underside t {T_FR_BOT:.1f}, top t {T_FR_TOP:.1f} from the room face (board back {T_BOARD_BACK_R:.0f}); D = FR underside -> board back = {D_FR:.0f} mm (PR #203 plane)")
-P(f"plate stations along FR from top end: {[round(s) for s in S_PL]} (from the false ridge {S_PL_RIDGE}); foot overhang {L_FR - S_PL[-1]:.0f} mm; plate width {PLATE_W:.0f}")
-P(f"right CD rows from the false ridge (s along slope): {ROWS_R}; first FR timber at s = {(X_FR_TOP - X_FALSE) / COS:.0f}")
+P(f"plate stations along FR from the cut: {[round(s) for s in S_PL]} (from the false ridge {S_PL_RIDGE}); foot overhang {L_FR - S_PL[-1]:.0f} mm; plate width {PLATE_W:.0f}")
+P(f"right CD rows from the false ridge (s along slope): {ROWS_R}; FR underside starts {(X_FR_TOP - X_FALSE) / COS:.0f} mm before the false ridge")
 HW_HANGER = 20.0   # guess: half the hanger footprint along the slope incl. screws (open: hanger width not in the sources)
 clear = min(abs(r - sp) - PLATE_W / 2 - HW_HANGER for r in ROWS_R for sp in S_PL_RIDGE)
 P(f"hanger rows vs plates: smallest clear distance hanger edge -> plate edge {clear:.0f} mm (guess hanger half-width {HW_HANGER:.0f}); first row {ROWS_R[0]:.0f} from the false ridge; last row {ROWS_R[-1]:.0f} (board end at 2954)")
-P(f"top-joint plate pair of PR #203 covers s 13-294 from the false ridge -> overlaps the CD row at s {ROWS_R[0]:.0f} (hanger on the false-rafter side face): clash, so it is dropped in this design")
+P(f"across-slope top-joint plate pair stays dropped (it covers the hanger at s {ROWS_R[0]:.0f})")
+# Longitudinal top plate. guess: 450 mm along the FR (6 screws at 60, 50 mm ends, plus 50 mm clear of the cut).
+DOT_N = COS * COS - SIN * SIN
+N_RAF_SCREW = 50.0 / DOT_N
+N_PLATE = N_RAF_SCREW + 50.0
+TOP_PLATE_L = 450.0
+P(f"longitudinal top plate (bonus, +Y face): {TOP_PLATE_L:.0f} mm along the FR, {N_PLATE:.0f} mm across, OSB/3 22; one screw 50 mm into the left rafter, six in the FR")
 
 # ---- LEFT: Rigips 4.70.19 fit (unchanged content) ----
 def fit19(label, H, D, x=X_DESIGN):
@@ -403,7 +422,15 @@ P(f"  (c) tight top joint: share {share_c:.0%} -> {share_c*T_TOT:.0f} N; with 1 
   f"{max(0, (T_TOT*K_TOP/(K_TOP+3*k_H)) - 1.0*3*k_H*K_TOP/(K_TOP+3*k_H))/T_TOT:.0%}")
 # top joint sized for the full force (if tight)
 Ft = 1.35 * T_TOT / 2 / nsc
-ut("Top joint screws (pair of plates, 6 x SPAX 5x60 per end) for the full along-slope force, IF the top-joint plate pair is kept (dropped here: clashes with the hanger at s 90)", Ft / FvRd)
+ut("Top joint screws (pair of plates, 6 x SPAX 5x60 per end) for the full along-slope force, IF the across-slope pair is kept (it stays dropped)", Ft / FvRd)
+# The plate that is built: one longitudinal plate, not a beam support.
+# Six screws in the FR, one in the left rafter (a row along the FR leaves the left rafter).
+# The force passes through both groups; the single rafter screw governs. Bonus only.
+n_top_fr, n_top_raf = 6, 1
+Ft_long = 1.35 * T_TOT / min(n_top_fr, n_top_raf)
+ut("Longitudinal top plate, along-slope pull (bonus, not a support)", Ft_long / FvRd, f"{n_top_fr} x SPAX 5x60 in the FR, {n_top_raf} in the left rafter")
+TOP_PLATE_KG = (TOP_PLATE_L / 1000) * (N_PLATE / 1000) * 0.022 * 620
+P(f"  top plate {TOP_PLATE_L:.0f} x {N_PLATE:.0f} x 22: {TOP_PLATE_KG:.2f} kg; FR length {L_FR:.0f} mm, mass {FR_SELF * L_FR / 1000:.2f} kg each")
 # left rafter bending from that force near the apex: lever from apex ~ 250 mm, perpendicular-ish
 M_top = 1.35 * T_TOT * math.sin(math.radians(80)) * 250 * (ELL - 250) / ELL
 pass

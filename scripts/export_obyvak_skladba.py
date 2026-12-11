@@ -44,6 +44,7 @@ from obyvak_geom import (
     LABEL_SLOPE_TRMEN,
     LABEL_SLOPE_ZAVES,
     LABEL_SUBFRAME_PLATE,
+    LABEL_TOP_JOINT_PLATE,
     LABEL_SOFFIT_CD,
     LABEL_SOFFIT_UD,
     LABEL_SOFFIT_DUCT,
@@ -277,6 +278,14 @@ def _bay_wool_m3(p: ObyvakParams, g: ObyvakLayout) -> float:
     return area * length / 1e9
 
 
+def _top_plate_size(g: ObyvakLayout) -> str:
+    """Along-slope length by the across size, both measured on the plate quad."""
+    quad = g.top_joint_plate_quad()
+    def dist(a, b):
+        return math.hypot(quad[a][0] - quad[b][0], quad[a][1] - quad[b][1])
+    return f"{dist(0, 1):.0f} × {dist(0, 3):.0f} mm"
+
+
 def collect_quantities():
     p = ObyvakParams()
     g = ObyvakLayout(p)
@@ -354,13 +363,9 @@ def collect_quantities():
         "n_nastavec": len(by[LABEL_SLOPE_NASTAVEC]),
         "n_trmen": len(by[LABEL_SLOPE_TRMEN]),
         "n_false_rafter": len(by[LABEL_FALSE_RAFTER]),
-        "false_rafter_lm": (
-            len(by[LABEL_FALSE_RAFTER])
-            * (p.false_rafter_x1 - p.false_rafter_x0)
-            / g.cos
-            / 1000.0
-        ),
+        "false_rafter_lm": len(by[LABEL_FALSE_RAFTER]) * g.false_rafter_length() / 1000.0,
         "n_plates": len(by[LABEL_SUBFRAME_PLATE]),
+        "n_top_plates": len(by[LABEL_TOP_JOINT_PLATE]),
         # 2 × FN 4.8×35 per závěs, into the false-rafter side. guess: that screw.
         "n_fn_zaves": 2 * len(by[LABEL_SLOPE_ZAVES]),
         "n_soffit_nonius": len(nonius_hang),
@@ -693,10 +698,27 @@ def build_lines(q) -> dict[str, list[Line]]:
             None,
             None,
             "ověřit nabídkou",
-            f"{q['n_false_rafter']} podkrokevnic, spodek na fólii, pata na opěrném hranolu. "
+            f"{q['n_false_rafter']} podkrokevnic, spodek na fólii, pata na opěrném hranolu, "
+            f"horní konec seříznutý na spodní líc levé krokve. "
             f"Zavěšeno {q['n_plates']} deskami OSB/3 22 mm, šířka 400 mm, "
             "jeden řádek 6× SPAX 5×60 na každý konec desky. "
             "Cena: ověřit nabídkou.",
+            True,
+        ),
+        Line(
+            "8d",
+            "Příložka OSB/3 22, podélně u hřebene",
+            "OSB/3 22",
+            "Příložka podélná",
+            _top_plate_size(g),
+            q["n_top_plates"],
+            "ks",
+            None,
+            None,
+            "ověřit nabídkou",
+            "Jedna deska na podkrokevnici, dlouhá osa podél ní, na boku ke kuchyňskému štítu. "
+            "6× SPAX 5×60 do podkrokevnice, 1× SPAX 5×60 do levé krokve (50 mm od jejího spodního líce). "
+            "guess: rozměr a počet vrutů. Cena: ověřit nabídkou.",
             True,
         ),
         Line(
@@ -1244,6 +1266,20 @@ def build_lines(q) -> dict[str, list[Line]]:
             "ověřit nabídkou",
             f"{q['n_false_rafter']} ks, {q['n_plates']} desek OSB/3 22 × 400 mm, "
             "6× SPAX 5×60 na každý konec desky. Cena: ověřit nabídkou.",
+            True,
+        ),
+        Line(
+            "9f",
+            "Příložka OSB/3 22, podélně u hřebene",
+            "OSB/3 22",
+            "Příložka podélná",
+            _top_plate_size(g),
+            q["n_top_plates"],
+            "ks",
+            None,
+            None,
+            "ověřit nabídkou",
+            "guess: jedna deska na podkrokevnici, bok ke kuchyňskému štítu. Cena: ověřit nabídkou.",
             True,
         ),
         Line(

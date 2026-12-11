@@ -21,6 +21,7 @@ from obyvak_geom import (
     LABEL_SLOPE_TRMEN,
     LABEL_SLOPE_ZAVES,
     LABEL_SUBFRAME_PLATE,
+    LABEL_TOP_JOINT_PLATE,
     LABEL_SLOPE_GKF,
     LABEL_SLOPE_NH,
     LABEL_SLOPE_NONIUS,
@@ -443,6 +444,11 @@ def _sikmina_plates(p: ObyvakParams, g: ObyvakLayout) -> list[dict]:
             "Profil R-CD 60/27, rozteč 500 mm",
         ),
         (
+            (g.false_rafter_cut()[0][0], y_note, g.false_rafter_cut()[0][1]),
+            "Podkrokevnice 100/100\nseříznutá na levou krokev\nOSB/3 22 podélně, bok +Y",
+            "Podkrokevnice 100/100\nseříznutá na levou krokev\nOSB/3 22 podélně, bok +Y",
+        ),
+        (
             on_face(x_gkf, y_note, t_gkf),
             f"GKF {sdk_mm} mm",
             f"GKF {sdk_mm} mm",
@@ -499,6 +505,7 @@ def _sikmina_plates(p: ObyvakParams, g: ObyvakLayout) -> list[dict]:
             LABEL_SLOPE_ZAVES: 1,
             LABEL_FALSE_RAFTER: 1,
             LABEL_SUBFRAME_PLATE: 1,
+            LABEL_TOP_JOINT_PLATE: 1,
             LABEL_SEAT_BEARER: 1,
             LABEL_SOFFIT_NONIUS: 1,
             LABEL_SOFFIT_DUCT: 1,
