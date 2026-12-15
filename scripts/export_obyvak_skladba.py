@@ -307,7 +307,7 @@ def collect_quantities():
     gkb_pts = g.soffit_gkb_pts()
     soffit_gkb = abs(gkb_pts[1][0] - gkb_pts[0][0]) * soffit_y / 1e6
     lid_area = max(g.poz_r0 - g.x_gkf_kink, 0.0) * soffit_y / 1e6
-    osb_lid_area = max(g.poz_r0 + p.plate_w - g.x_gkf_kink, 0.0) * soffit_y / 1e6
+    osb_lid_area = max(g.poz_r0 + p.soffit_osb_bearing - g.x_gkf_kink, 0.0) * soffit_y / 1e6
 
     nonius_hang = []
     drops = []

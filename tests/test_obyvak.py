@@ -509,7 +509,7 @@ def test_obyvak_hanger_fit(obyvak_model, obyvak_layout):
     tops = _labeled(shape, LABEL_TOP_JOINT_PLATE)
     assert len(tops) == 26
     # 100 mm along the cut, 300 mm along the false rafter, included angle 80°.
-    assert tops[0].volume == pytest.approx(100.0 * 300.0 * math.sin(math.radians(80)) * p.plate_t, rel=0.02)
+    assert tops[0].volume == pytest.approx(100.0 * 300.0 * p.plate_t, rel=0.02)
     (x_bot, z_bot), (x_top, z_top) = g.false_rafter_cut()
     assert abs(z_bot - g.z_raf(x_bot)) < 0.05
     assert abs(z_top - g.z_raf(x_top)) < 0.05

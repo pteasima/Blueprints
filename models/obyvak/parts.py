@@ -392,14 +392,33 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
             LABEL_SLOPE_NH,
         )
     )
-    # guess: 60 mm tail, 20 mm thick, pressed under the lid edge. Self-supporting.
-    _tail = [
-        (g.x_gkf_kink + gap, g.z_soffit_lid - gap),
-        (g.x_gkf_kink + 60.0, g.z_soffit_lid - gap),
-        (g.x_gkf_kink + 60.0, g.z_soffit_lid - 20.0),
-        (g.x_gkf_kink + gap, g.z_soffit_lid - 20.0),
-    ]
-    parts.append(_extrude_y(xz_face(_tail, LABEL_SLOPE_NH), y_ceil0, y_ceil1, LABEL_SLOPE_NH))
+    # Pressed fold of the right NaturHeld. The 100 mm board stops where its
+    # room face meets the OSB top; a 20 mm leaf continues down that face to
+    # the lid underside, then across to the soffit side wall. The notch in
+    # the back of the bend is the V-groove. guess: 20 mm pressed thickness.
+    x_room = g.x_false + (g.z_false - g.z_osb_top) / g.tan
+    x_fold = x_room + (g.z_osb_top - g.z_soffit_lid) / g.tan
+    x_end = g.x_nh_outer
+    # Room face, continuous. Back face is 20 mm toward the room, with an 8 mm
+    # V taken out of the back at the fold.
+    a = (x_room + gap, g.z_osb_top - gap)
+    b = (x_fold, g.z_soffit_lid - gap)
+    c = (x_end - gap, g.z_soffit_lid - gap)
+    nx, nz = -g.sin, -g.cos
+    thick = 20.0
+    a_l = (a[0] + nx * thick, a[1] + nz * thick)
+    b_l = (b[0] + nx * thick, b[1] + nz * thick)
+    c_l = (c[0], c[1] - thick)
+    v = (b[0], b[1] - 8.0)
+    # Only the soffit bay has this lid. The gable traps fill up to the ceiling
+    # outside that bay, so the fold stops at the traps.
+    nh_tail = _extrude_y(
+        xz_face([a, v, c, c_l, b_l, a_l], LABEL_SLOPE_NH),
+        y_soff0,
+        y_soff1,
+        LABEL_SLOPE_NH,
+    )
+    parts.append(nh_tail)
 
     # Triangle under the lid, above the slope board, out to the vertical soffit face.
     # Only the soffit bay has that lid. Same mineral wool as the soffit cavity.
@@ -721,8 +740,8 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     xb = g.x_gkf_kink
     osb = [
         (xb + gap, g.z_osb_bot + gap),
-        (g.poz_r0 + p.plate_w - gap, g.z_osb_bot + gap),
-        (g.poz_r0 + p.plate_w - gap, g.z_osb_top - gap),
+        (g.poz_r0 + p.soffit_osb_bearing - gap, g.z_osb_bot + gap),
+        (g.poz_r0 + p.soffit_osb_bearing - gap, g.z_osb_top - gap),
         (xb + gap, g.z_osb_top - gap),
     ]
     osb_solid = _extrude_y(xz_face(osb, LABEL_SOFFIT_OSB), y_soff0, y_soff1, LABEL_SOFFIT_OSB)
@@ -1039,6 +1058,13 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
         _cut_away(x, [b for b in bass if _aabb_hit(x, b)], x.label) if x.label in eave_seal else x
         for x in parts
     ]
+    # The folded tail crosses the gable traps where it dips under the ceiling line.
+    if bass:
+        hits = [b for b in bass if _aabb_hit(nh_tail, b)]
+        if hits:
+            old_tail = nh_tail
+            nh_tail = _cut_away(nh_tail, hits, LABEL_SLOPE_NH)
+            parts = [nh_tail if x is old_tail else x for x in parts]
     _add_ties_and_lights(parts, p, g, gap)
     # After the ties, so a tie bore does not cut the shelf. The shelf is clear
     # of the rods in plan; the test fails if that stops being true.

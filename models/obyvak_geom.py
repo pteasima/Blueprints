@@ -343,6 +343,11 @@ class ObyvakParams:
     # guess: Petr has not chosen the OSB thickness (2026-12-15). Density about
     # 600 kg/m³ is the manufacturer's figure behind 10.8 kg/m², not a measured batch.
     soffit_osb_t: float = 18.0
+    # How far the lid OSB runs onto the wall plate, from the plate's room face.
+    # guess: 40 mm. A longer bite reaches the rafters (underside meets the OSB
+    # top about 48 mm onto the plate) and needs cutouts. 40 mm leaves about
+    # 8 mm before that meeting, so a slide under 1 cm stays clear.
+    soffit_osb_bearing: float = 40.0
     # open: OSB + 1× RF 12.5 screwed to the OSB is not a declared Rigips or Knauf
     # system (Rigips Příručka 2022 p.35 calls GKF directly on OSB against Rigips
     # technology). Petr is checking an EI 15 approval. Fallback: CD on direct
@@ -1389,24 +1394,21 @@ class ObyvakLayout:
     def top_joint_plate_quad(self) -> list[tuple[float, float]]:
         """One OSB/3 22 splice on a side face of the cut. Two are built.
 
-        Parallelogram, 100 mm along the cut by 300 mm along the false rafter,
-        150 mm each side of the cut. The included angle is 80°, the angle
-        between the cut and the member. A right-angled plate along the cut
-        normal leaves a corner off the 100 mm depth; this one stays on the
-        timber. guess: the size, and 2 × SPAX 5×60 into each member per plate.
-        docs/design/obyvak-rigips-hangers.md.
+        Rectangle, 100 mm across the false-rafter depth by 300 mm along it,
+        150 mm each side of the cut. Petr, 2026-12-15: a rectangle is enough;
+        the screws stay on the timber. guess: the size, and 2 × SPAX 5×60
+        into each member per plate. docs/design/obyvak-rigips-hangers.md.
         """
         (x_bot, z_bot), (x_top, z_top) = self.false_rafter_cut()
-        dx, dz = x_top - x_bot, z_top - z_bot
-        cut = math.hypot(dx, dz)
-        ux, uz = dx / cut, dz / cut
         mx, mz = 0.5 * (x_bot + x_top), 0.5 * (z_bot + z_top)
         # Toward the foot. The rafter half is the opposite direction.
         vx, vz = self.cos, -self.sin
+        # Across the 100 mm depth, underside toward the top edge.
+        px, pz = self.sin, self.cos
         half_w, half_l = 50.0, 150.0
 
         def corner(su: float, sv: float) -> tuple[float, float]:
-            return (mx + ux * su + vx * sv, mz + uz * su + vz * sv)
+            return (mx + px * su + vx * sv, mz + pz * su + vz * sv)
 
         return [
             corner(-half_w, -half_l),
@@ -1659,7 +1661,7 @@ class ObyvakLayout:
         """
         p = self.p
         x0 = self.x_gkf_kink
-        x1 = self.poz_r0 + p.plate_w
+        x1 = self.poz_r0 + p.soffit_osb_bearing
         return [
             (x0, self.z_osb_bot),
             (x1, self.z_osb_bot),
