@@ -527,10 +527,12 @@ def test_obyvak_hanger_fit(obyvak_model, obyvak_layout):
         assert fr.bounding_box().min.Z >= g.z_osb_top - 0.2
         for raf in rafters:
             assert _overlap_volume(fr, raf) < 1.0
-    # The lowest side plates used to poke through the lid (tip at Z 3252).
-    # Petr, 2026-12-15: they stop on the finished underside.
+    # The lowest side plates used to poke through the lid, and the offcut
+    # between the RF and the OSB stayed as its own shell. Petr, 2026-12-15.
     for pl in plates:
-        assert pl.bounding_box().min.Z >= g.z_soffit_lid + FACE_GAP - 0.2
+        pieces = [s for s in pl.solids() if s.volume > 0.0]
+        assert len(pieces) == 1
+        assert pl.bounding_box().min.Z >= g.z_osb_top - 0.5
     for top in tops:
         assert top.bounding_box().min.X < g.x_false
         for raf in rafters:

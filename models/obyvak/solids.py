@@ -208,6 +208,14 @@ def _cut_away(solid: Solid, tools: list, label: str) -> Solid:
     return _paint(out, label)
 
 
+def _keep_largest(shape, label: str):
+    """One solid. A cut that splits a plate leaves the offcut as its own shell."""
+    pieces = [s for s in shape.solids() if s is not None and float(s.volume) > 0.0]
+    if len(pieces) <= 1:
+        return _paint(shape, label)
+    return _paint(max(pieces, key=lambda s: float(s.volume)), label)
+
+
 def _aabb_hit(a, b) -> bool:
     ba, bb = a.bounding_box(), b.bounding_box()
     return (
