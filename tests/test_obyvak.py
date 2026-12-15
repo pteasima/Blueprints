@@ -326,12 +326,13 @@ def test_tie_rods_and_slope_lights(obyvak_model, obyvak_layout):
     rafters = _labeled(shape, LABEL_RAFTERS)
     boards = _labeled(shape, LABEL_SLOPE_NH)
     lids = _labeled(shape, LABEL_SOFFIT_GKF)
+    # The lid has no CD. A full-length profile at lid height would be the old rail.
     lid_cds = [
         c
         for c in _labeled(shape, LABEL_SOFFIT_CD)
         if c.bounding_box().min.Z >= g.z_soffit_lid - 1.0 and c.bounding_box().size.Y > 1000.0
     ]
-    assert lid_cds
+    assert lid_cds == []
     plates = _labeled(shape, LABEL_WALL_PLATE)
     left_plate = min(plates, key=lambda s: s.bounding_box().center().X)
     right_plate = max(plates, key=lambda s: s.bounding_box().center().X)
@@ -435,9 +436,8 @@ def test_plenum_fill_hangers_and_vent(obyvak_model, obyvak_layout):
 
     # Slope hangers are the Rigips parts, not the old direct/Nonius lengths.
     assert _lengths is not None
-    xc = g.horiz_cd_x_stations()[0]
-    soffit_drop = g.horiz_hanger_top_z(xc) - g.horiz_hanger_bot_z()
-    assert soffit_drop < 440.0
+    # The lid CD and its Nonius drop are gone. The box studs reach the OSB.
+    assert g.horiz_cd_x_stations() == []
 
     shape, _ = obyvak_model
     wool = _labeled(shape, LABEL_PLENUM_WOOL)[0]
