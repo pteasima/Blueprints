@@ -133,6 +133,10 @@ LABEL_SOFFIT_OSB = "soffit_osb"
 LABEL_SOFFIT_GKB = "soffit_gkb"
 LABEL_SOFFIT_CD = "soffit_cd"
 LABEL_SOFFIT_UD = "soffit_ud"
+# Timber box. The CD/UD rost was the old metal lid. Petr, 2026-12-15.
+LABEL_SOFFIT_RAIL = "soffit_rail"
+LABEL_SOFFIT_RIB = "soffit_rib"
+LABEL_SOFFIT_SILL = "soffit_sill"
 LABEL_SOFFIT_NONIUS = "soffit_nonius"
 LABEL_SOFFIT_DUCT = "soffit_duct"
 # --- Bass traps ---
@@ -207,6 +211,9 @@ PART_GROUPS = [
             LABEL_SOFFIT_GKB,
             LABEL_SOFFIT_CD,
             LABEL_SOFFIT_UD,
+            LABEL_SOFFIT_RAIL,
+            LABEL_SOFFIT_RIB,
+            LABEL_SOFFIT_SILL,
             "joint_screw",
             LABEL_SOFFIT_NONIUS,
             LABEL_SOFFIT_DUCT,
@@ -317,6 +324,16 @@ class ObyvakParams:
     soffit_naturheld_t: float = 40.0
     # Soffit underside over the cabinets: plain GKB (furniture covers it anyway).
     soffit_bottom_t: float = 12.5
+    # Timber box under the OSB. The CD 60/27 rost was the old metal lid.
+    # 45 mm is the vertical leg (the screw path); 70 mm runs toward the wall.
+    # guess: the sections, and ribs at 600 mm (no NaturHeld fixing table).
+    soffit_rail_x: float = 70.0
+    soffit_rail_z: float = 45.0
+    soffit_rib_x: float = 40.0
+    soffit_rib_y: float = 60.0
+    soffit_rib_spacing: float = 600.0
+    soffit_sill_x: float = 40.0
+    soffit_sill_z: float = 60.0
     foil_t: float = 1.0
     sdk_t: float = 12.5
     # Road side (right, cabinet) slope: 2× GKF for road noise. Left stays 1×.

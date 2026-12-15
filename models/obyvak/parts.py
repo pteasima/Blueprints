@@ -40,6 +40,9 @@ from obyvak_geom import (
     LABEL_SLOPE_NONIUS,
     LABEL_SOFFIT_CD,
     LABEL_SOFFIT_DUCT,
+    LABEL_SOFFIT_RAIL,
+    LABEL_SOFFIT_RIB,
+    LABEL_SOFFIT_SILL,
     LABEL_SOFFIT_GKB,
     LABEL_SOFFIT_GKF,
     LABEL_SOFFIT_OSB,
@@ -779,72 +782,72 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     # Slope GKF / lid joint is intentionally unresolved. No angle, no UD.
     ud_parts: list = []
 
-    # CD/UD rost: vertical CD behind the NH, bottom CD into a wall UD.
-    # The lid CD is the only hang. The ducts are not. No timber packers —
-    # nothing heavy is fixed to this frame.
-    fd = p.cd_t
-    half_w = p.cd_w * 0.5
-    bt = p.wall_bracket_t
-    z_wood0 = g.z_nabeh_bot + tb + gap + bt
-    # The studs reach the OSB underside through the RF board.
-    # open: the screw or hanger that fixes them there.
-    z_lat_top = g.z_osb_bot - gap
-    face_h = z_lat_top - z_wood0
-    x_front = g.x_nh_inner + gap
-    x_wall = p.room_width - p.wall_plaster - gap
-    x_ud1 = x_wall - bt - gap
-    x_ud0 = x_ud1 - p.ud_w
+    # Timber box. The CD 60/27 / UD rost was the old metal lid.
+    # Top rail 45×70 sits inboard of the NaturHeld (X 4900–4944). The 45 mm
+    # leg is vertical, under the RF, so a 5×90 through the rail, the RF and
+    # the OSB still enters the false rafter. The deep part of that rafter
+    # (about X 4900) is inside the NaturHeld, so the screws are at the room
+    # edge of the rail. guess: 5×90, two per rafter; 5×50 at 300 mm between
+    # rafters into the OSB only; ribs 40×60 at 600 mm. Not modelled as solids.
+    # open: the room corner of the NaturHeld (finish returned onto the bottom,
+    # or a bead). Inference, not a Sto rule.
     frame_parts: list = []
     drop_parts: list = []
     bracket_parts: list = []
-    soffit_ys = g.soffit_rost_y_stations(
-        y_soff0, y_soff1, g.sikmina_rost_y_stations(y_ceil0, y_ceil1)
+    x_rail0 = g.x_nh_inner + gap
+    z_rail1 = g.z_soffit_lid - gap
+    z_rail0 = z_rail1 - p.soffit_rail_z
+    frame_parts.append(
+        _box(
+            x_rail0,
+            y_soff0,
+            z_rail0,
+            p.soffit_rail_x,
+            y_soff1 - y_soff0,
+            p.soffit_rail_z,
+            LABEL_SOFFIT_RAIL,
+        )
     )
-    # The frame does not step with the wool. This gate uses the living-stretch
-    # rail, which is the top the box was built against.
-    z_rail_top = g.z_soffit_rail()
-    if face_h > fd + gap and x_ud0 - (x_front + fd) > gap and z_rail_top - z_wood0 > fd:
-        # UD channel along the eave wall. The bottom CDs socket into it.
+    z_sill0 = g.z_nabeh_bot + p.soffit_bottom_t + gap
+    z_sill1 = z_sill0 + p.soffit_sill_z
+    frame_parts.append(
+        _box(
+            x_rail0,
+            y_soff0,
+            z_sill0,
+            p.soffit_sill_x,
+            y_soff1 - y_soff0,
+            p.soffit_sill_z,
+            LABEL_SOFFIT_SILL,
+        )
+    )
+    x_wall_sill = p.room_width - gap - p.soffit_sill_x
+    frame_parts.append(
+        _box(
+            x_wall_sill,
+            y_soff0,
+            z_sill0,
+            p.soffit_sill_x,
+            y_soff1 - y_soff0,
+            p.soffit_sill_z,
+            LABEL_SOFFIT_SILL,
+        )
+    )
+    y_rib = y_soff0 + p.soffit_rib_spacing * 0.5
+    y_rib_stop = y_soff1 - p.soffit_rib_spacing * 0.5
+    while y_rib <= y_rib_stop + 1e-6:
         frame_parts.append(
             _box(
-                x_ud0,
-                y_soff0,
-                z_wood0,
-                p.ud_w - gap,
-                y_soff1 - y_soff0,
-                fd - gap,
-                LABEL_SOFFIT_UD,
+                x_rail0,
+                y_rib - p.soffit_rib_y * 0.5,
+                z_sill1,
+                p.soffit_rib_x,
+                p.soffit_rib_y,
+                z_rail0 - z_sill1,
+                LABEL_SOFFIT_RIB,
             )
         )
-        for yc in soffit_ys:
-            ya, yb = yc - half_w, yc + half_w
-            if yb <= ya:
-                continue
-            # Vertical CD against the NH, beside the duct pack (not through it).
-            frame_parts.append(
-                _box(x_front, ya, z_wood0, fd - gap, yb - ya, face_h, LABEL_SOFFIT_CD)
-            )
-            # Bottom CD spanning toward the wall UD.
-            frame_parts.append(
-                _box(
-                    x_front + fd,
-                    ya,
-                    z_wood0,
-                    max(x_ud0 - (x_front + fd), gap),
-                    yb - ya,
-                    fd - gap,
-                    LABEL_SOFFIT_CD,
-                )
-            )
-            # Wall angle: horizontal under the CD + vertical up the plaster.
-            leg = p.wall_bracket_leg
-            z_ang = z_wood0 - bt
-            bracket_parts.append(
-                _box(x_wall - leg, ya, z_ang, leg - bt, yb - ya, bt, LABEL_SOFFIT_NONIUS)
-            )
-            bracket_parts.append(
-                _box(x_wall - bt, ya, z_ang + bt, bt, yb - ya, leg - bt, LABEL_SOFFIT_NONIUS)
-            )
+        y_rib += p.soffit_rib_spacing
 
     # Ø160 spiral ducts, 2-over-1. Upper pair runs the soffit. The lower duct
     # stops before the kitchen-side column. Already anchored to the wall.
@@ -1006,6 +1009,9 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
             LABEL_SOFFIT_GKF,
             LABEL_SOFFIT_GKB,
             LABEL_SOFFIT_CD,
+            LABEL_SOFFIT_RAIL,
+            LABEL_SOFFIT_RIB,
+            LABEL_SOFFIT_SILL,
             LABEL_SOFFIT_NONIUS,
             LABEL_SOFFIT_DUCT,
         }

@@ -70,14 +70,14 @@ def test_obyvak_section_builds_and_exports(tmp_path, monkeypatch, obyvak_section
         LABEL_ROOFING,
         LABEL_SLOPE_GKF,
         LABEL_SOFFIT_GKF,
-        LABEL_SOFFIT_UD,
         LABEL_SLOPE_CD,
         "slope_zaves_krokvovy",
         "slope_nastavec",
         "slope_trmen",
         "false_rafter",
         LABEL_SLOPE_FOIL,
-        LABEL_SOFFIT_CD,
+        "soffit_rail",
+        "soffit_sill",
     ):
         assert name in labels
     assert "venec" not in labels

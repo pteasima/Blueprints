@@ -47,6 +47,9 @@
       "soffit_gkb",
       "soffit_cd",
       "soffit_ud",
+      "soffit_rail",
+      "soffit_rib",
+      "soffit_sill",
       "joint_screw",
       "soffit_nonius",
       "soffit_duct"

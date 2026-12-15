@@ -555,12 +555,7 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     shape, _ = obyvak_model
     nh = _labeled(shape, LABEL_SLOPE_NH) + _labeled(shape, LABEL_SOFFIT_NH)
     wool = _labeled(shape, LABEL_SOFFIT_WOOL)
-    rost = [
-        c
-        for c in _labeled(shape, LABEL_SOFFIT_CD)
-        if c.bounding_box().size.Y < 500.0
-    ]
-    cds = _labeled(shape, LABEL_SLOPE_CD) + _labeled(shape, LABEL_SOFFIT_CD)
+    cds = _labeled(shape, LABEL_SLOPE_CD)
     zaves = _labeled(shape, LABEL_SLOPE_ZAVES) + _labeled(shape, LABEL_SOFFIT_NONIUS)
     # Rigips hangers (2026-12-11): R-CD, závěs on the false rafters, nástavec + třmen
     # on the left rafters. No battens, no side boards, no top-joint plates.
@@ -579,7 +574,7 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     pasky = _labeled(shape, LABEL_RACKING_STRAP)
     assert len(nh) >= 2  # slope NH + soffit L
     assert len(wool) >= 2  # soffit cavity plus the one triangle under the lid
-    assert len(rost) >= 8  # soffit CD studs only; the slope has none
+    assert len(_labeled(shape, "soffit_rib")) >= 8
     assert "soffit_battens" not in {c.label for c in shape.children}
     assert len(cds) >= 5  # CD ⊥ krokvím along slope
     assert len(zaves) >= 10
@@ -637,11 +632,24 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     assert slope_carriers
     last_cd = max(slope_carriers, key=lambda c: c.bounding_box().max.X)
     assert (g.x_gkf_kink - last_cd.bounding_box().max.X) / g.cos < p.cd_spacing
-    soffit_cd_parts = _labeled(shape, LABEL_SOFFIT_CD)
-    assert soffit_cd_parts
-    # The lid CD is centred over the vertical CD, so it may reach past the NH face.
-    assert min(c.bounding_box().min.X for c in soffit_cd_parts) >= g.x_soffit_cd_room - 1.0
-    assert abs(g.x_soffit_cd - (g.x_nh_inner + p.cd_t * 0.5)) < 1e-6
+    assert not _labeled(shape, LABEL_SOFFIT_CD)
+    assert not _labeled(shape, LABEL_SOFFIT_UD)
+    rails = _labeled(shape, "soffit_rail")
+    assert len(rails) == 1
+    rail_bb = rails[0].bounding_box()
+    assert abs(rail_bb.min.X - (g.x_nh_inner + FACE_GAP)) < 0.5
+    assert abs(rail_bb.size.X - p.soffit_rail_x) < 0.5
+    assert abs(rail_bb.size.Z - p.soffit_rail_z) < 0.5
+    assert rail_bb.max.Z < g.z_soffit_lid
+    ribs = _labeled(shape, "soffit_rib")
+    assert len(ribs) >= 10
+    assert all(abs(c.bounding_box().size.X - p.soffit_rib_x) < 0.5 for c in ribs)
+    rib_ys = sorted(c.bounding_box().center().Y for c in ribs)
+    for a, b in zip(rib_ys, rib_ys[1:]):
+        assert abs((b - a) - p.soffit_rib_spacing) < 1.0
+    sills = _labeled(shape, "soffit_sill")
+    assert any(abs(c.bounding_box().min.X - (g.x_nh_inner + FACE_GAP)) < 1.0 for c in sills)
+    assert any(c.bounding_box().max.X > p.room_width - 20.0 for c in sills)
     ud_track = [
         c
         for c in _labeled(shape, LABEL_SOFFIT_UD)
@@ -668,47 +676,15 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     # Mates pull 1 mm off each face, so the solid reads a little under 12.5.
     thick = max(s.bounding_box().size.Z for s in pieces)
     assert thick > 3.0, thick
-    # No lid CD and no drop through it. The studs reach the OSB.
-    assert not any(
-        c.bounding_box().size.Y > 1000.0 and c.bounding_box().min.Z >= g.z_osb_bot - 2.0
-        for c in _labeled(shape, LABEL_SOFFIT_CD)
-    )
-    # Rafters are roof timber only — the kastlík frame is CD/UD.
+    # No lid CD. The timber rail stops under the RF board.
+    # Rafters are roof timber only — the kastlík frame is the spruce box.
     for part in _labeled(shape, LABEL_RAFTERS):
         bb = part.bounding_box()
         assert not (bb.min.X >= g.x_furn - 1.0 and bb.max.Z <= g.z_gkf_horiz + 1.0)
     # Šikminy pack runs wall-to-wall (bass traps sit under it, do not replace it).
     nh = _labeled(shape, LABEL_SLOPE_NH)
     assert any(c.bounding_box().size.Y > p.room_length - 10.0 for c in nh)
-    # Soffit rost is a CD lattice (@500), not full-depth solid boards.
-    soffit_rost = [
-        c
-        for c in rost
-        if c.bounding_box().min.X >= g.x_nh_inner - 1.0
-    ]
-    assert len(soffit_rost) >= 10
-    assert all(c.bounding_box().size.Y < p.rost_spacing for c in soffit_rost)
-    verticals = [
-        c
-        for c in soffit_rost
-        if c.bounding_box().size.Z > 400.0 and c.bounding_box().size.X < p.cd_t + 5.0
-    ]
-    assert verticals
-    vertical_ys = sorted(c.bounding_box().center().Y for c in verticals)
-    for a, b in zip(vertical_ys, vertical_ys[1:]):
-        assert abs((b - a) - p.rost_spacing) < 1.0
-    assert all(abs(c.bounding_box().size.X - (p.cd_t - FACE_GAP)) < 1.5 for c in verticals)
-    uds = [
-        c
-        for c in _labeled(shape, LABEL_SOFFIT_UD)
-        if c.bounding_box().max.X > p.room_width - 80.0
-    ]
-    assert len(uds) == 1
-    ud = uds[0].bounding_box()
-    assert ud.size.Y > 1000.0
-    assert abs(ud.size.X - (p.ud_w - FACE_GAP)) < 1.0
-    assert abs(ud.size.Z - (p.cd_t - FACE_GAP)) < 1.0
-    # CD are ⊥ krokvím: thin along slope (X), long in Y (šikminy / soffit only).
+    # CD are ⊥ krokvím: thin along slope (X), long in Y (šikminy only).
     slope_cds = [c for c in cds if c.bounding_box().size.Y > 1000.0]
     assert slope_cds
     assert all(c.bounding_box().size.X < p.cd_spacing for c in slope_cds)
@@ -716,7 +692,7 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     eave_cd = min(slope_cds, key=lambda c: c.bounding_box().min.X)
     assert eave_cd.bounding_box().min.X < 50.0
     assert eave_cd.bounding_box().min.X >= g.x_gkf_end_l - 1.0
-    # No horizontal lid CD. The box studs are the long-Z pieces under the OSB.
+    # No horizontal lid CD.
     horiz_cds = [c for c in slope_cds if c.bounding_box().min.X >= g.x_furn - 1.0 and c.bounding_box().size.Z < 40.0 and c.bounding_box().min.Z > g.z_osb_bot]
     assert horiz_cds == []
     soffit_hangers = [
@@ -727,33 +703,15 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     ]
     # Lid Nonius removed (2026-12-11): the lid CD is screwed to the false rafters.
     assert soffit_hangers == []
-    # Bottom CDs run to the wall UD. No second horizontal row under the ducts.
-    soffit_rost = [c for c in rost if c.bounding_box().min.X >= g.x_nh_inner - 1.0]
-    assert len(soffit_rost) >= 15
-    top_rails = [
-        c
-        for c in soffit_rost
-        if abs(c.bounding_box().max.Z - g.z_soffit_rail()) < 3.0
-        and c.bounding_box().size.X > 200.0
-    ]
-    assert top_rails == []
-    wall_braces = [
-        c
-        for c in zaves
-        if c.bounding_box().min.X >= p.room_width - p.wall_plaster - p.wall_bracket_leg - 5.0
-        and c.bounding_box().max.Z <= g.z_nabeh_bot + g.t_soffit_face + p.wall_bracket_leg + 5.0
-        and c.bounding_box().min.Z <= g.z_nabeh_bot + g.t_soffit_face + 5.0
-    ]
-    assert len(wall_braces) >= 4
+    assert not _labeled(shape, LABEL_SOFFIT_NONIUS)
 
 
 def test_soffit_hangs_from_cd_not_furniture_or_pozednice(obyvak_model, obyvak_layout):
-    """Soffit load path: krokve → Nonius → CD → drop hangers → rost (wall = brace only)."""
+    """The timber box hangs from the OSB. It does not sit on the cabinets."""
     p, g = obyvak_layout
     shape, _ = obyvak_model
-    # No rost/CD/zaves share volume with furniture.
     furn = _labeled(shape, LABEL_FURNITURE)[0]
-    for label in (LABEL_SOFFIT_CD, LABEL_SOFFIT_UD, LABEL_SOFFIT_NONIUS):
+    for label in ("soffit_rail", "soffit_rib", "soffit_sill"):
         for part in _labeled(shape, label):
             if part.bounding_box().min.X < g.x_furn - 1.0:
                 continue
@@ -940,7 +898,6 @@ def test_3d_matches_section_and_elevation_masses(obyvak_model, obyvak_layout, ob
         LABEL_SLOPE_NH,
         LABEL_SOFFIT_NH,
         LABEL_GLAZING,
-        LABEL_SOFFIT_UD,
         LABEL_SLOPE_CD,
         LABEL_SLOPE_ZAVES,
         LABEL_SLOPE_NASTAVEC,
@@ -948,7 +905,9 @@ def test_3d_matches_section_and_elevation_masses(obyvak_model, obyvak_layout, ob
         LABEL_FALSE_RAFTER,
         LABEL_SUBFRAME_PLATE,
         LABEL_TOP_JOINT_PLATE,
-        LABEL_SOFFIT_CD,
+        "soffit_rail",
+        "soffit_rib",
+        "soffit_sill",
         LABEL_SOFFIT_DUCT,
         LABEL_RACKING_STRAP,
         LABEL_BASS_WOOL,
