@@ -76,7 +76,6 @@ from .solids import (
     _box,
     _cut_away,
     _fuse_list,
-    _keep_largest,
     _cyl_x,
     _cyl_y,
     _extrude_y,
@@ -971,34 +970,6 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
             hits = [o for o in osb_cutters if _aabb_hit(part, o)]
             if hits:
                 parts[i] = _cut_away(part, hits, part.label)
-
-    # Side plates stop at the OSB top. Stopping at the RF underside left the
-    # bit between the RF and the OSB (Z 3299–3301) as its own shell, a strip
-    # in mid-air once the soffit is hidden. Petr, 2026-12-15.
-    below_osb = _box(
-        -200.0,
-        -200.0,
-        -100.0,
-        p.room_width + 1000.0,
-        p.room_length + 400.0,
-        g.z_osb_top + 100.0,
-        LABEL_SUBFRAME_PLATE,
-    )
-    finished = [below_osb, *osb_cutters]
-    finished.extend(s for s in lid_solids if getattr(s, "label", None) == LABEL_SOFFIT_GKF)
-    finished.extend(s for s in parts if s.label == LABEL_SLOPE_GKF)
-    finished.extend(furn_col_parts)
-    finished.extend(
-        s
-        for s in parts
-        if s.label in {LABEL_MASONRY, LABEL_PLASTER} and s.bounding_box().min.X >= p.room_width - 1.0
-    )
-    for i, part in enumerate(sub_parts):
-        if part.label != LABEL_SUBFRAME_PLATE:
-            continue
-        hits = [f for f in finished if _aabb_hit(part, f)]
-        if hits:
-            sub_parts[i] = _keep_largest(_cut_away(part, hits, part.label), part.label)
 
     # The false rafters sit on the OSB. They do not pass through the lid.
     soft_cut = {

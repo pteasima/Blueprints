@@ -371,6 +371,14 @@ def collect_quantities():
         "n_false_rafter": len(by[LABEL_FALSE_RAFTER]),
         "false_rafter_lm": len(by[LABEL_FALSE_RAFTER]) * g.false_rafter_length() / 1000.0,
         "n_plates": len(by[LABEL_SUBFRAME_PLATE]),
+        # Two ends, six SPAX 5×60 each. 52 plates → 624 screws.
+        "n_plate_screws": 12 * len(by[LABEL_SUBFRAME_PLATE]),
+        "plate_osb_m2": (
+            len(by[LABEL_SUBFRAME_PLATE])
+            * p.subframe_plate_w
+            * (g.t_right + p.rafter_t - 10.0 - g.t_foil_outer_right)
+            / 1.0e6
+        ),
         "n_top_plates": len(by[LABEL_TOP_JOINT_PLATE]),
         # 2 × FN 4.8×35 per závěs, into the false-rafter side. guess: that screw.
         "n_fn_zaves": 2 * len(by[LABEL_SLOPE_ZAVES]),
@@ -704,10 +712,11 @@ def build_lines(q) -> dict[str, list[Line]]:
             None,
             None,
             "ověřit nabídkou",
-            f"{q['n_false_rafter']} podkrokevnic, spodek na fólii, pata kolmo u víka podhledu (s 3306 od zalomení), "
+            f"{q['n_false_rafter']} podkrokevnic, spodek na fólii, pata v rovině OSB víka, "
             f"horní konec seříznutý na spodní líc levé krokve. "
-            f"Zavěšeno {q['n_plates']} deskami OSB/3 22 mm, šířka 400 mm, "
-            "jeden řádek 6× SPAX 5×60 na každý konec desky. "
+            f"Dva páry desek OSB/3 22 × 400 mm na podkrokevnici (s 350 a 2350 od zalomení): "
+            f"{q['n_plates']} desek, {q['plate_osb_m2']:.1f} m², "
+            f"{q['n_plate_screws']}× SPAX 5×60 (6 na každý konec desky). "
             "Cena: ověřit nabídkou.",
             True,
         ),
@@ -1295,8 +1304,9 @@ def build_lines(q) -> dict[str, list[Line]]:
             None,
             None,
             "ověřit nabídkou",
-            f"{q['n_false_rafter']} ks, {q['n_plates']} desek OSB/3 22 × 400 mm, "
-            "6× SPAX 5×60 na každý konec desky. Cena: ověřit nabídkou.",
+            f"{q['n_false_rafter']} ks, dva páry desek (s 350 a 2350): "
+            f"{q['n_plates']} desek OSB/3 22 × 400 mm, {q['plate_osb_m2']:.1f} m², "
+            f"{q['n_plate_screws']}× SPAX 5×60. Cena: ověřit nabídkou.",
             True,
         ),
         Line(

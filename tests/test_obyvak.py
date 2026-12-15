@@ -482,11 +482,11 @@ def test_obyvak_hanger_fit(obyvak_model, obyvak_layout):
     assert fit["p"] <= 160.0
     assert fit["d_left"] <= 240.0
     assert fit["overlap"] >= 70.0
-    # Plates: 400 mm at s 840 / 1840 / 2840. Room-face X as the design doc.
+    # Two plate rows, 400 mm, at s 350 / 2350. Room-face X. Petr, 2026-12-15.
     assert p.subframe_plate_w == 400.0
-    assert p.subframe_plate_s == (840.0, 1840.0, 2840.0)
+    assert p.subframe_plate_s == (350.0, 2350.0)
     xs = g.subframe_plate_xs()
-    assert [round(x, 1) for x in xs] == [3093.5, 3859.5, 4625.6]
+    assert [round(x, 1) for x in xs] == [2718.1, 4250.2]
     rights = [(st[0] - g.x_false) / g.cos for st in g.right_hanger_stations()]
     assert rights == pytest.approx([90, 590, 1090, 1590, 2090, 2590], abs=0.05)
     left_cd = [st for st in g.sikmina_cd_stations() if st[0] <= g.x_false]
@@ -504,8 +504,8 @@ def test_obyvak_hanger_fit(obyvak_model, obyvak_layout):
     assert zaves[0].volume == pytest.approx(150.0 * p.hanger_w * p.zaves_t, rel=0.02)
     assert trmeny[0].volume == pytest.approx((p.trmen_len - FACE_GAP) * p.hanger_w * p.zaves_t, rel=0.02)
     assert nast[0].volume == pytest.approx(p.nastavec_len * p.hanger_w * p.zaves_t, rel=0.02)
-    # Cross plates stay down the right slope. The splice plates sit at the cut.
-    assert min(pl.bounding_box().min.X for pl in plates) > 2800.0
+    # Both rows are on the right slope. The splice plates sit at the cut.
+    assert min(pl.bounding_box().min.X for pl in plates) > g.x_false - 50.0
     tops = _labeled(shape, LABEL_TOP_JOINT_PLATE)
     assert len(tops) == 26
     # 100 mm along the cut, 300 mm along the false rafter, included angle 80°.
@@ -527,8 +527,8 @@ def test_obyvak_hanger_fit(obyvak_model, obyvak_layout):
         assert fr.bounding_box().min.Z >= g.z_osb_top - 0.2
         for raf in rafters:
             assert _overlap_volume(fr, raf) < 1.0
-    # The lowest side plates used to poke through the lid, and the offcut
-    # between the RF and the OSB stayed as its own shell. Petr, 2026-12-15.
+    # Two rows end at s 2550, short of the foot, so the plates are not cut
+    # by the lid. One solid each, entirely above the OSB top.
     for pl in plates:
         pieces = [s for s in pl.solids() if s.volume > 0.0]
         assert len(pieces) == 1
@@ -566,7 +566,7 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     assert len(_labeled(shape, LABEL_FALSE_RAFTER)) == 13
     assert not _labeled(shape, LABEL_SEAT_BEARER)
     assert len(_labeled(shape, LABEL_SOFFIT_DUCT)) == 3
-    assert len(_labeled(shape, LABEL_SUBFRAME_PLATE)) == 78
+    assert len(_labeled(shape, LABEL_SUBFRAME_PLATE)) == 52
     assert len(_labeled(shape, LABEL_TOP_JOINT_PLATE)) == 26
     assert len(_labeled(shape, LABEL_SLOPE_ZAVES)) == 13 * len(g.right_hanger_stations())
     assert len(_labeled(shape, LABEL_SLOPE_NASTAVEC)) == 13 * len(g.left_hanger_stations())

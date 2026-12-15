@@ -130,10 +130,9 @@ On 100 deep the row sits at mid-depth, 50 from the underside and 50 from the top
 - **False rafter** KVH C24 **100 × 100** (**decided, Petr 2026-12-11**), underside t = 170, top t = 270. The top end no longer stops at x = 2455: **decided, Petr 2026-12-11**, each false rafter continues up through the false ridge until its right-slope plane meets the left rafter underside, and the end is cut on that underside (angled, not plumb). Underside corner x 2345, top corner x 2423, cut length 102 mm. The foot is a square cut at s 3306 from the false ridge (underside X 4983); underside length 3443 mm.
 - **Hangers:** one závěs krokvový 150 per row per false rafter, on the **living-gable (−Y) side face** (**guess:** any side works), from t = 129 (board back) up to t = 170 + 109 = 279.
   Width and thickness of the strap are not in the sources: **guess:** 20 mm wide, 1 mm thick (S: 1 mm sheet for závěs T and zaoblený), **open:** real values. The foil is cut by the hanger solids as the model does for hangers.
-- **OSB/3 22 plate pairs, 400 wide along the slope, one row of 6 × SPAX 5×60 per plate end**, centres at **s = 840, 1840, 2840** from the false ridge (X = 3093.5, 3859.5, 4625.6). They sit in the gaps between hanger rows
-  (smallest clear distance hanger edge → plate edge 30 mm, **guess:** hanger half-width 20). The last plate is **below** the last CD row (2590). The foot overhang past that plate is 466 mm.
+- **OSB/3 22 plate pairs, 400 wide along the slope, one row of 6 × SPAX 5×60 per plate end**, two centres at **s = 350 and 2350** from the false ridge (X = 2718.1, 4250.2). **Decided, Petr, 2026-12-15.** The CD inset stays 90. On that grid the hangers are at 90, 590, 1090, 1590, 2090, 2590. With the guessed hanger half-width of 20 mm the clearances are 40 mm on the uphill side of each plate and 20 mm on the downhill side (plate edges 150–550 and 2150–2550; hanger edges 110/570 and 2110/2570). The lower plate ends at s 2550, 387 mm short of the foot at s 2937, so it is not cut by the lid.
   Plate height: from the false-rafter underside up to 10 mm under the rafter top, 574 mm.
-  Why not the PR #203 positions (X 2850 / 3800 / 4700, s 522 / 1762 / 2937): with 400 mm plates they overlap the hanger rows at s 590, 1590 and 2590 (calc from the stations).
+  Why two rows, not three or four: the real rafters are the limit, not the false rafters. On the current foot, three rows at 840/1840/2840 give rafter 3 right SC2 0.94 (13.8 mm); two rows at 350/2350 give 0.89 (13.2 mm). Bending stays 0.57. Pieces halve from 78 plates / 936 screws to 52 / 624, OSB from about 17.9 m² to 11.9 m². The along-slope force is shared by two hang points, so the cantilever screw check goes from 0.54 to 0.73. Four narrower rows put load back near midspan (SC2 0.92) and add pieces. Three full-width rows do the same (SC2 0.92). A narrow fourth-screw plate in the foot slot (s 2780, with rows at 350 and 850) reaches SC2 0.87 and bending 0.54, but the screw check is 0.89 and the spare to the hanger is about 10 mm against a guessed hanger width. Not used. The CD inset stays 90: Petr did not ask to move it.
 - **Across-slope top-joint plate pair: still dropped** (it covered the hanger at s 90). **Decided, Petr 2026-12-11:** two small OSB/3 22 splice plates per false rafter, one on each side face, where the angled cut meets the left rafter underside. guess: a rectangle 100 mm across the false-rafter depth by 300 mm along it (150 mm each side of the cut). Petr, 2026-12-15: a rectangle is enough; the screws stay on the timber. 2 × SPAX 5×60 into each member per plate, on the centreline, 50 mm and 110 mm from the cut (spacing 60, timber end/edge distance 50, as the cross plates). The plate ends 40 mm past the outer screw so the piece stays 300 mm. The plates are a bonus: the three cross-plate pairs and the right-rafter checks are sized without them. The along-slope screw check is reported on its own.
 - Soffit lid crossing, lid cuts and lid CD: as PR #203 (false rafter plane unchanged; depth 100 instead of 120 only lowers the top by 20 mm).
 
@@ -141,11 +140,21 @@ On 100 deep the row sits at mid-depth, 50 from the underside and 50 from the top
 One nástavec + třmen per row per rafter on the existing 100/160 rafters, −Y side face. Rafter underside to board back D = 304.5 − 116.5 = **188**; with x = 80 (guess): projection p = 108 (≤ 160), overlap 122 (≥ 70): fits.
 Nástavec from t = 304.5 + 122 = 426.5 down to t = 196.5.
 
+Comparison on the current foot (the level cut). Same solver as the calc. The published SC2 of 0.96 is the old foot at room-face s 3306.
+
+| Layout | Rafter 3 bend | Rafter 3 SC2 | Typical SC2 | Rafter 4 SC2 | False rafter |
+|---|---|---|---|---|---|
+| 840 / 1840 / 2840 (replaced) | 0.57 | 0.94 (13.8 mm) | 0.84 | 0.87 | 0.16, 2.7 mm |
+| 340 / 1340 / 2340 | 0.58 | 0.92 (13.5 mm) | 0.82 | 0.85 | 0.09, 0.8 mm |
+| **350 / 2350, two rows of 400 mm (built)** | **0.57** | **0.89 (13.2 mm)** | **0.80** | **0.83** | **0.09, 0.6 mm** |
+| Four narrower rows | 0.58 | 0.92 (13.5 mm) | 0.83 | 0.86 | 0.09, 0.9 mm |
+| Three rows, one narrow plate at 2780 | 0.54 | 0.87 (12.8 mm) | 0.77 | 0.80 | 0.08, 0.8 mm |
+
 ## 7. The three questions raised earlier (previous version of this doc) — do they still arise?
 
 | Question | Previous design (4.70.19 right, false rafter raised, top end at x 2570) | Now (4.70.14 right, false rafter at PR #203 position, top end x 2455) |
 |---|---|---|
-| Dropping the top-joint plate pair on the left rafter | Yes: hanger row 1 needed that face | **Decided (Petr, 2026-12-11): dropped.** The pair covers s 13–294 from the false ridge, and the first CD row is at s 90 with its hanger on the side face. The three remaining pairs stay at s 840 / 1840 / 2840, 400 mm wide, one screw row. The calc keeps the top-joint screw check only "if kept" (0.22). |
+| Dropping the top-joint plate pair on the left rafter | Yes: hanger row 1 needed that face | **Decided (Petr, 2026-12-11): dropped.** The pair covers s 13–294 from the false ridge, and the first CD row is at s 90 with its hanger on the side face. The cross plates are two rows at s 350 / 2350 (Petr, 2026-12-15), 400 mm wide, one screw row. The calc keeps the top-joint screw check only "if kept" (0.22). |
 | Eave bearers floating | Yes: raised false rafter 185 mm above the bearer top | **Decided (Petr, 2026-12-11).** Bearers, seat and anchors are removed. The false rafter stops at the soffit lid (section 9), so the floating-bearer question does not arise. |
 | First right CD row at 250 from the false ridge | Yes: false rafter started at s 157, so s 90 had no timber | **No longer arises.** The false rafter starts at s ≈ 7; the first row stays at **s = 90** as today. |
 
@@ -210,7 +219,7 @@ Does **not** change: lining layers and thicknesses, room-face heights, foil plan
 ## 12. Acceptance checks
 
 1. `python -m blueprints.export obyvak` runs clean; preview at https://pteasima.github.io/Blueprints/pr-preview/pr-203/viewer/?m=obyvak shows R-CD on both slopes, závěs krokvový on the right false rafters, nástavec + třmen on the left rafters,
-   no battens, no 60/240 boards, no bearers, false rafters 100/100 at t 170–270 ending at the soffit lid, plates 400 wide at X 3094 / 3860 / 4626, two splice plates per false rafter at the cut, three Ø160 ducts.
+   no battens, no 60/240 boards, no bearers, false rafters 100/100 at t 170–270 ending at the soffit lid, two plate rows 400 wide at X 2718 / 4250 (s 350 / 2350), two splice plates per false rafter at the cut, three Ø160 ducts.
 2. Model facts (tests as invariants): room faces and `h_start` unchanged; foil plane unchanged; right: false-rafter underside 41 mm above the board back, hanger length 150, V = 41 ≤ 80; left: p ≤ 160, x ≤ 80, D ≤ 240, overlap ≥ 70;
    no solid intersects another; no hanger touches a plate.
 3. Targeted pytest only: `tests/test_obyvak.py::test_layout_ceiling_and_gable`, `::test_plenum_fill_hangers_and_vent`, `::test_sikminy_and_soffit_stack_in_3d`, `::test_3d_matches_section_and_elevation_masses`;
@@ -226,18 +235,18 @@ Does **not** change: lining layers and thicknesses, room-face heights, foil plan
 | Rafter bending + compression, typical / rafter 3 / rafter 4, left | 0.48 / 0.57 / 0.50 | same ±0.01 |
 | Rafter bending + compression, right | 0.54 / 0.58 / 0.55 | 0.53 / 0.58 / 0.55 |
 | Rafter w_fin / (L/250), SC1, typical L / R | 0.66 / 0.79 | same |
-| False rafter bending, plates only (ULS) | 0.12 | 0.18 |
-| False rafter w_fin (mm, incl. screw slip) / ratio to span/300 | 1.69 / 0.51 | 2.88 / 0.87 |
-| Plate screw group, sway / cantilever (6 × SPAX 5×60 in one row per plate end) | 0.34 / 0.55 | 0.34 / 0.56 |
+| False rafter bending, plates only (ULS) | 0.19 | 0.29 |
+| False rafter w_fin (mm, incl. screw slip) / ratio to span/300 | 2.63 / 0.39 | 4.83 / 0.72 |
+| Plate screw group, sway / cantilever (6 × SPAX 5×60 in one row per plate end) | 0.48 / 0.79 | 0.48 / 0.79 |
 | OSB plate bending / shear / tension | 0.02 / 0.02 / 0.01 | 0.02 / 0.02 / 0.01 |
 | Across-slope top-joint screws, only if that pair is kept (it stays dropped) | 0.20 | 0.20 |
 | Splice plates, along-slope pull (bonus, 4 screws per member) | 0.60 | 0.59 |
-| Rafter 3 right with the plate reactions, bending / SC2 w_fin ratio | 0.58 / 0.96 | 0.58 / 0.96 |
-| False rafter characteristic bending stress vs Rigips 9 MPa | 0.06 | 0.10 |
+| Rafter 3 right with the plate reactions, bending / SC2 w_fin ratio | 0.59 / 0.93 | 0.59 / 0.93 |
+| False rafter characteristic bending stress vs Rigips 9 MPa | 0.25 | 0.39 |
 | Hanger screws 2 × FN 4.8×35 lateral (guess: fu 600) right / left | 0.27 / 0.19 | same |
 | Table 1 total-weight ratio, left 4.70.19 / right 4.70.14 slope | 0.94 / 1.45 | same |
 
-The 100 depth is set by the hanger-screw edge distances, not by strength. With the foot cut short, the 80 deep variant passes deflection (0.87) and still fails the hanger-screw edge distances in section 5. The splice takes the along-slope force on four screws into each member (two plates, two screws each) and is at 0.60. The beam does not use it.
+The table above is the two-row rerun (`obyvak-rigips-hangers-calc.txt`). That script still ends the false rafter at the old square foot, room-face s 3306, so the overhang past s 2350 is 956 mm and rafter 3 right SC2 is 0.93 (13.7 mm). The decision numbers in section 6 (0.94 → 0.89, screws 0.54 → 0.73) are the same solver on the model's level cut. The 100 depth is set by the hanger-screw edge distances, not by strength. The splice takes the along-slope force on four screws into each member (two plates, two screws each) and is at 0.60. The beam does not use it.
 
 Bob's cut-short study (plates only, overhang 467, no ridge extension) gave false-rafter bending 0.09, w_fin 0.99 mm, plate screws 0.32 / 0.52, rafter 3 right SC2 0.96 and bending 0.58. This file, with the ridge extension in the same beam: bending 0.12, w_fin 1.69 mm, screws 0.34 / 0.55, foot overhang 466 mm. The rafter check applies the plate reactions as vertical point loads at 3128 / 2128 / 1128 mm from the foot and does not also put that lining or the lid on the rafter: rafter 3 right bending 0.58, SC2 14.3 mm, ratio 0.97. The direct check (lining as a UDL, lid as its own point) is the same 0.58 and SC2 ratio 0.97 (14.2 mm). The higher false-rafter numbers are the cantilever from the left-rafter cut back to the first plate.
 
@@ -247,7 +256,7 @@ Bob's cut-short study (plates only, overhang 467, no ridge extension) gave false
 2. **open:** the right side exceeds the 4.70.14 slope limit (+5 kg/m²; extra 19.5), the hanger carries 18–21 kg against its 15 kg rating at CD 500, and the supporting member is a false rafter: written approval from Rigips (the TL lists ctp@rigips.cz and 226 292 224).
 3. **open:** Rigips to confirm: the reading of V / 20 / R in the p.103 drawing; the hanger width, hole pitch and hole positions; whether the FN screw is 4.8 × 35; whether two hangers per point (both sides) are allowed for the 150 mm hanger; the maximum distance from the board end or eave UD to the first row; for the left 4.70.19: the reading of min 20 / 40 / 70 and the real x for the 35 / 65 třmen.
 4. **Decided (Petr, 2026-12-11):** the across-slope top-joint plate pair stays dropped (it clashes with the hanger at s 90). The false rafter runs on to the left rafter underside. The one longitudinal plate on the +Y face is replaced, the same day, by two splice plates, one on each side face (section 6). That joint is a bonus and is not a support in the beam check.
-5. **Decided (Petr, 2026-12-11), with item 4:** the three remaining plate pairs stay at s 840 / 1840 / 2840, 400 mm wide, one screw row.
+5. **Decided (Petr, 2026-12-15):** two plate rows at s 350 / 2350, 400 mm wide, one screw row. The three rows at 840 / 1840 / 2840 (decided 2026-12-11) are replaced. Reason and the rejected four-row and three-row layouts: section 6. Rafter 3 right SC2 0.94 → 0.89 on the current foot. Screw cantilever check 0.54 → 0.73. CD inset stays 90.
 5b. **Decided (Petr, 2026-12-11):** the false rafter stops at the soffit lid (s 3306, square cut). Bearers, seat and anchors are removed. The three Ø160 ducts stay. **open:** lid angle-connector end distance; 33 mm is kept.
 6. **open:** left lining end at the wall: keep as is or ask Rigips.
 7. **open:** the 60 soffit Nonius over the cabinets.

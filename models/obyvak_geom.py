@@ -303,8 +303,10 @@ class ObyvakParams:
     false_rafter_x0: float = 2455.0
     # The foot is a level cut on the OSB lid (see ``z_osb_top``). Petr, 2026-12-15.
     # Plate-pair centres, along the right slope from the false ridge (mm).
-    # 400 mm wide, one screw row, clear of the hanger rows. Petr, 2026-12-11.
-    subframe_plate_s: tuple[float, ...] = (840.0, 1840.0, 2840.0)
+    # Two rows, 400 mm wide, one screw row. In the gaps of the 90 mm CD grid
+    # (hangers at 90, 590, …, 2590). Petr, 2026-12-15: two rows, not three.
+    # docs/design/obyvak-rigips-hangers.md §6.
+    subframe_plate_s: tuple[float, ...] = (350.0, 2350.0)
     plate_t: float = 22.0
     subframe_plate_w: float = 400.0
     # Seat bearer on the north wall: 80 deep, 140 high, 300 long, top at z 2980.

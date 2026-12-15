@@ -66,8 +66,10 @@ L_FR = (X_FR_FOOT - X_FR_TOP) / COS
 # CD rows on the right: restarted at the false ridge, first row 90 mm along the slope from it (as today), then 500 (the system grid)
 S_ROW0 = 90.0
 ROWS_R = [S_ROW0 + 500.0 * k for k in range(0, 6)]
-# plate-pair centres in the gaps between CD rows (s along the slope from the false ridge): 840, 1840, 2340
-S_PL_RIDGE = [840.0, 1840.0, 2840.0]
+# Two plate-pair centres (Petr, 2026-12-15). s along the slope from the false ridge.
+# On the 90 mm CD grid the gaps are centred at 340 and 2340; 350 and 2350 still clear the hangers.
+S_PL_RIDGE = [350.0, 2350.0]
+N_HANG = len(S_PL_RIDGE)
 X_PLATES = tuple(X_FALSE + s * COS for s in S_PL_RIDGE)
 S_PL = [(x - X_FR_TOP) / COS for x in X_PLATES]
 PLATE_W = 400.0                                        # Petr: wider OSB plates (~400) with ONE row of screws (his tentative choice, 2026-12-11)
@@ -300,7 +302,7 @@ def defl_fin(roof_kgm2, lin, grade, hood_frac, side, which=1, kdef=0.6, Bw=RB, l
 
 ROOF = 66.2
 linL = sum(LIN['L'].values()) + BOARD_SELF / 0.875 + 0.160 * NAT * (1 - 100 / B_RAF)
-linR = sum(LIN['R'].values()) + (FR_SELF + 6 * PLATE_KG / (L_FR / 1000)) / 0.875 + 0.160 * NAT * (1 - 100 / B_RAF)
+linR = sum(LIN['R'].values()) + (FR_SELF + (2 * N_HANG) * PLATE_KG / (L_FR / 1000)) / 0.875 + 0.160 * NAT * (1 - 100 / B_RAF)
 P(f"\nTotal lining on the rafters incl. new timber and bay wool: left {linL:.1f}, right {linR:.1f} kg/m2")
 P("\n== Hood shelf shares (S: furnishings.md, posts Y 8560/8960, lever rule) ==")
 sh, _ = hood_shares(8760)
@@ -401,7 +403,7 @@ FvRd = 0.6 * FvRk / GM
 P(f"\n== Plates (pair of OSB/3 22, {PLATE_W:.0f} x {PLATE_H:.0f}) and {nsc} x SPAX 5x60 per plate end ==\n  Fv,Rk {FvRk:.0f} N, Fv,Rd (kmod 0.6) {FvRd:.0f} N per screw")
 LEVER = FR_H / 2 + GAP_FR_RAF + 80                              # FR group centroid -> rafter group centroid
 Rn_max = max(FRRES['plates only'][0])
-H_pt = T_TOT / 3                                          # case (a): along-slope force shared by 3 hang points
+H_pt = T_TOT / N_HANG                                 # case (a): along-slope force shared by the hang points
 for nmM, frac in (('sway (M = H L/2)', 0.5), ('cantilever (M = H L)', 1.0)):
     V = 1.35 * H_pt / 2; N = 1.35 * Rn_max / 2; M = V * LEVER * frac
     worst = max(math.hypot(V / nsc - M * y / J, N / nsc + M * x / J) for x, y in pos)
@@ -421,11 +423,11 @@ k_rot = KSER * J
 k_H = 2.0 / (LEVER**2 / (2 * k_rot) + 2 / (nsc * KSER))   # one hang point, two plates
 # Splice: two plates in parallel, two screw groups (FR and rafter) in series.
 K_TOP = (2 * N_SPLICE * KSER) / 2
-P(f"\n== Along-slope force paths ==\n  hang point sway stiffness {k_H:.0f} N/mm (x3 = {3*k_H:.0f}); splice joint axial {K_TOP:.0f} N/mm")
-share_c = K_TOP / (K_TOP + 3 * k_H)
-P(f"  plates only: each hang point {T_TOT/3:.0f} N char. The seat is removed.")
+P(f"\n== Along-slope force paths ==\n  hang point sway stiffness {k_H:.0f} N/mm (x{N_HANG} = {N_HANG*k_H:.0f}); splice joint axial {K_TOP:.0f} N/mm")
+share_c = K_TOP / (K_TOP + N_HANG * k_H)
+P(f"  plates only: each hang point {T_TOT/N_HANG:.0f} N char. The seat is removed.")
 P(f"  tight top joint, if it were engaged: share {share_c:.0%} -> {share_c*T_TOT:.0f} N; with 1 mm slack the share drops to "
-  f"{max(0, (T_TOT*K_TOP/(K_TOP+3*k_H)) - 1.0*3*k_H*K_TOP/(K_TOP+3*k_H))/T_TOT:.0%}")
+  f"{max(0, (T_TOT*K_TOP/(K_TOP+N_HANG*k_H)) - 1.0*N_HANG*k_H*K_TOP/(K_TOP+N_HANG*k_H))/T_TOT:.0%}")
 # top joint sized for the full force (if tight)
 Ft = 1.35 * T_TOT / 2 / nsc
 ut("Top joint screws (pair of plates, 6 x SPAX 5x60 per end) for the full along-slope force, IF the across-slope pair is kept (it stays dropped)", Ft / FvRd)
@@ -448,7 +450,7 @@ pass
 # along-slope force; both have a vertical component.
 Z_ON_RAFTER = [a_foot(x, 'R') for x in X_PLATES]
 R_NORM = FRRES['plates only'][0]
-H_EACH = T_TOT / 3.0
+H_EACH = T_TOT / N_HANG
 P(f"\n== Rafter with FR plate reactions (lid through the FR) ==")
 P(f"  stations from the rafter foot: {[round(z) for z in Z_ON_RAFTER]} mm")
 P(f"  normal reactions {[round(r) for r in R_NORM]} N; along-slope share {H_EACH:.0f} N each")
