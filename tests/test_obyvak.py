@@ -523,8 +523,14 @@ def test_obyvak_hanger_fit(obyvak_model, obyvak_layout):
     for fr in false_rafters:
         assert fr.bounding_box().min.X < x_bot + 2.0
         assert x_foot < fr.bounding_box().max.X < x_foot_top + 2.0
+        # Level cut stays on the OSB top. Nothing of the rafter drops through the lid.
+        assert fr.bounding_box().min.Z >= g.z_osb_top - 0.2
         for raf in rafters:
             assert _overlap_volume(fr, raf) < 1.0
+    # The lowest side plates used to poke through the lid (tip at Z 3252).
+    # Petr, 2026-12-15: they stop on the finished underside.
+    for pl in plates:
+        assert pl.bounding_box().min.Z >= g.z_soffit_lid + FACE_GAP - 0.2
     for top in tops:
         assert top.bounding_box().min.X < g.x_false
         for raf in rafters:
