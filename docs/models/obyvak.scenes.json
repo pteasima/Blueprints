@@ -4,12 +4,12 @@
     "camera": {
       "target": [
         5.125,
-        2.89175,
+        2.8945,
         -5.68
       ],
       "position": [
         5.125,
-        2.89175,
+        2.8945,
         -1.9924999999999997
       ],
       "up": [
@@ -405,17 +405,17 @@
       {
         "kind": "callout",
         "anchor": [
-          4982.5,
+          4809.3,
           4696.0,
-          3172.6
+          3318.0
         ],
         "text": {
-          "en": "Podkrokevnice 100/100\nkolmý řez u víka podhledu\ns 3306 od zalomení",
-          "cs": "Podkrokevnice 100/100\nkolmý řez u víka podhledu\ns 3306 od zalomení"
+          "en": "Podkrokevnice 100/100\nvodorovný řez na OSB 18\nvruty zdola do řezu",
+          "cs": "Podkrokevnice 100/100\nvodorovný řez na OSB 18\nvruty zdola do řezu"
         },
         "offset": [
-          -0.696,
-          0.088
+          -0.679,
+          0.053
         ]
       },
       {

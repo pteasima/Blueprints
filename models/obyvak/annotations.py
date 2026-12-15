@@ -450,8 +450,8 @@ def _sikmina_plates(p: ObyvakParams, g: ObyvakLayout) -> list[dict]:
         ),
         (
             (g.false_rafter_foot()[0][0], y_note, g.false_rafter_foot()[0][1]),
-            "Podkrokevnice 100/100\nkolmý řez u víka podhledu\ns 3306 od zalomení",
-            "Podkrokevnice 100/100\nkolmý řez u víka podhledu\ns 3306 od zalomení",
+            "Podkrokevnice 100/100\nvodorovný řez na OSB 18\nvruty zdola do řezu",
+            "Podkrokevnice 100/100\nvodorovný řez na OSB 18\nvruty zdola do řezu",
         ),
         (
             on_face(x_gkf, y_note, t_gkf),

@@ -161,7 +161,13 @@ for s in ('L', 'R'):
     for k, v in LIN[s].items(): P(f"  {s} {v:6.2f}  {k}")
     P(f"  {s} total on the hangers incl. wool on the foil {sum(LIN[s].values()):.1f} kg/m2 = {sum(LIN[s].values())*g/1000:.3f} kN/m2; without the wool {sum(LIN[s].values()) - list(LIN[s].values())[-1]:.1f} kg/m2")
 P(f"false rafter self {FR_SELF:.2f} kg/m; OSB plate {PLATE_W:.0f} x {PLATE_H:.0f} x 22: {PLATE_KG:.2f} kg")
-LID_KG = 19.5   # S: docs/design/obyvak.md, lid alone per rafter bay (was the lid Nonius load)
+# Lid alone, per rafter bay. guess: OSB 18 at 600 kg/m³ = 10.8 kg/m², plus RF 12.5
+# at 10.5 kg/m² (S: Rigips katalog). The whole lid hangs from the false rafters.
+# open: load check after detailing; part of the hood-shelf load goes to rafter 4.
+LID_OSB_KGM2, LID_RF_KGM2 = 10.8, 10.5
+LID_KG = 14.6   # bay 0.875 m: OSB ~0.75 m² and RF ~0.62 m² (the RF stops at the plate)
+P(f"lid self-weight {LID_OSB_KGM2}+{LID_RF_KGM2} kg/m2 -> {LID_KG} kg per bay, the whole lid on the false rafters. "
+  "open: load check after detailing; part of the hood-shelf load goes to rafter 4. Beam geometry is not reworked in this pass.")
 
 SK = 1.5; MU1 = 0.8 * (60 - 40) / 30; CE = CT = 1.0
 s_plan = MU1 * CE * CT * SK

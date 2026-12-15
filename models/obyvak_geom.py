@@ -129,6 +129,7 @@ LABEL_SLOPE_TRMEN = "slope_trmen"
 LABEL_SOFFIT_NH = "soffit_naturheld_140"
 LABEL_SOFFIT_WOOL = "soffit_mineral_wool"
 LABEL_SOFFIT_GKF = "soffit_gkf"
+LABEL_SOFFIT_OSB = "soffit_osb"
 LABEL_SOFFIT_GKB = "soffit_gkb"
 LABEL_SOFFIT_CD = "soffit_cd"
 LABEL_SOFFIT_UD = "soffit_ud"
@@ -202,6 +203,7 @@ PART_GROUPS = [
             LABEL_SOFFIT_NH,
             LABEL_SOFFIT_WOOL,
             LABEL_SOFFIT_GKF,
+            LABEL_SOFFIT_OSB,
             LABEL_SOFFIT_GKB,
             LABEL_SOFFIT_CD,
             LABEL_SOFFIT_UD,
@@ -292,9 +294,7 @@ class ObyvakParams:
     false_rafter_b: float = 100.0
     false_rafter_h: float = 100.0
     false_rafter_x0: float = 2455.0
-    # Foot, along the false rafter from the false ridge. Plain square cut,
-    # 33 mm past the lid CD (open: the connector's end distance). Petr, 2026-12-11.
-    false_rafter_foot_s: float = 3306.0
+    # The foot is a level cut on the OSB lid (see ``z_osb_top``). Petr, 2026-12-15.
     # Plate-pair centres, along the right slope from the false ridge (mm).
     # 400 mm wide, one screw row, clear of the hanger rows. Petr, 2026-12-11.
     subframe_plate_s: tuple[float, ...] = (840.0, 1840.0, 2840.0)
@@ -322,8 +322,18 @@ class ObyvakParams:
     # Road side (right, cabinet) slope: 2× GKF for road noise. Left stays 1×.
     # The room face does not move; the right CD plane moves 12.5 mm up.
     sdk_layers_right: int = 2
-    # Soffit lid: one GKF under the plate top plus layers stacked on the attic side.
-    soffit_lid_layers: int = 2
+    # Soffit lid: OSB on the wall plate, one RF board screwed to its underside.
+    # guess: Petr has not chosen the OSB thickness (2026-12-15). Density about
+    # 600 kg/m³ is the manufacturer's figure behind 10.8 kg/m², not a measured batch.
+    soffit_osb_t: float = 18.0
+    # open: OSB + 1× RF 12.5 screwed to the OSB is not a declared Rigips or Knauf
+    # system (Rigips Příručka 2022 p.35 calls GKF directly on OSB against Rigips
+    # technology). Petr is checking an EI 15 approval. Fallback: CD on direct
+    # hangers under the OSB.
+    soffit_lid_fire: str = (
+        "open: OSB + 1×RF 12.5 screwed directly to OSB is not a declared "
+        "Rigips or Knauf system (Rigips Příručka 2022 p.35). EI 15 not confirmed."
+    )
     vent_t: float = 40.0
     dhv_t: float = 1.0
     counter_batten_t: float = 40.0
@@ -492,9 +502,13 @@ class ObyvakLayout:
         ) / (2.0 * self.sin)
         self.z_raf_inner_ridge = p.ridge_z - (self.t_above_raf + p.rafter_t) / self.cos
         self.z_nabeh_bot = p.furniture_height + p.furniture_gap
-        # Soffit lid is fixed on the pozednice, not on the šikmina datum.
+        # Soffit lid. The OSB bears on the wall-plate top and can slide
+        # (open: the slip layer). One RF board hangs under the OSB and stops
+        # at the plate's room face. Petr, 2026-12-15.
         self.z_plate_top = p.eave_wall_z + p.plate_h
-        self.z_soffit_lid = self.z_plate_top - p.sdk_t
+        self.z_osb_bot = self.z_plate_top
+        self.z_osb_top = self.z_osb_bot + p.soffit_osb_t
+        self.z_soffit_lid = self.z_osb_bot - p.sdk_t
         # Fixed soffit CD, on the lid, just behind the vertical board.
         self.x_nh_outer = self.x_furn
         self.x_nh_inner = self.x_furn + self.t_soffit_face
@@ -502,11 +516,11 @@ class ObyvakLayout:
         # Lid CD centred over the vertical soffit CD (27 deep behind the NH face).
         self.x_soffit_cd = self.x_nh_inner + p.cd_t * 0.5
         self.x_soffit_cd_room = self.x_soffit_cd - p.cd_w * 0.5
-        # Lid pack grows up (attic side): bottom layer stays at the plate top,
-        # the extra layers sit above it. The soffit CD sits on the pack.
-        self.t_lid = p.sdk_t * p.soffit_lid_layers
-        self.z_soffit_cd_bot = self.z_soffit_lid + self.t_lid
-        self.z_soffit_cd_top = self.z_soffit_cd_bot + p.cd_t
+        # No lid CD. These names remain so the foil and the wool can follow
+        # the OSB top; both are the OSB top, with no profile standing on it.
+        self.t_lid = p.soffit_osb_t + p.sdk_t
+        self.z_soffit_cd_bot = self.z_osb_top
+        self.z_soffit_cd_top = self.z_osb_top
         self.joint_gap = 0.0
         # Shared room-face height. The left stack is the tight one: StoSilent,
         # NaturHeld, one GKF, the CD, the vapour brake and 160 mm of wool have
@@ -525,11 +539,9 @@ class ObyvakLayout:
         self.l_hanger_left = self.wool_left
         self.l_hanger_right = self.wool_right
         self.z_raf_top = self.z_raf_inner_ridge + p.rafter_t / self.cos
-        # Right eave. The lid stays on the pozednice. The lowered slope meets
-        # that lid further into the room, so the lid board gets wider and the
-        # slope GKF is cut level on the lid top. The lid CD stays over the
-        # vertical soffit CD; the joint cantilevers past it.
-        z_lid_top = self.z_soffit_cd_bot
+        # Right eave. The slope planes stay. The 2× GKF is cut level on the
+        # OSB top, so the boards stand on the lid. Petr, 2026-12-15.
+        z_lid_top = self.z_osb_top
         self.joint_anchor = (self.x_soffit_cd_room, z_lid_top)
 
         def _hit(t: float) -> tuple[float, float]:
@@ -712,13 +724,18 @@ class ObyvakLayout:
         """NaturHeld + StoSilent. 100 mm on both slopes, one room face.
 
         The boards butt on the vertical at the false ridge. The right board
-        keeps its thickness until it meets the soffit's vertical face.
+        runs to the slope/lid corner. A short tail folds down there
+        (guess: 80 mm, self-supporting). Petr, 2026-12-15.
         """
         xf = self.x_false
         xj = self.x_stack_joint
-        xn = self.x_furn
         tl, tr = self.t_nh_left, self.t_nh_right
         x0 = self.x_nh_end_l
+        # Room face of the board meets the OSB top. The tail hangs in the
+        # room, short of the lid, which starts at the GKF end.
+        # Room face meets the OSB top. The folded tail is a separate piece
+        # under the lid edge, so this board does not drop into the bass traps.
+        x_room = self.x_false + (self.z_false - self.z_osb_top) / self.tan
         pts = [
             (x0, self.plane_z(x0, 0.0, right=False)),
             (xf, self.z_false),
@@ -726,8 +743,8 @@ class ObyvakLayout:
         if xj > xf + 0.5:
             pts.append((xj, self.plane_z(xj, 0.0, right=True)))
         pts += [
-            (xn, self.plane_z(xn, 0.0, right=True)),
-            (xn, self.plane_z(xn, tr, right=True)),
+            (x_room, self.z_osb_top),
+            (x_room + tr * self.sin, self.z_osb_top + tr * self.cos),
         ]
         if xj > xf + 0.5:
             pts.append((xj, self.plane_z(xj, tr, right=True)))
@@ -798,8 +815,8 @@ class ObyvakLayout:
         Left: bonded on the wall plaster just below the lining, with a slack
         loop, then on the attic face of the slope CDs. The wool above it
         fills back to the plate.
-        Right: down the slope CD plane, over the lid CD, along the lid top,
-        down the plate cheek behind the lid end and the cleat, over the crown
+        Right: down the slope CD plane, onto the OSB lid, along the OSB top,
+        down the plate cheek, over the crown
         with a slack loop and bonded on the cabinet wall plaster inside the
         soffit void. The plaster is the masonry's airtight layer.
         """
@@ -809,10 +826,8 @@ class ObyvakLayout:
         tl = self.t_cd_outer_left + h
         tr = self.t_cd_outer_right + h
         xj = self.x_cd_joint
-        z_hcd = self.z_soffit_cd_top + h
-        x_hit = self.x_false + (self.z_false + tr / self.cos - z_hcd) / self.tan
-        x_hcd1 = self.x_soffit_cd_room + p.cd_w + h
-        z_lid = self.z_soffit_cd_bot + h
+        z_lid = self.z_osb_top + h
+        x_hit = self.x_false + (self.z_false + tr / self.cos - z_lid) / self.tan
         xr = self.poz_r0 - h
         xw = p.room_width - h
         lp = self.vb_loop_h
@@ -828,9 +843,7 @@ class ObyvakLayout:
             (30.0, z_foil),
             (x_wall, z_foil),
             (xj, self.plane_z(xj, tl, right=False)),
-            (x_hit, z_hcd),
-            (x_hcd1, z_hcd),
-            (x_hcd1, z_lid),
+            (x_hit, z_lid),
             (xr, z_lid),
             (xr, zc),
             (xw + 45.0, zc),
@@ -1117,20 +1130,8 @@ class ObyvakLayout:
         return [y for y in slope_ys if bay0 + half <= y <= bay1 - half]
 
     def soffit_wool_wedge_pts(self) -> list[tuple[float, float]]:
-        """One triangle of wool under the lid, above the slope NaturHeld.
-
-        The board runs to the soffit's vertical face. Where its attic face
-        drops below the lid, the triangle closes on that face and the lid.
-        It stops at the vertical board, not inside the CD behind it.
-        """
-        t1 = self.t_nh_right
-        x1 = self.x_furn
-        z_lid = self.z_soffit_lid
-        z1 = self.plane_z(x1, t1, right=True)
-        x0 = self.x_false + (self.z_false + t1 / self.cos - z_lid) / self.tan
-        if x1 - x0 < 2.0 or z_lid - z1 < 2.0:
-            return []
-        return [(x0, z_lid), (x1, z1), (x1, z_lid)]
+        """No leftover triangle. The NaturHeld folds over the corner instead."""
+        return []
 
     def rafter_y_stations(self, y0: float, y1: float) -> list[float]:
         p = self.p
@@ -1325,16 +1326,32 @@ class ObyvakLayout:
         return self._meet_left_rafter(t0), self._meet_left_rafter(t1)
 
     def false_rafter_foot(self) -> tuple[tuple[float, float], tuple[float, float]]:
-        """Square cut at ``false_rafter_foot_s``: underside corner, then top corner.
+        """Level cut flush with the OSB top: underside hit, then top-edge hit.
 
-        The cut is perpendicular to the false rafter. Petr, 2026-12-11.
+        Both points are on ``z_osb_top``. The OSB is screwed up into that
+        face. The foot does not pass through the lid. Petr, 2026-12-15.
         """
+        z = self.z_osb_top
         t0 = self.t_foil_outer_right
-        s = self.p.false_rafter_foot_s
-        x = self.x_false + s * self.cos
-        z0 = self.plane_z(x, t0, right=True)
-        # One depth along the right attic normal, so the end face is square to the member.
-        return (x, z0), (x + self.p.false_rafter_h * self.sin, z0 + self.p.false_rafter_h * self.cos)
+        h = self.p.false_rafter_h
+
+        def z_under(x: float) -> float:
+            return self.plane_z(x, t0, right=True)
+
+        def z_top(x: float) -> float:
+            return z_under(x - h * self.sin) + h * self.cos
+
+        def hit(z_of) -> float:
+            lo, hi = self.x_false, self.x_false + 4000.0
+            for _ in range(60):
+                mid = 0.5 * (lo + hi)
+                if z_of(mid) > z:
+                    lo = mid
+                else:
+                    hi = mid
+            return 0.5 * (lo + hi)
+
+        return (hit(z_under), z), (hit(z_top), z)
 
     def false_rafter_length(self) -> float:
         """Underside length, from the ridge cut to the square foot."""
@@ -1346,7 +1363,7 @@ class ObyvakLayout:
         """XZ outline of one right false rafter.
 
         Underside on the foil. Top end is the angled cut on the left rafter
-        underside. Foot is a square cut at the soffit lid. No seat.
+        underside. Foot is a level cut on the OSB lid. No seat.
         """
         (x_bot, z_bot), (x_top, z_top) = self.false_rafter_cut()
         (x_foot, z_foot), (x_foot_top, z_foot_top) = self.false_rafter_foot()
@@ -1618,22 +1635,31 @@ class ObyvakLayout:
             (self.x_nh_inner, z_top),
         ]
 
-    def soffit_sdk_lid_pts(self) -> list[tuple[float, float]]:
-        """Horizontal GKF lid above the ducts, ending on the pozednice cheek.
+    def soffit_osb_pts(self) -> list[tuple[float, float]]:
+        """OSB lid. Room edge is under the slope boards. The far end covers the wall plate.
 
-        Room edge is the plane where the slope board's underside meets this lid.
-        The far end is the plate face, not the plaster: the board is above the
-        wall head and crosses the setback onto the plate.
+        The OSB bears on the plate top and is not screwed there (open: slip layer).
         """
         p = self.p
-        t = self.t_lid
         x0 = self.x_gkf_kink
-        x1 = self.poz_r0 - p.foil_t
+        x1 = self.poz_r0 + p.plate_w
+        return [
+            (x0, self.z_osb_bot),
+            (x1, self.z_osb_bot),
+            (x1, self.z_osb_top),
+            (x0, self.z_osb_top),
+        ]
+
+    def soffit_sdk_lid_pts(self) -> list[tuple[float, float]]:
+        """RF 12.5 screwed to the OSB underside. Stops at the plate's room face."""
+        p = self.p
+        x0 = self.x_gkf_kink
+        x1 = self.poz_r0
         return [
             (x0, self.z_soffit_lid),
             (x1, self.z_soffit_lid),
-            (x1, self.z_soffit_lid + t),
-            (x0, self.z_soffit_lid + t),
+            (x1, self.z_osb_bot),
+            (x0, self.z_osb_bot),
         ]
 
     def krov_pts(self) -> list[tuple[float, float]]:
@@ -1670,10 +1696,8 @@ class ObyvakLayout:
         t = p.foil_t
         xj = self.x_cd_joint
         tl, tr = self.t_foil_outer_left, self.t_foil_outer_right
-        z_hcd = self.z_soffit_cd_top + t
-        x_hit = self.x_false + (self.z_false + tr / self.cos - z_hcd) / self.tan
-        x_hcd1 = self.x_soffit_cd_room + p.cd_w + t
-        z_lid = self.z_soffit_cd_bot + t
+        z_lid = self.z_osb_top + t
+        x_hit = self.x_false + (self.z_false + tr / self.cos - z_lid) / self.tan
         xl, xr = self.x_plate_cheek_l, self.poz_r0
         zp = self.z_plate_top
         x_wall = self.x_gkf_end_l
@@ -1683,9 +1707,7 @@ class ObyvakLayout:
         pts = [
             (x_wall, z_foil_wall),
             (xj, self.plane_z(xj, tl, right=False)),
-            (x_hit, z_hcd),
-            (x_hcd1, z_hcd),
-            (x_hcd1, z_lid),
+            (x_hit, z_lid),
             (xr, z_lid),
             (xr, zp),
             (p.room_width + dx, zp),
@@ -1735,17 +1757,8 @@ class ObyvakLayout:
         ]
 
     def horiz_cd_x_stations(self) -> list[float]:
-        """CD centre on the raised GKF lid.
-
-        One rail. The rost CD hangs the box. The joint angle is on the
-        nearest slope CD, not on this rail. The plate cleat fixes the board
-        edge. The ducts are anchored to the wall, so there is no second rail.
-        """
-        p = self.p
-        front = self.x_soffit_cd
-        if front + p.cd_w * 0.5 > p.room_width - 1.0:
-            return []
-        return [front]
+        """No lid CD. The box hangs from the OSB. Petr, 2026-12-15."""
+        return []
 
     def _joint_station(self, along: float) -> tuple[float, float]:
         """Point on the GKF attic plane, `along` mm up-slope of the soffit CD corner."""

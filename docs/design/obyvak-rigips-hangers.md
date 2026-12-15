@@ -188,7 +188,7 @@ The model keeps 500 (system grid); 400 is only a question to Rigips. Doubled han
 
 ## 9. Eave foot and the left lining end
 
-- **Right foot:** **decided, Petr 2026-12-11.** The false rafter stops at the soffit lid with a plain square cut, s = 3306 mm from the false ridge (underside X 4983, about 33 mm past the lid CD). The birdsmouth, the plumb cut, the 13 bearers and their anchors are removed. The seat changed the rafters by about 0.6 mm and 0.02 of utilisation, so cut-short is as good and the three Ø160 ducts stay where they are installed. **open:** the lid angle-connector's minimum end distance on the false rafter (the sources do not give the connector footprint); 33 mm is kept until that is known. The top of the square cut is at about X 5047, just past the lid-crossing zone X 4784–5032.
+- **Right foot:** **decided, Petr 2026-12-15.** The square cut at s 3306 is replaced by a level cut flush with the OSB lid (Z 3318). The seat runs from X 4809 to X 4965. The OSB is screwed up into that face. The birdsmouth, the bearers and the lid CD are gone. The three Ø160 ducts stay. The earlier 33 mm connector question does not arise: there is no angle connector on a sloping foot.
 - **Left end:** UD on the wall plaster at Z ≈ 3157, foil taped to the plaster; the first CD row is 90 mm from the eave and has no hanger. Rigips příručka p.157 only says that at a gable wall the R-CD profiles go into a perimeter R-UD. **open:** keep as is (default) or ask Rigips.
 
 ## 10. Other open items on the model side
@@ -232,7 +232,7 @@ Does **not** change: lining layers and thicknesses, room-face heights, foil plan
 | OSB plate bending / shear / tension | 0.02 / 0.02 / 0.01 | 0.02 / 0.02 / 0.01 |
 | Across-slope top-joint screws, only if that pair is kept (it stays dropped) | 0.20 | 0.20 |
 | Splice plates, along-slope pull (bonus, 4 screws per member) | 0.60 | 0.59 |
-| Rafter 3 right with the plate reactions, bending / SC2 w_fin ratio | 0.58 / 0.97 | 0.58 / 0.97 |
+| Rafter 3 right with the plate reactions, bending / SC2 w_fin ratio | 0.58 / 0.96 | 0.58 / 0.96 |
 | False rafter characteristic bending stress vs Rigips 9 MPa | 0.06 | 0.10 |
 | Hanger screws 2 × FN 4.8×35 lateral (guess: fu 600) right / left | 0.27 / 0.19 | same |
 | Table 1 total-weight ratio, left 4.70.19 / right 4.70.14 slope | 0.94 / 1.45 | same |

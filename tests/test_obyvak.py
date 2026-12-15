@@ -163,10 +163,8 @@ def test_layout_ceiling_and_gable(obyvak_layout):
     assert abs(soffit_ys[0] - restarted[0]) > 1.0
     # Slope NaturHeld runs to the vertical soffit face. The triangle above it,
     # under the lid, is one wool solid and stops at that face.
-    wedge = g.soffit_wool_wedge_pts()
-    assert len(wedge) == 3
-    assert abs(max(x for x, _z in wedge) - g.x_furn) < 1e-6
-    assert abs(max(z for _x, z in wedge) - g.z_soffit_lid) < 1e-6
+    # The NaturHeld folds over the corner. There is no wool triangle under the lid.
+    assert g.soffit_wool_wedge_pts() == []
     nh_pts = g.soffit_nh_pts()
     # Riser board is flat-topped under the lid now; the slope GKF bears on the lid.
     assert any(abs(x - g.x_nh_inner) < 1e-6 and abs(z - g.z_soffit_lid) < 1e-6 for x, z in nh_pts)
@@ -176,18 +174,17 @@ def test_layout_ceiling_and_gable(obyvak_layout):
     # where the slope underside meets the lid — one CD cannot cover both lines.
     assert g.x_sdk_break == g.x_nh_inner
     assert g.x_sdk_break > g.x_furn
-    # Slope GKF is cut level and bears on the lid top: no gap, no acrylic joint.
-    lid_top = g.z_soffit_cd_bot
-    assert abs(lid_top - (g.z_soffit_lid + p.soffit_lid_layers * p.sdk_t)) < 1e-6
+    # Slope GKF is cut level on the OSB top. The RF board is under the OSB.
+    lid_top = g.z_osb_top
+    assert abs(lid_top - (g.z_plate_top + p.soffit_osb_t)) < 1e-6
+    assert abs(g.z_soffit_lid - (g.z_plate_top - p.sdk_t)) < 1e-6
     assert abs(g.gkf_end_room[1] - lid_top) < 1e-6
     assert abs(g.gkf_end_attic[1] - lid_top) < 1e-6
     # Lid widens to the lowered slope. The outer GKF contact is the old CD line, shifted.
     assert abs(g.x_gkf_kink - g.gkf_end_room[0]) < 1e-6
     assert g.x_gkf_kink < g.x_furn
     assert abs(g.joint_overhang - (g.x_soffit_cd_room - g.gkf_end_room[0])) < 1e-6
-    cds = g.horiz_cd_x_stations()
-    assert cds == [g.x_soffit_cd]
-    assert abs(g.x_soffit_cd - (g.x_soffit_cd_room + p.cd_w * 0.5)) < 1e-6
+    assert g.horiz_cd_x_stations() == []
     # The slope/lid joint is open: no angle and no horizontal UD.
     # Equal boards: the GKF planes meet on the false ridge.
     assert abs(g.x_stack_joint - g.x_false) < 1e-6
@@ -518,8 +515,10 @@ def test_obyvak_hanger_fit(obyvak_model, obyvak_layout):
     assert abs(z_top - g.z_raf(x_top)) < 0.05
     assert x_bot < x_top < g.x_false
     (x_foot, _z_foot), (x_foot_top, _z_ft) = g.false_rafter_foot()
-    assert g.false_rafter_length() == pytest.approx(3443.0, abs=2.0)
-    assert x_foot == pytest.approx(4982.5, abs=1.0)
+    assert g.false_rafter_length() == pytest.approx(3216.0, abs=2.0)
+    assert _z_foot == pytest.approx(g.z_osb_top)
+    assert _z_ft == pytest.approx(g.z_osb_top)
+    assert x_foot_top - x_foot == pytest.approx(156.0, abs=2.0)
     assert x_foot < x_foot_top < 5050.0
     for fr in false_rafters:
         assert fr.bounding_box().min.X < x_bot + 2.0
@@ -607,10 +606,14 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
         for c in _labeled(shape, LABEL_SOFFIT_GKF)
         if c.bounding_box().size.Z < p.sdk_t + 1.0 and c.bounding_box().size.X > 100.0
     ]
-    assert len(horiz_lids) == p.soffit_lid_layers
+    assert len(horiz_lids) == 1
     for lid in horiz_lids:
         assert abs(lid.bounding_box().size.Z - (p.sdk_t - 2 * FACE_GAP)) < 1e-3
         assert abs(lid.bounding_box().min.X - (g.x_gkf_kink + FACE_GAP)) < 2.0
+    osb = _labeled(shape, "soffit_osb")
+    assert len(osb) == 1
+    assert abs(osb[0].bounding_box().max.Z - (g.z_osb_top - FACE_GAP)) < 1.0
+    assert osb[0].bounding_box().max.X > g.poz_r0
     risers = [
         c
         for c in _labeled(shape, LABEL_SOFFIT_GKF)
@@ -657,23 +660,11 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     # Mates pull 1 mm off each face, so the solid reads a little under 12.5.
     thick = max(s.bounding_box().size.Z for s in pieces)
     assert thick > 3.0, thick
-    # Front soffit CD where the outer slope GKF plane meets the lid top.
-    front_cds = [
-        c
-        for c in cds
-        if abs(c.bounding_box().min.X - g.x_soffit_cd_room) < 2.0
-        and c.bounding_box().min.Z >= g.z_soffit_lid + p.sdk_t - 2.0
-    ]
-    assert len(front_cds) >= 1
-    # Drop hangers exist at the front CD (box hangs at lattice edge, not mid-bay only).
-    front_drops = [
-        c
-        for c in zaves
-        if abs(c.bounding_box().center().X - g.x_soffit_cd) < p.cd_w
-        and c.bounding_box().min.Z < g.z_soffit_lid + p.sdk_t
-        and c.bounding_box().max.Z > g.z_soffit_lid
-    ]
-    assert len(front_drops) >= 1
+    # No lid CD and no drop through it. The studs reach the OSB.
+    assert not any(
+        c.bounding_box().size.Y > 1000.0 and c.bounding_box().min.Z >= g.z_osb_bot - 2.0
+        for c in _labeled(shape, LABEL_SOFFIT_CD)
+    )
     # Rafters are roof timber only — the kastlík frame is CD/UD.
     for part in _labeled(shape, LABEL_RAFTERS):
         bb = part.bounding_box()
@@ -717,12 +708,9 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     eave_cd = min(slope_cds, key=lambda c: c.bounding_box().min.X)
     assert eave_cd.bounding_box().min.X < 50.0
     assert eave_cd.bounding_box().min.X >= g.x_gkf_end_l - 1.0
-    # One horizontal CD + Nonius over the soffit bay (GKF lid → rost CD → rafters).
-    rost_x = g.x_soffit_cd
-    horiz_cds = [c for c in slope_cds if c.bounding_box().min.X >= g.x_furn - 1.0]
-    assert len(horiz_cds) == 1
-    assert abs(horiz_cds[0].bounding_box().center().X - rost_x) < 2.0
-    assert horiz_cds[0].bounding_box().size.Y > 1000.0
+    # No horizontal lid CD. The box studs are the long-Z pieces under the OSB.
+    horiz_cds = [c for c in slope_cds if c.bounding_box().min.X >= g.x_furn - 1.0 and c.bounding_box().size.Z < 40.0 and c.bounding_box().min.Z > g.z_osb_bot]
+    assert horiz_cds == []
     soffit_hangers = [
         c
         for c in zaves
@@ -843,11 +831,10 @@ def test_soffit_ducts_sit_under_lid_on_wall_plate(obyvak_model, obyvak_layout):
         for c in _labeled(shape, LABEL_SOFFIT_GKF)
         if c.bounding_box().size.Z < p.sdk_t + 1.0 and c.bounding_box().size.X > 100.0
     ]
-    assert len(lids) == p.soffit_lid_layers
+    assert len(lids) == 1
     lids = sorted(lids, key=lambda c: c.bounding_box().min.Z)
-    # Bottom layer top flush with the plate; the next layers stack on the attic side.
-    assert abs(lids[0].bounding_box().max.Z - (g.z_plate_top - FACE_GAP)) < 1.0
-    assert abs(lids[-1].bounding_box().max.Z - (g.z_soffit_cd_bot - FACE_GAP)) < 1.0
+    # RF top meets the OSB, which sits on the plate.
+    assert abs(lids[0].bounding_box().max.Z - (g.z_osb_bot - FACE_GAP)) < 1.0
     for duct in ducts:
         for lid_solid in lids:
             assert _overlap_volume(duct, lid_solid) < 1.0

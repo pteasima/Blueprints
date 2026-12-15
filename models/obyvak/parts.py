@@ -42,6 +42,7 @@ from obyvak_geom import (
     LABEL_SOFFIT_DUCT,
     LABEL_SOFFIT_GKB,
     LABEL_SOFFIT_GKF,
+    LABEL_SOFFIT_OSB,
     LABEL_SOFFIT_NH,
     LABEL_SOFFIT_NONIUS,
     LABEL_SOFFIT_UD,
@@ -387,6 +388,14 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
             LABEL_SLOPE_NH,
         )
     )
+    # guess: 60 mm tail, 20 mm thick, pressed under the lid edge. Self-supporting.
+    _tail = [
+        (g.x_gkf_kink + gap, g.z_soffit_lid - gap),
+        (g.x_gkf_kink + 60.0, g.z_soffit_lid - gap),
+        (g.x_gkf_kink + 60.0, g.z_soffit_lid - 20.0),
+        (g.x_gkf_kink + gap, g.z_soffit_lid - 20.0),
+    ]
+    parts.append(_extrude_y(xz_face(_tail, LABEL_SLOPE_NH), y_ceil0, y_ceil1, LABEL_SLOPE_NH))
 
     # Triangle under the lid, above the slope board, out to the vertical soffit face.
     # Only the soffit bay has that lid. Same mineral wool as the soffit cavity.
@@ -700,29 +709,30 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
         if solid is not None
     ]
 
-    # Lid from the plane intersection onto the plate. No vertical riser.
-    # The joint angle on the rost CD holds the board edge.
-    # Lid pack: one GKF under the plate top, the next layers stacked above it.
+    # Lid: OSB bearing on the wall plate, RF screwed to its underside.
+    # The OSB runs onto the plate and is not screwed there (open: slip layer).
+    # The RF stops at the plate's room face. No lid CD. Petr, 2026-12-15.
+    # open: the fire build-up, see ObyvakParams.soffit_lid_fire.
     lid_solids: list = []
     xb = g.x_gkf_kink
+    osb = [
+        (xb + gap, g.z_osb_bot + gap),
+        (g.poz_r0 + p.plate_w - gap, g.z_osb_bot + gap),
+        (g.poz_r0 + p.plate_w - gap, g.z_osb_top - gap),
+        (xb + gap, g.z_osb_top - gap),
+    ]
+    osb_solid = _extrude_y(xz_face(osb, LABEL_SOFFIT_OSB), y_soff0, y_soff1, LABEL_SOFFIT_OSB)
+    # The rafters cross the plate. The OSB bears on the plate between them.
+    osb_solid = _cut_away(osb_solid, krov_parts, LABEL_SOFFIT_OSB)
+    lid_solids.append(osb_solid)
     if p.sdk_t > 2 * gap:
-        for k in range(p.soffit_lid_layers):
-            z_a = g.z_soffit_lid + k * p.sdk_t
-            lid = [
-                (xb + gap, z_a + gap),
-                (g.poz_r0 - gap, z_a + gap),
-                (g.poz_r0 - gap, z_a + p.sdk_t - gap),
-                (xb + gap, z_a + p.sdk_t - gap),
-            ]
-            lid_solids.append(_extrude_y(xz_face(lid, LABEL_SOFFIT_GKF), y_soff0, y_soff1, LABEL_SOFFIT_GKF))
-
-    # Horizontal CD on the lid. No UD on the plaster — the board ends on the plate.
-    horiz_cd_parts: list = []
-    for xc in g.horiz_cd_x_stations():
-        horiz_cd_parts.append(
-            _extrude_y(xz_face(g.horiz_cd_quad(xc), LABEL_SOFFIT_CD), y_soff0, y_soff1, LABEL_SOFFIT_CD)
-        )
-    parts.extend(horiz_cd_parts)
+        gkf = [
+            (xb + gap, g.z_soffit_lid + gap),
+            (g.poz_r0 - gap, g.z_soffit_lid + gap),
+            (g.poz_r0 - gap, g.z_osb_bot - gap),
+            (xb + gap, g.z_osb_bot - gap),
+        ]
+        lid_solids.append(_extrude_y(xz_face(gkf, LABEL_SOFFIT_GKF), y_soff0, y_soff1, LABEL_SOFFIT_GKF))
 
     # Nonius: each lid CD → krokev. The joint angle screws to the rost CD.
     horiz_zaves: list = []
@@ -775,9 +785,9 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     half_w = p.cd_w * 0.5
     bt = p.wall_bracket_t
     z_wood0 = g.z_nabeh_bot + tb + gap + bt
-    # Land on the lid. The rost CD is on the attic side of that board; a short
-    # drop through the GKF is the screw, not a riser.
-    z_lat_top = g.z_soffit_lid - gap
+    # The studs reach the OSB underside through the RF board.
+    # open: the screw or hanger that fixes them there.
+    z_lat_top = g.z_osb_bot - gap
     face_h = z_lat_top - z_wood0
     x_front = g.x_nh_inner + gap
     x_wall = p.room_width - p.wall_plaster - gap
@@ -805,7 +815,6 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
                 LABEL_SOFFIT_UD,
             )
         )
-        cd_xs = g.horiz_cd_x_stations()
         for yc in soffit_ys:
             ya, yb = yc - half_w, yc + half_w
             if yb <= ya:
@@ -826,24 +835,6 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
                     LABEL_SOFFIT_CD,
                 )
             )
-            # Drop on the vertical CD, still under the lid CD (60 mm covers it).
-            z_drop1 = g.z_soffit_cd_bot
-            drop_h = z_drop1 - z_lat_top
-            rost_x = g.x_soffit_cd
-            if drop_h > gap and any(abs(x - rost_x) < 1.0 for x in cd_xs):
-                # Lid CD sits right over the vertical CD.
-                xc = x_front + fd * 0.5
-                drop_parts.append(
-                    _box(
-                        xc - p.soffit_drop_w * 0.5,
-                        yc - p.soffit_drop_t * 0.5,
-                        z_lat_top,
-                        p.soffit_drop_w,
-                        p.soffit_drop_t,
-                        drop_h,
-                        LABEL_SOFFIT_NONIUS,
-                    )
-                )
             # Wall angle: horizontal under the CD + vertical up the plaster.
             leg = p.wall_bracket_leg
             z_ang = z_wood0 - bt
@@ -864,34 +855,8 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     for cx, cz, ya, yb in g.soffit_duct_runs(y_soff0, y_soff1):
         duct_parts.append(_cyl_y(cx, ya, yb, cz, r_duct, LABEL_SOFFIT_DUCT))
 
-    # Continuous angle on the plate cheek, holding the board edge. Not the hang.
-    cleat_parts: list = []
-    setback = g.poz_r0 - p.room_width
-    cleat_leg = min(p.wall_bracket_leg, max(setback - 15.0, bt + 10.0))
-    cleat_parts.append(
-        _box(
-            g.poz_r0 - cleat_leg,
-            y_soff0,
-            g.z_soffit_lid - bt - gap,
-            cleat_leg - gap,
-            y_soff1 - y_soff0,
-            bt,
-            LABEL_SOFFIT_NONIUS,
-        )
-    )
-    cleat_parts.append(
-        _box(
-            g.poz_r0 - bt - gap,
-            y_soff0,
-            g.z_soffit_lid - cleat_leg,
-            bt,
-            y_soff1 - y_soff0,
-            cleat_leg - bt - gap,
-            LABEL_SOFFIT_NONIUS,
-        )
-    )
-
-    service_steel = drop_parts + bracket_parts + cleat_parts
+    # No cleat. The OSB bears on the plate and is free to slide. open: slip layer.
+    service_steel = drop_parts + bracket_parts
     if frame_parts:
         if service_steel:
             frame_parts = [_cut_away(f, service_steel, f.label) for f in frame_parts]
@@ -915,7 +880,6 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
                 parts[i] = _cut_away(part, hits, LABEL_SOFFIT_UD)
     parts.extend(drop_parts)
     parts.extend(bracket_parts)
-    parts.extend(cleat_parts)
     parts.extend(duct_parts)
 
     # The slope NaturHeld keeps its thickness up to the vertical soffit face,
@@ -967,17 +931,34 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
                     parts[j] = trimmed
                     break
 
-    # GKF last so the rost drop can pierce the lid.
-    pierce = drop_parts
-    for lid_solid in lid_solids:
-        if pierce:
-            lid_solid = _cut_away(lid_solid, pierce, LABEL_SOFFIT_GKF)
-        parts.append(lid_solid)
+    # The studs reach the OSB through the RF board. open: how they are fixed.
+    for i, lid_solid in enumerate(lid_solids):
+        if getattr(lid_solid, "label", None) != LABEL_SOFFIT_GKF:
+            continue
+        hits = [f for f in frame_parts if _aabb_hit(lid_solid, f)]
+        if hits:
+            lid_solids[i] = _cut_away(lid_solid, hits, LABEL_SOFFIT_GKF)
+    parts.extend(lid_solids)
+    # Wool and the foil stop on the OSB. They do not run down through it.
+    osb_cutters = [s for s in lid_solids if getattr(s, "label", None) == LABEL_SOFFIT_OSB]
+    if osb_cutters:
+        for i, part in enumerate(parts):
+            if part.label not in {LABEL_PLENUM_WOOL, LABEL_SLOPE_FOIL}:
+                continue
+            hits = [o for o in osb_cutters if _aabb_hit(part, o)]
+            if hits:
+                parts[i] = _cut_away(part, hits, part.label)
 
-    # Timber subframe goes in last: everything soft or thin that it crosses
-    # (wool, foil, the soffit lid and its CD/frame) gives way to it. Where a
-    # false rafter passes the lid, the lid boards, the lid CD and the foil are
-    # cut round it (to be taped and sealed on site).
+    # Side plates stop at the lid. The false rafter does too.
+    if osb_cutters:
+        for i, part in enumerate(sub_parts):
+            if getattr(part, "label", None) != LABEL_SUBFRAME_PLATE:
+                continue
+            hits = [o for o in osb_cutters if _aabb_hit(part, o)]
+            if hits:
+                sub_parts[i] = _cut_away(part, hits, part.label)
+
+    # The false rafters sit on the OSB. They do not pass through the lid.
     soft_cut = {
         LABEL_PLENUM_WOOL, LABEL_SOFFIT_WOOL, LABEL_SLOPE_FOIL, LABEL_SOFFIT_GKF,
         LABEL_SOFFIT_CD, LABEL_SOFFIT_UD, LABEL_SOFFIT_NONIUS, LABEL_SOFFIT_NH,
@@ -1125,6 +1106,9 @@ def _meta(p: ObyvakParams, g: ObyvakLayout) -> dict:
         "derived": {
             "h_start": g.h_start,
             "z_soffit": g.z_soffit,
+            "z_soffit_lid": g.z_soffit_lid,
+            "z_osb_top": g.z_osb_top,
+            "soffit_lid_fire": p.soffit_lid_fire,
             "z_false": g.z_false,
             "predstena_kitchen": p.predstena_kitchen,
             "predstena_living": p.predstena_living,

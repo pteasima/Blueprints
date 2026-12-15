@@ -307,6 +307,7 @@ def collect_quantities():
     gkb_pts = g.soffit_gkb_pts()
     soffit_gkb = abs(gkb_pts[1][0] - gkb_pts[0][0]) * soffit_y / 1e6
     lid_area = max(g.poz_r0 - g.x_gkf_kink, 0.0) * soffit_y / 1e6
+    osb_lid_area = max(g.poz_r0 + p.plate_w - g.x_gkf_kink, 0.0) * soffit_y / 1e6
 
     nonius_hang = []
     drops = []
@@ -342,6 +343,7 @@ def collect_quantities():
         "soffit_gkb_m2": soffit_gkb,
         "trap_face": trap_face,
         "lid_area": lid_area,
+        "osb_lid_area": osb_lid_area,
         "slope_cd_lm": _length_m(by[LABEL_SLOPE_CD]),
         "soffit_cd_lm": _length_m(
             [c for c in by[LABEL_SOFFIT_CD] if c.bounding_box().size.Y > 1000.0]
@@ -826,18 +828,33 @@ def build_lines(q) -> dict[str, list[Line]]:
         ),
         Line(
             6,
-            "Víko kastlíku",
-            "Sádrokarton GKF / RF",
+            "SDK RF 12,5 pod OSB záklopem",
+            "Sádrokarton RF",
             _product("Rigips RF (DF) 12,5 mm", URL_RF),
-            f"{p.soffit_lid_layers}× {p.sdk_t} mm",
-            q["lid_area"] * p.soffit_lid_layers,
+            f"{p.sdk_t} mm",
+            q["lid_area"],
             "m²",
             12,
             PRICE["rf_m2"][0],
             PRICE["rf_m2"][1],
-            f"{p.soffit_lid_layers} vrstvy: spodní pod horní hranou pozednice, další nad ní "
-            f"(na půdní straně). Plocha {q['lid_area']:.2f} m² × {p.soffit_lid_layers}. "
-            "Šikmý GKF na ní dosedá, CD kastlíku na ní leží nad svislým profilem.",
+            f"Jedna vrstva přišroubovaná zespodu do OSB. Plocha {q['lid_area']:.2f} m². "
+            "open: není to deklarovaný systém Rigips (Příručka 2022 s.35).",
+        ),
+        Line(
+            "6b",
+            "OSB 18 – záklop podhledu",
+            "OSB",
+            "OSB 18",
+            "18 mm",
+            q["osb_lid_area"],
+            "m²",
+            None,
+            None,
+            "ověřit nabídkou",
+            "guess: tloušťka 18 mm, Petr ji ještě nevybral. Leží na pozednici, bez vrutů "
+            "(open: kluzná vrstva). Podkrokevnice jsou seříznuté vodorovně na horní líc "
+            "a přišroubované zdola. open: požární skladba, Příručka 2022 s.35.",
+            True,
         ),
         Line(
             7,
@@ -850,7 +867,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             PRICE["cd_bm"][0],
             PRICE["cd_bm"][1],
-            "Jedna řada = jediný Nonius řádek.",
+            "Jen rošt kastlíku. Víko už nemá CD. open: zavěšení roštu na OSB.",
         ),
         Line(
             8,
@@ -1043,7 +1060,7 @@ def build_lines(q) -> dict[str, list[Line]]:
     finish_kg = finish_kg_s + finish_kg_k
     nonius_ks = q["n_soffit_nonius"]
     other_wool = q["soffit_wool_m3"] + q["bass_wool_m3"]
-    gkf = face_s + q["lid_area"] * p.soffit_lid_layers
+    gkf = face_s + q["lid_area"]
     cd = q["slope_cd_lm"] + q["soffit_cd_lm"] + q["soffit_rost_cd_lm"]
 
     souhrn = [
@@ -1128,7 +1145,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             12,
             PRICE["rf_m2"][0],
             PRICE["rf_m2"][1],
-            f"Šikminy + víko kastlíku ({p.soffit_lid_layers} vrstvy).",
+            "Šikminy + jedna vrstva RF na záklopu.",
         ),
         Line(
             "6b",
@@ -1281,6 +1298,20 @@ def build_lines(q) -> dict[str, list[Line]]:
             None,
             "ověřit nabídkou",
             "guess: dvě desky na podkrokevnici, oba boky. Cena: ověřit nabídkou.",
+            True,
+        ),
+        Line(
+            "6b",
+            "OSB 18 – záklop podhledu",
+            "OSB",
+            "OSB 18",
+            "18 mm",
+            q["osb_lid_area"],
+            "m²",
+            None,
+            None,
+            "ověřit nabídkou",
+            "guess: 18 mm. open: kluzná vrstva na pozednici; požární souhlas EI 15.",
             True,
         ),
         Line(

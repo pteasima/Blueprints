@@ -31,6 +31,7 @@ UNPRICED_SOUHRN = {
     "Vrut FN 4,8×35 (závěs → bok podkrokevnice)",
     "Podkrokevnice KVH C24 100/100 (zavěšená přes OSB/3 22 desky 400 mm)",
     "Spojovací příložka OSB/3 22, cca 100×300, 2 ks na podkrokevnici",
+    "OSB 18 – záklop podhledu",
 }
 
 

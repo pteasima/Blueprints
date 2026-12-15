@@ -65,6 +65,7 @@ export const SOLID_COLORS = {
   soffit_mineral_wool: [0, 210, 155],
   soffit_ud: [120, 120, 130],
   soffit_gkf: [230, 230, 235],
+  soffit_osb: [196, 154, 108],
   soffit_gkb: [230, 230, 235],
   kitchen_prewall_pouzdra: [220, 210, 190],
   kitchen_prewall_bass: [230, 230, 235],
@@ -115,6 +116,7 @@ export const LAYER_DEPTH_BIAS = {
   bass_gkb: 4,
   slope_gkf: 4,
   soffit_gkf: 4,
+  soffit_osb: 11,
   soffit_gkb: 4,
   kitchen_prewall_pouzdra: 5,
   kitchen_prewall_bass: 5,
@@ -733,6 +735,12 @@ export const SHADED_PRESETS = {
     roughness: 0.88,
     metalness: 0.0,
     map: "plaster",
+  },
+  soffit_osb: {
+    color: [196, 154, 108],
+    roughness: 0.62,
+    metalness: 0.0,
+    map: "wood",
   },
   soffit_gkb: {
     color: [230, 230, 235],
