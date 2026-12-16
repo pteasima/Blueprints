@@ -29,7 +29,6 @@ const outDir = existsSync("/opt/cursor/artifacts")
 mkdirSync(outDir, { recursive: true });
 
 const C10_GID = "0rrGAra69KtRb32JPs4SoS";
-const LONG_PRESS_MS = 550;
 const BLIND_HOLD_MS = 700;
 
 const mime = {
@@ -77,16 +76,23 @@ const browser = await chromium.launch();
 const results = [];
 
 /**
+ * Hold the canvas until `predicate` is true (real ready signal), then release.
+ * A fixed sleep races the page's long-press timer under a busy main thread
+ * (hideOthers + peel rebuild): Node can pointerup before setTimeout fires.
  * @param {import('playwright').Page} page
  * @param {number} x
  * @param {number} y
- * @param {number} holdMs
+ * @param {() => boolean | Promise<boolean>} predicate
+ * @param {number} timeoutMs
  */
-async function canvasLongPress(page, x, y, holdMs = LONG_PRESS_MS) {
+async function canvasLongPressUntil(page, x, y, predicate, timeoutMs = 10000) {
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.waitForTimeout(holdMs);
-  await page.mouse.up();
+  try {
+    await page.waitForFunction(predicate, null, { timeout: timeoutMs });
+  } finally {
+    await page.mouse.up();
+  }
 }
 
 /**
@@ -192,21 +198,48 @@ async function run(label, contextOptions) {
 
   // Leave info (restores orbit), isolate the switch, frame iso, canvas long-press.
   await page.click(".ifc-back");
-  await page.waitForTimeout(500);
+  await page.waitForFunction(() => !document.querySelector(".bp-switch-panel"), null, {
+    timeout: 5000,
+  });
+  // Wait until the leave fly finishes (frameIso also cancels camFly).
+  await page.waitForFunction(
+    () => {
+      const api = window.BlueprintsViewer;
+      if (!api?.cameraState?.state) return false;
+      const cur = JSON.stringify(api.cameraState.state());
+      const prev = window.__smokeCamPrev;
+      window.__smokeCamPrev = cur;
+      if (prev == null || prev !== cur) {
+        window.__smokeCamStableFrames = 0;
+        return false;
+      }
+      window.__smokeCamStableFrames = (window.__smokeCamStableFrames || 0) + 1;
+      return window.__smokeCamStableFrames >= 4;
+    },
+    null,
+    { timeout: 15000 },
+  );
   await page.evaluate((gid) => {
     window.BlueprintsViewer.visibility.hideOthers(gid);
     window.BlueprintsViewer.frameIso?.();
   }, C10_GID);
-  await page.waitForTimeout(700);
+  // Two frames so hideOthers visibility + frameIso apply before projectScreen.
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  );
   const pt = await page.evaluate((gid) => window.BlueprintsViewer.ifc.projectScreen(gid), C10_GID);
   if (!pt || !Number.isFinite(pt.x) || !Number.isFinite(pt.y)) {
     throw new Error(`${label}: projectScreen failed for C10-V (${JSON.stringify(pt)})`);
   }
-  await canvasLongPress(page, pt.x, pt.y, LONG_PRESS_MS);
-  await page.waitForFunction(
+  // Keep the pointer down until the inspector is actually open (ready signal).
+  // Do not sleep a fixed hold ms — that races the page long-press timer when
+  // the main thread is busy after hideOthers/peel.
+  await canvasLongPressUntil(
+    page,
+    pt.x,
+    pt.y,
     () => document.querySelector(".bp-switch-panel") && document.querySelector(".ifc-name"),
-    null,
-    { timeout: 10000 },
+    10000,
   );
 
   const info = await page.evaluate(() => ({

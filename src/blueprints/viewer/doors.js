@@ -1228,7 +1228,7 @@ export function createDoorController(opts) {
   const bindings = [];
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  /** @type {{ id: number, x: number, y: number, moved: number, pointers: number, modifiers: boolean, consumed: boolean, hold?: boolean, captured?: boolean } | null} */
+  /** @type {{ id: number, x: number, y: number, moved: number, pointers: number, modifiers: boolean, consumed: boolean, hold?: boolean, captured?: boolean, t0: number } | null} */
   let gesture = null;
   let pointersDown = 0;
   /** @type {ReturnType<typeof setTimeout> | null} */
@@ -1237,6 +1237,49 @@ export function createDoorController(opts) {
   function clearPress() {
     if (pressTimer) clearTimeout(pressTimer);
     pressTimer = null;
+  }
+
+  /**
+   * Open the inspector from a long-press. Shared by the timer and by
+   * pointerup catch-up: under a busy main thread (large GLB, peel rebuild)
+   * setTimeout(LONG_PRESS_MS) can fire after Playwright/OS already released,
+   * and clearPress on pointerup would cancel it. Measuring elapsed hold time
+   * on release keeps long-press deterministic.
+   * @param {{ x: number, y: number, id: number, hold?: boolean, consumed: boolean, moved: number, modifiers: boolean }} g
+   * @returns {boolean} true when long-press ran
+   */
+  function tryFireLongPress(g) {
+    if (!g || g.consumed) return false;
+    const kind = classifyHold({
+      dt: LONG_PRESS_MS,
+      dx: g.moved,
+      dy: 0,
+      pointers: pointersDown > 0 ? pointersDown : 1,
+      button: 0,
+      blocked: isBlocked(),
+      modifiers: g.modifiers,
+      released: false,
+    });
+    if (kind !== "longpress") return false;
+    g.consumed = true;
+    // Long-press-to-inspect: if a switch hold was already started for the
+    // machine, release it first so live mode does not keep a sim-press from
+    // an inspect gesture (today's behaviour: inspect with no /simulate).
+    if (g.hold) {
+      endHoldGesture(g, {
+        clientX: g.x,
+        clientY: g.y,
+        pointerId: g.id,
+        cancelled: true,
+      });
+      g.hold = false;
+    }
+    opts.onLongPress?.({
+      clientX: g.x,
+      clientY: g.y,
+      pointerId: g.id,
+    });
+    return true;
   }
 
   function releaseCapture(g) {
@@ -1417,6 +1460,7 @@ export function createDoorController(opts) {
       consumed: false,
       hold: false,
       captured: false,
+      t0: performance.now(),
     };
     clearPress();
     // Switches (PR D): press on pointerdown; release on pointerup/cancel/
@@ -1445,36 +1489,8 @@ export function createDoorController(opts) {
     }
     pressTimer = setTimeout(() => {
       pressTimer = null;
-      if (!gesture || gesture.consumed) return;
-      const kind = classifyHold({
-        dt: LONG_PRESS_MS,
-        dx: gesture.moved,
-        dy: 0,
-        pointers: pointersDown,
-        button: 0,
-        blocked: isBlocked(),
-        modifiers: gesture.modifiers,
-        released: false,
-      });
-      if (kind !== "longpress") return;
-      gesture.consumed = true;
-      // Long-press-to-inspect: if a switch hold was already started for the
-      // machine, release it first so live mode does not keep a sim-press from
-      // an inspect gesture (today's behaviour: inspect with no /simulate).
-      if (gesture.hold) {
-        endHoldGesture(gesture, {
-          clientX: gesture.x,
-          clientY: gesture.y,
-          pointerId: gesture.id,
-          cancelled: true,
-        });
-        gesture.hold = false;
-      }
-      opts.onLongPress?.({
-        clientX: gesture.x,
-        clientY: gesture.y,
-        pointerId: gesture.id,
-      });
+      if (!gesture) return;
+      tryFireLongPress(gesture);
     }, LONG_PRESS_MS);
   }
 
@@ -1493,10 +1509,22 @@ export function createDoorController(opts) {
    */
   function onPointerUp(ev) {
     pointersDown = Math.max(0, pointersDown - 1);
-    clearPress();
-    if (!gesture || ev.pointerId !== gesture.id) return;
+    if (!gesture || ev.pointerId !== gesture.id) {
+      clearPress();
+      return;
+    }
     const g = gesture;
     gesture = null;
+    // Catch-up: if the hold already lasted LONG_PRESS_MS but the timer was
+    // starved (busy tick / peel), fire long-press before clearPress cancels it.
+    const heldMs = performance.now() - g.t0;
+    if (!g.consumed && heldMs >= LONG_PRESS_MS) {
+      clearPress();
+      if (tryFireLongPress(g)) return;
+      // Not a long-press (moved / blocked): fall through to hold-end or tap.
+    } else {
+      clearPress();
+    }
     if (g.hold) {
       releaseCapture(g);
       opts.onHoldEnd?.({

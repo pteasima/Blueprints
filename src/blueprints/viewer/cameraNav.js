@@ -390,6 +390,9 @@ export function attachCameraNav(ctx) {
 
   function frameIso() {
     if (!ctx.root) return;
+    // Cancel an in-flight fly (e.g. switch-focus leave) so stepCamFly cannot
+    // overwrite this pose on the next tick.
+    ctx.camFly = null;
     withSuppressedCameraChange(() => {
       ctx.updateBox();
       ctx.controls.target.copy(ctx.center);
