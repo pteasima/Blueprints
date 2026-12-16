@@ -4,6 +4,7 @@
  */
 import assert from "node:assert/strict";
 import * as THREE from "three";
+import { LONG_PRESS_MS } from "./gesture.js";
 import {
   DOOR_SWING_MS,
   DOOR_SWING_RAD,
@@ -1037,4 +1038,32 @@ console.log("doors.test.mjs ok");
     ["EA-MAXXO-CL40", "SF-E600a-D1-I1"],
   ]);
   assert.ok(list.filter((r) => r && r.rides).every((r) => !r.parent), "a rider has no parent of its own");
+}
+
+// Long-press catch-up on pointerup: if the hold already lasted LONG_PRESS_MS
+// but setTimeout was starved (busy main thread), pointerup still opens inspect.
+{
+  const canvas = fakeCanvas();
+  const presses = [];
+  createDoorController({
+    canvas,
+    getCamera: () => new THREE.PerspectiveCamera(),
+    onLongPress: (pt) => presses.push(pt),
+  });
+  const ev = pointer(40, 40);
+  const realNow = performance.now.bind(performance);
+  let fakeNow = 1_000;
+  performance.now = () => fakeNow;
+  try {
+    canvas.fire("pointerdown", ev);
+    // Release after the long-press threshold without letting the timer run
+    // (fake timers are not installed; clearTimeout on pointerup would cancel
+    // a real timer — catch-up must use elapsed hold time instead).
+    fakeNow += LONG_PRESS_MS + 20;
+    canvas.fire("pointerup", { ...ev });
+  } finally {
+    performance.now = realNow;
+  }
+  assert.equal(presses.length, 1, "pointerup catch-up fires onLongPress");
+  assert.equal(presses[0].clientX, 40);
 }
