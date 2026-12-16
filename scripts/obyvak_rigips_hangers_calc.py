@@ -11,7 +11,15 @@ Rafter frame solver and hood masses are ported from Bob's slope study (2026-12-0
 """
 import sys
 import math
+from pathlib import Path
+
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "models"))
+from obyvak_geom import ObyvakLayout, ObyvakParams  # noqa: E402
+
+LAY = ObyvakLayout(ObyvakParams())
+PP = LAY.p
 
 g = 9.81
 a40 = math.radians(40); SIN, COS, TAN = math.sin(a40), math.cos(a40), math.tan(a40)
@@ -21,15 +29,18 @@ def ut(name, u, note=""):
     UT.append((name, u, note)); return u
 
 # ------------------------------------------------------------- geometry (S: model, ObyvakLayout)
-X_PL_L, X_PL_R, X_RIDGE = -140.0, 5490.0, 2675.0      # wall-plate mid X, rafter apex X
-Z_RAF_APEX = 5662.06
+# Wall-plate mids and the rafter apex, read off the layout.
+X_PL_L = LAY.poz_l0 + PP.plate_w * 0.5
+X_PL_R = LAY.poz_r0 + PP.plate_w * 0.5
+X_RIDGE = LAY.x_ridge
+Z_RAF_APEX = LAY.z_raf(LAY.x_ridge)
 S_half = X_RIDGE - X_PL_L; ELL = S_half / COS; R_rise = S_half * TAN
-X_FALSE, Z_FALSE = 2450.0, 5075.77
-X_WALL_R = 5350.0                                      # north wall plaster face
-B_RAF = 875.0
-T_ROOM_RAF_R = 593.75                                  # right room face -> rafter underside, normal
-T_ROOM_RAF_L = 304.5                                   # left room face -> rafter underside, normal
-T_BOARD_BACK_R, T_BOARD_BACK_L = 129.0, 116.5          # S: model: StoSilent 4 + NH 100 + 2x12.5 GKF (R) / 1x12.5 (L)
+X_FALSE, Z_FALSE = LAY.x_false, LAY.z_false
+X_WALL_R = PP.room_width                               # north wall plaster face
+B_RAF = PP.rafter_spacing
+T_ROOM_RAF_R = LAY.t_right                             # right room face -> rafter underside, normal
+T_ROOM_RAF_L = LAY.t_left                              # left room face -> rafter underside, normal
+T_BOARD_BACK_R, T_BOARD_BACK_L = LAY.t_gkf_attic_right, LAY.t_gkf_attic_left
 RAF_H = 160.0
 # --- Rigips 4.70.19 hanger geometry (S = Rigips TL 2/2024 p.28-29, katalog 2025 p.156, priručka VI p.157; D = derived)
 NAST_L = 230.0          # S: krokvový nástavec 230 mm (KB515237)
@@ -38,16 +49,16 @@ O_MIN = NAST_L - P_MAX  # D: 70 = the drawing's "min. 70" overlap on the timber 
 X_DESIGN = 80.0         # guess: třmen 65 (the sheet's maximum) -> x at its maximum; actual x for 35/65 třmen: open:
 FR_B = 100.0
 FR_H = float(sys.argv[1]) if len(sys.argv) > 1 else 100.0     # KVH width 100 = rafter width, plates lie flat on both
-# RIGHT: Rigips 4.70.14 (Petr, t1180u, 2026-12-11). Short rafter hanger -> false rafter stays at the PR #203 plane: underside D = 40 (batten) + 1 (foil) = 41 above the board back.
-D_FR = 41.0
-T_FR_BOT = T_BOARD_BACK_R + D_FR
+# RIGHT: Rigips 4.70.14 (Petr, t1180u, 2026-12-11). Short rafter hanger -> false rafter stays at the PR #203 plane.
+D_FR = LAY.t_foil_outer_right - LAY.t_gkf_attic_right   # board back -> false-rafter underside
+T_FR_BOT = LAY.t_foil_outer_right
 T_FR_TOP = T_FR_BOT + FR_H
 GAP_FR_RAF = T_ROOM_RAF_R - T_FR_TOP                   # clear gap false rafter top -> rafter underside
 def z_room_R(x): return Z_FALSE - (x - X_FALSE) * TAN
 Z_RAF_L = lambda x: Z_RAF_APEX - (X_RIDGE - x) * TAN   # left rafter underside (x <= ridge)
-# Square foot at the soffit lid (Petr, 2026-12-11): s = 3306 mm from the false ridge.
-FOOT_S = 3306.0
-X_FR_FOOT = X_FALSE + FOOT_S * COS
+# Level cut on the OSB top. The underside hit is the end of the member.
+# Petr, 2026-12-15. Not the old square foot at room-face s 3306.
+(X_FR_FOOT, _Z_FR_FOOT), _FR_FOOT_TOP = LAY.false_rafter_foot()
 # Extended through the false ridge to the left rafter underside (Petr, 2026-12-11).
 # The end face is that underside. Length is measured on the underside.
 def _meet_left_rafter(t_off):
@@ -60,21 +71,21 @@ def _meet_left_rafter(t_off):
         else:
             hi = mid
     return 0.5 * (lo + hi)
-X_FR_TOP = _meet_left_rafter(T_FR_BOT)                 # underside corner of the cut
-X_FR_TOP_FACE = _meet_left_rafter(T_FR_TOP)            # top corner of the cut
+(X_FR_TOP, _Z_FR_TOP), _ = LAY.false_rafter_cut()  # underside corner of the cut, from the model
+X_FR_TOP_FACE = _meet_left_rafter(T_FR_TOP)            # top corner; follows FR_H (the 80 mm comparison)
 L_FR = (X_FR_FOOT - X_FR_TOP) / COS
-# CD rows on the right: restarted at the false ridge, first row 90 mm along the slope from it (as today), then 500 (the system grid)
-S_ROW0 = 90.0
-ROWS_R = [S_ROW0 + 500.0 * k for k in range(0, 6)]
-# Two plate-pair centres (Petr, 2026-12-15). s along the slope from the false ridge.
-# On the 90 mm CD grid the gaps are centred at 340 and 2340; 350 and 2350 still clear the hangers.
-S_PL_RIDGE = [350.0, 2350.0]
+# CD rows on the right, from the model: 90, then every 500.
+ROWS_R = [(st[0] - X_FALSE) / LAY.cos for st in LAY.right_cd_stations()]
+# Plate-pair centres from the model, s along the slope from the false ridge.
+S_PL_RIDGE = list(PP.subframe_plate_s)
 N_HANG = len(S_PL_RIDGE)
-X_PLATES = tuple(X_FALSE + s * COS for s in S_PL_RIDGE)
+# Along the underside, same measure as the cut and the foot. The room-face X
+# of a plate centre sits t*sin short of the underside point.
+X_PLATES = tuple(X_FALSE + s * LAY.cos + T_FR_BOT * LAY.sin for s in S_PL_RIDGE)
 S_PL = [(x - X_FR_TOP) / COS for x in X_PLATES]
-PLATE_W = 400.0                                        # Petr: wider OSB plates (~400) with ONE row of screws (his tentative choice, 2026-12-11)
-X_LID = 4957.5                                         # soffit-lid CD
-X_SEAT_FACE = 5270.0                                   # bearer room face
+PLATE_W = PP.subframe_plate_w
+# The lid hangs on the level cut. The old lid CD at X 4957.5 is gone.
+X_LID = X_FR_FOOT
 P("== Geometry ==")
 P(f"rafter plate-mid->apex {ELL:.0f} mm; false rafter {FR_B:.0f}/{FR_H:.0f} (depth normal to the slope {FR_H:.0f}), length {L_FR:.0f} mm, underside cut x {X_FR_TOP:.1f}, top-of-cut x {X_FR_TOP_FACE:.1f}, gap to the right rafter {GAP_FR_RAF:.1f} mm")
 P(f"false rafter underside t {T_FR_BOT:.1f}, top t {T_FR_TOP:.1f} from the room face (board back {T_BOARD_BACK_R:.0f}); D = FR underside -> board back = {D_FR:.0f} mm (PR #203 plane)")
@@ -82,7 +93,7 @@ P(f"plate stations along FR from the cut: {[round(s) for s in S_PL]} (from the f
 P(f"right CD rows from the false ridge (s along slope): {ROWS_R}; FR underside starts {(X_FR_TOP - X_FALSE) / COS:.0f} mm before the false ridge")
 HW_HANGER = 20.0   # guess: half the hanger footprint along the slope incl. screws (open: hanger width not in the sources)
 clear = min(abs(r - sp) - PLATE_W / 2 - HW_HANGER for r in ROWS_R for sp in S_PL_RIDGE)
-P(f"hanger rows vs plates: smallest clear distance hanger edge -> plate edge {clear:.0f} mm (guess hanger half-width {HW_HANGER:.0f}); first row {ROWS_R[0]:.0f} from the false ridge; last row {ROWS_R[-1]:.0f} (board end at 2954)")
+P(f"hanger rows vs plates: smallest clear distance hanger edge -> plate edge {clear:.0f} mm (guess hanger half-width {HW_HANGER:.0f}); first row {ROWS_R[0]:.0f} from the false ridge; last row {ROWS_R[-1]:.0f} (board end at {LAY.right_slope_along_end():.0f})")
 P(f"across-slope top-joint plate pair stays dropped (it covers the hanger at s {ROWS_R[0]:.0f})")
 # Splice at the cut. guess: 100 x 300, long axis along the FR, 150 mm each side of the cut.
 # 2 x SPAX 5x60 into each member, on each of the two side plates.
@@ -123,10 +134,7 @@ for H_ in (80.0, 90.0, 100.0, 120.0):
     lo = low_min; hi = lo + up_off
     P(f"  depth {H_:.0f}: screws at {lo:.1f} / {hi:.1f}, top edge distance {H_ - hi:.1f} (need {a4c:.1f}) -> {'OK' if H_ - hi >= a4c - 1e-9 else 'DOES NOT FIT'}"
       + (f"; hanger top {LH - D_FR:.0f} above the FR underside is {LH - D_FR - H_:.0f} mm above the FR top edge" if LH - D_FR > H_ else f"; hanger top {LH - D_FR:.0f} above the FR underside stays on the FR side ({H_ - (LH - D_FR):.0f} mm below its top edge)"))
-zb = lambda x: z_room_R(x) + T_FR_BOT / COS
-zt = lambda x: z_room_R(x) + T_FR_TOP / COS
-P(f"FR at wall face x=5350: underside z {zb(5350):.0f}, top z {zt(5350):.0f} (ring beam z 2950-3200 per D.1.1.09; plate top 3300)")
-P(f"FR at bearer face x={X_SEAT_FACE:.0f}: underside z {zb(X_SEAT_FACE):.0f}")
+P(f"FR foot underside x {X_FR_FOOT:.1f}, z {LAY.z_osb_top:.1f} (level cut on the OSB). The member does not reach the wall.")
 
 # ------------------------------------------------------------- materials
 GR = {'C24': dict(fm=24, fc0=21, fc90=2.5, fv=4.0, E=11000, E05=7400, G=690, rk=350, rm=420)}  # S: EN 338:2016
@@ -271,7 +279,7 @@ def rafter_case(roof_kgm2, linL, linR, grade, hood_frac=0.0, which=1, lid_kg=39.
                     # Lid edge is inside these reactions. Do not add it again.
                     pR.extend((fG * Pk, z) for Pk, z in extra_R)
                 else:
-                    pR.append((fG * lid_kg * g, (X_PL_R - 4957.5) / COS))
+                    pR.append((fG * lid_kg * g, (X_PL_R - X_LID) / COS))
                 if fQ: pL.append((fQ * 500 * hood_frac * (L_ + D_) / tot, a_foot(X_LP, 'L'))); pR.append((fQ * 500 * hood_frac * R_ / tot, a_foot(X_RP, 'R')))
                 EL = elems('L', fG * gL + fS * q_snow(sn[0]), fW * qp * cp[0] * 0.875, pL)
                 ER = elems('R', fG * gR + fS * q_snow(sn[1]), fW * qp * cp[1] * 0.875, pR)
@@ -294,7 +302,7 @@ def defl_fin(roof_kgm2, lin, grade, hood_frac, side, which=1, kdef=0.6, Bw=RB, l
     elif extra_R:
         pts = [(hood_frac * R_ * g * COS, a_foot(X_RP, 'R'))] + [(Pk * COS, z) for Pk, z in extra_R]
     else:
-        pts = [(hood_frac * R_ * g * COS, a_foot(X_RP, 'R')), (lid_kg * g * COS, (X_PL_R - 4957.5) / COS)]
+        pts = [(hood_frac * R_ * g * COS, a_foot(X_RP, 'R')), (lid_kg * g * COS, (X_PL_R - X_LID) / COS)]
     wP = sum(wpt(Pp, a) for Pp, a in pts)
     f = 1 + 0.96 * (E / gr['G']) * (RH / ELL)**2      # shear deflection add-on
     fin = (wudl(qG) * (1 + kdef) + wP * (1 + kdef) + wudl(qS)) * f
