@@ -28,8 +28,13 @@
       "eave_ud",
       "vapour_brake_tape",
       "eave_acrylic",
-      "slope_direct_hanger",
-      "slope_nonius"
+      "slope_zaves_krokvovy",
+      "slope_nastavec",
+      "slope_trmen",
+      "false_rafter",
+      "subframe_plate",
+      "top_joint_plate",
+      "seat_bearer"
     ]
   },
   {
@@ -38,9 +43,13 @@
       "soffit_naturheld_140",
       "soffit_mineral_wool",
       "soffit_gkf",
+      "soffit_osb",
       "soffit_gkb",
       "soffit_cd",
       "soffit_ud",
+      "soffit_rail",
+      "soffit_rib",
+      "soffit_sill",
       "joint_screw",
       "soffit_nonius",
       "soffit_duct"

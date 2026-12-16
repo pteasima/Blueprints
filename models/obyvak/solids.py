@@ -189,6 +189,14 @@ def _screw_solids(g, quads, y0: float, y1: float, spacing: float = 300.0) -> lis
     return out
 
 
+def _fuse_list(solids: list):
+    """One solid from many. Used when a sheet is cut by a crowd of hangers."""
+    acc = solids[0]
+    for solid in solids[1:]:
+        acc = acc.fuse(solid)
+    return acc
+
+
 def _cut_away(solid: Solid, tools: list, label: str) -> Solid:
     """Remove tool volumes so roof packs sit on walls instead of through them."""
     out = solid
@@ -198,6 +206,14 @@ def _cut_away(solid: Solid, tools: list, label: str) -> Solid:
         except Exception:
             continue
     return _paint(out, label)
+
+
+def _keep_largest(shape, label: str):
+    """One solid. A cut that splits a plate leaves the offcut as its own shell."""
+    pieces = [s for s in shape.solids() if s is not None and float(s.volume) > 0.0]
+    if len(pieces) <= 1:
+        return _paint(shape, label)
+    return _paint(max(pieces, key=lambda s: float(s.volume)), label)
 
 
 def _aabb_hit(a, b) -> bool:

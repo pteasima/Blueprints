@@ -38,9 +38,13 @@ from obyvak_geom import (
     LABEL_PLENUM_WOOL,
     LABEL_RACKING_STRAP,
     LABEL_RAFTERS,
+    LABEL_FALSE_RAFTER,
     LABEL_SLOPE_CD,
-    LABEL_SLOPE_DIRECT,
-    LABEL_SLOPE_NONIUS,
+    LABEL_SLOPE_NASTAVEC,
+    LABEL_SLOPE_TRMEN,
+    LABEL_SLOPE_ZAVES,
+    LABEL_SUBFRAME_PLATE,
+    LABEL_TOP_JOINT_PLATE,
     LABEL_SOFFIT_CD,
     LABEL_SOFFIT_UD,
     LABEL_SOFFIT_DUCT,
@@ -274,18 +278,12 @@ def _bay_wool_m3(p: ObyvakParams, g: ObyvakLayout) -> float:
     return area * length / 1e9
 
 
-def _slope_hanger_lengths(g: ObyvakLayout) -> list[tuple[str, float]]:
-    """(side, mm) for hangers that the 3D build actually places."""
-    out: list[tuple[str, float]] = []
-    for st in g.sikmina_cd_stations():
-        xs = [pt[0] for pt in g.sikmina_cd_quad(*st)]
-        if not g.sikmina_cd_in_span(xs, st[0]):
-            continue
-        quad = g.hanger_quad(*st)
-        (x0, z0), (x1, z1) = quad[1], quad[2]
-        side = "L" if st[0] < g.x_false else "R"
-        out.append((side, math.hypot(x1 - x0, z1 - z0)))
-    return out
+def _top_plate_size(g: ObyvakLayout) -> str:
+    """Along-slope length by the across size, both measured on the plate quad."""
+    quad = g.top_joint_plate_quad()
+    def dist(a, b):
+        return math.hypot(quad[a][0] - quad[b][0], quad[a][1] - quad[b][1])
+    return f"{dist(0, 1):.0f} × {dist(0, 3):.0f} mm"
 
 
 def collect_quantities():
@@ -309,6 +307,7 @@ def collect_quantities():
     gkb_pts = g.soffit_gkb_pts()
     soffit_gkb = abs(gkb_pts[1][0] - gkb_pts[0][0]) * soffit_y / 1e6
     lid_area = max(g.poz_r0 - g.x_gkf_kink, 0.0) * soffit_y / 1e6
+    osb_lid_area = max(g.poz_r0 + p.soffit_osb_bearing - g.x_gkf_kink, 0.0) * soffit_y / 1e6
 
     nonius_hang = []
     drops = []
@@ -344,6 +343,7 @@ def collect_quantities():
         "soffit_gkb_m2": soffit_gkb,
         "trap_face": trap_face,
         "lid_area": lid_area,
+        "osb_lid_area": osb_lid_area,
         "slope_cd_lm": _length_m(by[LABEL_SLOPE_CD]),
         "soffit_cd_lm": _length_m(
             [c for c in by[LABEL_SOFFIT_CD] if c.bounding_box().size.Y > 1000.0]
@@ -352,6 +352,10 @@ def collect_quantities():
             [c for c in by[LABEL_SOFFIT_CD] if c.bounding_box().size.Y <= 1000.0]
         ),
         "soffit_ud_lm": _length_m(by[LABEL_SOFFIT_UD]),
+        "soffit_rail_lm": _length_m(by["soffit_rail"]),
+        "soffit_rib_lm": _length_m(by["soffit_rib"]),
+        "n_soffit_rib": len(by["soffit_rib"]),
+        "soffit_sill_lm": _length_m(by["soffit_sill"]),
         "n_soffit_rost_cd": len([c for c in by[LABEL_SOFFIT_CD] if c.bounding_box().size.Y <= 1000.0]),
         "bass_cw_lm": _length_m(by[LABEL_BASS_CW]),
         "bass_uw_lm": _length_m(by[LABEL_BASS_UW]),
@@ -361,8 +365,23 @@ def collect_quantities():
         "n_bass_anchor": len(by[LABEL_BASS_ANCHOR]),
         "strap_lm": _length_m(by[LABEL_RACKING_STRAP]),
         "duct_lm": _length_m(by[LABEL_SOFFIT_DUCT]),
-        "n_direct": len(by[LABEL_SLOPE_DIRECT]),
-        "n_slope_nonius": len(by[LABEL_SLOPE_NONIUS]),
+        "n_zaves": len(by[LABEL_SLOPE_ZAVES]),
+        "n_nastavec": len(by[LABEL_SLOPE_NASTAVEC]),
+        "n_trmen": len(by[LABEL_SLOPE_TRMEN]),
+        "n_false_rafter": len(by[LABEL_FALSE_RAFTER]),
+        "false_rafter_lm": len(by[LABEL_FALSE_RAFTER]) * g.false_rafter_length() / 1000.0,
+        "n_plates": len(by[LABEL_SUBFRAME_PLATE]),
+        # Two ends, six SPAX 5×60 each. 52 plates → 624 screws.
+        "n_plate_screws": 12 * len(by[LABEL_SUBFRAME_PLATE]),
+        "plate_osb_m2": (
+            len(by[LABEL_SUBFRAME_PLATE])
+            * p.subframe_plate_w
+            * (g.t_right + p.rafter_t - 10.0 - g.t_foil_outer_right)
+            / 1.0e6
+        ),
+        "n_top_plates": len(by[LABEL_TOP_JOINT_PLATE]),
+        # 2 × FN 4.8×35 per závěs, into the false-rafter side. guess: that screw.
+        "n_fn_zaves": 2 * len(by[LABEL_SLOPE_ZAVES]),
         "n_soffit_nonius": len(nonius_hang),
         "n_drops": len(drops),
         "n_wall_brackets": len(wall_brackets),
@@ -385,7 +404,6 @@ def collect_quantities():
         "bay_wool_m3": _bay_wool_m3(p, g),
         "soffit_wool_m3": _volume_m3(by[LABEL_SOFFIT_WOOL]),
         "bass_wool_m3": _volume_m3(by[LABEL_BASS_WOOL]),
-        "hanger_lengths": _slope_hanger_lengths(g),
         "bass_gkb_m2": _volume_m3(by[LABEL_BASS_GKB]) / (p.bass_k_gkb / 1000.0),
     }
 
@@ -467,9 +485,6 @@ def build_lines(q) -> dict[str, list[Line]]:
     between_m2 = roof_slope_m2 * (bay_clear / p.rafter_spacing)
     # Solid is plenum void + bays. The bay piece is the analytical 160 mm fill.
     plenum_void_m3 = max(0.0, q["plenum_wool_m3"] - q["bay_wool_m3"])
-    hangs = q["hanger_lengths"]
-    left_hang = max((length for side, length in hangs if side == "L"), default=0.0)
-    right_hang = max((length for side, length in hangs if side == "R"), default=0.0)
     soffit_drop = 0.0
     if g.horiz_cd_x_stations():
         xc = g.horiz_cd_x_stations()[0]
@@ -610,10 +625,10 @@ def build_lines(q) -> dict[str, list[Line]]:
         ),
         Line(
             6,
-            "Rošt CD",
-            "Profil CD 60×27",
+            "Profil R-CD 60/27, rozteč 500 mm",
+            "Profil R-CD 60/27",
             _product("Rigips R-CD profil 27/60/27", URL_CD),
-            f"60×27 mm @ {p.cd_spacing:.0f} mm ⊥ krokvím",
+            f"60/27 mm, rozteč {p.cd_spacing:.0f} mm",
             q["slope_cd_lm"],
             "bm",
             10,
@@ -623,34 +638,104 @@ def build_lines(q) -> dict[str, list[Line]]:
         ),
         Line(
             7,
-            "Závěs — okenní šikmina",
-            "Přímý závěs 200 mm DK Mont",
-            _product("Přímý závěs 200 mm DK Mont 3631100170", URL_DIRECT),
-            "200 mm",
-            q["n_direct"],
+            "Krokvový nástavec 230 mm (KB515237)",
+            "Krokvový nástavec",
+            "Rigips KB515237",
+            "230 mm",
+            q["n_nastavec"],
             "ks",
-            8,
-            PRICE["direct_ks"][0],
-            PRICE["direct_ks"][1],
-            f"Kotvení z boku krokve. Modelové svěšení {left_hang:.0f} mm, noha 200 mm. "
-            "Okraj u stěny drží UD, bez závěsu skrz pozednici.",
+            None,
+            None,
+            "ověřit nabídkou",
+            "Levá šikmina, Rigips 4.70.19. Jeden nástavec na řadu CD a krokev, "
+            "kromě první řady u okapu (ta sedí v UD). Bok krokve, strana k obytnému štítu. "
+            f"Ke každému 2× FN 4,8×35 do boku krokve a jeden stavěcí třmen 65 mm "
+            f"({q['n_trmen']} ks, KB510144). Cena: ověřit nabídkou.",
+            True,
+        ),
+        Line(
+            "7b",
+            "Stavěcí třmen 65 mm (KB510144)",
+            "Stavěcí třmen",
+            "Rigips KB510144",
+            "65 mm",
+            q["n_trmen"],
+            "ks",
+            None,
+            None,
+            "ověřit nabídkou",
+            "Levá šikmina, k nástavci. Na šikmině jen 35 nebo 65 mm; zde 65 mm. "
+            "Cena: ověřit nabídkou.",
+            True,
         ),
         Line(
             8,
-            "Závěs — šikmina u skříní",
-            "Nonius sada (horní+spodní+2× závlačka)",
-            _product(
-                f"Rigips Nonius horní 540 + {NONIUS_LOWER_CS} + 2× závlačka",
-                URL_NONIUS_TOP,
-            ),
-            "horní 540 mm",
-            q["n_slope_nonius"],
+            "Závěs krokvový 150 mm (KB510181)",
+            "Závěs krokvový",
+            "Rigips KB510181",
+            "150 mm",
+            q["n_zaves"],
             "ks",
-            8,
-            nonius_unit,
-            nonius_src,
-            f"Šikmina ke skříním. Svěšení {right_hang:.0f} mm, horní díl 540 mm. "
-            f"První CD je 90 mm od zlomu, další po {p.cd_spacing:.0f} mm.",
+            None,
+            None,
+            "ověřit nabídkou",
+            "Pravá šikmina, Rigips 4.70.14. Jeden závěs na řadu CD a podkrokevnici, "
+            "na bok podkrokevnice (strana k obytnému štítu). "
+            f"K tomu {q['n_fn_zaves']}× vrut FN 4,8×35 (závěs → bok podkrokevnice). "
+            "Spojení je nad tabulkou Rigips pro sklon a čeká na písemný souhlas Rigips. "
+            "Cena: ověřit nabídkou.",
+            True,
+        ),
+        Line(
+            "8b",
+            "Vrut FN 4,8×35 (závěs → bok podkrokevnice)",
+            "Vrut FN",
+            "Rigips FN 4,8×35 (KB515707)",
+            "4,8×35 mm",
+            q["n_fn_zaves"],
+            "ks",
+            None,
+            None,
+            "ověřit nabídkou",
+            "guess: FN 4,8×35 je vrut z katalogu. Dva na každý závěs krokvový 150 mm. "
+            "Cena: ověřit nabídkou.",
+            True,
+        ),
+        Line(
+            "8c",
+            "Podkrokevnice KVH C24 100/100 (zavěšená přes OSB/3 22 desky 400 mm)",
+            "KVH C24",
+            "Podkrokevnice 100/100",
+            "100/100 mm",
+            q["false_rafter_lm"],
+            "bm",
+            None,
+            None,
+            "ověřit nabídkou",
+            f"{q['n_false_rafter']} podkrokevnic, spodek na fólii, pata v rovině OSB víka, "
+            f"horní konec seříznutý na spodní líc levé krokve. "
+            f"Dva páry desek OSB/3 22 × 400 mm na podkrokevnici (s 350 a 2350 od zalomení): "
+            f"{q['n_plates']} desek, {q['plate_osb_m2']:.1f} m², "
+            f"{q['n_plate_screws']}× SPAX 5×60 (6 na každý konec desky). "
+            "Cena: ověřit nabídkou.",
+            True,
+        ),
+        Line(
+            "8d",
+            "Spojovací příložka OSB/3 22, cca 100×300, 2 ks na podkrokevnici",
+            "OSB/3 22",
+            "Spojovací příložka",
+            _top_plate_size(g),
+            q["n_top_plates"],
+            "ks",
+            None,
+            None,
+            "ověřit nabídkou",
+            "Dvě desky na podkrokevnici, jedna na každý bok, přes seříznutí na levou krokev. "
+            "Dlouhá osa podél podkrokevnice, 150 mm na každou stranu řezu. "
+            "2× SPAX 5×60 do podkrokevnice a 2× SPAX 5×60 do levé krokve na každé desce. "
+            "guess: rozměr a počet vrutů. Cena: ověřit nabídkou.",
+            True,
         ),
         Line(
             9,
@@ -742,45 +827,67 @@ def build_lines(q) -> dict[str, list[Line]]:
         ),
         Line(
             5,
-            "Rošt kastlíku",
-            "Profil CD 60×27",
-            _product("Rigips R-CD 27/60/27", URL_CD),
-            f"60×27 @ {p.rost_spacing:.0f}",
-            q["soffit_rost_cd_lm"],
+            "Hranol smrk 45×70 – horní práh podhledu",
+            "Hranol smrk",
+            "Hoblovaný smrk 45×70",
+            "45 mm výška × 70 mm k líci zdi",
+            q["soffit_rail_lm"],
             "bm",
             10,
-            PRICE["cd_bm"][0],
-            PRICE["cd_bm"][1],
-            f"{q['n_soffit_rost_cd']} profilů (svislé a spodní). "
-            f"UD {p.ud_w:.0f}×{p.cd_t:.0f} u zdi je samostatná položka.",
+            None,
+            "ověřit nabídkou",
+            "Pod OSB, v dutině za NaturHeld (X od 4945). "
+            "guess: 2× SPAX 5×90 na každou podkrokevnici, osa vrutu X 4949 "
+            "(do tenkého konce podkrokevnice, ~14 mm dřeva). "
+            "guess: SPAX 5×50 jen do OSB po ~300 mm mezi podkrokevnicemi. "
+            "CD 60/27 rošt byl zbytek plechového víka.",
+            True,
         ),
         Line(
             6,
-            "Víko kastlíku",
-            "Sádrokarton GKF / RF",
+            "SDK RF 12,5 pod OSB záklopem",
+            "Sádrokarton RF",
             _product("Rigips RF (DF) 12,5 mm", URL_RF),
-            f"{p.soffit_lid_layers}× {p.sdk_t} mm",
-            q["lid_area"] * p.soffit_lid_layers,
+            f"{p.sdk_t} mm",
+            q["lid_area"],
             "m²",
             12,
             PRICE["rf_m2"][0],
             PRICE["rf_m2"][1],
-            f"{p.soffit_lid_layers} vrstvy: spodní pod horní hranou pozednice, další nad ní "
-            f"(na půdní straně). Plocha {q['lid_area']:.2f} m² × {p.soffit_lid_layers}. "
-            "Šikmý GKF na ní dosedá, CD kastlíku na ní leží nad svislým profilem.",
+            f"Jedna vrstva přišroubovaná zespodu do OSB. Plocha {q['lid_area']:.2f} m². "
+            "open: není to deklarovaný systém Rigips (Příručka 2022 s.35).",
+        ),
+        Line(
+            "6b",
+            "OSB 18 – záklop podhledu",
+            "OSB",
+            "OSB 18",
+            "18 mm",
+            q["osb_lid_area"],
+            "m²",
+            None,
+            None,
+            "ověřit nabídkou",
+            "guess: tloušťka 18 mm, Petr ji ještě nevybral. Leží na pozednici, bez vrutů "
+            "(open: kluzná vrstva). Podkrokevnice jsou seříznuté vodorovně na horní líc "
+            "a přišroubované zdola. open: požární skladba, Příručka 2022 s.35.",
+            True,
         ),
         Line(
             7,
-            "Vodorovný CD",
-            "Profil CD 60×27",
-            _product("Rigips R-CD", URL_CD),
-            "60×27 mm",
-            q["soffit_cd_lm"],
+            "Hranol smrk 40×60 – žebro podhledu",
+            "Hranol smrk",
+            "Hoblovaný smrk 40×60",
+            f"40×60 @ {p.soffit_rib_spacing:.0f}",
+            q["soffit_rib_lm"],
             "bm",
             10,
-            PRICE["cd_bm"][0],
-            PRICE["cd_bm"][1],
-            "Jedna řada = jediný Nonius řádek.",
+            None,
+            "ověřit nabídkou",
+            f"{q['n_soffit_rib']} žeber na plnou výšku dutiny, líc k NaturHeld. "
+            "guess: rozteč 600 mm, tabulka kotvení NaturHeld chybí. "
+            "NaturHeld se šroubuje do líce žebra.",
+            True,
         ),
         Line(
             8,
@@ -828,16 +935,18 @@ def build_lines(q) -> dict[str, list[Line]]:
         ),
         Line(
             11,
-            "Vzpěra u obvodové zdi",
-            "Nástěnný úhelník",
-            "Výrobek dosud nezvolen",
-            f"rameno ≈ {p.wall_bracket_leg:.0f} mm",
-            q["n_wall_brackets"],
-            "ks",
+            "Hranol smrk 40×60 – spodní práh podhledu",
+            "Hranol smrk",
+            "Hoblovaný smrk 40×60",
+            "40×60, u NaturHeld a u zdi",
+            q["soffit_sill_lm"],
+            "bm",
             10,
-            PRICE["bracket_ks"][0],
-            PRICE["bracket_ks"][1],
-            "Jen vzpěra — ne závěsný bod.",
+            None,
+            "ověřit nabídkou",
+            "Dva podélné prahy, bez příček. GKB 406 mm se šroubuje zdola. "
+            "guess: vrut do sádrokartonu 3,5×35 po ~200 mm. "
+            "Práh u zdi je dělený sloupy.",
             True,
         ),
         Line(
@@ -971,9 +1080,9 @@ def build_lines(q) -> dict[str, list[Line]]:
     # Rolled-up souhrn (unique materials)
     basic_kg = basic_kg_s + basic_kg_k
     finish_kg = finish_kg_s + finish_kg_k
-    nonius_ks = q["n_slope_nonius"] + q["n_soffit_nonius"]
+    nonius_ks = q["n_soffit_nonius"]
     other_wool = q["soffit_wool_m3"] + q["bass_wool_m3"]
-    gkf = face_s + q["lid_area"] * p.soffit_lid_layers
+    gkf = face_s + q["lid_area"]
     cd = q["slope_cd_lm"] + q["soffit_cd_lm"] + q["soffit_rost_cd_lm"]
 
     souhrn = [
@@ -1058,7 +1167,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             12,
             PRICE["rf_m2"][0],
             PRICE["rf_m2"][1],
-            f"Šikminy + víko kastlíku ({p.soffit_lid_layers} vrstvy).",
+            "Šikminy + jedna vrstva RF na záklopu.",
         ),
         Line(
             "6b",
@@ -1126,40 +1235,139 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             PRICE["cd_bm"][0],
             PRICE["cd_bm"][1],
-            "Šikminy + kastlík. Štíty jsou CW/UW, ne CD.",
+            "Jen šikminy. Kastlík je smrkový rám, ne CD. Štíty jsou CW/UW.",
         ),
         Line(
             9,
-            "Přímý závěs 200 mm DK Mont",
-            "Přímý závěs 200 mm",
-            _product("DK Mont 3631100170", URL_DIRECT),
-            "200 mm",
-            q["n_direct"],
+            "Závěs krokvový 150 mm (KB510181)",
+            "Závěs krokvový",
+            "Rigips KB510181",
+            "150 mm",
+            q["n_zaves"],
             "ks",
+            None,
+            None,
+            "ověřit nabídkou",
+            "Pravá šikmina, Rigips 4.70.14, bok podkrokevnice. Cena: ověřit nabídkou.",
+            True,
+        ),
+        Line(
+            "9b",
+            "Krokvový nástavec 230 mm (KB515237)",
+            "Krokvový nástavec",
+            "Rigips KB515237",
+            "230 mm",
+            q["n_nastavec"],
+            "ks",
+            None,
+            None,
+            "ověřit nabídkou",
+            "Levá šikmina, Rigips 4.70.19. Cena: ověřit nabídkou.",
+            True,
+        ),
+        Line(
+            "9c",
+            "Stavěcí třmen 65 mm (KB510144)",
+            "Stavěcí třmen",
+            "Rigips KB510144",
+            "65 mm",
+            q["n_trmen"],
+            "ks",
+            None,
+            None,
+            "ověřit nabídkou",
+            "Levá šikmina, k nástavci. Cena: ověřit nabídkou.",
+            True,
+        ),
+        Line(
+            "9d",
+            "Vrut FN 4,8×35 (závěs → bok podkrokevnice)",
+            "Vrut FN",
+            "Rigips FN 4,8×35 (KB515707)",
+            "4,8×35 mm",
+            q["n_fn_zaves"],
+            "ks",
+            None,
+            None,
+            "ověřit nabídkou",
+            "guess: dva vruty na každý závěs krokvový. Cena: ověřit nabídkou.",
+            True,
+        ),
+        Line(
+            "9e",
+            "Podkrokevnice KVH C24 100/100 (zavěšená přes OSB/3 22 desky 400 mm)",
+            "KVH C24",
+            "Podkrokevnice 100/100",
+            "100/100 mm",
+            q["false_rafter_lm"],
+            "bm",
+            None,
+            None,
+            "ověřit nabídkou",
+            f"{q['n_false_rafter']} ks, dva páry desek (s 350 a 2350): "
+            f"{q['n_plates']} desek OSB/3 22 × 400 mm, {q['plate_osb_m2']:.1f} m², "
+            f"{q['n_plate_screws']}× SPAX 5×60. Cena: ověřit nabídkou.",
+            True,
+        ),
+        Line(
+            "9f",
+            "Spojovací příložka OSB/3 22, cca 100×300, 2 ks na podkrokevnici",
+            "OSB/3 22",
+            "Spojovací příložka",
+            _top_plate_size(g),
+            q["n_top_plates"],
+            "ks",
+            None,
+            None,
+            "ověřit nabídkou",
+            "guess: dvě desky na podkrokevnici, oba boky. Cena: ověřit nabídkou.",
+            True,
+        ),
+        Line(
+            "6b",
+            "OSB 18 – záklop podhledu",
+            "OSB",
+            "OSB 18",
+            "18 mm",
+            q["osb_lid_area"],
+            "m²",
+            None,
+            None,
+            "ověřit nabídkou",
+            "guess: 18 mm. open: kluzná vrstva na pozednici; požární souhlas EI 15.",
+            True,
+        ),
+        Line(
+            "16b",
+            "Spirála Ø160",
+            "VZT potrubí",
+            "Výrobce VZT dosud nezvolen",
+            "Ø160",
+            q["duct_lm"],
+            "bm",
             8,
-            PRICE["direct_ks"][0],
-            PRICE["direct_ks"][1],
-            f"Okenní šikmina. Svěšení {left_hang:.0f} mm. Balení 100 ks. "
-            "CD u stěny sedí v UD, závěs skrz pozednici není.",
+            PRICE["duct_bm"][0],
+            PRICE["duct_bm"][1],
+            f"{q['n_ducts']} trubky: přívod a odtah VZT přes celý kastlík, klimatizace jen po sloupec. "
+            "Už jsou osazené; podkrokevnice končí u víka.",
         ),
         Line(
             10,
             "Nonius sada",
             "H+S+2× závlačka",
             _product(
-                "Rigips Nonius horní 540 (šikmina) / 440 (kastlík) + "
-                f"{NONIUS_LOWER_CS} + 2× závlačka",
+                f"Rigips Nonius horní 440 + {NONIUS_LOWER_CS} + 2× závlačka",
                 URL_NONIUS_TOP,
             ),
-            "540 / 440",
+            "440 mm",
             nonius_ks,
             "ks",
             8,
             nonius_unit,
             nonius_src,
-            f"Šikmina ke skříním: horní díl 540 mm (svěšení {right_hang:.0f} mm). "
-            f"Podhled: horní díl 440 mm (svěšení {soffit_drop:.0f} mm). "
-            f"Závěsy kotvit do krokví po {hanger_pitch:.0f} mm.",
+            f"Jen podhled nad skříněmi, horní díl 440 mm, svěšení {soffit_drop:.0f} mm. "
+            f"Model jich teď kreslí {nonius_ks:.0f}: tyče Nonius v podhledu jsou otevřená otázka a zůstávají, jak jsou. "
+            "Šikminy už Nonius nemají.",
         ),
         Line(
             12,
@@ -1218,16 +1426,30 @@ def build_lines(q) -> dict[str, list[Line]]:
         ),
         Line(
             15,
-            "UD 28×27",
-            "UD profil",
-            "Rigips UD (obvod kastlíku)",
-            f"{p.ud_w:.0f}×{p.cd_t:.0f}",
-            q["soffit_ud_lm"],
+            "Hranol smrk 45×70 – horní práh podhledu",
+            "Hranol smrk",
+            "Hoblovaný smrk 45×70",
+            "45×70",
+            q["soffit_rail_lm"],
             "bm",
-            10,
-            PRICE["cd_bm"][0],
-            PRICE["cd_bm"][1],
-            "Obvod podhledu u zdi. V tabulce je cena R-CD. Cenu UD sdělí dodavatel.",
+            None,
+            None,
+            "ověřit nabídkou",
+            "Horní práh kastlíku pod OSB. guess: SPAX 5×90 a 5×50.",
+            True,
+        ),
+        Line(
+            "15a",
+            "Hranol smrk 40×60 – žebro a spodní práh podhledu",
+            "Hranol smrk",
+            "Hoblovaný smrk 40×60",
+            "40×60",
+            q["soffit_rib_lm"] + q["soffit_sill_lm"],
+            "bm",
+            None,
+            None,
+            "ověřit nabídkou",
+            "Žebra a dva spodní prahy. guess: rozteč žeber 600 mm, GKB vrut 3,5×35.",
             True,
         ),
         Line(

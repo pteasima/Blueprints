@@ -5,8 +5,11 @@ Design facts and reasons: docs/design/obyvak.md.
 Every drawn face is a section (or a seen-beyond section) of a solid in
 `models/obyvak/` — the same solids as the GLB. Only notes are overlaid.
 
-Šikminy: NaturHeld 140, 100 mm, screwed through GKF into CD ⊥ krokvím, závěsy,
-pásky (3D: 45° X; zde jen průřez). No slope latě and no Flex. Soffit: 40 mm
+Šikminy: NaturHeld 140, 100 mm, screwed through GKF into R-CD 60/27 ⊥ krokvím.
+Window slope: Rigips 4.70.19 (nástavec + třmen on the rafter side). Cabinet
+slope: Rigips 4.70.14 (závěs krokvový on false rafters 100/100). No slope
+battens and no side boards. Facts: docs/design/obyvak-rigips-hangers.md.
+Soffit: 40 mm
 NaturHeld on the side, plain GKB on the bottom, mineral wool in the cavity,
 GKF lid on the pozednice above the upper Ø160 pair (the lower duct stops
 before the kitchen-side column, so this mid-room cut does not meet it).
