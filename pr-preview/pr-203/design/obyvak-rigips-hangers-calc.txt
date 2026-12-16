@@ -1,9 +1,9 @@
 == Geometry ==
-rafter plate-mid->apex 3675 mm; false rafter 100/100 (depth normal to the slope 100), length 3443 mm, underside cut x 2345.4, top-of-cut x 2423.2, gap to the right rafter 323.8 mm
+rafter plate-mid->apex 3675 mm; false rafter 100/100 (depth normal to the slope 100), length 3216 mm, underside cut x 2345.4, top-of-cut x 2423.2, gap to the right rafter 323.8 mm
 false rafter underside t 170.0, top t 270.0 from the room face (board back 129); D = FR underside -> board back = 41 mm (PR #203 plane)
-plate stations along FR from the cut: [487, 2487] (from the false ridge [350.0, 2350.0]); foot overhang 956 mm; plate width 400
-right CD rows from the false ridge (s along slope): [90.0, 590.0, 1090.0, 1590.0, 2090.0, 2590.0]; FR underside starts -137 mm before the false ridge
-hanger rows vs plates: smallest clear distance hanger edge -> plate edge 20 mm (guess hanger half-width 20); first row 90 from the false ridge; last row 2590 (board end at 2954)
+plate stations along FR from the cut: [629, 2629] (from the false ridge [350.0, 2350.0]); foot overhang 587 mm; plate width 400
+right CD rows from the false ridge (s along slope): [89.99999999999984, 589.9999999999999, 1090.0, 1590.0, 2090.0, 2590.0]; FR underside starts -137 mm before the false ridge
+hanger rows vs plates: smallest clear distance hanger edge -> plate edge 20 mm (guess hanger half-width 20); first row 90 from the false ridge; last row 2590 (board end at 2946)
 across-slope top-joint plate pair stays dropped (it covers the hanger at s 90)
 splice plates (bonus, both side faces): 2 x 100 x 300 x 22, long axis along the FR; 2 x SPAX 5x60 into each member per plate
 == Hanger fit LEFT, Rigips 4.70.19 (x = nastavec underside -> board back, design x = 80) ==
@@ -24,8 +24,7 @@ splice plates (bonus, both side faces): 2 x 100 x 300 x 22, long axis along the 
   depth 90: screws at 33.6 / 73.6, top edge distance 16.4 (need 24.0) -> DOES NOT FIT; hanger top 109 above the FR underside is 19 mm above the FR top edge
   depth 100: screws at 33.6 / 73.6, top edge distance 26.4 (need 24.0) -> OK; hanger top 109 above the FR underside is 9 mm above the FR top edge
   depth 120: screws at 33.6 / 73.6, top edge distance 46.4 (need 24.0) -> OK; hanger top 109 above the FR underside stays on the FR side (11 mm below its top edge)
-FR at wall face x=5350: underside z 2864, top z 2995 (ring beam z 2950-3200 per D.1.1.09; plate top 3300)
-FR at bearer face x=5270: underside z 2931
+FR foot underside x 4809.3, z 3318.0 (level cut on the OSB). The member does not reach the wall.
 C24 per EN 338; OSB/3 22 per EN 12369-1 (in-plane: fm 9.4, fv 6.8 MPa); gamma_M 1.3 timber, 1.2 panels
 
 == Lining dead load (kg/m2 of slope) ==
@@ -55,7 +54,7 @@ Wind: qp 0.57 kN/m2 (earlier hood study), cpe +0.533/-0.133 (EN 1991-1-4 Tab 7.4
 Imposed: roof category H 0.75 kN/m2 (EN 1991-1-1 NA), not combined with snow; snow 0.80 governs. Hood service load 0.5 kN (guess).
 Roof build-up: 66.2 kg/m2 of slope incl. rafters (tiles 53.3 guess + battens, counter-battens, DHV, rafters; earlier roofload2.py)
 
-Total lining on the rafters incl. new timber and bay wool: left 35.5, right 58.0 kg/m2
+Total lining on the rafters incl. new timber and bay wool: left 35.5, right 58.3 kg/m2
 
 == Hood shelf shares (S: furnishings.md, posts Y 8560/8960, lever rule) ==
   rafter idx 9 (Y 8076): 22.3%, rafter idx 10 (Y 8951): 77.1%, rafter idx 11 (Y 9826): 0.5%
@@ -66,69 +65,69 @@ Total lining on the rafters incl. new timber and bay wool: left 35.5, right 58.0
   typical (no hood)  R: bending+compr 0.53, shear 0.25  [snow-lead +0.6W (kmod .9)]
      with project wind 0.85: L 0.50 R 0.56
   rafter 3 (hood)    L: bending+compr 0.57, shear 0.24  [snow-lead +0.6W (kmod .9)]
-  rafter 3 (hood)    R: bending+compr 0.57, shear 0.26  [snow-lead +0.6W (kmod .9)]
+  rafter 3 (hood)    R: bending+compr 0.58, shear 0.26  [snow-lead +0.6W (kmod .9)]
      with project wind 0.85: L 0.60 R 0.60
   rafter 4 (hood)    L: bending+compr 0.50, shear 0.22  [snow-lead +0.6W (kmod .9)]
-  rafter 4 (hood)    R: bending+compr 0.54, shear 0.25  [snow-lead +0.6W (kmod .9)]
+  rafter 4 (hood)    R: bending+compr 0.55, shear 0.25  [snow-lead +0.6W (kmod .9)]
      with project wind 0.85: L 0.53 R 0.57
 
 == Rafter deflection w_fin (L/250 = 14.7 mm, L/300 = 12.2) ==
   typical   L SC1: w_fin 9.6 mm = L/381
   typical   L SC2: w_fin 10.5 mm = L/350
             SC2 ratio 0.71
-  typical   R SC1: w_fin 11.4 mm = L/321
-  typical   R SC2: w_fin 12.5 mm = L/293
-            SC2 ratio 0.85
+  typical   R SC1: w_fin 11.5 mm = L/319
+  typical   R SC2: w_fin 12.6 mm = L/291
+            SC2 ratio 0.86
   rafter 3  L SC1: w_fin 12.1 mm = L/305
   rafter 3  L SC2: w_fin 13.2 mm = L/278
             SC2 ratio 0.90
-  rafter 3  R SC1: w_fin 12.7 mm = L/290
-  rafter 3  R SC2: w_fin 13.9 mm = L/264
+  rafter 3  R SC1: w_fin 12.8 mm = L/288
+  rafter 3  R SC2: w_fin 14.0 mm = L/262
             SC2 ratio 0.95
   rafter 4  L SC1: w_fin 10.3 mm = L/356
   rafter 4  L SC2: w_fin 11.3 mm = L/325
             SC2 ratio 0.77
-  rafter 4  R SC1: w_fin 11.8 mm = L/311
-  rafter 4  R SC2: w_fin 12.9 mm = L/284
-            SC2 ratio 0.88
+  rafter 4  R SC1: w_fin 11.9 mm = L/309
+  rafter 4  R SC2: w_fin 13.0 mm = L/282
+            SC2 ratio 0.89
   characteristic (G+S, simple span) rafter bending stress 4.9 MPa vs Rigips fire condition 9 MPa
 
-== False rafter: load 0.447 N/mm vertical -> normal 0.343, along slope 0.287; lid edge 143 N at s 3410 ==
-  total along-slope force per FR (char.) 1082 N; ULS x1.35 1460 N
-  plates only: reactions normal [401, 888] N; M_max 257.8 Nm; ULS sigma 2.09 MPa -> 0.19; w_fin incl. spring 2.63 mm
-  foot overhang 956 mm; FR sag (incl. screw slip) 2.63 mm
+== False rafter: load 0.447 N/mm vertical -> normal 0.343, along slope 0.287; lid edge 143 N at s 3216 ==
+  total along-slope force per FR (char.) 1017 N; ULS x1.35 1372 N
+  plates only: reactions normal [530, 681] N; M_max 123.5 Nm; ULS sigma 1.00 MPa -> 0.09; w_fin incl. spring 0.57 mm
+  foot overhang 587 mm; FR sag (incl. screw slip) 0.57 mm
 
 == Plates (pair of OSB/3 22, 400 x 574) and 6 x SPAX 5x60 per plate end ==
   Fv,Rk 1362 N, Fv,Rd (kmod 0.6) 629 N per screw
-  case (a), sway (M = H L/2): worst screw 303 N -> 0.48
-  case (a), cantilever (M = H L): worst screw 498 N -> 0.79
-  plate sigma_m 0.14, tau 0.102 MPa; lever 454 mm
+  case (a), sway (M = H L/2): worst screw 268 N -> 0.43
+  case (a), cantilever (M = H L): worst screw 451 N -> 0.72
+  plate sigma_m 0.13, tau 0.078 MPa; lever 454 mm
   Spacing (EN 1995 Tab 8.2, d=5 no predrill, timber): ONE row, a1 >= 10d=50 (60 used), a4,t >= 7d=35 from the FR underside (50 used), a4,c >= 5d=25 (FR top edge: 50); plate >= 6 x 60 + 2 x 50 end = 400
 
 == Along-slope force paths ==
   hang point sway stiffness 1057 N/mm (x2 = 2114); splice joint axial 2079 N/mm
-  plates only: each hang point 541 N char. The seat is removed.
-  tight top joint, if it were engaged: share 50% -> 536 N; with 1 mm slack the share drops to 0%
-  splice 2 x 100 x 300 x 22: 0.82 kg per FR; FR length 3443 mm, mass 14.46 kg each
+  plates only: each hang point 508 N char. The seat is removed.
+  tight top joint, if it were engaged: share 50% -> 504 N; with 1 mm slack the share drops to 0%
+  splice 2 x 100 x 300 x 22: 0.82 kg per FR; FR length 3216 mm, mass 13.51 kg each
 
 == Rafter with FR plate reactions (lid through the FR) ==
-  stations from the rafter foot: [3618, 1618] mm
-  normal reactions [401, 888] N; along-slope share 541 N each
-  right UDL kept on the rafter 5.9 kg/m2 (roof stays separate; 52.1 kg/m2 arrives at the plates)
-  vertical point loads [655, 1028] N
+  stations from the rafter foot: [3476, 1476] mm
+  normal reactions [530, 681] N; along-slope share 508 N each
+  right UDL kept on the rafter 6.2 kg/m2 (roof stays separate; 52.1 kg/m2 arrives at the plates)
+  vertical point loads [733, 849] N
   Bob's cut-short study: FR bending 0.09, w_fin 0.99 mm, screws 0.32/0.52; rafter 3 right SC2 0.96, bending 0.58
   typical (no hood)  L: bending+compr 0.48, shear 0.22  [snow-lead +0.6W (kmod .9)]
-  typical (no hood)  R: bending+compr 0.55, shear 0.23  [snow-lead +0.6W (kmod .9)]
-    right SC1: w_fin 11.2 mm = L/328
-    right SC2: w_fin 12.3 mm = L/299
+  typical (no hood)  R: bending+compr 0.53, shear 0.22  [snow-lead +0.6W (kmod .9)]
+    right SC1: w_fin 10.8 mm = L/339
+    right SC2: w_fin 11.8 mm = L/310
   rafter 3 (hood)    L: bending+compr 0.58, shear 0.24  [snow-lead +0.6W (kmod .9)]
-  rafter 3 (hood)    R: bending+compr 0.59, shear 0.23  [snow-lead +0.6W (kmod .9)]
-    right SC1: w_fin 12.4 mm = L/295
-    right SC2: w_fin 13.7 mm = L/269
+  rafter 3 (hood)    R: bending+compr 0.56, shear 0.23  [snow-lead +0.6W (kmod .9)]
+    right SC1: w_fin 12.1 mm = L/305
+    right SC2: w_fin 13.2 mm = L/278
   rafter 4 (hood)    L: bending+compr 0.51, shear 0.22  [snow-lead +0.6W (kmod .9)]
-  rafter 4 (hood)    R: bending+compr 0.57, shear 0.23  [snow-lead +0.6W (kmod .9)]
-    right SC1: w_fin 11.6 mm = L/318
-    right SC2: w_fin 12.7 mm = L/290
+  rafter 4 (hood)    R: bending+compr 0.54, shear 0.23  [snow-lead +0.6W (kmod .9)]
+    right SC1: w_fin 11.2 mm = L/329
+    right SC2: w_fin 12.2 mm = L/300
 
 == Load check vs Rigips Table 1: LEFT 4.70.19 (S: TL 2/2024 p.28-29), RIGHT 4.70.14 (S: TL 2/2024 p.12-13). NOT a compliance claim ==
   left, 4.70.19 (1x RF 12.5): layers and weights kg/m2 of slope:
@@ -195,35 +194,35 @@ Total lining on the rafters incl. new timber and bay wool: left 35.5, right 58.0
 | Rafter typical (no hood), right slope: shear at foot | 0.25 | OK | guess: 40 mm birdsmouth |
 | Rafter rafter 3 (hood), left slope: bending + compression | 0.57 | OK | snow-lead +0.6W (kmod .9) |
 | Rafter rafter 3 (hood), left slope: shear at foot | 0.24 | OK | guess: 40 mm birdsmouth |
-| Rafter rafter 3 (hood), right slope: bending + compression | 0.57 | OK | snow-lead +0.6W (kmod .9) |
+| Rafter rafter 3 (hood), right slope: bending + compression | 0.58 | OK | snow-lead +0.6W (kmod .9) |
 | Rafter rafter 3 (hood), right slope: shear at foot | 0.26 | OK | guess: 40 mm birdsmouth |
 | Rafter rafter 4 (hood), left slope: bending + compression | 0.50 | OK | snow-lead +0.6W (kmod .9) |
 | Rafter rafter 4 (hood), left slope: shear at foot | 0.22 | OK | guess: 40 mm birdsmouth |
-| Rafter rafter 4 (hood), right slope: bending + compression | 0.54 | OK | snow-lead +0.6W (kmod .9) |
+| Rafter rafter 4 (hood), right slope: bending + compression | 0.55 | OK | snow-lead +0.6W (kmod .9) |
 | Rafter rafter 4 (hood), right slope: shear at foot | 0.25 | OK | guess: 40 mm birdsmouth |
 | Rafter typical, left: w_fin / (L/250), SC1 | 0.66 | OK | 9.6 mm |
-| Rafter typical, right: w_fin / (L/250), SC1 | 0.78 | OK | 11.4 mm |
+| Rafter typical, right: w_fin / (L/250), SC1 | 0.78 | OK | 11.5 mm |
 | Rafter rafter 3, left: w_fin / (L/250), SC1 | 0.82 | OK | 12.1 mm |
-| Rafter rafter 3, right: w_fin / (L/250), SC1 | 0.86 | OK | 12.7 mm |
+| Rafter rafter 3, right: w_fin / (L/250), SC1 | 0.87 | OK | 12.8 mm |
 | Rafter rafter 4, left: w_fin / (L/250), SC1 | 0.70 | OK | 10.3 mm |
-| Rafter rafter 4, right: w_fin / (L/250), SC1 | 0.80 | OK | 11.8 mm |
+| Rafter rafter 4, right: w_fin / (L/250), SC1 | 0.81 | OK | 11.9 mm |
 | Rafter characteristic bending stress vs Rigips 4.70.11 fire condition 9 MPa | 0.54 | OK | simple span, G+S, no hood |
-| False rafter 100/100 bending, plates only | 0.19 | OK | M_k 258 Nm |
-| False rafter w_fin / (span/300) between plates | 0.39 | OK | incl. screw slip |
-| Plate screw group (6 x SPAX 5x60 per plate end), case (a) sway (M = H L/2) | 0.48 | OK |  |
-| Plate screw group (6 x SPAX 5x60 per plate end), case (a) cantilever (M = H L) | 0.79 | OK |  |
+| False rafter 100/100 bending, plates only | 0.09 | OK | M_k 123 Nm |
+| False rafter w_fin / (span/300) between plates | 0.09 | OK | incl. screw slip |
+| Plate screw group (6 x SPAX 5x60 per plate end), case (a) sway (M = H L/2) | 0.43 | OK |  |
+| Plate screw group (6 x SPAX 5x60 per plate end), case (a) cantilever (M = H L) | 0.72 | OK |  |
 | OSB plate in-plane bending (sway) | 0.03 | OK |  |
-| OSB plate panel shear | 0.03 | OK |  |
+| OSB plate panel shear | 0.02 | OK |  |
 | OSB plate tension across the gap (normal load) | 0.01 | OK |  |
-| Top joint screws (pair of plates, 6 x SPAX 5x60 per end) for the full along-slope force, IF the across-slope pair is kept (it stays dropped) | 0.19 | OK |  |
-| Splice plates, along-slope pull (bonus, not a support) | 0.58 | OK | 2 plates x 2 SPAX 5x60 into each member |
+| Top joint screws (pair of plates, 6 x SPAX 5x60 per end) for the full along-slope force, IF the across-slope pair is kept (it stays dropped) | 0.18 | OK |  |
+| Splice plates, along-slope pull (bonus, not a support) | 0.55 | OK | 2 plates x 2 SPAX 5x60 into each member |
 | Rafter typical (no hood) with FR reactions, left: bending + compression | 0.48 | OK | snow-lead +0.6W (kmod .9) |
-| Rafter typical (no hood) with FR reactions, right: bending + compression | 0.55 | OK | snow-lead +0.6W (kmod .9) |
+| Rafter typical (no hood) with FR reactions, right: bending + compression | 0.53 | OK | snow-lead +0.6W (kmod .9) |
 | Rafter rafter 3 (hood) with FR reactions, left: bending + compression | 0.58 | OK | snow-lead +0.6W (kmod .9) |
-| Rafter rafter 3 (hood) with FR reactions, right: bending + compression | 0.59 | OK | snow-lead +0.6W (kmod .9) |
-| Rafter 3 right with FR reactions: w_fin / (L/250), SC2 | 0.93 | OK | 13.7 mm |
+| Rafter rafter 3 (hood) with FR reactions, right: bending + compression | 0.56 | OK | snow-lead +0.6W (kmod .9) |
+| Rafter 3 right with FR reactions: w_fin / (L/250), SC2 | 0.90 | OK | 13.2 mm |
 | Rafter rafter 4 (hood) with FR reactions, left: bending + compression | 0.51 | OK | snow-lead +0.6W (kmod .9) |
-| Rafter rafter 4 (hood) with FR reactions, right: bending + compression | 0.57 | OK | snow-lead +0.6W (kmod .9) |
+| Rafter rafter 4 (hood) with FR reactions, right: bending + compression | 0.54 | OK | snow-lead +0.6W (kmod .9) |
 | Rigips Table 1 total weight left 4.70.19 1x RF 12.5: ours (no wool) / allowed 34 kg/m2 | 0.94 | OK | with wool 0.99; extra 0.97 x its limit |
 | Rigips Table 1 total weight right 4.70.14 (slope cap +5) 2x RF 12.5: ours (no wool) / allowed 29 kg/m2 | 1.45 | FAIL | with wool 1.63; extra 3.90 x its limit |
 | Hanger screws 2 x FN 4.8x35 lateral (right, guess: fu 600, no moment from the strap) | 0.27 | OK | Rigips declares the hanger; this is only an EC5 sanity check |
