@@ -744,22 +744,51 @@ class ObyvakLayout:
             return self.z_slope_offset(x, t)
         return self.z_slope_plane_offset(x, t)
 
-    def sikmina_nh_pts(self) -> list[tuple[float, float]]:
-        """NaturHeld + StoSilent. 100 mm on both slopes, one room face.
+    def x_on_right_plane(self, z: float, t_perp: float = 0.0) -> float:
+        """X where the right-slope plane at offset ``t_perp`` crosses height ``z``."""
+        return self.x_false + (self.z_false + t_perp / self.cos - z) / self.tan
 
-        The boards butt on the vertical at the false ridge. The right board
-        runs to the slope/lid corner. A short tail folds down there
-        (guess: 80 mm, self-supporting). Petr, 2026-12-15.
+    def right_nh_lid_v_groove(self) -> dict[str, float | tuple[float, float]]:
+        """V-notch in the back of the right NaturHeld that clears the lid corner.
+
+        The OSB + RF lid starts at ``gkf_end_room`` (where the board's attic
+        face meets the OSB top). Its room-ward bottom corner is the RF
+        underside at that X. The notch is the triangle on the attic face that
+        exactly clears that rectangular lid edge. Dimensions are measured
+        from the live layout, not guessed.
+        """
+        tr = self.t_nh_right
+        x_lid = self.gkf_end_room[0]
+        x_clear = self.x_on_right_plane(self.z_soffit_lid, tr)
+        a = (x_lid, self.z_osb_top)
+        tip = (x_lid, self.z_soffit_lid)
+        b = (x_clear, self.z_soffit_lid)
+        depth_perp = tr - (tip[1] - self.plane_z(tip[0], 0.0, right=True)) * self.cos
+        width_along = (x_clear - x_lid) / self.cos
+        return {
+            "a": a,
+            "tip": tip,
+            "b": b,
+            "depth_perp": depth_perp,
+            "width_along": width_along,
+            "lid_stack_h": self.z_osb_top - self.z_soffit_lid,
+        }
+
+    def right_nh_joint_x(self) -> float:
+        """X where the right NaturHeld room face meets the OSB top (slope/lid joint)."""
+        return self.x_on_right_plane(self.z_osb_top, 0.0)
+
+    def sikmina_nh_core_pts(self) -> list[tuple[float, float]]:
+        """NaturHeld wall-to-wall: right board ends at the slope/lid joint.
+
+        The soffit-bay overhang past that joint is ``sikmina_nh_overhang_pts``.
+        Section drawings use ``sikmina_nh_pts``, which joins both.
         """
         xf = self.x_false
         xj = self.x_stack_joint
         tl, tr = self.t_nh_left, self.t_nh_right
         x0 = self.x_nh_end_l
-        # Room face of the board meets the OSB top. The tail hangs in the
-        # room, short of the lid, which starts at the GKF end.
-        # Room face meets the OSB top. The folded tail is a separate piece
-        # under the lid edge, so this board does not drop into the bass traps.
-        x_room = self.x_false + (self.z_false - self.z_osb_top) / self.tan
+        x_room = self.right_nh_joint_x()
         pts = [
             (x0, self.plane_z(x0, 0.0, right=False)),
             (xf, self.z_false),
@@ -769,6 +798,64 @@ class ObyvakLayout:
         pts += [
             (x_room, self.z_osb_top),
             (x_room + tr * self.sin, self.z_osb_top + tr * self.cos),
+        ]
+        if xj > xf + 0.5:
+            pts.append((xj, self.plane_z(xj, tr, right=True)))
+        pts += [
+            (xf, self.plane_z(xf, tl, right=False)),
+            (x0, self.plane_z(x0, tl, right=False)),
+        ]
+        return pts
+
+    def sikmina_nh_overhang_pts(self) -> list[tuple[float, float]]:
+        """Right NaturHeld past the lid joint, full thickness, with lid V-groove.
+
+        Continues the slope plane to the vertical soffit NaturHeld. guess:
+        vertical end butting that board's room face. Extrude only in the
+        soffit bay. Petr, 2026-12-17.
+        """
+        tr = self.t_nh_right
+        x_room = self.right_nh_joint_x()
+        x_end = self.x_nh_outer
+        groove = self.right_nh_lid_v_groove()
+        return [
+            (x_room, self.z_osb_top),
+            (x_end, self.plane_z(x_end, 0.0, right=True)),
+            (x_end, self.plane_z(x_end, tr, right=True)),
+            groove["b"],
+            groove["tip"],
+            groove["a"],
+            (x_room + tr * self.sin, self.z_osb_top + tr * self.cos),
+        ]
+
+    def sikmina_nh_pts(self) -> list[tuple[float, float]]:
+        """NaturHeld + StoSilent. 100 mm on both slopes, one room face.
+
+        The boards butt on the vertical at the false ridge. The right board
+        continues in the same slope plane, full thickness, past the
+        slope-to-lid joint until it meets the vertical soffit NaturHeld
+        (Petr, 2026-12-17). guess: lower end cut vertical, butting the
+        room-side face of that vertical board. A V-groove in the back
+        clears the OSB + RF lid corner; see ``right_nh_lid_v_groove``.
+        """
+        xf = self.x_false
+        xj = self.x_stack_joint
+        tl, tr = self.t_nh_left, self.t_nh_right
+        x0 = self.x_nh_end_l
+        x_end = self.x_nh_outer
+        groove = self.right_nh_lid_v_groove()
+        pts = [
+            (x0, self.plane_z(x0, 0.0, right=False)),
+            (xf, self.z_false),
+        ]
+        if xj > xf + 0.5:
+            pts.append((xj, self.plane_z(xj, 0.0, right=True)))
+        pts += [
+            (x_end, self.plane_z(x_end, 0.0, right=True)),
+            (x_end, self.plane_z(x_end, tr, right=True)),
+            groove["b"],
+            groove["tip"],
+            groove["a"],
         ]
         if xj > xf + 0.5:
             pts.append((xj, self.plane_z(xj, tr, right=True)))
@@ -1154,7 +1241,7 @@ class ObyvakLayout:
         return [y for y in slope_ys if bay0 + half <= y <= bay1 - half]
 
     def soffit_wool_wedge_pts(self) -> list[tuple[float, float]]:
-        """No leftover triangle. The NaturHeld folds over the corner instead."""
+        """Empty on purpose. The extended NaturHeld leaves a triangular void."""
         return []
 
     def rafter_y_stations(self, y0: float, y1: float) -> list[float]:
