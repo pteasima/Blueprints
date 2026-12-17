@@ -435,6 +435,8 @@ def render_soffit(parts, p, g, yc):
     }
     _draw_section(ax, parts, yc, labs)
 
+    groove = g.right_nh_lid_v_groove()
+    x_nh_joint = g.right_nh_joint_x()
     items = [
         ((0.5 * (g.x_gkf_kink + g.poz_r0), g.z_osb_top - 0.5 * p.soffit_osb_t),
          (40, 90),
@@ -452,16 +454,24 @@ def render_soffit(parts, p, g, yc):
         ((g.gkf_end_room[0], g.z_osb_top - 4),
          (-200, 60),
          f"Konec GKF na OSB\nX {_mm(g.gkf_end_room[0])} / {_mm(g.gkf_end_mid[0])} / {_mm(g.gkf_end_attic[0])}"),
+        ((0.5 * (x_nh_joint + g.x_nh_outer), g.plane_z(0.5 * (x_nh_joint + g.x_nh_outer), 0.45 * g.t_nh_right, right=True)),
+         (-40, -90),
+         f"NaturHeld {_mm(p.naturheld_right)} mm pokračuje rovně\n"
+         f"až k boční stěně podhledu\n"
+         f"zezadu V-drážka u rohu víka\n"
+         f"{_mm(groove['depth_perp'], 1)} × {_mm(groove['width_along'], 1)} mm\n"
+         f"styčná spára u svislé NH — ověřit"),
         ((g.x_nh_outer + 15, g.z_nabeh_bot + 180),
          (-30, 0),
          f"NaturHeld {_mm(p.soffit_naturheld_t)} mm svisle\n"
-         f"ohnutí pod víko — ověřit\nlíc X = {_mm(g.x_nh_outer)}"),
+         f"líc X = {_mm(g.x_nh_outer)}"),
         ((g.x_nh_inner + 60, g.z_nabeh_bot + 0.5 * p.soffit_bottom_t),
          (-20, -70),
          f"GKB {_mm(p.soffit_bottom_t, 1)} mm spodek\nZ = {_mm(g.z_nabeh_bot)}"),
         ((g.x_furn + 90, 3050),
          (30, 40),
-         "Vata v kastlíku\n(končí před Ø160)"),
+         "Vata v kastlíku\n(končí před Ø160)\n"
+         "trojúhelník pod víkem prázdný"),
         ((g.x_furn + 100, g.z_soffit_duct_crown()),
          (80, -10),
          f"Spirály Ø160\nkoruna Z = {_mm(g.z_soffit_duct_crown())}\n"
@@ -481,7 +491,7 @@ def render_soffit(parts, p, g, yc):
     _dim_h(ax, g.x_furn, p.room_width, 2380, f"{_mm(p.furniture_width)} mm", fontsize=7)
 
     _side_list(fig, list_lines, side="right", title="Podhled / víko")
-    ax.set_xlim(4450, 5600)
+    ax.set_xlim(4400, 5600)
     ax.set_ylim(2350, 3850)
     _finish(
         fig,
@@ -511,7 +521,8 @@ def render_overall(parts, p, g, yc):
         f"P4. Příložky OSB/3 + vata {_mm(g.wool_right)} mm",
         f"P5. Krokev {_mm(p.rafter_w)}/{_mm(p.rafter_t)}",
         f"P6. Víko OSB {_mm(p.soffit_osb_t)} + RF {_mm(p.sdk_t, 1)}; "
-        f"NH {_mm(p.soffit_naturheld_t)} / GKB {_mm(p.soffit_bottom_t, 1)}",
+        f"NH {_mm(p.naturheld_right)} rovně k svislé NH {_mm(p.soffit_naturheld_t)} "
+        f"(V-drážka u víka); GKB {_mm(p.soffit_bottom_t, 1)}",
     ]
     # Compact pins near each slope face.
     _short_pin(ax, _on(g, 0.4 * g.x_false, 30, right=False), 1,
@@ -673,6 +684,9 @@ def render_cutaway_3d(parts, p, g, yc):
          f"11 víko OSB {_mm(p.soffit_osb_t)} + RF"),
         ((g.x_furn + 40, g.z_nabeh_bot + 150),
          f"12 podhled NH {_mm(p.soffit_naturheld_t)} / GKB"),
+        ((0.5 * (g.right_nh_joint_x() + g.x_nh_outer),
+          g.plane_z(0.5 * (g.right_nh_joint_x() + g.x_nh_outer), 0.4 * g.t_nh_right, right=True)),
+         f"13 NH {_mm(p.naturheld_right)} rovně k svislé stěně\n   V-drážka u víka"),
     ]
     lines = []
     for i, (tip, txt) in enumerate(notes, start=1):
