@@ -161,10 +161,18 @@ def test_layout_ceiling_and_gable(obyvak_layout):
     # Not a second inset at the předstěna. At 500 mm the two origins are 50 mm apart.
     assert soffit_ys[0] in slope_ys
     assert abs(soffit_ys[0] - restarted[0]) > 1.0
-    # Slope NaturHeld runs to the vertical soffit face. The triangle above it,
-    # under the lid, is one wool solid and stops at that face.
-    # The NaturHeld folds over the corner. There is no wool triangle under the lid.
+    # Slope NaturHeld continues straight to the vertical soffit face. The
+    # triangle above it, under the lid, stays empty (no wool wedge).
     assert g.soffit_wool_wedge_pts() == []
+    slope_nh_pts = g.sikmina_nh_pts()
+    assert any(abs(x - g.x_nh_outer) < 1e-6 for x, _z in slope_nh_pts)
+    groove = g.right_nh_lid_v_groove()
+    assert groove["depth_perp"] == pytest.approx(23.4, abs=0.1)
+    assert groove["width_along"] == pytest.approx(47.4, abs=0.1)
+    assert groove["lid_stack_h"] == pytest.approx(p.soffit_osb_t + p.sdk_t, abs=1e-6)
+    tip_x, tip_z = groove["tip"]
+    assert tip_x == pytest.approx(g.gkf_end_room[0], abs=1e-6)
+    assert tip_z == pytest.approx(g.z_soffit_lid, abs=1e-6)
     nh_pts = g.soffit_nh_pts()
     # Riser board is flat-topped under the lid now; the slope GKF bears on the lid.
     assert any(abs(x - g.x_nh_inner) < 1e-6 and abs(z - g.z_soffit_lid) < 1e-6 for x, z in nh_pts)
@@ -573,7 +581,7 @@ def test_sikminy_and_soffit_stack_in_3d(obyvak_model, obyvak_layout):
     assert len(_labeled(shape, LABEL_SLOPE_TRMEN)) == 13 * len(g.left_hanger_stations())
     pasky = _labeled(shape, LABEL_RACKING_STRAP)
     assert len(nh) >= 2  # slope NH + soffit L
-    assert len(wool) >= 2  # soffit cavity plus the one triangle under the lid
+    assert len(wool) >= 2  # soffit cavity wool (kitchen + living stretches)
     assert len(_labeled(shape, "soffit_rib")) >= 8
     assert "soffit_battens" not in {c.label for c in shape.children}
     assert len(cds) >= 5  # CD ⊥ krokvím along slope
