@@ -11,13 +11,13 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "export_obyvak_skladba.py"
 
-# Still unpriced on purpose. Each one has no single retail SKU to snapshot:
-# Sto is quote-only, the floating slope/lid joint and the sealants have no product,
-# and the soffit/gable wool product is not decided.
+# Still unpriced on purpose: Sto quote-only, sealants/tape, open joint, light battens,
+# CW/UW 125 (no DEK shelf price), duct (already installed), splice plate offcuts.
 UNPRICED_SOUHRN = {
     "StoSilent Top Finish",
     "StoSilent Top Basic",
     "Spoj šikminy a víka podhledu",
+    "Spojovací příložka OSB/3 22",
     "Páska spojů parozábrany",
     "Tmel parozábrany na omítku",
     "Akryl v koutě u okna",
@@ -25,15 +25,9 @@ UNPRICED_SOUHRN = {
     "Páska koutů StoSilent",
     "Akustický tmel obvodu",
     "Latě pod svítidla",
-    "Závěs krokvový 150 mm (KB510181)",
-    "Krokvový nástavec 230 mm (KB515237)",
-    "Stavěcí třmen 65 mm (KB510144)",
-    "Vrut FN 4,8×35 (závěs → bok podkrokevnice)",
-    "Podkrokevnice KVH C24 100/100 (zavěšená přes OSB/3 22 desky 400 mm)",
-    "Spojovací příložka OSB/3 22, cca 100×300, 2 ks na podkrokevnici",
-    "OSB 18 – záklop podhledu",
-    "Hranol smrk 45×70 – horní práh podhledu",
-    "Hranol smrk 40×60 – žebro a spodní práh podhledu",
+    "CW 50 + UW 50 (kuchyňský štít)",
+    "CW 125 + UW 125 (obývací štít)",
+    "Spirála Ø160",
 }
 
 
@@ -77,8 +71,8 @@ def test_naturheld_thicknesses_from_the_model_are_priced(bom):
     forties = [row for row in souhrn if row[1] == 40]
     assert len(hundreds) == 1
     assert len(forties) == 1
-    # Both slopes are the same 100 mm board, so one line covers the whole face.
-    assert hundreds[0][2] == pytest.approx(71.0, abs=0.1)
+    # Measured from slope NaturHeld solids (core + soffit-bay overhang, PR #208).
+    assert hundreds[0][2] == pytest.approx(71.97, abs=0.15)
     assert forties[0][2] == pytest.approx(8.55, abs=0.05)
 
 
@@ -92,9 +86,14 @@ def test_souhrn_total_includes_naturheld_and_lists_other_gaps(bom):
     assert "Táhlo ø14 z pozednice" not in names
     assert "Krov (nosná konstrukce)" not in names
     assert "Zavětrovací pásky 40×2" not in names
+    assert "Nonius sada" not in names
     assert "Spirála Ø160" in names
+    assert any("KB510181" in ln.layer for ln in lines)
     assert any("NatuRoll" in ln.product for ln in lines)
     assert any(ln.layer == "Latě pod svítidla" and ln.qty_net == 10 for ln in lines)
+    # Unique order ids in souhrn
+    orders = [str(ln.order) for ln in lines]
+    assert len(orders) == len(set(orders))
     priced = sum(ln.line_total for ln in lines if ln.line_total is not None)
     assert round(priced) > round(slopes[0].line_total)
     missing = {ln.layer for ln in lines if ln.unit_price is None and ln.qty_net}
