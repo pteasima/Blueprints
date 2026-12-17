@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Export Czech material-schedule workbook for Obývák šikminy / kastlík / štíty.
 
-Quantities from the current `models/obyvak` geometry. StoSilent masses use the
+Quantities from the current `models/obyvak` geometry (Rigips 4.70.14 / 4.70.19
+on false rafters + timber soffit with OSB/RF lid). StoSilent masses use the
 published application-guideline rates (Top Basic 2.5 kg/m², Top Finish 3.0 kg/m²).
-Unit prices are retail snapshots (Kč s DPH) with source notes — Sto is quote-only.
+Unit prices are retail / list snapshots (Kč s DPH) with source notes — Sto is
+quote-only. Never invent a price.
 
     source .venv/bin/activate
     PYTHONPATH=models:src python scripts/export_obyvak_skladba.py
@@ -35,21 +37,19 @@ from obyvak_geom import (
     LABEL_BASS_STRUT,
     LABEL_BASS_UW,
     LABEL_BASS_WOOL,
-    LABEL_PLENUM_WOOL,
-    LABEL_RACKING_STRAP,
-    LABEL_RAFTERS,
+    LABEL_EAVE_UD,
     LABEL_FALSE_RAFTER,
+    LABEL_PLENUM_WOOL,
+    LABEL_RAFTERS,
+    LABEL_RACKING_STRAP,
     LABEL_SLOPE_CD,
     LABEL_SLOPE_NASTAVEC,
     LABEL_SLOPE_TRMEN,
     LABEL_SLOPE_ZAVES,
+    LABEL_SOFFIT_DUCT,
+    LABEL_SOFFIT_WOOL,
     LABEL_SUBFRAME_PLATE,
     LABEL_TOP_JOINT_PLATE,
-    LABEL_SOFFIT_CD,
-    LABEL_SOFFIT_UD,
-    LABEL_SOFFIT_DUCT,
-    LABEL_SOFFIT_NONIUS,
-    LABEL_SOFFIT_WOOL,
     ObyvakLayout,
     ObyvakParams,
 )
@@ -58,20 +58,23 @@ OUT_XLSX = ROOT / "docs" / "obyvak-skladba-materialu.xlsx"
 OUT_CSV = ROOT / "docs" / "obyvak-skladba-souhrn.csv"
 OUT_HTML = ROOT / "docs" / "skladba.html"
 
-# TL / application guideline (StoSilent Distance checklist + TDS Finish):
-# 1st coat Top Basic ≈ 2.5 kg/m²; 2nd coat Top Finish ≈ 3.0 kg/m².
 STOSILENT_BASIC_KG_M2 = 2.5
 STOSILENT_FINISH_KG_M2 = 3.0
-# Rigips RF (DF) 12.5 mm catalog areal mass; R-CD 27/60/27 is 0.54 kg/m (0.6 mm).
 GKF_RF_KG_M2 = 10.5
 CD_KG_PER_M = 0.54
 NH_KG_M3 = 140.0
-# Knauf NatuRoll Pro 039. The wool sits on the foil, so the CD carries it.
 NATUROLL_039_KG_M3 = 12.4
-# Slope wool is the same λ 0.039 mineral wool as the soffit and the gables.
-# Knauf D11: 2nd-layer screws ≤ 170 mm along the CD on a 1250 mm board.
 OUTER_SCREW_PITCH_MM = 170.0
+GKB_SCREW_PITCH_MM = 200.0
 STOSILENT_PAIL_KG = 18.0
+CD_STOCK_MM = 4000.0
+VAT = 1.21
+PRICE_DATE = "17 Dec 2026"
+RIGIPS_LIST = "ceník Rigips srpen 2026"
+RIGIPS_LIST_URL = (
+    "https://api.profikalkulator.rigips.cz/documentation-access/"
+    "62b2300a-5468-45cd-aa16-8ad6a4b8e644"
+)
 
 URL_STOSILENT_FINISH = "https://www.sto.cz/s/p/a1F2p00000Piv9kEAB/stosilent-top-finish"
 URL_STOSILENT_BASIC = "https://www.sto.cz/s/p/a1F2p00000Piv9jEAB/stosilent-top-basic"
@@ -87,22 +90,13 @@ URL_NATURHELD_40 = (
     "https://www.prirodnistavba.cz/drevovlaknita-deska-natur-held-140-kg-m3-"
     "1250-600-mm-tl-40-mm-15722.html"
 )
-URL_NATURHELD_60 = (
-    "https://www.prirodnistavba.cz/drevovlaknita-deska-natur-held-140-kg-m3-"
-    "1880-615-mm-tl-60-mm-pero-drazka-15724.html"
-)
 URL_NATURHELD_100 = (
     "https://www.prirodnistavba.cz/drevovlaknita-deska-natur-held-140-kg-m3-"
     "1880-615-mm-tl-100-mm-pero-drazka-15726.html"
 )
-# Kč/m² s DPH, přírodnístavba.cz, checked 2 Nov 2026.
-# Slopes use P+D 1880×615. 40 mm is straight edge 1250×600 (P+D starts at 60 mm).
-# 80 mm P+D on the same site is 534 Kč/m²; the model does not use 80 mm.
-# 60 mm P+D is listed as an akční price (348); straight-edge 60 mm is 402 Kč/m².
 NATURHELD_PRICE_DATE = "2 Nov 2026"
 NATURHELD_M2: dict[int, tuple[float, str, str]] = {
     40: (266.0, URL_NATURHELD_40, "rovná hrana 1250×600"),
-    60: (348.0, URL_NATURHELD_60, "P+D 1880×615, akční"),
     100: (664.0, URL_NATURHELD_100, "P+D 1880×615"),
 }
 URL_RF = "https://www.rigips.cz/produkty/protipozarni-deska-rf-df/"
@@ -111,29 +105,53 @@ URL_RF_DEK = (
 )
 URL_JUTAFOL = "https://www.jutadachshop.cz/122-jutafol-n-al-170-special.html"
 URL_JUTAFOL_TL = "https://www.ebau.cz/user/related_files/tl-jutafol-n-170-al-cz.pdf"
-URL_JUTAFOL_SHOP = (
-    "https://www.izomat.cz/parozabrana-juta-jutafol-n-al-170-special.html"
-)
+URL_JUTAFOL_SHOP = "https://www.izomat.cz/parozabrana-juta-jutafol-n-al-170-special.html"
 URL_GKB = "https://www.rigips.cz/produkty/stavebni-deska-rb-a/"
 URL_CD = "https://www.rigips.cz/produkty/r-cd-profil/"
-URL_TN35_DEK = "https://www.dek.cz/produkty/detail/3631100059-rychlosroub-tn-35-profi-1000ks-bal-dkm"
-URL_VARIO = "https://izosystems.cz/stavebni-chemie/1000-sadrovy-tmel-rigips-vario-25-kg.html"
 URL_CD_DEK = "https://www.dek.cz/produkty/vypis/4167-cd-profily-na-strop/28565-rigips"
-URL_DIRECT = (
-    "https://www.dek.cz/produkty/detail/3631100170-primy-zaves-cd-i-drevo-200mm-dkm"
+URL_UD = "https://www.rigips.cz/produkty/r-ud-profil/"
+URL_UD_DEK = (
+    "https://www.dek.cz/produkty/detail/3630351000-rigips-profil-ud-28-27-0-6-3m-192ks-bal/4166"
 )
-URL_DIRECT_DEK = URL_DIRECT
-URL_NATUROLL039_160 = "https://www.nonstopstavebniny.cz/mineralni-vata-knauf-naturoll-pro-039-tepelna-izolace-160-mm-2/"
-NATUROLL039_160_KC_M2 = 141.49  # 815 Kč / 5.76 m² roll
+URL_TN25_DEK = (
+    "https://www.dek.cz/produkty/detail/3631100056-rychlosroub-tn-25-profi-1000ks-bal-dkm/3369"
+)
+URL_TN35_DEK = (
+    "https://www.dek.cz/produkty/detail/3631100059-rychlosroub-tn-35-profi-1000ks-bal-dkm"
+)
+URL_VARIO = "https://izosystems.cz/stavebni-chemie/1000-sadrovy-tmel-rigips-vario-25-kg.html"
+URL_NATUROLL039_160 = (
+    "https://www.nonstopstavebniny.cz/mineralni-vata-knauf-naturoll-pro-039-tepelna-izolace-160-mm-2/"
+)
+NATUROLL039_160_KC_M2 = 141.49
 WOOL_WASTE_PCT = 5
-URL_NONIUS_TOP = "https://www.rigips.cz/produkty/nonius-horni-dil/"
-URL_NONIUS_TOP_SHOP = "https://www.izomat.cz/zaves-rigips-nonius-horni-340-mm-100-ks-baleni.html"
-# Four-point lower part, 0.40 kN (KB510194). The plain lower part KB510193 is 0.25 kN and is not used.
-URL_NONIUS_BOT = "https://www.rigips.cz/produkty/nonius-spodni-dil-pro-cd-ctyrbodovy/"
-NONIUS_LOWER_CS = "Nonius spodní díl pro CD čtyřbodový KB510194 (40 kg/závěs)"
-URL_NONIUS_PIN = "https://www.rigips.cz/produkty/nonius-pojistna-zavlacka/"
-URL_NONIUS_PIN_SHOP = "https://www.izomat.cz/pojistna-zavlacka-nonius-dk-mont-100-ks-baleni.html"
-URL_TRMEN = "https://www.rigips.cz/produkty/akusticky-trmen-se-sylomerem/"
+URL_ZAVES = "https://www.rigips.cz/produkty/krokvovy-zaves-t/"
+URL_NASTAVEC = "https://www.rigips.cz/produkty/krokvovy-nastavec/"
+URL_TRMEN = "https://www.rigips.cz/produkty/staveci-trmen/"
+URL_FN = "https://www.rigips.cz/produkty/sroub-do-svislych-zavesu-fn/"
+URL_LB = "https://www.rigips.cz/produkty/samovrtne-srouby-421-lb/"
+URL_CD_CONN = (
+    "https://www.rezac.cz/stavebniny/sucha-vystavba/prislusenstvi-a-spojovaci-material/"
+    "spojovaci-kus-pro-cd/"
+)
+URL_OSB22 = (
+    "https://www.dek.cz/produkty/detail/3010488220-osb-krono-3-22x2500x625-n-4pd-32ks-p/11040"
+)
+URL_OSB18 = (
+    "https://www.dek.cz/produkty/detail/3010301680-osb-egger-3-tl-18mm-2500x1250-n-sv-56ks/11040"
+)
+URL_KVH100 = "https://www.dek.cz/produkty/detail/3025121850-kvh-nsi-100x100x5m-44ks-pak"
+URL_KVH4060 = "https://www.dek.cz/produkty/detail/3025120120-kvh-nsi-40x60x5m-180ks-pak"
+URL_SPAX60 = (
+    "https://www.gripmetalk.com/produkt/akce-vrut-zapustna-hlava-txs-w-4c-mh-5-x-60-mm-500-ks-66118"
+)
+URL_SPAX90 = "https://www.harv.cz/spax/"
+URL_SPAX50 = (
+    "https://www.gripmetalk.com/produkt/vrut-zapustna-hlava-txs-w-4c-mh-5-x-50-mm-500-ks-overeny-66124"
+)
+URL_GB8 = "https://www.fischer-cz.cz/cs-cz/"
+URL_SMRK4570 = "https://eshop.maph.cz/rezivo/"
+URL_CW50 = "https://www.dek.cz/produkty/vypis/493-profily"
 
 HDR_FILL = PatternFill("solid", fgColor="1F4E79")
 HDR_FONT = Font(bold=True, color="FFFFFF", name="Calibri", size=11)
@@ -173,12 +191,12 @@ class Line:
     order: str | int
     layer: str
     product_type: str
-    product: str  # "Name\nURL" or plain
+    product: str
     dimension: str
     qty_net: float
     unit: str
-    reserve_pct: float | None  # None = n/a
-    unit_price: float | None  # Kč s DPH per unit of qty
+    reserve_pct: float | None
+    unit_price: float | None
     price_source: str
     note: str
     open_item: bool = False
@@ -207,32 +225,12 @@ def _ceil_pack(qty: float, pack: float) -> int:
 
 
 def _outer_screws_per_m2(cd_spacing_mm: float) -> float:
-    """Outer-layer screws per m². 170 mm along the CD, one row per CD.
-
-    Rounded up, which is how CD @ 625 mm became the old 10 pcs/m².
-    """
     raw = (1000.0 / OUTER_SCREW_PITCH_MM) * (1000.0 / cd_spacing_mm)
     return float(math.ceil(raw - 1e-9))
 
 
-def _slope_buildup_kg_m2(p: ObyvakParams, *, right: bool) -> tuple[float, float]:
-    """(boards + CD, same plus wool on the foil) in kg/m².
-
-    Wool between the rafters stays in the roof and is not on the hangers.
-    """
-    render = STOSILENT_BASIC_KG_M2 + STOSILENT_FINISH_KG_M2
-    if right:
-        nh = (p.naturheld_right / 1000.0) * NH_KG_M3
-        gkf = p.sdk_layers_right * GKF_RF_KG_M2
-        # 160 + 160 + 120 mm into the ~437 mm cavity. The few mm over is loft.
-        wool = (0.160 + 0.160 + 0.120) * NATUROLL_039_KG_M3
-    else:
-        nh = (p.naturheld_left / 1000.0) * NH_KG_M3
-        gkf = GKF_RF_KG_M2
-        wool = (p.wool_below_left / 1000.0) * NATUROLL_039_KG_M3
-    cd = CD_KG_PER_M * (1000.0 / p.cd_spacing)
-    bare = render + nh + gkf + cd
-    return bare, bare + wool
+def _gkb_screws_per_m2(pitch_mm: float = GKB_SCREW_PITCH_MM) -> float:
+    return float(math.ceil((1000.0 / pitch_mm) * (1000.0 / pitch_mm) - 1e-9))
 
 
 def _longest(part) -> float:
@@ -260,7 +258,6 @@ def _polygon_area_mm2(pts: list[tuple[float, float]]) -> float:
 
 
 def _bay_wool_m3(p: ObyvakParams, g: ObyvakLayout) -> float:
-    """Volume of the 160 mm bays, with the same 1 mm cheek clearance as the solid."""
     gap = FACE_GAP
     area = _polygon_area_mm2(g.vata_rafter_bay_pts(gap))
     half = p.rafter_w * 0.5
@@ -279,11 +276,16 @@ def _bay_wool_m3(p: ObyvakParams, g: ObyvakLayout) -> float:
 
 
 def _top_plate_size(g: ObyvakLayout) -> str:
-    """Along-slope length by the across size, both measured on the plate quad."""
     quad = g.top_joint_plate_quad()
+
     def dist(a, b):
         return math.hypot(quad[a][0] - quad[b][0], quad[a][1] - quad[b][1])
+
     return f"{dist(0, 1):.0f} × {dist(0, 3):.0f} mm"
+
+
+def _vat(list_bez_dph: float) -> float:
+    return round(list_bez_dph * VAT, 2)
 
 
 def collect_quantities():
@@ -295,13 +297,11 @@ def collect_quantities():
         by[child.label].append(child)
 
     slope_face = (g.x_ridge / g.cos + (g.x_furn - g.x_ridge) / g.cos) * p.room_length / 1e6
-    # The trap stops at the soffit face, so the order does not include the cabinet bay.
     trap_zs = [g.z_ceil(x) for x in range(0, int(g.x_furn) + 1, 50)]
     trap_h = sum(z - p.predstena_bottom_z for z in trap_zs) / len(trap_zs)
     trap_face = trap_h * g.x_furn / 1e6
     soffit_y = g.y_furn1 - g.y_furn0
     nh_pts = g.soffit_nh_pts()
-    # NH + StoSilent on the side face only; the underside is plain GKB.
     vert = max(z for _x, z in nh_pts) - min(z for _x, z in nh_pts)
     soffit_face = vert * soffit_y / 1e6
     gkb_pts = g.soffit_gkb_pts()
@@ -309,30 +309,20 @@ def collect_quantities():
     lid_area = max(g.poz_r0 - g.x_gkf_kink, 0.0) * soffit_y / 1e6
     osb_lid_area = max(g.poz_r0 + p.soffit_osb_bearing - g.x_gkf_kink, 0.0) * soffit_y / 1e6
 
-    nonius_hang = []
-    drops = []
-    wall_brackets = []
-    joint_angles = []
-    cleats = []
-    for part in by[LABEL_SOFFIT_NONIUS]:
-        bb = part.bounding_box()
-        sx, sy, sz = bb.size.X, bb.size.Y, bb.size.Z
-        long = max(sx, sy, sz)
-        if abs(sx - 20) < 1 and abs(sy - 20) < 1 and sz > 50:
-            nonius_hang.append(part)
-        elif abs(sx - 20) < 1 and abs(sy - 2) < 1 and sz < 30:
-            drops.append(part)
-        elif long > 2000 and min(sx, sy, sz) < 5:
-            if sz < 10 and sx > 30:
-                cleats.append(part)
-            elif sy > 2000:
-                joint_angles.append(part)
-            else:
-                cleats.append(part)
-        elif max(sx, sz) < 100 and sy < 100:
-            wall_brackets.append(part)
-        else:
-            joint_angles.append(part)
+    n_slope_cd = len(by[LABEL_SLOPE_CD])
+    pieces_per_cd = max(1, int(math.ceil(p.room_length / CD_STOCK_MM - 1e-12)))
+    n_cd_connectors = n_slope_cd * max(0, pieces_per_cd - 1)
+
+    n_zaves = len(by[LABEL_SLOPE_ZAVES])
+    n_nastavec = len(by[LABEL_SLOPE_NASTAVEC])
+    n_trmen = len(by[LABEL_SLOPE_TRMEN])
+    n_false = len(by[LABEL_FALSE_RAFTER])
+    n_plates = len(by[LABEL_SUBFRAME_PLATE])
+    n_top = len(by[LABEL_TOP_JOINT_PLATE])
+
+    # Bass CW/UW: equal face lengths on both gables in the current model.
+    bass_cw_lm = _length_m(by[LABEL_BASS_CW])
+    bass_uw_lm = _length_m(by[LABEL_BASS_UW])
 
     return {
         "p": p,
@@ -345,71 +335,58 @@ def collect_quantities():
         "lid_area": lid_area,
         "osb_lid_area": osb_lid_area,
         "slope_cd_lm": _length_m(by[LABEL_SLOPE_CD]),
-        "soffit_cd_lm": _length_m(
-            [c for c in by[LABEL_SOFFIT_CD] if c.bounding_box().size.Y > 1000.0]
-        ),
-        "soffit_rost_cd_lm": _length_m(
-            [c for c in by[LABEL_SOFFIT_CD] if c.bounding_box().size.Y <= 1000.0]
-        ),
-        "soffit_ud_lm": _length_m(by[LABEL_SOFFIT_UD]),
+        "n_slope_cd": n_slope_cd,
+        "n_cd_connectors": n_cd_connectors,
+        "eave_ud_lm": _length_m(by[LABEL_EAVE_UD]),
         "soffit_rail_lm": _length_m(by["soffit_rail"]),
         "soffit_rib_lm": _length_m(by["soffit_rib"]),
         "n_soffit_rib": len(by["soffit_rib"]),
         "soffit_sill_lm": _length_m(by["soffit_sill"]),
-        "n_soffit_rost_cd": len([c for c in by[LABEL_SOFFIT_CD] if c.bounding_box().size.Y <= 1000.0]),
-        "bass_cw_lm": _length_m(by[LABEL_BASS_CW]),
-        "bass_uw_lm": _length_m(by[LABEL_BASS_UW]),
+        "bass_cw_lm": bass_cw_lm,
+        "bass_cw_k_lm": bass_cw_lm * 0.5,
+        "bass_cw_l_lm": bass_cw_lm * 0.5,
+        "bass_uw_lm": bass_uw_lm,
+        "bass_uw_k_lm": bass_uw_lm * 0.5,
+        "bass_uw_l_lm": bass_uw_lm * 0.5,
         "bass_strut_lm": _length_m(by[LABEL_BASS_STRUT]),
         "n_bass_strut": len(by[LABEL_BASS_STRUT]),
         "n_bass_angle": len(by[LABEL_BASS_ANGLE]),
         "n_bass_anchor": len(by[LABEL_BASS_ANCHOR]),
         "strap_lm": _length_m(by[LABEL_RACKING_STRAP]),
         "duct_lm": _length_m(by[LABEL_SOFFIT_DUCT]),
-        "n_zaves": len(by[LABEL_SLOPE_ZAVES]),
-        "n_nastavec": len(by[LABEL_SLOPE_NASTAVEC]),
-        "n_trmen": len(by[LABEL_SLOPE_TRMEN]),
-        "n_false_rafter": len(by[LABEL_FALSE_RAFTER]),
-        "false_rafter_lm": len(by[LABEL_FALSE_RAFTER]) * g.false_rafter_length() / 1000.0,
-        "n_plates": len(by[LABEL_SUBFRAME_PLATE]),
-        # Two ends, six SPAX 5×60 each. 52 plates → 624 screws.
-        "n_plate_screws": 12 * len(by[LABEL_SUBFRAME_PLATE]),
+        "n_zaves": n_zaves,
+        "n_nastavec": n_nastavec,
+        "n_trmen": n_trmen,
+        "n_fn": 2 * n_zaves + 2 * n_nastavec,
+        "n_lb_nastavec": 2 * n_nastavec,
+        "n_lb_cd": 2 * n_zaves + 2 * n_trmen,
+        "n_false_rafter": n_false,
+        "false_rafter_lm": n_false * g.false_rafter_length() / 1000.0,
+        "n_plates": n_plates,
+        "n_plate_screws": 12 * n_plates,
+        "n_splice_screws": 4 * n_top,
         "plate_osb_m2": (
-            len(by[LABEL_SUBFRAME_PLATE])
+            n_plates
             * p.subframe_plate_w
             * (g.t_right + p.rafter_t - 10.0 - g.t_foil_outer_right)
             / 1.0e6
         ),
-        "n_top_plates": len(by[LABEL_TOP_JOINT_PLATE]),
-        # 2 × FN 4.8×35 per závěs, into the false-rafter side. guess: that screw.
-        "n_fn_zaves": 2 * len(by[LABEL_SLOPE_ZAVES]),
-        "n_soffit_nonius": len(nonius_hang),
-        "n_drops": len(drops),
-        "n_wall_brackets": len(wall_brackets),
-        "joint_angle_lm": _length_m(joint_angles) if joint_angles else soffit_y / 1000.0,
-        "cleat_lm": _length_m(cleats) if cleats else soffit_y / 1000.0,
-        "n_bass_hanger": 0,
-        "n_bass_stud": len(by[LABEL_BASS_CW]) // 2,
+        "n_top_plates": n_top,
+        "n_spax_rail_rafter": 2 * n_false,
+        "n_spax_rail_osb": int(math.ceil(_length_m(by["soffit_rail"]) / 0.3 - 1e-12)),
+        "n_spax_lid_foot": 2 * n_false,
         "n_rafters": len(by[LABEL_RAFTERS]),
-        "n_ties": len(g.tie_y_stations(FACE_GAP, p.room_length - FACE_GAP)),
-        "tie_each_mm": g.tie_x_ends(FACE_GAP)[1] - g.tie_x_ends(FACE_GAP)[0],
-        "tie_lm": (
-            len(g.tie_y_stations(FACE_GAP, p.room_length - FACE_GAP))
-            * (g.tie_x_ends(FACE_GAP)[1] - g.tie_x_ends(FACE_GAP)[0])
-            / 1000.0
-        ),
-        "tie_z": g.tie_axis_z(FACE_GAP),
-        "n_soffit_ud": len(by[LABEL_SOFFIT_UD]),
         "n_ducts": len(by[LABEL_SOFFIT_DUCT]),
         "plenum_wool_m3": _volume_m3(by[LABEL_PLENUM_WOOL]),
         "bay_wool_m3": _bay_wool_m3(p, g),
         "soffit_wool_m3": _volume_m3(by[LABEL_SOFFIT_WOOL]),
         "bass_wool_m3": _volume_m3(by[LABEL_BASS_WOOL]),
         "bass_gkb_m2": _volume_m3(by[LABEL_BASS_GKB]) / (p.bass_k_gkb / 1000.0),
+        "n_bass_stud": len(by[LABEL_BASS_CW]) // 2,
     }
 
 
 def _naturheld_price(thickness_mm: float) -> tuple[float, str]:
-    """Unit price (Kč/m² s DPH) for a NaturHeld 140 thickness the model uses."""
     key = int(round(thickness_mm))
     spec = NATURHELD_M2.get(key)
     if spec is None:
@@ -425,35 +402,62 @@ def _naturheld_price(thickness_mm: float) -> tuple[float, str]:
     return kc, source
 
 
-# Retail snapshots (Kč s DPH), Sep 2026 web checks — update as quotes arrive.
+# Retail / list snapshots (Kč s DPH).
 PRICE = {
     "rf_m2": (115.88, f"DEK · {URL_RF_DEK}"),
     "jutafol_m2": (35.73, f"IZOMAT JUTAFOL N AL 170 Speciál · {URL_JUTAFOL_SHOP}"),
     "gkb_m2": (96.0, "NonstopStavebniny / DEK RB~GKB orientačně"),
+    "tn25_ks": (0.17, f"DEK DK Mont TN 25, 166,08 Kč / 1000 ks s DPH, {PRICE_DATE} · {URL_TN25_DEK}"),
     "tn35_ks": (0.22, f"DEK DK Mont TN 35, 220,78 Kč / 1000 ks s DPH · {URL_TN35_DEK}"),
     "vario_kg": (39.32, f"izosystems.cz Rigips Vario, 983 Kč / 25 kg s DPH · {URL_VARIO}"),
     "cd_bm": (29.21, f"DEK R-CD · {URL_CD_DEK}"),
-    "direct_ks": (
-        12.52,
-        f"DEK DK Mont 200 mm, balení 100 ks / 1 252,30 Kč s DPH · {URL_DIRECT_DEK}",
+    "ud_bm": (22.25, f"DEK Rigips R-UD 28/27, {PRICE_DATE} · {URL_UD_DEK}"),
+    "zaves_ks": (
+        _vat(5.35),
+        f"{RIGIPS_LIST}, 5,35 Kč bez DPH → {_vat(5.35)} Kč s DPH, {PRICE_DATE} · {RIGIPS_LIST_URL}",
     ),
-    "nonius_top_ks": (
-        15.68,
-        f"IZOMAT Rigips Nonius horní 440 mm, 1 568,16 Kč/100 ks s DPH · {URL_NONIUS_TOP_SHOP}",
+    "nastavec_ks": (
+        _vat(49.99),
+        f"{RIGIPS_LIST}, 49,99 Kč bez DPH → {_vat(49.99)} Kč s DPH, {PRICE_DATE} · {RIGIPS_LIST_URL}",
     ),
-    "nonius_bot_ks": (10.43, f"Rigips {NONIUS_LOWER_CS} · {URL_NONIUS_BOT}"),
-    "nonius_pin_ks": (2.98, f"IZOMAT závlačka · {URL_NONIUS_PIN_SHOP}"),
-    "trmen_ks": (477.0, "ceník Rigips KB517112 (sci-data / distributor) — ověřit nabídkou"),
-    "strap_bm": (25.0, "orientační ocelová páska 40×2"),
-    "duct_bm": (180.0, "orientační spirála Ø160 pozink"),
-    "angle_bm": (55.0, "orientační L-profil / tenký úhelník"),
-    "drop_ks": (8.0, "orientační krátký pásek"),
-    "bracket_ks": (35.0, "orientační nástěnný úhelník"),
+    "trmen_ks": (
+        _vat(6.22),
+        f"{RIGIPS_LIST}, 6,22 Kč bez DPH → {_vat(6.22)} Kč s DPH, {PRICE_DATE} · {RIGIPS_LIST_URL}",
+    ),
+    "fn_ks": (
+        _vat(395.29 / 500.0),
+        f"{RIGIPS_LIST}, 395,29 Kč/500 ks bez DPH → {_vat(395.29 / 500.0)} Kč/ks s DPH, "
+        f"{PRICE_DATE} · {RIGIPS_LIST_URL}",
+    ),
+    "lb42_ks": (
+        _vat(432.80 / 1000.0),
+        f"{RIGIPS_LIST}, 432,80 Kč/1000 ks bez DPH → {_vat(432.80 / 1000.0)} Kč/ks s DPH, "
+        f"{PRICE_DATE} · {RIGIPS_LIST_URL}",
+    ),
+    "lb35_ks": (
+        _vat(248.26 / 1000.0),
+        f"{RIGIPS_LIST}, 248,26 Kč/1000 ks bez DPH → {_vat(248.26 / 1000.0)} Kč/ks s DPH, "
+        f"{PRICE_DATE} · {RIGIPS_LIST_URL}",
+    ),
+    "cd_conn_ks": (
+        _vat(5.90),
+        f"{RIGIPS_LIST}, 5,90 Kč bez DPH → {_vat(5.90)} Kč s DPH, {PRICE_DATE} · {RIGIPS_LIST_URL}",
+    ),
+    "osb22_m2": (433.91, f"DEK Kronospan OSB/3 22 P+D, {PRICE_DATE} · {URL_OSB22}"),
+    "osb18_m2": (337.54, f"DEK EGGER OSB 3 18, {PRICE_DATE} · {URL_OSB18}"),
+    "kvh100_bm": (212.53, f"DEK KVH NSi 100×100×5 m, 1 062,66 Kč/ks, {PRICE_DATE} · {URL_KVH100}"),
+    "timber4060_bm": (53.49, f"DEK KVH NSi 40×60×5 m, 267,47 Kč/ks, {PRICE_DATE} · {URL_KVH4060}"),
+    "timber4570_bm": (66.55, f"maph.cz smrk 45×70 C24, {PRICE_DATE} · {URL_SMRK4570}"),
+    "spax60_ks": (0.82, f"gripmetalk SPAX 5×60 Wirox, 408 Kč/500 ks, {PRICE_DATE} · {URL_SPAX60}"),
+    "spax90_ks": (3.93, f"harv.cz SPAX 5×90 Wirox, 786 Kč/200 ks, {PRICE_DATE} · {URL_SPAX90}"),
+    "spax50_ks": (0.62, f"gripmetalk SPAX 5×50 Wirox, 308 Kč/500 ks, {PRICE_DATE} · {URL_SPAX50}"),
+    "gb8_ks": (22.51, f"Fischer ceník 02/2026 GB 8, 22,51 Kč s DPH · {URL_GB8}"),
+    "cw50_bm": (42.23, f"DEK CW 50×50, {PRICE_DATE} · {URL_CW50}"),
+    "uw50_bm": (33.70, f"DEK UW 50×40, {PRICE_DATE} · {URL_CW50}"),
 }
 
 
 def _wool039_kc_m2(mm: float) -> float:
-    """160 mm NatuRoll Pro 039 shelf price scaled by thickness. Kč/m² s DPH."""
     return round(NATUROLL039_160_KC_M2 * (mm / 160.0), 2)
 
 
@@ -465,37 +469,17 @@ def _wool039_src(mm: float) -> str:
     )
 
 
-def _nonius_set_price() -> tuple[float, str]:
-    # 1 horní + 1 spodní + 2 závlačky (požární / vzpěr)
-    top, st = PRICE["nonius_top_ks"]
-    bot, sb = PRICE["nonius_bot_ks"]
-    pin, sp = PRICE["nonius_pin_ks"]
-    return top + bot + 2 * pin, f"sada: {st}; {sb}; 2× {sp}"
-
-
 def build_lines(q) -> dict[str, list[Line]]:
     p = q["p"]
     g = q["g"]
     face_s = q["slope_face"]
     face_k = q["soffit_face"]
     face_t = q["trap_face"]
-    nonius_unit, nonius_src = _nonius_set_price()
     bay_clear = p.rafter_spacing - p.rafter_w
     roof_slope_m2 = (p.room_width / g.cos) * p.room_length / 1e6
     between_m2 = roof_slope_m2 * (bay_clear / p.rafter_spacing)
-    # Solid is plenum void + bays. The bay piece is the analytical 160 mm fill.
-    plenum_void_m3 = max(0.0, q["plenum_wool_m3"] - q["bay_wool_m3"])
-    soffit_drop = 0.0
-    if g.horiz_cd_x_stations():
-        xc = g.horiz_cd_x_stations()[0]
-        soffit_drop = g.horiz_hanger_top_z(xc) - g.horiz_hanger_bot_z()
-    wool_tl = "Soffit and gable wool product still to confirm (slope wool is decided)."
     half_s = face_s * 0.5
-    roof_half = roof_slope_m2 * 0.5
-    between_half = between_m2 * 0.5
     joint_m = (g.y_furn1 - g.y_furn0) / 1000.0
-    # Vapour brake eave runs past the slopes: left down the plate to the wall
-    # plaster (with the slack loop), right over the lid and down to the cabinet plaster.
     vb_eave_mm = 0.0
     vb_path = g.vapour_brake_path()
     for (xa, za), (xb, zb) in zip(vb_path, vb_path[1:]):
@@ -506,23 +490,12 @@ def build_lines(q) -> dict[str, list[Line]]:
     vb_eave_m2 = vb_eave_mm / 1000.0 * eave_m
     vb_m2 = face_s + vb_eave_m2
     vb_tape_m = 2.0 * eave_m
-
-    raf_ys = g.rafter_y_stations(FACE_GAP, p.room_length - FACE_GAP)
-    hanger_pitch = max((b - a for a, b in zip(raf_ys, raf_ys[1:])), default=p.rafter_spacing)
-    top_cd = g.right_top_cd_station()
-    _heavy_bare, heavy_kg = _slope_buildup_kg_m2(p, right=True)
-    # Hanger pitch on the rafters is 875 mm at CD @ 500. Above 50 kg/m² the
-    # tighter 750 mm figure still applies.
-    hanger_limit = 750.0 if heavy_kg > 50.0 else 875.0
-    hanger_point_kg = heavy_kg * (p.cd_spacing / 1000.0) * (hanger_pitch / 1000.0)
     basic_kg_s = face_s * STOSILENT_BASIC_KG_M2
     finish_kg_s = face_s * STOSILENT_FINISH_KG_M2
     basic_kg_k = face_k * STOSILENT_BASIC_KG_M2
     finish_kg_k = face_k * STOSILENT_FINISH_KG_M2
     nh_left_kc, nh_left_src = _naturheld_price(p.naturheld_left)
-    nh_right_kc, nh_right_src = _naturheld_price(p.naturheld_right)
     nh_soffit_kc, nh_soffit_src = _naturheld_price(p.soffit_naturheld_t)
-    # Same board on both slopes: one order line. Split only if the thicknesses diverge.
     nh_same = abs(p.naturheld_left - p.naturheld_right) < 0.5
     naturoll_m3 = NATUROLL039_160_KC_M2 / 0.160
     naturoll_src = (
@@ -530,6 +503,12 @@ def build_lines(q) -> dict[str, list[Line]]:
         f"{NATUROLL039_160_KC_M2:.2f} Kč/m² s DPH, přepočet / 0,16 m · {URL_NATUROLL039_160}"
     )
     domo160_m2 = between_m2 + half_s + 2 * half_s
+    screws_m2 = _outer_screws_per_m2(p.cd_spacing)
+    tn25_slope = face_s * screws_m2
+    tn35_right2 = half_s * (p.sdk_layers_right - 1) * screws_m2
+    tn35_lid = q["lid_area"] * _gkb_screws_per_m2()
+    tn35_gkb = q["soffit_gkb_m2"] * _gkb_screws_per_m2()
+    guess = "návrh, ověřit"
 
     sikminy = [
         Line(
@@ -542,11 +521,8 @@ def build_lines(q) -> dict[str, list[Line]]:
             "kg",
             10,
             None,
-            f"TL Finish ≈3,0 kg/m² · {URL_STOSILENT_FINISH_TDS} · checklist {URL_STOSILENT_GUIDE}",
-            f"Bílá, přibližně RAL 9016. Plocha {face_s:.2f} m² × 3,0 = {finish_kg_s:.1f} kg. "
-            f"S rezervou ≈ {_fmt(finish_kg_s * 1.1, 1)} kg ≈ "
-            f"{_ceil_pack(finish_kg_s * 1.1, STOSILENT_PAIL_KG)}× kbelík 18 kg. "
-            "Cenu sdělí Sto.",
+            f"TL Finish ≈3,0 kg/m² · {URL_STOSILENT_FINISH_TDS}",
+            f"Bílá, přibližně RAL 9016. Plocha {face_s:.2f} m². Cenu sdělí Sto.",
             True,
         ),
         Line(
@@ -559,11 +535,8 @@ def build_lines(q) -> dict[str, list[Line]]:
             "kg",
             10,
             None,
-            f"Checklist StoSilent Distance: Basic 2,5 kg/m² · {URL_STOSILENT_GUIDE}",
-            f"Plocha {face_s:.2f} m² × 2,5 = {basic_kg_s:.1f} kg. "
-            f"S rezervou ≈ {_fmt(basic_kg_s * 1.1, 1)} kg ≈ "
-            f"{_ceil_pack(basic_kg_s * 1.1, STOSILENT_PAIL_KG)}× kbelík 18 kg. "
-            "Cena u Sto CZ jen na poptávku.",
+            f"Checklist 2,5 kg/m² · {URL_STOSILENT_GUIDE}",
+            f"Plocha {face_s:.2f} m². Cenu sdělí Sto.",
             True,
         ),
         Line(
@@ -577,8 +550,8 @@ def build_lines(q) -> dict[str, list[Line]]:
             12,
             nh_left_kc,
             nh_left_src,
-            f"Obě šikminy, {face_s:.2f} m², {p.naturheld_left:.0f} mm. "
-            f"Šroubovat přes GKF do CD po {p.cd_spacing:.0f} mm. Spáry desek vyplnit StoSilent Filler.",
+            f"Obě šikminy, {face_s:.2f} m². Šroubovat přes GKF do R-CD po {p.cd_spacing:.0f} mm. "
+            "Spáry vyplnit StoSilent Filler.",
         ),
         Line(
             4,
@@ -591,10 +564,8 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             PRICE["jutafol_m2"][0],
             f"{PRICE['jutafol_m2'][1]} · TL {URL_JUTAFOL_TL}",
-            f"Na půdní straně CD, pod minerální vatou. Šikminy {face_s:.2f} m², "
-            f"okapy {vb_eave_m2:.2f} m². U okna stáhnout fólii na omítku se smyčkou, "
-            f"u skříní přes víko podhledu na omítku. Spoje páskou JUTAFOL SP AL, "
-            f"na omítku tmel JUTAFOL MASTIC. S rezervou ≈ {_ceil_pack(vb_m2 * 1.1, 75.0)}× role 75 m².",
+            f"Na půdní straně CD, pod vatou. Šikminy {face_s:.2f} m², okapy {vb_eave_m2:.2f} m². "
+            "Spoje páskou JUTAFOL SP AL, na omítku tmel JUTAFOL MASTIC.",
         ),
         Line(
             5,
@@ -620,122 +591,191 @@ def build_lines(q) -> dict[str, list[Line]]:
             12,
             PRICE["rf_m2"][0],
             PRICE["rf_m2"][1],
-            "Jen šikmina ke skříním, kvůli hluku ze silnice. Spáry prostřídat vůči první vrstvě. "
-            "Obě vrstvy dosedají na víko podhledu.",
+            "Jen šikmina ke skříním (hluk ze silnice). Spáry prostřídat.",
         ),
         Line(
             6,
             "Profil R-CD 60/27, rozteč 500 mm",
             "Profil R-CD 60/27",
             _product("Rigips R-CD profil 27/60/27", URL_CD),
-            f"60/27 mm, rozteč {p.cd_spacing:.0f} mm",
+            f"60/27 mm, rozteč {p.cd_spacing:.0f} mm, tyče {CD_STOCK_MM/1000:.0f} m",
             q["slope_cd_lm"],
             "bm",
             10,
             PRICE["cd_bm"][0],
             PRICE["cd_bm"][1],
-            f"{len(q['by'][LABEL_SLOPE_CD])} profilů × {p.room_length/1000:.2f} m.",
+            f"{q['n_slope_cd']} profilů × {p.room_length/1000:.2f} m. Jen šikminy.",
+        ),
+        Line(
+            "6b",
+            "Spojovací kus pro CD (KB510159)",
+            "Spojovací kus CD",
+            _product("Rigips spojovací kus pro CD KB510159", URL_CD_CONN),
+            "pro podélné napojení",
+            q["n_cd_connectors"],
+            "ks",
+            10,
+            PRICE["cd_conn_ks"][0],
+            PRICE["cd_conn_ks"][1],
+            f"guess: tyče R-CD {CD_STOCK_MM/1000:.0f} m; "
+            f"{max(0, int(math.ceil(p.room_length/CD_STOCK_MM))-1)} spoje na profil × "
+            f"{q['n_slope_cd']} profilů. {guess}.",
+            True,
         ),
         Line(
             7,
             "Krokvový nástavec 230 mm (KB515237)",
             "Krokvový nástavec",
-            "Rigips KB515237",
+            _product("Rigips krokvový nástavec KB515237", URL_NASTAVEC),
             "230 mm",
             q["n_nastavec"],
             "ks",
-            None,
-            None,
-            "ověřit nabídkou",
-            "Levá šikmina, Rigips 4.70.19. Jeden nástavec na řadu CD a krokev, "
-            "kromě první řady u okapu (ta sedí v UD). Bok krokve, strana k obytnému štítu. "
-            f"Ke každému 2× FN 4,8×35 do boku krokve a jeden stavěcí třmen 65 mm "
-            f"({q['n_trmen']} ks, KB510144). Cena: ověřit nabídkou.",
-            True,
+            8,
+            PRICE["nastavec_ks"][0],
+            PRICE["nastavec_ks"][1],
+            "Levá šikmina, Rigips 4.70.19. Bok krokve, strana k obytnému štítu. "
+            f"Ke každému 2× FN 4,8×35 a jeden stavěcí třmen 65 mm ({q['n_trmen']} ks).",
         ),
         Line(
             "7b",
             "Stavěcí třmen 65 mm (KB510144)",
             "Stavěcí třmen",
-            "Rigips KB510144",
+            _product("Rigips stavěcí třmen KB510144", URL_TRMEN),
             "65 mm",
             q["n_trmen"],
             "ks",
-            None,
-            None,
-            "ověřit nabídkou",
-            "Levá šikmina, k nástavci. Na šikmině jen 35 nebo 65 mm; zde 65 mm. "
-            "Cena: ověřit nabídkou.",
+            8,
+            PRICE["trmen_ks"][0],
+            PRICE["trmen_ks"][1],
+            "Levá šikmina, k nástavci. Na šikmině jen 35 nebo 65 mm; zde 65 mm.",
+        ),
+        Line(
+            "7c",
+            "Šroub 421 LB 4,2×13 (nástavec ↔ třmen)",
+            "Samovrtný šroub LB",
+            _product("Rigips 421 LB 4,2×13 KB512571", URL_LB),
+            "4,2×13 mm",
+            q["n_lb_nastavec"],
+            "ks",
+            10,
+            PRICE["lb42_ks"][0],
+            PRICE["lb42_ks"][1],
+            f"Výrobce: nástavec a třmen spojit 421 LB 4,2×13. "
+            f"guess: 2 ks na spoj × {q['n_nastavec']} spoje. {guess}.",
             True,
         ),
         Line(
             8,
             "Závěs krokvový 150 mm (KB510181)",
-            "Závěs krokvový",
-            "Rigips KB510181",
-            "150 mm",
+            "Závěs krokvový T",
+            _product("Rigips krokvový závěs T KB510181", URL_ZAVES),
+            "150 mm, plech 1 mm",
             q["n_zaves"],
             "ks",
-            None,
-            None,
-            "ověřit nabídkou",
-            "Pravá šikmina, Rigips 4.70.14. Jeden závěs na řadu CD a podkrokevnici, "
-            "na bok podkrokevnice (strana k obytnému štítu). "
-            f"K tomu {q['n_fn_zaves']}× vrut FN 4,8×35 (závěs → bok podkrokevnice). "
-            "Spojení je nad tabulkou Rigips pro sklon a čeká na písemný souhlas Rigips. "
-            "Cena: ověřit nabídkou.",
-            True,
+            8,
+            PRICE["zaves_ks"][0],
+            PRICE["zaves_ks"][1],
+            "Pravá šikmina, Rigips 4.70.14. Bok podkrokevnice (strana k obytnému štítu). "
+            "Spojení je nad tabulkou Rigips pro sklon a čeká na písemný souhlas Rigips.",
         ),
         Line(
             "8b",
-            "Vrut FN 4,8×35 (závěs → bok podkrokevnice)",
+            "Vrut FN 4,8×35 (závěs / nástavec → dřevo)",
             "Vrut FN",
-            "Rigips FN 4,8×35 (KB515707)",
+            _product("Rigips FN 4,8×35 KB515707", URL_FN),
             "4,8×35 mm",
-            q["n_fn_zaves"],
+            q["n_fn"],
             "ks",
-            None,
-            None,
-            "ověřit nabídkou",
-            "guess: FN 4,8×35 je vrut z katalogu. Dva na každý závěs krokvový 150 mm. "
-            "Cena: ověřit nabídkou.",
+            10,
+            PRICE["fn_ks"][0],
+            PRICE["fn_ks"][1],
+            f"2 ks na závěs krokvový + 2 ks na nástavec "
+            f"({2*q['n_zaves']} + {2*q['n_nastavec']}). "
+            f"guess: FN 4,8×35 je vrut z katalogu Rigips. {guess}.",
             True,
         ),
         Line(
             "8c",
-            "Podkrokevnice KVH C24 100/100 (zavěšená přes OSB/3 22 desky 400 mm)",
-            "KVH C24",
-            "Podkrokevnice 100/100",
-            "100/100 mm",
-            q["false_rafter_lm"],
-            "bm",
-            None,
-            None,
-            "ověřit nabídkou",
-            f"{q['n_false_rafter']} podkrokevnic, spodek na fólii, pata v rovině OSB víka, "
-            f"horní konec seříznutý na spodní líc levé krokve. "
-            f"Dva páry desek OSB/3 22 × 400 mm na podkrokevnici (s 350 a 2350 od zalomení): "
-            f"{q['n_plates']} desek, {q['plate_osb_m2']:.1f} m², "
-            f"{q['n_plate_screws']}× SPAX 5×60 (6 na každý konec desky). "
-            "Cena: ověřit nabídkou.",
+            "Šroub 421 LB 3,5×9,5 (CD ↔ závěs / třmen)",
+            "Samovrtný šroub LB",
+            _product("Rigips 421 LB 3,5×9,5 KB512569", URL_LB),
+            "3,5×9,5 mm",
+            q["n_lb_cd"],
+            "ks",
+            10,
+            PRICE["lb35_ks"][0],
+            PRICE["lb35_ks"][1],
+            f"guess: 2 ks na každý závěs a třmen (CD k závěsu). {guess}.",
             True,
         ),
         Line(
             "8d",
-            "Spojovací příložka OSB/3 22, cca 100×300, 2 ks na podkrokevnici",
+            "Podkrokevnice KVH C24 100/100",
+            "KVH C24 NSi",
+            _product("KVH C24 NSi 100×100 (DEKWOOD)", URL_KVH100),
+            "100×100 mm",
+            q["false_rafter_lm"],
+            "bm",
+            8,
+            PRICE["kvh100_bm"][0],
+            PRICE["kvh100_bm"][1],
+            f"{q['n_false_rafter']} podkrokevnic, spodek na fólii, pata vodorovně v líci OSB víka, "
+            "horní konec seříznutý na spodní líc levé krokve.",
+        ),
+        Line(
+            "8e",
+            "Desky OSB/3 22 na podkrokevnici (400 mm)",
             "OSB/3 22",
-            "Spojovací příložka",
+            _product("Kronospan OSB/3 22 P+D", URL_OSB22),
+            f"22 mm × {p.subframe_plate_w:.0f} mm šířka",
+            q["plate_osb_m2"],
+            "m²",
+            10,
+            PRICE["osb22_m2"][0],
+            PRICE["osb22_m2"][1],
+            f"{q['n_plates']} desek ve dvou párech (s 350 a 2350). "
+            f"{q['n_plate_screws']}× SPAX 5×60 (6 na každý konec desky).",
+        ),
+        Line(
+            "8f",
+            "SPAX 5×60 (desky OSB ↔ krokev / podkrokevnice)",
+            "Konstrukční vrut",
+            _product("SPAX 5×60 Wirox T-STAR TX20", URL_SPAX60),
+            "5×60 mm",
+            q["n_plate_screws"],
+            "ks",
+            10,
+            PRICE["spax60_ks"][0],
+            PRICE["spax60_ks"][1],
+            "6 vrutů na každý konec desky OSB/3 22. Wirox (korozní ochrana).",
+        ),
+        Line(
+            "8g",
+            "Spojovací příložka OSB/3 22 na seříznutí",
+            "OSB/3 22",
+            _product("Kronospan OSB/3 22 (přířez)", URL_OSB22),
             _top_plate_size(g),
             q["n_top_plates"],
             "ks",
+            10,
             None,
-            None,
-            "ověřit nabídkou",
-            "Dvě desky na podkrokevnici, jedna na každý bok, přes seříznutí na levou krokev. "
-            "Dlouhá osa podél podkrokevnice, 150 mm na každou stranu řezu. "
-            "2× SPAX 5×60 do podkrokevnice a 2× SPAX 5×60 do levé krokve na každé desce. "
-            "guess: rozměr a počet vrutů. Cena: ověřit nabídkou.",
+            "cenu sdělí dodavatel (přířez z desky OSB/3 22)",
+            f"Dvě desky na podkrokevnici, oba boky, přes seříznutí na levou krokev. "
+            f"{q['n_splice_screws']}× SPAX 5×60 (2+2 na desku). guess: rozměr. {guess}.",
             True,
+        ),
+        Line(
+            "8h",
+            "SPAX 5×60 (spojovací příložky)",
+            "Konstrukční vrut",
+            _product("SPAX 5×60 Wirox T-STAR TX20", URL_SPAX60),
+            "5×60 mm",
+            q["n_splice_screws"],
+            "ks",
+            10,
+            PRICE["spax60_ks"][0],
+            PRICE["spax60_ks"][1],
+            "2× do podkrokevnice a 2× do levé krokve na každé příložce.",
         ),
         Line(
             9,
@@ -748,10 +788,8 @@ def build_lines(q) -> dict[str, list[Line]]:
             WOOL_WASTE_PCT,
             _wool039_kc_m2(160),
             _wool039_src(160),
-            f"Mezi krokvemi obě šikminy ({between_m2:.2f} m², čistá plocha polí). "
-            f"Pod krokvemi: jedna vrstva na okenní šikmině ({half_s:.2f} m², dutina {g.wool_left:.0f} mm) "
-            f"a dvě vrstvy na šikmině u skříní ({2 * half_s:.2f} m²). "
-            f"Celkem {domo160_m2:.2f} m².",
+            f"Mezi krokvemi ({between_m2:.2f} m²). Pod krokvemi: 1× u oken ({half_s:.2f} m²), "
+            f"2× u skříní ({2*half_s:.2f} m²).",
         ),
         Line(
             "9b",
@@ -764,14 +802,28 @@ def build_lines(q) -> dict[str, list[Line]]:
             WOOL_WASTE_PCT,
             _wool039_kc_m2(120),
             _wool039_src(120),
-            f"Třetí vrstva jen pod šikminou u skříní. Skladba 160+160+120 mm do dutiny {g.wool_right:.0f} mm.",
+            f"Třetí vrstva jen pod šikminou u skříní. Skladba 160+160+120 mm do dutiny "
+            f"{g.wool_right:.0f} mm.",
+        ),
+        Line(
+            10,
+            "UD 28×27 na omítce (levý okap)",
+            "UD profil",
+            _product("Rigips R-UD 28/27", URL_UD),
+            f"{p.ud_w:.0f}×{p.cd_t:.0f} · kotva @ 625 mm",
+            q["eave_ud_lm"] or eave_m,
+            "bm",
+            10,
+            PRICE["ud_bm"][0],
+            PRICE["ud_bm"][1],
+            "Konec šikminy u okna. CD v něm sedí. Závěs skrz pozednici nedělat.",
         ),
     ]
 
     kastlik = [
         Line(
             1,
-            "Povrchová úprava (bok + spodní líce)",
+            "Povrchová úprava (bok)",
             "Akustický finální nátěr",
             _product("StoSilent Top Finish", URL_STOSILENT_FINISH),
             "3,0 kg/m² · 18 kg",
@@ -780,8 +832,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             None,
             f"TL Finish 3,0 kg/m² · {URL_STOSILENT_FINISH_TDS}",
-            f"{face_k:.2f} m² × 3,0 = {finish_kg_k:.1f} kg; "
-            f"s rezervou ≈ {_ceil_pack(finish_kg_k * 1.1, STOSILENT_PAIL_KG)}× 18 kg. Cena na poptávku.",
+            f"{face_k:.2f} m². Cenu sdělí Sto.",
             True,
         ),
         Line(
@@ -795,8 +846,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             None,
             f"Checklist 2,5 kg/m² · {URL_STOSILENT_GUIDE}",
-            f"{face_k:.2f} m² × 2,5 = {basic_kg_k:.1f} kg; "
-            f"s rezervou ≈ {_ceil_pack(basic_kg_k * 1.1, STOSILENT_PAIL_KG)}× 18 kg. Cena na poptávku.",
+            f"{face_k:.2f} m². Cenu sdělí Sto.",
             True,
         ),
         Line(
@@ -810,7 +860,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             12,
             nh_soffit_kc,
             nh_soffit_src,
-            "Jen svislý líc podhledu. Spodní líc je sádrokarton. Mezera ke skříním 20 mm.",
+            "Jen svislý líc podhledu. Spodní líc je sádrokarton GKB.",
         ),
         Line(
             4,
@@ -823,28 +873,70 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             naturoll_m3,
             naturoll_src,
-            "Výplň podhledu. Skončit před potrubím, potrubí neobalovat.",
+            "Výplň podhledu. Skončit před potrubím.",
         ),
         Line(
             5,
             "Hranol smrk 45×70 – horní práh podhledu",
-            "Hranol smrk",
-            "Hoblovaný smrk 45×70",
-            "45 mm výška × 70 mm k líci zdi",
+            "Hoblovaný smrk / C24",
+            _product("Smrk 45×70 C24 hoblovaný", URL_SMRK4570),
+            "45×70 mm",
             q["soffit_rail_lm"],
             "bm",
             10,
-            None,
-            "ověřit nabídkou",
-            "Pod OSB, v dutině za NaturHeld (X od 4945). "
-            "guess: 2× SPAX 5×90 na každou podkrokevnici, osa vrutu X 4949 "
-            "(do tenkého konce podkrokevnice, ~14 mm dřeva). "
-            "guess: SPAX 5×50 jen do OSB po ~300 mm mezi podkrokevnicemi. "
-            "CD 60/27 rošt byl zbytek plechového víka.",
+            PRICE["timber4570_bm"][0],
+            PRICE["timber4570_bm"][1],
+            f"Pod OSB, v dutině za NaturHeld. "
+            f"guess: 2× SPAX 5×90 na každou podkrokevnici ({q['n_spax_rail_rafter']} ks) "
+            f"a SPAX 5×50 do OSB po ~300 mm ({q['n_spax_rail_osb']} ks). {guess}.",
+            True,
+        ),
+        Line(
+            "5b",
+            "SPAX 5×90 (práh → podkrokevnice přes RF+OSB)",
+            "Konstrukční vrut",
+            _product("SPAX 5×90 Wirox T-STAR TX20", URL_SPAX90),
+            "5×90 mm",
+            q["n_spax_rail_rafter"],
+            "ks",
+            10,
+            PRICE["spax90_ks"][0],
+            PRICE["spax90_ks"][1],
+            f"guess: 2 ks na podkrokevnici skrz práh, RF a OSB. {guess}.",
+            True,
+        ),
+        Line(
+            "5c",
+            "SPAX 5×50 (práh → OSB mezi podkrokevnicemi)",
+            "Konstrukční vrut",
+            _product("SPAX 5×50 Wirox T-STAR TX20", URL_SPAX50),
+            "5×50 mm",
+            q["n_spax_rail_osb"],
+            "ks",
+            10,
+            PRICE["spax50_ks"][0],
+            PRICE["spax50_ks"][1],
+            f"guess: po ~300 mm jen do OSB. {guess}.",
             True,
         ),
         Line(
             6,
+            "OSB 18 – záklop podhledu",
+            "OSB 3",
+            _product("EGGER OSB 3 18 mm", URL_OSB18),
+            "18 mm",
+            q["osb_lid_area"],
+            "m²",
+            10,
+            PRICE["osb18_m2"][0],
+            PRICE["osb18_m2"][1],
+            f"guess: tloušťka 18 mm. Leží na pozednici (open: kluzná vrstva). "
+            f"Podkrokevnice přišroubované zdola ({q['n_spax_lid_foot']}× SPAX 5×50). "
+            f"open: požární skladba. {guess}.",
+            True,
+        ),
+        Line(
+            "6b",
             "SDK RF 12,5 pod OSB záklopem",
             "Sádrokarton RF",
             _product("Rigips RF (DF) 12,5 mm", URL_RF),
@@ -854,113 +946,75 @@ def build_lines(q) -> dict[str, list[Line]]:
             12,
             PRICE["rf_m2"][0],
             PRICE["rf_m2"][1],
-            f"Jedna vrstva přišroubovaná zespodu do OSB. Plocha {q['lid_area']:.2f} m². "
-            "open: není to deklarovaný systém Rigips (Příručka 2022 s.35).",
+            "Jedna vrstva zespodu do OSB. open: není deklarovaný systém Rigips (Příručka 2022 s.35).",
         ),
         Line(
-            "6b",
-            "OSB 18 – záklop podhledu",
-            "OSB",
-            "OSB 18",
-            "18 mm",
-            q["osb_lid_area"],
-            "m²",
-            None,
-            None,
-            "ověřit nabídkou",
-            "guess: tloušťka 18 mm, Petr ji ještě nevybral. Leží na pozednici, bez vrutů "
-            "(open: kluzná vrstva). Podkrokevnice jsou seříznuté vodorovně na horní líc "
-            "a přišroubované zdola. open: požární skladba, Příručka 2022 s.35.",
+            "6c",
+            "SPAX 5×50 (OSB víko → řez podkrokevnice)",
+            "Konstrukční vrut",
+            _product("SPAX 5×50 Wirox T-STAR TX20", URL_SPAX50),
+            "5×50 mm",
+            q["n_spax_lid_foot"],
+            "ks",
+            10,
+            PRICE["spax50_ks"][0],
+            PRICE["spax50_ks"][1],
+            f"guess: 2 ks na podkrokevnici zdola do vodorovného řezu. {guess}.",
             True,
         ),
         Line(
             7,
             "Hranol smrk 40×60 – žebro podhledu",
-            "Hranol smrk",
-            "Hoblovaný smrk 40×60",
+            "KVH / hoblovaný smrk",
+            _product("KVH NSi 40×60", URL_KVH4060),
             f"40×60 @ {p.soffit_rib_spacing:.0f}",
             q["soffit_rib_lm"],
             "bm",
             10,
-            None,
-            "ověřit nabídkou",
-            f"{q['n_soffit_rib']} žeber na plnou výšku dutiny, líc k NaturHeld. "
-            "guess: rozteč 600 mm, tabulka kotvení NaturHeld chybí. "
-            "NaturHeld se šroubuje do líce žebra.",
+            PRICE["timber4060_bm"][0],
+            PRICE["timber4060_bm"][1],
+            f"{q['n_soffit_rib']} žeber. guess: rozteč 600 mm. {guess}.",
             True,
         ),
         Line(
             8,
-            "Závěs CD → krokve",
-            "Nonius sada",
-            _product(
-                f"Rigips Nonius horní 440 + {NONIUS_LOWER_CS} + 2× závlačka",
-                URL_NONIUS_TOP,
-            ),
-            "horní 440 mm",
-            q["n_soffit_nonius"],
-            "ks",
-            8,
-            nonius_unit,
-            nonius_src,
-            f"1 závěs na krokev na rostovém CD. Svěšení {soffit_drop:.0f} mm.",
-        ),
-        Line(
-            9,
-            "Drop CD → svislý CD",
-            "Krátký ocelový závěs",
-            "Výrobek dosud nezvolen",
-            f"{p.soffit_drop_w:.0f}×{p.soffit_drop_t:.0f} mm",
-            q["n_drops"],
-            "ks",
-            10,
-            PRICE["drop_ks"][0],
-            PRICE["drop_ks"][1],
-            "Krátký závěs mezi vodorovným a svislým CD. Přesný katalogový kus zvolí montážník SDK.",
-            True,
-        ),
-        Line(
-            10,
-            "Úhelník skrytého spoje",
-            "Tenkostěnný L-profil",
-            "Výrobek dosud nezvolen",
-            "podél spoje šikmina/víko",
-            q["joint_angle_lm"],
-            "bm",
-            10,
-            PRICE["angle_bm"][0],
-            PRICE["angle_bm"][1],
-            "Úhelník na skrytém spoji. Přesný profil zvolí montážník SDK.",
-            True,
-        ),
-        Line(
-            11,
             "Hranol smrk 40×60 – spodní práh podhledu",
-            "Hranol smrk",
-            "Hoblovaný smrk 40×60",
+            "KVH / hoblovaný smrk",
+            _product("KVH NSi 40×60", URL_KVH4060),
             "40×60, u NaturHeld a u zdi",
             q["soffit_sill_lm"],
             "bm",
             10,
-            None,
-            "ověřit nabídkou",
-            "Dva podélné prahy, bez příček. GKB 406 mm se šroubuje zdola. "
-            "guess: vrut do sádrokartonu 3,5×35 po ~200 mm. "
-            "Práh u zdi je dělený sloupy.",
+            PRICE["timber4060_bm"][0],
+            PRICE["timber4060_bm"][1],
+            "Dva podélné prahy. GKB se šroubuje zdola.",
+        ),
+        Line(
+            9,
+            "GKB 12,5 spodní líc kastlíku",
+            "Sádrokarton GKB",
+            _product("Rigips RB (A) 12,5 mm", URL_GKB),
+            "12,5 mm",
+            q["soffit_gkb_m2"],
+            "m²",
+            12,
+            PRICE["gkb_m2"][0],
+            PRICE["gkb_m2"][1],
+            f"Spodní líc nad skříněmi. guess: TN 35 po ~{GKB_SCREW_PITCH_MM:.0f} mm. {guess}.",
             True,
         ),
         Line(
-            12,
-            "Cleat víka na pozednici",
-            "Tenkostěnný úhelník",
-            "Výrobek dosud nezvolen",
-            "podél líce pozednice",
-            q["cleat_lm"],
-            "bm",
             10,
-            PRICE["angle_bm"][0],
-            PRICE["angle_bm"][1],
-            "Přichytí hranu víka k pozednici. Podhled na pozednici nevisí.",
+            "Spirála Ø160",
+            "VZT potrubí",
+            "Pozinkovaná spirála Ø160 (výrobce VZT)",
+            "Ø160",
+            q["duct_lm"],
+            "bm",
+            8,
+            None,
+            "cenu sdělí dodavatel",
+            f"{q['n_ducts']} trubky už jsou osazené; podhled je jen obklopuje.",
             True,
         ),
     ]
@@ -977,76 +1031,103 @@ def build_lines(q) -> dict[str, list[Line]]:
             12,
             PRICE["gkb_m2"][0],
             PRICE["gkb_m2"][1],
-            "Plná deska, ne děrovaná. Obvod a prostupy tmelit Knauf Trennwandkitt. Konstrukci nekotvit do šikminy ani do podhledu.",
+            "Plná deska. Obvod tmelit Knauf Trennwandkitt. Nekotvit do šikminy ani podhledu.",
         ),
         Line(
             "A2",
-            "Stojky CW",
-            "CW 50 kuchyň / CW 125 obývák",
-            _product("Knauf CW, svisle @ 625, oba štíty", ""),
-            f"CW {p.bass_k_cw:g} / CW {p.bass_l_cw:g}",
-            q["bass_cw_lm"],
+            "Stojky CW 50 (kuchyňský štít)",
+            "CW 50",
+            _product("Knauf / Rigips CW 50", URL_CW50),
+            f"CW {p.bass_k_cw:g}",
+            q["bass_cw_k_lm"],
+            "bm",
+            10,
+            PRICE["cw50_bm"][0],
+            PRICE["cw50_bm"][1],
+            "Kuchyňský štít, svisle @ 625 mm.",
+        ),
+        Line(
+            "A2b",
+            "Stojky CW 125 (obývací štít)",
+            "CW 125",
+            _product("Knauf / Rigips CW 125", ""),
+            f"CW {p.bass_l_cw:g}",
+            q["bass_cw_l_lm"],
             "bm",
             10,
             None,
-            "—",
-            f"{q['n_bass_stud']} stojek na štít, mříž končí u kastlíku. CW 50 je o 3 mm hlubší než 47 mm vzduch, zářez do vlny. CW 125 je nejhlubší profil do 137,5 mm.",
+            "cenu sdělí dodavatel",
+            "Obývací štít, nejhlubší standardní profil do 137,5 mm vzduchu.",
             True,
         ),
         Line(
             "A3",
-            "UW profil",
-            "UW dole v 2450 a šikmé UW na štítu",
-            _product("Knauf UW, páska pod profilem", ""),
+            "UW 50 (kuchyňský štít)",
+            "UW 50",
+            _product("Knauf / Rigips UW 50", URL_CW50),
             f"příruba {p.bass_uw_flange:g} mm",
-            q["bass_uw_lm"],
+            q["bass_uw_k_lm"],
+            "bm",
+            10,
+            PRICE["uw50_bm"][0],
+            PRICE["uw50_bm"][1],
+            "Dole v 2450 a šikmé UW na štítu.",
+        ),
+        Line(
+            "A3b",
+            "UW 125 (obývací štít)",
+            "UW 125",
+            _product("Knauf / Rigips UW 125", ""),
+            f"příruba {p.bass_uw_flange:g} mm",
+            q["bass_uw_l_lm"],
             "bm",
             10,
             None,
-            "—",
-            "Šikmé UW je přišroubované do štítové zdi, ne do šikminy ani do kastlíku.",
+            "cenu sdělí dodavatel",
+            "Dole v 2450 a šikmé UW na štítu. Šikmé UW do zdi, ne do šikminy.",
             True,
         ),
         Line(
             "A4",
             "Vzpěry do zdi",
             "Odstřižek CW/UA",
-            _product("CW/UA offcut, cca 1/3 a 2/3 výšky", ""),
+            _product("CW/UA offcut", ""),
             f"max {p.bass_strut_max_step:g} mm",
             q["n_bass_strut"],
             "ks",
             None,
             None,
-            "—",
-            f"{q['bass_strut_lm']:.2f} bm. Vzpěra jde k líci zdi, ne jen k přírubě UW.",
+            "cenu sdělí dodavatel",
+            f"{q['bass_strut_lm']:.2f} bm. Vzpěra k líci zdi.",
             True,
         ),
         Line(
             "A5",
             "Úhelník na zdi",
-            "Ohnutý plech na konci vzpěry",
+            "Ohnutý plech",
             _product("Úhelník 2 mm, rameno 20 mm", ""),
             "2 mm",
             q["n_bass_angle"],
             "ks",
             None,
             None,
-            "—",
-            "Jeden na vzpěru, která dojde ke zdi. Hlava u šikmého UW sedí na profilu.",
+            "cenu sdělí dodavatel",
+            "Jeden na vzpěru u zdi.",
             True,
         ),
         Line(
             "A6",
-            "Kotva do zdiva",
+            "Kotva do pórobetonu",
             "Hmoždinka do Ytongu",
-            _product("Průměr 8 mm, kotevní délka 60 mm ve zdivu", ""),
-            "Ø8 × 60 mm",
+            _product("Fischer GB 8 (Ø8, pórobeton)", URL_GB8),
+            "GB 8 · Ø8 × 50 mm",
             q["n_bass_anchor"],
             "ks",
-            None,
-            None,
-            "—",
-            "Přes omítku do zdiva štítu. Bez ceny, dokud není zvolený výrobek.",
+            10,
+            PRICE["gb8_ks"][0],
+            PRICE["gb8_ks"][1],
+            f"guess: GB 8 místo obecného Ø8×60 mm — speciál pro pórobeton. "
+            f"S fischer bezpečnostním šroubem. {guess}.",
             True,
         ),
         Line(
@@ -1060,7 +1141,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             naturoll_m3,
             naturoll_src,
-            f"Kuchyňský štít, tloušťka {p.bass_k_wool:g} mm. Skladba vata + vzduch {p.bass_k_air:g} mm + deska {p.bass_k_gkb:g} mm.",
+            f"Kuchyňský štít, tl. {p.bass_k_wool:g} mm.",
         ),
         Line(
             "C2",
@@ -1073,17 +1154,15 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             naturoll_m3,
             naturoll_src,
-            f"Štít obýváku, tloušťka {p.bass_l_wool:g} mm. Skladba deska {p.bass_l_gkb:g} mm + vzduch {p.bass_l_air:g} mm + vata.",
+            f"Štít obýváku, tl. {p.bass_l_wool:g} mm.",
         ),
     ]
 
-    # Rolled-up souhrn (unique materials)
     basic_kg = basic_kg_s + basic_kg_k
     finish_kg = finish_kg_s + finish_kg_k
-    nonius_ks = q["n_soffit_nonius"]
     other_wool = q["soffit_wool_m3"] + q["bass_wool_m3"]
     gkf = face_s + q["lid_area"]
-    cd = q["slope_cd_lm"] + q["soffit_cd_lm"] + q["soffit_rost_cd_lm"]
+    cd = q["slope_cd_lm"]
 
     souhrn = [
         Line(
@@ -1097,7 +1176,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             None,
             f"TL 3,0 kg/m² · {URL_STOSILENT_FINISH_TDS}",
-            f"Bílá, přibližně RAL 9016. Šikminy a podhled {(face_s+face_k):.2f} m² → {finish_kg:.1f} kg. "
+            f"Šikminy a podhled {(face_s+face_k):.2f} m² → {finish_kg:.1f} kg. "
             f"Objednat {_ceil_pack(finish_kg * 1.1, STOSILENT_PAIL_KG)}× 18 kg. Cenu sdělí Sto.",
             True,
         ),
@@ -1112,7 +1191,8 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             None,
             f"Checklist 2,5 kg/m² · {URL_STOSILENT_GUIDE}",
-            f"{basic_kg:.1f} kg. Objednat {_ceil_pack(basic_kg * 1.1, STOSILENT_PAIL_KG)}× 18 kg. Cenu sdělí Sto.",
+            f"{basic_kg:.1f} kg. Objednat {_ceil_pack(basic_kg * 1.1, STOSILENT_PAIL_KG)}× 18 kg. "
+            "Cenu sdělí Sto.",
             True,
         ),
         Line(
@@ -1126,7 +1206,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             12,
             nh_left_kc,
             nh_left_src,
-            f"Obě šikminy, {face_s:.2f} m². Šroubovat přes sádrokarton do CD. Spáry vyplnit StoSilent Filler.",
+            f"Obě šikminy, {face_s:.2f} m².",
         ),
         Line(
             4,
@@ -1139,7 +1219,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             12,
             nh_soffit_kc,
             nh_soffit_src,
-            "Svislý líc podhledu. Spodní líc je sádrokarton GKB.",
+            "Svislý líc podhledu.",
         ),
         Line(
             5,
@@ -1152,9 +1232,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             PRICE["jutafol_m2"][0],
             f"{PRICE['jutafol_m2'][1]} · TL {URL_JUTAFOL_TL}",
-            f"Šikminy {face_s:.2f} m² a okapy {vb_eave_m2:.2f} m². "
-            "Fólie leží na půdní straně CD, pod vatou. Na obou okapech ji stáhnout na omítku se smyčkou. "
-            "Spoje páskou JUTAFOL SP AL, na omítku tmel JUTAFOL MASTIC.",
+            f"Šikminy {face_s:.2f} m² a okapy {vb_eave_m2:.2f} m².",
         ),
         Line(
             6,
@@ -1180,24 +1258,39 @@ def build_lines(q) -> dict[str, list[Line]]:
             12,
             PRICE["rf_m2"][0],
             PRICE["rf_m2"][1],
-            "Jen šikmina ke skříním, druhá deska kvůli hluku ze silnice. Spáry prostřídat.",
+            "Jen šikmina ke skříním.",
         ),
         Line(
             "6c",
-            "Rychlošroub TN 35, druhá vrstva GKF",
+            "Rychlošroub TN 25, první vrstva GKF",
+            "Šroub do sádrokartonu",
+            _product("DK Mont TN 25", URL_TN25_DEK),
+            "3,5×25",
+            tn25_slope,
+            "ks",
+            10,
+            PRICE["tn25_ks"][0],
+            PRICE["tn25_ks"][1],
+            f"První vrstva šikmin: po ≤ {OUTER_SCREW_PITCH_MM:.0f} mm na CD á {p.cd_spacing:.0f} mm "
+            f"({screws_m2:.0f} ks/m²).",
+        ),
+        Line(
+            "6d",
+            "Rychlošroub TN 35, druhá vrstva GKF + víko + GKB",
             "Šroub do sádrokartonu",
             _product("DK Mont TN 35", URL_TN35_DEK),
             "3,5×35",
-            half_s * (p.sdk_layers_right - 1) * _outer_screws_per_m2(p.cd_spacing),
+            tn35_right2 + tn35_lid + tn35_gkb,
             "ks",
             10,
             PRICE["tn35_ks"][0],
             PRICE["tn35_ks"][1],
-            f"Druhá vrstva: po ≤ {OUTER_SCREW_PITCH_MM:.0f} mm na CD á {p.cd_spacing:.0f} mm "
-            f"({_outer_screws_per_m2(p.cd_spacing):.0f} ks/m²). První vrstva je TN 25, v této tabulce bez ceny.",
+            f"2. vrstva šikminy {tn35_right2:.0f} + RF víko {tn35_lid:.0f} + GKB kastlíku "
+            f"{tn35_gkb:.0f}. guess: víko a GKB po ~{GKB_SCREW_PITCH_MM:.0f} mm. {guess}.",
+            True,
         ),
         Line(
-            "6d",
+            "6e",
             "Tmel spár první vrstvy GKF",
             "Sádrový tmel",
             _product("Rigips Vario 25 kg", URL_VARIO),
@@ -1207,8 +1300,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             PRICE["vario_kg"][0],
             PRICE["vario_kg"][1],
-            "Spáry první, zakryté vrstvy GKF vytmelit bez pásky, 0,3 kg/m². "
-            "Lícové spáry sádrokartonu tmelit a bandážovat jako u jedné desky.",
+            "Spáry první vrstvy GKF bez pásky, 0,3 kg/m².",
         ),
         Line(
             7,
@@ -1221,8 +1313,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             12,
             PRICE["gkb_m2"][0],
             PRICE["gkb_m2"][1],
-            f"Štíty {q['bass_gkb_m2']:.2f} m² + podhled kastlíku nad skříněmi "
-            f"{q['soffit_gkb_m2']:.2f} m².",
+            f"Štíty {q['bass_gkb_m2']:.2f} m² + podhled kastlíku {q['soffit_gkb_m2']:.2f} m².",
         ),
         Line(
             8,
@@ -1235,142 +1326,172 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             PRICE["cd_bm"][0],
             PRICE["cd_bm"][1],
-            "Jen šikminy. Kastlík je smrkový rám, ne CD. Štíty jsou CW/UW.",
+            "Jen šikminy. Kastlík je smrkový rám.",
+        ),
+        Line(
+            "8b",
+            "Spojovací kus pro CD (KB510159)",
+            "Spojovací kus CD",
+            _product("Rigips KB510159", URL_CD_CONN),
+            "napojení tyčí",
+            q["n_cd_connectors"],
+            "ks",
+            10,
+            PRICE["cd_conn_ks"][0],
+            PRICE["cd_conn_ks"][1],
+            f"guess: tyče {CD_STOCK_MM/1000:.0f} m. {guess}.",
+            True,
         ),
         Line(
             9,
             "Závěs krokvový 150 mm (KB510181)",
-            "Závěs krokvový",
-            "Rigips KB510181",
+            "Závěs krokvový T",
+            _product("Rigips KB510181", URL_ZAVES),
             "150 mm",
             q["n_zaves"],
             "ks",
-            None,
-            None,
-            "ověřit nabídkou",
-            "Pravá šikmina, Rigips 4.70.14, bok podkrokevnice. Cena: ověřit nabídkou.",
-            True,
+            8,
+            PRICE["zaves_ks"][0],
+            PRICE["zaves_ks"][1],
+            "Pravá šikmina, Rigips 4.70.14.",
         ),
         Line(
             "9b",
             "Krokvový nástavec 230 mm (KB515237)",
             "Krokvový nástavec",
-            "Rigips KB515237",
+            _product("Rigips KB515237", URL_NASTAVEC),
             "230 mm",
             q["n_nastavec"],
             "ks",
-            None,
-            None,
-            "ověřit nabídkou",
-            "Levá šikmina, Rigips 4.70.19. Cena: ověřit nabídkou.",
-            True,
+            8,
+            PRICE["nastavec_ks"][0],
+            PRICE["nastavec_ks"][1],
+            "Levá šikmina, Rigips 4.70.19.",
         ),
         Line(
             "9c",
             "Stavěcí třmen 65 mm (KB510144)",
             "Stavěcí třmen",
-            "Rigips KB510144",
+            _product("Rigips KB510144", URL_TRMEN),
             "65 mm",
             q["n_trmen"],
             "ks",
-            None,
-            None,
-            "ověřit nabídkou",
-            "Levá šikmina, k nástavci. Cena: ověřit nabídkou.",
-            True,
+            8,
+            PRICE["trmen_ks"][0],
+            PRICE["trmen_ks"][1],
+            "Levá šikmina, k nástavci.",
         ),
         Line(
             "9d",
-            "Vrut FN 4,8×35 (závěs → bok podkrokevnice)",
+            "Vrut FN 4,8×35 (KB515707)",
             "Vrut FN",
-            "Rigips FN 4,8×35 (KB515707)",
+            _product("Rigips FN 4,8×35 KB515707", URL_FN),
             "4,8×35 mm",
-            q["n_fn_zaves"],
+            q["n_fn"],
             "ks",
-            None,
-            None,
-            "ověřit nabídkou",
-            "guess: dva vruty na každý závěs krokvový. Cena: ověřit nabídkou.",
+            10,
+            PRICE["fn_ks"][0],
+            PRICE["fn_ks"][1],
+            f"2 na závěs + 2 na nástavec. {guess}.",
             True,
         ),
         Line(
             "9e",
-            "Podkrokevnice KVH C24 100/100 (zavěšená přes OSB/3 22 desky 400 mm)",
-            "KVH C24",
-            "Podkrokevnice 100/100",
-            "100/100 mm",
-            q["false_rafter_lm"],
-            "bm",
-            None,
-            None,
-            "ověřit nabídkou",
-            f"{q['n_false_rafter']} ks, dva páry desek (s 350 a 2350): "
-            f"{q['n_plates']} desek OSB/3 22 × 400 mm, {q['plate_osb_m2']:.1f} m², "
-            f"{q['n_plate_screws']}× SPAX 5×60. Cena: ověřit nabídkou.",
+            "Šroub 421 LB 4,2×13 (nástavec ↔ třmen)",
+            "Samovrtný šroub LB",
+            _product("Rigips 421 LB 4,2×13 KB512571", URL_LB),
+            "4,2×13 mm",
+            q["n_lb_nastavec"],
+            "ks",
+            10,
+            PRICE["lb42_ks"][0],
+            PRICE["lb42_ks"][1],
+            f"guess: 2 ks na spoj. {guess}.",
             True,
         ),
         Line(
             "9f",
-            "Spojovací příložka OSB/3 22, cca 100×300, 2 ks na podkrokevnici",
+            "Šroub 421 LB 3,5×9,5 (CD ↔ závěs / třmen)",
+            "Samovrtný šroub LB",
+            _product("Rigips 421 LB 3,5×9,5 KB512569", URL_LB),
+            "3,5×9,5 mm",
+            q["n_lb_cd"],
+            "ks",
+            10,
+            PRICE["lb35_ks"][0],
+            PRICE["lb35_ks"][1],
+            f"guess: 2 ks na závěs/třmen. {guess}.",
+            True,
+        ),
+        Line(
+            "9g",
+            "Podkrokevnice KVH C24 100/100",
+            "KVH C24 NSi",
+            _product("KVH C24 NSi 100×100", URL_KVH100),
+            "100×100 mm",
+            q["false_rafter_lm"],
+            "bm",
+            8,
+            PRICE["kvh100_bm"][0],
+            PRICE["kvh100_bm"][1],
+            f"{q['n_false_rafter']} ks, pata v líci OSB víka.",
+        ),
+        Line(
+            "9h",
+            "OSB/3 22 desky na podkrokevnici",
             "OSB/3 22",
-            "Spojovací příložka",
+            _product("Kronospan OSB/3 22", URL_OSB22),
+            "22 mm",
+            q["plate_osb_m2"],
+            "m²",
+            10,
+            PRICE["osb22_m2"][0],
+            PRICE["osb22_m2"][1],
+            f"{q['n_plates']} desek + {q['n_plate_screws']}× SPAX 5×60.",
+        ),
+        Line(
+            "9i",
+            "SPAX 5×60 (desky a příložky)",
+            "Konstrukční vrut",
+            _product("SPAX 5×60 Wirox", URL_SPAX60),
+            "5×60 mm",
+            q["n_plate_screws"] + q["n_splice_screws"],
+            "ks",
+            10,
+            PRICE["spax60_ks"][0],
+            PRICE["spax60_ks"][1],
+            f"Desky {q['n_plate_screws']} + příložky {q['n_splice_screws']}.",
+        ),
+        Line(
+            "9j",
+            "Spojovací příložka OSB/3 22",
+            "OSB/3 22 přířez",
+            _product("OSB/3 22 přířez", URL_OSB22),
             _top_plate_size(g),
             q["n_top_plates"],
             "ks",
+            10,
             None,
-            None,
-            "ověřit nabídkou",
-            "guess: dvě desky na podkrokevnici, oba boky. Cena: ověřit nabídkou.",
+            "cenu sdělí dodavatel",
+            f"guess: rozměr. {guess}.",
             True,
         ),
         Line(
-            "6b",
+            "9k",
             "OSB 18 – záklop podhledu",
-            "OSB",
-            "OSB 18",
+            "OSB 3",
+            _product("EGGER OSB 3 18", URL_OSB18),
             "18 mm",
             q["osb_lid_area"],
             "m²",
-            None,
-            None,
-            "ověřit nabídkou",
-            "guess: 18 mm. open: kluzná vrstva na pozednici; požární souhlas EI 15.",
+            10,
+            PRICE["osb18_m2"][0],
+            PRICE["osb18_m2"][1],
+            f"guess: 18 mm. {guess}.",
             True,
         ),
         Line(
-            "16b",
-            "Spirála Ø160",
-            "VZT potrubí",
-            "Výrobce VZT dosud nezvolen",
-            "Ø160",
-            q["duct_lm"],
-            "bm",
-            8,
-            PRICE["duct_bm"][0],
-            PRICE["duct_bm"][1],
-            f"{q['n_ducts']} trubky: přívod a odtah VZT přes celý kastlík, klimatizace jen po sloupec. "
-            "Už jsou osazené; podkrokevnice končí u víka.",
-        ),
-        Line(
             10,
-            "Nonius sada",
-            "H+S+2× závlačka",
-            _product(
-                f"Rigips Nonius horní 440 + {NONIUS_LOWER_CS} + 2× závlačka",
-                URL_NONIUS_TOP,
-            ),
-            "440 mm",
-            nonius_ks,
-            "ks",
-            8,
-            nonius_unit,
-            nonius_src,
-            f"Jen podhled nad skříněmi, horní díl 440 mm, svěšení {soffit_drop:.0f} mm. "
-            f"Model jich teď kreslí {nonius_ks:.0f}: tyče Nonius v podhledu jsou otevřená otázka a zůstávají, jak jsou. "
-            "Šikminy už Nonius nemají.",
-        ),
-        Line(
-            12,
             "Minerální vata 160 mm, šikminy",
             "Minerální vata, λ 0,039",
             _product("Knauf NatuRoll Pro 039, 160 mm", URL_NATUROLL039_160),
@@ -1380,11 +1501,10 @@ def build_lines(q) -> dict[str, list[Line]]:
             WOOL_WASTE_PCT,
             _wool039_kc_m2(160),
             _wool039_src(160),
-            f"Mezi krokvemi obě šikminy a pod nimi: jedna vrstva u oken, dvě vrstvy u skříní. "
             f"Celkem {domo160_m2:.2f} m².",
         ),
         Line(
-            "12b",
+            "10b",
             "Minerální vata 120 mm, šikmina u skříní",
             "Minerální vata, λ 0,039",
             _product("Knauf NatuRoll Pro 039, 120 mm", URL_NATUROLL039_160),
@@ -1394,10 +1514,10 @@ def build_lines(q) -> dict[str, list[Line]]:
             WOOL_WASTE_PCT,
             _wool039_kc_m2(120),
             _wool039_src(120),
-            f"Třetí vrstva pod šikminou u skříní. Skladba 160+160+120 mm do dutiny {g.wool_right:.0f} mm.",
+            f"Skladba 160+160+120 mm do dutiny {g.wool_right:.0f} mm.",
         ),
         Line(
-            13,
+            11,
             "Spoj šikminy a víka podhledu",
             "Otevřený spoj",
             "Bez úhelníku a bez UD",
@@ -1407,68 +1527,92 @@ def build_lines(q) -> dict[str, list[Line]]:
             None,
             None,
             "—",
-            "Šikmou desku a víko podhledu nespojovat úhelníkem ani UD. Spáru nechat otevřenou.",
+            "Nespojovat úhelníkem ani UD. Spáru nechat otevřenou.",
             True,
         ),
         Line(
-            14,
+            12,
             "Minerální vata podhled a štíty",
             "Minerální vata, λ 0,039",
             _product("Knauf NatuRoll Pro 039", URL_NATUROLL039_160),
-            f"podhled dle dutiny · štíty {p.bass_k_wool:g} a {p.bass_l_wool:g} mm",
+            f"podhled · štíty {p.bass_k_wool:g} a {p.bass_l_wool:g} mm",
             other_wool,
             "m³",
             10,
             naturoll_m3,
             naturoll_src,
-            f"Podhled {q['soffit_wool_m3']:.2f} m³, skončit před potrubím. "
-            f"Štíty {q['bass_wool_m3']:.2f} m³. Cena je přepočet z role 160 mm.",
+            f"Podhled {q['soffit_wool_m3']:.2f} m³, štíty {q['bass_wool_m3']:.2f} m³.",
         ),
         Line(
-            15,
+            13,
             "Hranol smrk 45×70 – horní práh podhledu",
-            "Hranol smrk",
-            "Hoblovaný smrk 45×70",
+            "Hoblovaný smrk",
+            _product("Smrk 45×70 C24", URL_SMRK4570),
             "45×70",
             q["soffit_rail_lm"],
             "bm",
-            None,
-            None,
-            "ověřit nabídkou",
-            "Horní práh kastlíku pod OSB. guess: SPAX 5×90 a 5×50.",
+            10,
+            PRICE["timber4570_bm"][0],
+            PRICE["timber4570_bm"][1],
+            f"guess: SPAX 5×90 a 5×50. {guess}.",
             True,
         ),
         Line(
-            "15a",
-            "Hranol smrk 40×60 – žebro a spodní práh podhledu",
-            "Hranol smrk",
-            "Hoblovaný smrk 40×60",
+            "13a",
+            "Hranol 40×60 – žebro a spodní práh podhledu",
+            "KVH NSi",
+            _product("KVH NSi 40×60", URL_KVH4060),
             "40×60",
             q["soffit_rib_lm"] + q["soffit_sill_lm"],
             "bm",
-            None,
-            None,
-            "ověřit nabídkou",
-            "Žebra a dva spodní prahy. guess: rozteč žeber 600 mm, GKB vrut 3,5×35.",
+            10,
+            PRICE["timber4060_bm"][0],
+            PRICE["timber4060_bm"][1],
+            "Žebra a dva spodní prahy.",
+        ),
+        Line(
+            "13b",
+            "SPAX 5×90 (práh → podkrokevnice)",
+            "Konstrukční vrut",
+            _product("SPAX 5×90 Wirox", URL_SPAX90),
+            "5×90 mm",
+            q["n_spax_rail_rafter"],
+            "ks",
+            10,
+            PRICE["spax90_ks"][0],
+            PRICE["spax90_ks"][1],
+            f"guess. {guess}.",
             True,
         ),
         Line(
-            "15b",
+            "13c",
+            "SPAX 5×50 (práh → OSB + víko → podkrokevnice)",
+            "Konstrukční vrut",
+            _product("SPAX 5×50 Wirox", URL_SPAX50),
+            "5×50 mm",
+            q["n_spax_rail_osb"] + q["n_spax_lid_foot"],
+            "ks",
+            10,
+            PRICE["spax50_ks"][0],
+            PRICE["spax50_ks"][1],
+            f"Práh–OSB {q['n_spax_rail_osb']} + víko–řez {q['n_spax_lid_foot']}. {guess}.",
+            True,
+        ),
+        Line(
+            "13d",
             "UD 28×27 na omítce (levý okap)",
             "UD profil",
-            "Rigips UD 28/27, hmoždinka do omítky",
-            f"{p.ud_w:.0f}×{p.cd_t:.0f} · kotva do zdi @ 625 mm",
-            eave_m,
+            _product("Rigips R-UD 28/27", URL_UD),
+            "28×27",
+            q["eave_ud_lm"] or eave_m,
             "bm",
             10,
-            PRICE["cd_bm"][0],
-            PRICE["cd_bm"][1],
-            "Konec šikminy u okna. UD kotvit do omítky po 625 mm. CD v něm sedí, hranu GKF do něj šroubovat. "
-            "Závěs skrz pozednici nedělat. V tabulce je cena R-CD. Cenu UD sdělí dodavatel.",
-            True,
+            PRICE["ud_bm"][0],
+            PRICE["ud_bm"][1],
+            "Konec šikminy u okna.",
         ),
         Line(
-            "15c",
+            "13e",
             "Páska spojů parozábrany",
             "Hliníková lepicí páska",
             "JUTAFOL SP AL",
@@ -1477,13 +1621,12 @@ def build_lines(q) -> dict[str, list[Line]]:
             "bm",
             10,
             None,
-            "—",
-            "Spoje rolí Jutafol N AL 170 a přelepení okapů. Délka v tabulce je napojení na obou okapech; "
-            "spoje rolí přidat podle kladečského plánu. Cenu sdělí dodavatel Juty.",
+            "cenu sdělí dodavatel",
+            "Cenu sdělí dodavatel Juty.",
             True,
         ),
         Line(
-            "15d",
+            "13f",
             "Tmel parozábrany na omítku",
             "Tmel na omítku",
             "JUTAFOL MASTIC",
@@ -1492,13 +1635,12 @@ def build_lines(q) -> dict[str, list[Line]]:
             "bm",
             10,
             None,
-            "—",
-            "U okna stáhnout fólii na omítku se smyčkou a přilepit. U skříní stejně, přes víko podhledu. "
+            "cenu sdělí dodavatel",
             "Cenu sdělí dodavatel Juty.",
             True,
         ),
         Line(
-            "15e",
+            "13g",
             "Akryl v koutě u okna",
             "Akrylový tmel",
             "Přetíratelný akryl",
@@ -1507,12 +1649,12 @@ def build_lines(q) -> dict[str, list[Line]]:
             "bm",
             10,
             None,
-            "—",
-            "Kout omítky a GKF u okna uzavřít přetíratelným akrylem. Konkrétní výrobek zvolí štukatér.",
+            "cenu sdělí dodavatel",
+            "Konkrétní výrobek zvolí štukatér.",
             True,
         ),
         Line(
-            "15f",
+            "13h",
             "Tmel spár NaturHeld",
             "StoSilent Filler",
             "StoSilent Filler",
@@ -1521,13 +1663,12 @@ def build_lines(q) -> dict[str, list[Line]]:
             "m²",
             10,
             None,
-            "—",
-            "Vyplnit spáry desek NaturHeld před StoSilent Top Basic. Množství je plocha desek. "
+            "cenu sdělí Sto",
             "Spotřebu v kg a cenu sdělí Sto.",
             True,
         ),
         Line(
-            "15g",
+            "13i",
             "Páska koutů StoSilent",
             "Dělící páska",
             "Sto-Stuckband",
@@ -1536,14 +1677,12 @@ def build_lines(q) -> dict[str, list[Line]]:
             "bm",
             10,
             None,
-            "—",
-            "Dělící spára v koutech omítky: hřeben, štít a napojení na podhled. "
-            "Postup je na listu Meta. U štítu lze místo pásky stínový profil StoSilent AP 210. "
-            "Volbu a cenu potvrdí štukatér se Sto.",
+            "cenu sdělí Sto",
+            "U štítu alternativa StoSilent AP 210.",
             True,
         ),
         Line(
-            "15h",
+            "13j",
             "Akustický tmel obvodu",
             "Tmel na sádrokarton",
             "Knauf Trennwandkitt",
@@ -1552,13 +1691,12 @@ def build_lines(q) -> dict[str, list[Line]]:
             "bm",
             10,
             None,
-            "—",
-            "Housenka pod UW štítových předstěn a kolem prostupů. Délka je délka UW. "
-            "Počet kartuší podle spotřeby na obalu. Cenu sdělí Knauf.",
+            "cenu sdělí Knauf",
+            "Housenka pod UW štítů.",
             True,
         ),
         Line(
-            "15i",
+            "13k",
             "Latě pod svítidla",
             "Dřevěná lať",
             "Lať 30×50 mm",
@@ -1567,52 +1705,64 @@ def build_lines(q) -> dict[str, list[Line]]:
             "ks",
             None,
             None,
-            "—",
-            "Deset latí, jedna na každé místo světel. Šroubovat napříč přes dva sousední CD, pod parozábranu. "
-            "Do modelu se nekreslí.",
+            "cenu sdělí dodavatel",
+            "Deset latí napříč přes dva CD, pod parozábranu. Do modelu se nekreslí.",
             True,
         ),
         Line(
-            18,
-            "Krátké závěsy podhledu",
-            "Krátký závěs",
-            "Pásek nebo katalogový závěs 20×2 mm",
-            "20×2 mm",
-            q["n_drops"],
-            "ks",
-            10,
-            PRICE["drop_ks"][0],
-            PRICE["drop_ks"][1],
-            "Spoj vodorovného a svislého CD v podhledu. Katalogový kus zvolí montážník SDK.",
-            True,
-        ),
-        Line(
-            19,
-            "Úhelníky podhledu",
-            "L-profil",
-            "Tenký úhelník",
-            "spoj a hrana víka",
-            q["joint_angle_lm"] + q["cleat_lm"],
+            14,
+            "CW 50 + UW 50 (kuchyňský štít)",
+            "CW/UW 50",
+            _product("Knauf/Rigips CW 50 a UW 50", URL_CW50),
+            "CW 50 / UW 50",
+            q["bass_cw_k_lm"] + q["bass_uw_k_lm"],
             "bm",
             10,
-            PRICE["angle_bm"][0],
-            PRICE["angle_bm"][1],
-            "Skrytý spoj a přichycení hrany víka k pozednici. Přesný profil zvolí montážník SDK. "
-            "Podhled na pozednici nevisí.",
+            None,
+            f"CW {PRICE['cw50_bm'][0]} Kč/bm; UW {PRICE['uw50_bm'][0]} Kč/bm — viz listy Štíty",
+            "Součet bm; jednotková cena na listech Štíty A2/A3.",
             True,
         ),
         Line(
-            20,
-            "Nástěnné úhelníky podhledu",
-            "Úhelník",
-            "Nástěnný úhelník",
-            "vzpěra u zdi",
-            q["n_wall_brackets"],
+            "14b",
+            "CW 125 + UW 125 (obývací štít)",
+            "CW/UW 125",
+            _product("Knauf/Rigips CW 125 a UW 125", ""),
+            "CW 125 / UW 125",
+            q["bass_cw_l_lm"] + q["bass_uw_l_lm"],
+            "bm",
+            10,
+            None,
+            "cenu sdělí dodavatel",
+            "Veřejná cena CW/UW 125 u DEK nenalezena.",
+            True,
+        ),
+        Line(
+            "14c",
+            "Kotva Fischer GB 8 (štíty)",
+            "Hmoždinka do pórobetonu",
+            _product("Fischer GB 8", URL_GB8),
+            "Ø8",
+            q["n_bass_anchor"],
             "ks",
             10,
-            PRICE["bracket_ks"][0],
-            PRICE["bracket_ks"][1],
-            "Vzpěra roštu do obvodové zdi. Není to závěs podhledu.",
+            PRICE["gb8_ks"][0],
+            PRICE["gb8_ks"][1],
+            f"guess. {guess}.",
+            True,
+        ),
+        Line(
+            15,
+            "Spirála Ø160",
+            "VZT potrubí",
+            "Pozinkovaná spirála Ø160",
+            "Ø160",
+            q["duct_lm"],
+            "bm",
+            8,
+            None,
+            "cenu sdělí dodavatel",
+            f"{q['n_ducts']} trubky už osazené.",
             True,
         ),
     ]
@@ -1706,11 +1856,7 @@ def _write_totals(ws, row: int, lines: list[Line]) -> int:
     row += 1
     if missing:
         ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=len(COLS))
-        cell = ws.cell(
-            row,
-            1,
-            "Neoceněno (chybí v součtu): " + "; ".join(missing),
-        )
+        cell = ws.cell(row, 1, "Neoceněno (chybí v součtu): " + "; ".join(missing))
         cell.fill = NOTE_FILL
         cell.alignment = WRAP
         for col in range(1, len(COLS) + 1):
@@ -1745,20 +1891,20 @@ def write_meta(wb, q, index: int):
     rows = [
         ("Model", "obyvak (Obývák 1.02)"),
         ("Regenerace", "PYTHONPATH=models:src python scripts/export_obyvak_skladba.py"),
+        (
+            "Systém šikmin",
+            "Rigips 4.70.14 (pravá, závěs krokvový na podkrokevnici) / 4.70.19 (levá, nástavec+třmen). "
+            "Podkrokevnice KVH C24 100/100 na OSB/3 22. Víko kastlíku OSB 18 + RF. Bez Nonius.",
+        ),
         ("StoSilent Basic", f"{STOSILENT_BASIC_KG_M2} kg/m² (StoSilent Distance checklist / TL)"),
         ("StoSilent Finish", f"{STOSILENT_FINISH_KG_M2} kg/m² (TL Top Finish + checklist)"),
         (
             "StoSilent kouty",
-            "Vnitřní kouty (hřeben šikmina–šikmina, šikmina–štít, šikmina–podhled kde je omítka): "
-            "dělící spára řezem pásky dle StoSilent Direct. 1) první stranu omítnout do koutu a nechat zaschnout; "
-            "2) na hotový povrch nalepit Sto-Stuckband nebo malířskou pásku podél koutu s přesahem pár mm do koutu; "
-            "3) druhou stranu omítnout do koutu přes přesah; 4) dokud je čerstvá, nejpozději před finální vrstvou, "
-            "řezat podél koutu naplocho a pásku i s přichycenou omítkou stáhnout. Tenká přímá spára, bez akrylu na povrchu. "
-            "U štítů alternativa: stínová spára StoSilent Profile AP 210. Potvrdit se štukatérem a technickou podporou Sto "
-            "pro podklad NaturHeld.",
+            "Vnitřní kouty: dělící spára řezem pásky dle StoSilent Direct. "
+            "U štítů alternativa StoSilent Profile AP 210. Potvrdit se štukatérem a Sto.",
         ),
         ("StoSilent balení", f"{STOSILENT_PAIL_KG:.0f} kg / kbelík"),
-        ("Ceny", "Kč s DPH, webové snapshoty — ověřit aktuální nabídkou; Sto jen na poptávku"),
+        ("Ceny", f"Kč s DPH, snapshot {PRICE_DATE}; Sto jen na poptávku; nikdy nevymýšlet cenu"),
         ("Rezerva desky/SDK", "12 % (prořez)"),
         ("Rezerva CD / závěsy", "8–10 %"),
         ("Rezerva nátěry / vlna", "10 %"),
@@ -1768,8 +1914,7 @@ def write_meta(wb, q, index: int):
         ("Místnost", f"{p.room_width:.0f} × {p.room_length:.0f} mm, sklon {p.roof_angle_deg:.0f}°"),
         (
             "Rozsah",
-            "Jen práce na šikminách, podhledu a štítech: desky, vata, profily, závěsy, "
-            "sádrokarton, omítka StoSilent, parozábrana. Krov, pozednice, krytina a táhla v tabulce nejsou.",
+            "Jen práce na šikminách, podhledu a štítech. Krov, pozednice, krytina a táhla v tabulce nejsou.",
         ),
     ]
     for i, (a, b) in enumerate(rows, 2):
@@ -1806,7 +1951,9 @@ def write_csv(lines: list[Line]) -> None:
             )
         priced = sum(ln.line_total for ln in lines if ln.line_total is not None)
         w.writerow([])
-        w.writerow(["", "SOUČET OCENĚNÝCH (s rezervou)", "", "", "", "", "", "", "", "", round(priced, 0)])
+        w.writerow(
+            ["", "SOUČET OCENĚNÝCH (s rezervou)", "", "", "", "", "", "", "", "", round(priced, 0)]
+        )
 
 
 def write_html() -> None:
@@ -1868,14 +2015,14 @@ def main() -> int:
         wb,
         "Šikminy",
         groups["Šikminy"],
-        "Skladba interiér → půda. StoSilent kg = plocha × TL (Basic 2,5 / Finish 3,0 kg/m²).",
+        "Skladba interiér → půda. Rigips 4.70.14 / 4.70.19. StoSilent kg = plocha × TL.",
         0,
     )
     write_assembly_sheet(
         wb,
         "Kastlík",
         groups["Kastlík"],
-        "Kastlík nad skříněmi — závěs z CD, ne z nábytku. StoSilent kg z TL.",
+        "Kastlík nad skříněmi — smrkový rám, víko OSB 18 + RF. StoSilent kg z TL.",
         1,
     )
     write_assembly_sheet(
@@ -1907,8 +2054,10 @@ def main() -> int:
         f"Areas m²: slopes={q['slope_face']:.2f} soffit={q['soffit_face']:.2f} "
         f"trap={q['trap_face']:.2f}"
     )
-    print(f"StoSilent Basic {q['slope_face']*STOSILENT_BASIC_KG_M2 + q['soffit_face']*STOSILENT_BASIC_KG_M2:.1f} kg")
-    print(f"StoSilent Finish {q['slope_face']*STOSILENT_FINISH_KG_M2 + q['soffit_face']*STOSILENT_FINISH_KG_M2:.1f} kg")
+    print(
+        f"Hangers: zaves={q['n_zaves']} nastavec={q['n_nastavec']} trmen={q['n_trmen']} "
+        f"cd_conn={q['n_cd_connectors']}"
+    )
     print(f"Priced subtotal (with reserve): {priced:,.0f} Kč")
     return 0
 

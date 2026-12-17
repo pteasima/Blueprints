@@ -6,7 +6,7 @@ Measured figures below come from constructing `ObyvakLayout(ObyvakParams())` whi
 
 ## Bill of materials (skladba)
 
-> **Outdated and frozen.** `docs/obyvak-skladba-materialu.xlsx`, `docs/obyvak-skladba-souhrn.csv` and `docs/skladba.html` (from `scripts/export_obyvak_skladba.py`) are kept for reference. Their inputs have drifted from the current model. They may be rebuilt later; do not treat the quantities or prices as current.
+`docs/obyvak-skladba-materialu.xlsx`, `docs/obyvak-skladba-souhrn.csv` and `docs/skladba.html` come from `scripts/export_obyvak_skladba.py`. Quantities are measured from the current `models/obyvak` build (Rigips 4.70.14 / 4.70.19, false rafters, timber soffit + OSB/RF lid). Contractor change list vs the bill sent before PR #199: [obyvak-zmeny-kusovniku.md](../obyvak-zmeny-kusovniku.md) (+ `.pdf`).
 
 ### Rules for the bill of materials and contractor drawings (Petr)
 
@@ -17,6 +17,24 @@ Measured figures below come from constructing `ObyvakLayout(ObyvakParams())` whi
 - The living-room slopes section drawing shows the structural tie rods (ø14) without any label, since they are already built and not part of the current job, but the drawing must not hide them.
 
 Source: Petr, memory facts learned 2026-11-19 and 2026-11-20.
+
+### Catalogue picks marked `guess:` in this bill refresh (2026-12-17)
+
+Where the design required a fastener or part but had not named a SKU, the bill picks a concrete catalogue item. Czech contractor notes say „návrh, ověřit“. Reasons:
+
+| Pick | Why |
+| --- | --- |
+| Rigips FN 4,8×35 (KB515707) | Rigips lists FN 4.8×35 and 4.8×50 for hangers into timber; [obyvak-rigips-hangers.md](obyvak-rigips-hangers.md) already guesses 4.8×35 for the 4.70.14 screw pair. |
+| 421 LB 4,2×13 ×2 per nástavec–třmen | Manufacturer joint for KB515237 + KB510144; count 2 is the usual metal-to-metal pair, not counted in the solid model. |
+| 421 LB 3,5×9,5 ×2 per závěs/třmen → CD | Standard Rigips CD-to-hanger screw; length and count not drawn. |
+| Spojovací kus CD KB510159 | Room length 11.1 m vs stock R-CD 4.0 m → 2 joints per run × 13 runs; stock length is a guess. |
+| SPAX 5×60 Wirox for OSB plates / splices | Specified in the Rigips-hanger design calc (6 per plate end; 2+2 on splice plates). |
+| SPAX 5×90 / 5×50 for soffit rail and lid foot | Already guessed in the soffit timber note below (5×90 through rail/RF/OSB into the false rafter; 5×50 into OSB only; 2× 5×50 into the level-cut foot). |
+| EGGER/Kronospan OSB 3 18 for the lid | Thickness guessed in the soffit-lid note (Petr had not locked a SKU). |
+| OSB/3 22 splice plate ~100×300 | Rectangle size guessed in [obyvak-rigips-hangers.md](obyvak-rigips-hangers.md) §6. |
+| Fischer GB 8 for bass-trap anchors | Docs asked Ø8 with ~60 mm embedment in the gable; GB 8 is the aerated-concrete (Ytong) special; confirm screw length on site. |
+| Smrk/KVH 45×70 and 40×60 soffit frame | Section sizes already guessed in the soffit timber note; priced from public KVH/smrk listings. |
+| TN 35 pitch ~200 mm on lid RF and soffit GKB | Soffit note already guessed 3.5×35 @ ~200 mm for GKB. |
 
 ## Visual centre is the false ridge
 
@@ -115,7 +133,7 @@ Both slopes are 100 mm NaturHeld 140 with StoSilent Top Finish + Top Basic (2 + 
 
 **open:** hanger catalogue lengths. The section label in `models/obyvak/` says “Přímý závěs 200 mm” and “Nonius 540 mm”. PR #77 prints a direct-hanger gap of 159 mm, a slope Nonius of 540 mm (gap 436) and a soffit Nonius of 440 mm (drop 407), and says the 540 mm top is still priced as the 440 mm set. An older note in this file said a 140 mm void and a 440 mm Nonius top. The solids were not remeasured, and neither length is chosen here.
 
-**Nonius lower part (40 kg).** Rigips “Nonius spodní díl pro CD – čtyřbodový”, order no. KB510194, 0.40 kN (40 kg) per hanger. Product page: https://www.rigips.cz/produkty/nonius-spodni-dil-pro-cd-ctyrbodovy/. Declaration of performance PV-67/2021-CZ (“Dovolené zatížení 0,40 kN”, EN 13964): https://api.profikalkulator.rigips.cz/documentation-access/6f95ed5c-1ae7-4323-9f02-a7ff1e711513. The plain Rigips lower part KB510193 is 0.25 kN and is not used. KB510194’s EAN is not published on rigips.cz.
+**Superseded (slope and soffit Nonius removed from the model in PR #203 / the Rigips-hanger rebuild).** Kept for the contractor baseline bill (pre-PR #199), which still used the plain lower part. Rigips “Nonius spodní díl pro CD – čtyřbodový”, order no. KB510194, 0.40 kN (40 kg) per hanger was specified in PR #199; the baseline before that priced DEK “Nonius spodní CD” at 10.43 Kč (plain lower / KB510193 class). Product page: https://www.rigips.cz/produkty/nonius-spodni-dil-pro-cd-ctyrbodovy/.
 
 Per-hanger vertical load from the hanger check: the right (cabinet) slope is up to about 29 kg (25.4 kg; 28.6 kg with the NaturHeld/wool wedge past the GKF end). The soffit lid is up to about 39 kg if the lid hangers carry the whole soffit box, and 19.5 kg for the lid alone. Both are under 40 kg. The left slope uses direct hangers (Přímý závěs), not Nonius.
 
@@ -159,7 +177,7 @@ The GKF lid (2 × 12.5 mm, extra layer on the attic side) has its top flush with
 
 `open:` that slope-to-lid joint is intentionally not detailed. No angle, no UD. Finish of the edge is undecided. Source: PR #77 body (“Open: slope / lid joint”). PR #68 had specified a 40° UD screwed to the soffit CD with an acrylic joint; the later model removed that profile.
 
-The kastlík frame is CD 60×27 at the same 500 mm module, plus a UD on the eave wall. No timber. Furniture and the wall plate do not carry the box. The plate only fixes the board edge. Vertical CD studs hang from the lid CD and brace into the wall UD. Source: module notes in `obyvak_geom.py` and `models/obyvak/`.
+**Superseded by the timber soffit frame above (and by the OSB/RF lid of 2026-12-15).** The older CD 60×27 kastlík with wall UD and lid CD is no longer in the model. Keep this paragraph only as history of the metal-lid design. Source of the old wording: module notes in `obyvak_geom.py` and `models/obyvak/` before PR #203.
 
 ## Eaves, columns, traps
 
