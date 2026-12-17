@@ -44,6 +44,7 @@ from obyvak_geom import (
     LABEL_RACKING_STRAP,
     LABEL_SLOPE_CD,
     LABEL_SLOPE_NASTAVEC,
+    LABEL_SLOPE_NH,
     LABEL_SLOPE_TRMEN,
     LABEL_SLOPE_ZAVES,
     LABEL_SOFFIT_DUCT,
@@ -296,7 +297,12 @@ def collect_quantities():
     for child in shape.children:
         by[child.label].append(child)
 
+    # Analytical room-face to the soffit line (full room length). GKF / wool /
+    # vapour still use this; they end on the lid, not under the NH overhang.
     slope_face = (g.x_ridge / g.cos + (g.x_furn - g.x_ridge) / g.cos) * p.room_length / 1e6
+    # NaturHeld 100 mm from solids: wall-to-wall core + soffit-bay overhang past
+    # the lid joint (PR #208: straight board, no 20 mm folded leaf).
+    slope_nh_m2 = _volume_m3(by[LABEL_SLOPE_NH]) / (p.naturheld_left / 1000.0)
     trap_zs = [g.z_ceil(x) for x in range(0, int(g.x_furn) + 1, 50)]
     trap_h = sum(z - p.predstena_bottom_z for z in trap_zs) / len(trap_zs)
     trap_face = trap_h * g.x_furn / 1e6
@@ -329,6 +335,7 @@ def collect_quantities():
         "g": g,
         "by": by,
         "slope_face": slope_face,
+        "slope_nh_m2": slope_nh_m2,
         "soffit_face": soffit_face,
         "soffit_gkb_m2": soffit_gkb,
         "trap_face": trap_face,
@@ -473,6 +480,8 @@ def build_lines(q) -> dict[str, list[Line]]:
     p = q["p"]
     g = q["g"]
     face_s = q["slope_face"]
+    # NaturHeld + StoSilent on slopes: measured solids (core + soffit-bay overhang).
+    face_nh = q["slope_nh_m2"]
     face_k = q["soffit_face"]
     face_t = q["trap_face"]
     bay_clear = p.rafter_spacing - p.rafter_w
@@ -490,8 +499,8 @@ def build_lines(q) -> dict[str, list[Line]]:
     vb_eave_m2 = vb_eave_mm / 1000.0 * eave_m
     vb_m2 = face_s + vb_eave_m2
     vb_tape_m = 2.0 * eave_m
-    basic_kg_s = face_s * STOSILENT_BASIC_KG_M2
-    finish_kg_s = face_s * STOSILENT_FINISH_KG_M2
+    basic_kg_s = face_nh * STOSILENT_BASIC_KG_M2
+    finish_kg_s = face_nh * STOSILENT_FINISH_KG_M2
     basic_kg_k = face_k * STOSILENT_BASIC_KG_M2
     finish_kg_k = face_k * STOSILENT_FINISH_KG_M2
     nh_left_kc, nh_left_src = _naturheld_price(p.naturheld_left)
@@ -522,7 +531,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             None,
             f"TL Finish ≈3,0 kg/m² · {URL_STOSILENT_FINISH_TDS}",
-            f"Bílá, přibližně RAL 9016. Plocha {face_s:.2f} m². Cenu sdělí Sto.",
+            f"Bílá, přibližně RAL 9016. Plocha {face_nh:.2f} m². Cenu sdělí Sto.",
             True,
         ),
         Line(
@@ -536,7 +545,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             None,
             f"Checklist 2,5 kg/m² · {URL_STOSILENT_GUIDE}",
-            f"Plocha {face_s:.2f} m². Cenu sdělí Sto.",
+            f"Plocha {face_nh:.2f} m². Cenu sdělí Sto.",
             True,
         ),
         Line(
@@ -545,13 +554,14 @@ def build_lines(q) -> dict[str, list[Line]]:
             "Dřevovláknitá deska ρ 140",
             _product(f"NaturHeld 140, {p.naturheld_left:.0f} mm", URL_NATURHELD_140),
             f"{p.naturheld_left:.0f} mm",
-            face_s if nh_same else half_s,
+            face_nh if nh_same else face_nh * 0.5,
             "m²",
             12,
             nh_left_kc,
             nh_left_src,
-            f"Obě šikminy, {face_s:.2f} m². Šroubovat přes GKF do R-CD po {p.cd_spacing:.0f} mm. "
-            "Spáry vyplnit StoSilent Filler.",
+            f"Obě šikminy včetně přesahu pravé desky nad kastlíkem, {face_nh:.2f} m² "
+            f"(měřeno z modelu). Šroubovat přes GKF do R-CD po {p.cd_spacing:.0f} mm. "
+            "Spáry vyplnit StoSilent Filler. Bez ohnutého listu 20 mm.",
         ),
         Line(
             4,
@@ -1176,7 +1186,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             10,
             None,
             f"TL 3,0 kg/m² · {URL_STOSILENT_FINISH_TDS}",
-            f"Šikminy a podhled {(face_s+face_k):.2f} m² → {finish_kg:.1f} kg. "
+            f"Šikminy a podhled {(face_nh+face_k):.2f} m² → {finish_kg:.1f} kg. "
             f"Objednat {_ceil_pack(finish_kg * 1.1, STOSILENT_PAIL_KG)}× 18 kg. Cenu sdělí Sto.",
             True,
         ),
@@ -1201,12 +1211,12 @@ def build_lines(q) -> dict[str, list[Line]]:
             "Dřevovláknitá deska",
             _product(f"NaturHeld 140 / {p.naturheld_left:.0f} mm", URL_NATURHELD_140),
             f"{p.naturheld_left:.0f} mm",
-            face_s if nh_same else half_s,
+            face_nh if nh_same else face_nh * 0.5,
             "m²",
             12,
             nh_left_kc,
             nh_left_src,
-            f"Obě šikminy, {face_s:.2f} m².",
+            f"Obě šikminy včetně přesahu, {face_nh:.2f} m² (z modelu). Bez listu 20 mm.",
         ),
         Line(
             4,
@@ -1659,7 +1669,7 @@ def build_lines(q) -> dict[str, list[Line]]:
             "StoSilent Filler",
             "StoSilent Filler",
             "spáry desek před omítkou",
-            face_s + face_k,
+            face_nh + face_k,
             "m²",
             10,
             None,
@@ -1908,7 +1918,8 @@ def write_meta(wb, q, index: int):
         ("Rezerva desky/SDK", "12 % (prořez)"),
         ("Rezerva CD / závěsy", "8–10 %"),
         ("Rezerva nátěry / vlna", "10 %"),
-        ("Plocha šikmin", f"{q['slope_face']:.2f} m²"),
+        ("Plocha šikmin (GKF)", f"{q['slope_face']:.2f} m²"),
+        ("Plocha šikmin NaturHeld", f"{q['slope_nh_m2']:.2f} m² (z modelu, vč. přesahu)"),
         ("Plocha kastlíku L", f"{q['soffit_face']:.2f} m²"),
         ("Plocha jednoho štítu", f"{q['trap_face']:.2f} m²"),
         ("Místnost", f"{p.room_width:.0f} × {p.room_length:.0f} mm, sklon {p.roof_angle_deg:.0f}°"),
@@ -2051,7 +2062,8 @@ def main() -> int:
     print(f"Wrote {OUT_CSV}")
     print(f"Wrote {OUT_HTML}")
     print(
-        f"Areas m²: slopes={q['slope_face']:.2f} soffit={q['soffit_face']:.2f} "
+        f"Areas m²: slopes_gkf={q['slope_face']:.2f} slopes_nh={q['slope_nh_m2']:.2f} "
+        f"soffit={q['soffit_face']:.2f} "
         f"trap={q['trap_face']:.2f}"
     )
     print(

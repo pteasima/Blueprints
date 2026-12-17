@@ -71,7 +71,8 @@ def test_naturheld_thicknesses_from_the_model_are_priced(bom):
     forties = [row for row in souhrn if row[1] == 40]
     assert len(hundreds) == 1
     assert len(forties) == 1
-    assert hundreds[0][2] == pytest.approx(71.0, abs=0.1)
+    # Measured from slope NaturHeld solids (core + soffit-bay overhang, PR #208).
+    assert hundreds[0][2] == pytest.approx(71.97, abs=0.15)
     assert forties[0][2] == pytest.approx(8.55, abs=0.05)
 
 
