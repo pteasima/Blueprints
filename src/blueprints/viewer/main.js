@@ -176,6 +176,9 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
       panels: ctx.panelManifest,
       getRoot: () => ctx.root,
       svgBaseUrl: options.panelSvgBaseUrl || "../",
+      onContentReady: () => {
+        ctx.viewDirty = true;
+      },
     });
   } else {
     ctx.panelSchematicLayer = null;
@@ -516,12 +519,19 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
     "",
     (gltf) => {
       ctx.root = gltf.scene;
+      // Pin the CAD house frame before lazy layers add siblings under root
+      // (cables.js / panelSchematics.js syncFrame).
+      ctx.root.userData.bpHouseFrame =
+        ctx.root.children.length === 1 ? ctx.root.children[0] : ctx.root;
       // One draw per element and material, not per CAD face: 8,850 meshes →
       // 1,299 on ground_floor (mergePrimitives.js, docs/viewer/Performance.md).
       ctx.mergeStats = mergeSiblingPrimitives(ctx.root, { isPrimitive: gltfPrimitiveTest(gltf), keepSeparate: ctx.keepFacesSeparate });
       ctx.zScaleGroup.add(ctx.root);
       ctx.doorCtrl.bind(ctx.root);
       ctx.root.traverse(ctx.registerMesh);
+      // After registerMesh: panel meshes must not join ctx.parts or
+      // refreshMaterials replaces their SVG textures with solid grey.
+      ctx.panelSchematicLayer?.ensureAttached?.();
       // Cloth meshes exist now: apply the starting 50 % (and any later machine state).
       ctx.blinds?.resync?.();
       ctx.frameIso();
@@ -549,6 +559,8 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
       ctx.cameraReady = true;
       if (initialSpec) ctx.applyScene(initialSpec);
       else ctx.restoreSavedCamera();
+      // panels.html "Open in 3D" → ?panel=panel-1 or #panel-1 aims at RS-1 / RS-2.
+      ctx.focusPanelFromUrl?.();
       ctx.syncSceneUrl();
       ctx.chromeApi?.refreshPartialHeight();
       ctx.showArButton();
@@ -1229,8 +1241,60 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
     ctx.api.panelSchematics = {
       visible: () => ctx.panelSchematicLayer?.isVisible() || false,
       panels: () => ctx.panelManifest,
+      focus: (id) => {
+        const pose = ctx.panelSchematicLayer?.focusPose?.(id);
+        if (!pose) return false;
+        ctx.leaveOrtho?.(ctx.lastHFovDeg ?? 75);
+        ctx.activeCameraPreset = null;
+        for (const cut of [...(ctx.cuts || [])]) {
+          if (!cut.locked) ctx.removeCut?.(cut.id);
+        }
+        ctx.camera.position.copy(pose.position);
+        ctx.controls.target.copy(pose.center);
+        ctx.controls.update();
+        ctx.updateBox?.();
+        ctx.updateCameraClipPlanes?.();
+        ctx.viewDirty = true;
+        return true;
+      },
     };
   }
+
+  /** Aim the camera at a panel from `?panel=` or `#panel-N` (panels.html links). */
+  ctx.focusPanelFromUrl = () => {
+    if (!ctx.panelSchematicLayer) return false;
+    let id = "";
+    try {
+      id = (new URLSearchParams(location.search).get("panel") || "").trim();
+      if (!id) id = (location.hash || "").replace(/^#/, "").trim();
+    } catch {
+      /* ignore */
+    }
+    if (!id) return false;
+    // Accept panel-1 / RS-1 / 1.
+    const manifest = ctx.panelManifest || [];
+    const panel =
+      manifest.find((p) => p.id === id) ||
+      manifest.find((p) => p.boardId === id) ||
+      manifest.find((p) => String(p.panel) === id.replace(/^panel-/i, ""));
+    if (!panel || panel.placementOpen || panel.placement?.open) return false;
+    const pose = ctx.panelSchematicLayer.focusPose(panel.id);
+    if (!pose) return false;
+    // Iso/ortho + a mid-house cut would show an empty salmon void; leave both.
+    ctx.leaveOrtho?.(ctx.lastHFovDeg ?? 75);
+    ctx.activeCameraPreset = null;
+    for (const cut of [...(ctx.cuts || [])]) {
+      if (!cut.locked) ctx.removeCut?.(cut.id);
+    }
+    // Snap immediately so the first paint is already on the panel.
+    ctx.camera.position.copy(pose.position);
+    ctx.controls.target.copy(pose.center);
+    ctx.controls.update();
+    ctx.updateBox?.();
+    ctx.updateCameraClipPlanes?.();
+    ctx.viewDirty = true;
+    return true;
+  };
 
   ctx.tick();
   return ctx.api;

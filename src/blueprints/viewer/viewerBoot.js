@@ -86,6 +86,18 @@ function loadFeature(name, load, init) {
     });
 }
 
+/**
+ * Stable CAD house frame for metre coordinates. Prefer the node pinned on
+ * the glTF root at load (`userData.bpHouseFrame`) so lazy-layer siblings
+ * cannot flip the old `children.length === 1` heuristic.
+ * @param {import("three").Object3D | null | undefined} root
+ */
+function houseFrameOf(root) {
+  if (!root) return null;
+  if (root.userData?.bpHouseFrame?.isObject3D) return root.userData.bpHouseFrame;
+  return root.children.length === 1 ? root.children[0] : root;
+}
+
 export {
   SCENE_QUERY,
   readSceneQuery,
@@ -96,4 +108,5 @@ export {
   withCableLeaf,
   LAZY_LAYER_DEFAULT_ON,
   loadFeature,
+  houseFrameOf,
 };

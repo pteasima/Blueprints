@@ -43,7 +43,8 @@ export function renderPanelSvg(layout) {
   const legendW = 320;
   const detailH = layout.zones.electronics.detailHeightMm || 0;
   const svgW = W + pad * 2 + legendW;
-  const svgH = H + pad * 2 + 120 + detailH + 40;
+  // Extra band under the enclosure for the side-profile depth clearance check.
+  const svgH = H + pad * 2 + 120 + detailH + 40 + 110;
 
   const ox = pad;
   const oy = pad + 60;
@@ -234,22 +235,49 @@ export function renderPanelSvg(layout) {
   }
   parts.push(`</g>`);
 
+  // Side-profile / depth clearance (Mean Well DIN PSU stack vs enclosure).
+  const depth = layout.summary.enclosure.depthCheck;
+  if (depth) {
+    const dx = ox;
+    const dy = oy + H + 78;
+    const barW = Math.max(80, depth.enclosureDepthMm * 0.6);
+    parts.push(`<g id="depth-profile" data-depth-mm="${depth.enclosureDepthMm}" data-ok="${depth.ok}">`);
+    parts.push(`<text class="zone" x="${dx}" y="${dy}">Side profile · depth clearance</text>`);
+    parts.push(`<rect class="box" x="${dx}" y="${dy + 10}" width="${barW}" height="36" rx="3"/>`);
+    parts.push(
+      `<text class="dim" x="${dx + 8}" y="${dy + 32}">${depth.enclosureDepthMm} mm ≥ ${depth.requiredMm} mm required</text>`,
+    );
+    parts.push(
+      `<text class="tiny" x="${dx}" y="${dy + 62}">plate ${depth.mountingPlateMm} + DIN rail ${depth.dinRailMm} + ${esc(depth.deepestComponentLabel)} ${depth.deepestComponentMm} + door ${depth.frontDoorClearanceMm}</text>`,
+    );
+    parts.push(
+      `<text class="banner" x="${dx}" y="${dy + 80}">${depth.ok ? "OK" : "TOO SHALLOW"} — ${esc(depth.seriesNote || "")}</text>`,
+    );
+    parts.push(`</g>`);
+  }
+
   parts.push(`</svg>`);
   return roundSvgNumbers(parts.join("\n"));
 }
 
 /**
  * Collapse float noise in numeric SVG attributes / path coords (2 d.p.).
+ * Must not touch the XML declaration: rewriting `version="1.0"` → `1` makes
+ * Chromium reject the SVG as an `<img>` / CanvasTexture source (blank 3D planes).
  * @param {string} svg
  */
 function roundSvgNumbers(svg) {
-  return svg.replace(/-?\d+\.\d+/g, (m) => {
+  const decl = svg.match(/^<\?xml[^?]*\?>\s*/);
+  const head = decl ? decl[0] : "";
+  const body = decl ? svg.slice(head.length) : svg;
+  const rounded = body.replace(/-?\d+\.\d+/g, (m) => {
     const x = Number(m);
     if (!Number.isFinite(x)) return m;
     const r = Math.round(x * 100) / 100;
     // Keep integers clean ("80" not "80.00") when the value is whole.
     return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
   });
+  return head + rounded;
 }
 
 function dimLine(x1, y, x2, y2, label) {

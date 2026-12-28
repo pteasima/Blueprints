@@ -11,12 +11,16 @@
 import {
   LEGACY_BOARD_MM,
   COMPONENTS,
+  DEPTH_CLEARANCE_MM,
   ENCLOSURE_DEPTH_MM,
   END_MARGIN_MM,
   ESP32_P4_PINS,
   ESP_MAX_PWM_CHANNELS,
   INSULATION_BARRIER_MM,
+  MIN_ENCLOSURE_DEPTH_MM,
   MODULE_MM,
+  PANEL_ENCLOSURE_DEPTH_MM,
+  PANEL_ENCLOSURE_SERIES,
   PANEL_META,
   PROVISIONAL_BANNER,
   RAIL_CAPACITY_CANDIDATES,
@@ -646,20 +650,33 @@ export function buildPanelLayout({ panelNumber, fixtures, board }) {
   const exteriorHeightMm = interiorHeightMm + 2 * END_MARGIN_MM;
 
   const legacy = LEGACY_BOARD_MM;
+  const enclosureDepthMm = PANEL_ENCLOSURE_DEPTH_MM[panelNumber] ?? ENCLOSURE_DEPTH_MM;
+  const seriesNote = PANEL_ENCLOSURE_SERIES[panelNumber] || "";
+  const requiredDepthMm = MIN_ENCLOSURE_DEPTH_MM;
+  const depthCheck = {
+    enclosureDepthMm,
+    requiredMm: requiredDepthMm,
+    ok: enclosureDepthMm + 1e-6 >= requiredDepthMm,
+    seriesNote,
+    ...DEPTH_CLEARANCE_MM,
+  };
   // Prefer matching the live board box (metres) when present; else compare
   // against the old 550×900 guess for the sizeNote only.
   let boardSynced = false;
   if (board && Number(board.Width) > 0 && Number(board.Height) > 0) {
     const bw = Math.round(Number(board.Width) * 1000);
     const bh = Math.round(Number(board.Height) * 1000);
+    const bd = Math.round(Number(board.Depth || 0) * 1000);
     boardSynced =
-      Math.abs(bw - exteriorWidthMm) <= 1 && Math.abs(bh - exteriorHeightMm) <= 1;
+      Math.abs(bw - exteriorWidthMm) <= 1 &&
+      Math.abs(bh - exteriorHeightMm) <= 1 &&
+      Math.abs(bd - enclosureDepthMm) <= 1;
   }
   const sizeNote = boardSynced
-    ? `Provisional DIN enclosure ${exteriorWidthMm}×${exteriorHeightMm}×${ENCLOSURE_DEPTH_MM} mm; 3D board box Width/Height synced (replaces legacy ${legacy.width}×${legacy.height} mm guess)`
+    ? `Provisional DIN enclosure ${exteriorWidthMm}×${exteriorHeightMm}×${enclosureDepthMm} mm (${seriesNote}); 3D board box Width/Height/Depth synced (replaces legacy ${legacy.width}×${legacy.height}×${legacy.depth} mm guess)`
     : board
-      ? `Provisional DIN enclosure ${exteriorWidthMm}×${exteriorHeightMm}×${ENCLOSURE_DEPTH_MM} mm; 3D board box differs — re-sync cable-routes.yaml`
-      : `Provisional DIN enclosure ${exteriorWidthMm}×${exteriorHeightMm}×${ENCLOSURE_DEPTH_MM} mm (no wall board yet; legacy guess was ${legacy.width}×${legacy.height} mm)`;
+      ? `Provisional DIN enclosure ${exteriorWidthMm}×${exteriorHeightMm}×${enclosureDepthMm} mm (${seriesNote}); 3D board box differs — re-sync cable-routes.yaml`
+      : `Provisional DIN enclosure ${exteriorWidthMm}×${exteriorHeightMm}×${enclosureDepthMm} mm (${seriesNote}; no wall board yet; legacy guess was ${legacy.width}×${legacy.height} mm)`;
 
   const dinModulesUsed = [...upperRails, ...electronicsRails, ...mainsRails].reduce(
     (s, r) => s + Math.ceil(r.usedMm / MODULE_MM),
@@ -708,10 +725,10 @@ export function buildPanelLayout({ panelNumber, fixtures, board }) {
           elevation: board.Elevation,
           refDirection: board.RefDirection,
           boardId: board.id,
-          // Prefer computed enclosure for the schematic plane; keep depth from board.
+          // Prefer computed enclosure for the schematic plane + commercial depth.
           widthM: exteriorWidthMm / 1000,
           heightM: exteriorHeightMm / 1000,
-          depthM: (board.Depth ?? ENCLOSURE_DEPTH_MM / 1000),
+          depthM: enclosureDepthMm / 1000,
           // Size remains provisional (BOM not final); boardSynced means 3D box matches mm.
           provisionalSize: true,
           boardSynced,
@@ -723,7 +740,7 @@ export function buildPanelLayout({ panelNumber, fixtures, board }) {
           boardId: null,
           widthM: exteriorWidthMm / 1000,
           heightM: exteriorHeightMm / 1000,
-          depthM: ENCLOSURE_DEPTH_MM / 1000,
+          depthM: enclosureDepthMm / 1000,
           provisionalSize: true,
           boardSynced: false,
           open: "Wall coordinates not modelled yet (CableRoutes.md).",
@@ -751,9 +768,11 @@ export function buildPanelLayout({ panelNumber, fixtures, board }) {
       enclosure: {
         widthMm: exteriorWidthMm,
         heightMm: exteriorHeightMm,
-        depthMm: ENCLOSURE_DEPTH_MM,
+        depthMm: enclosureDepthMm,
         interiorWidthMm,
         interiorHeightMm,
+        depthCheck,
+        seriesNote,
       },
       sizeNote,
       assumedBoardMm: legacy,

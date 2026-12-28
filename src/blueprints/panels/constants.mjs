@@ -23,8 +23,51 @@ export const END_MARGIN_MM = 40;
 /** Visual / physical barrier strip between mains and SELV (mm). */
 export const INSULATION_BARRIER_MM = 24;
 
-/** Depth of a typical surface DIN enclosure (mm). */
+/**
+ * Legacy board depth guess (120 mm) — too shallow for Mean Well DIN-rail
+ * 24 V PSUs (SDR/NDR-480-24 ≈ 128.5 mm, TDR-960-24 ≈ 150 mm) plus DIN rail,
+ * mounting plate, door clearance and airflow. Kept only for docs / sizeNote.
+ */
 export const ENCLOSURE_DEPTH_MM = 120;
+
+/**
+ * Depth stack for the side-profile clearance check (mm).
+ * Deepest catalogue PSU: Mean Well TDR-960-24 ≈ 150 mm.
+ */
+export const DEPTH_CLEARANCE_MM = {
+  mountingPlateMm: 2,
+  dinRailMm: 7.5,
+  /** Mean Well TDR-960-24 body depth (deepest 24 V DIN PSU in the working set). */
+  deepestComponentMm: 150,
+  deepestComponentLabel: "Mean Well TDR-960-24",
+  frontDoorClearanceMm: 30,
+};
+
+/** Minimum enclosure depth that passes DEPTH_CLEARANCE_MM. */
+export const MIN_ENCLOSURE_DEPTH_MM =
+  DEPTH_CLEARANCE_MM.mountingPlateMm +
+  DEPTH_CLEARANCE_MM.dinRailMm +
+  DEPTH_CLEARANCE_MM.deepestComponentMm +
+  DEPTH_CLEARANCE_MM.frontDoorClearanceMm;
+
+/**
+ * Per-panel commercial enclosure depth (provisional until Petr buys boxes).
+ * Panel 1: tall cabinet depth (Schrack / Rittal-class floor/wall cabinet).
+ * Panels 2–4: Schrack Technik wall-mount steel ~300 mm deep.
+ */
+export const PANEL_ENCLOSURE_DEPTH_MM = {
+  1: 450,
+  2: 300,
+  3: 300,
+  4: 300,
+};
+
+export const PANEL_ENCLOSURE_SERIES = {
+  1: "Provisional Schrack/Rittal-class tall cabinet, 450 mm deep (mains + smart-home footprint)",
+  2: "Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep",
+  3: "Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep",
+  4: "Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep",
+};
 
 /**
  * Legacy board size guess (550×900×120 mm) before the DIN generator.

@@ -4,7 +4,12 @@
  *   node panelSchematics.test.mjs
  */
 import assert from "node:assert/strict";
-import { PANEL_SCHEMATIC_LEAF, withCableLeaf, CABLE_LEAF } from "./viewerBoot.js";
+import {
+  PANEL_SCHEMATIC_LEAF,
+  withCableLeaf,
+  CABLE_LEAF,
+  houseFrameOf,
+} from "./viewerBoot.js";
 
 assert.equal(PANEL_SCHEMATIC_LEAF, "panel-schematics");
 
@@ -28,5 +33,18 @@ assert.equal(electrical.children.filter((c) => c === PANEL_SCHEMATIC_LEAF).lengt
 const again = withCableLeaf(withLeaves);
 const electrical2 = again.find((g) => g.id === "electrical");
 assert.equal(electrical2.children.filter((c) => c === PANEL_SCHEMATIC_LEAF).length, 1);
+
+// houseFrameOf prefers the pinned bpHouseFrame even when lazy siblings exist.
+{
+  const pinned = { isObject3D: true, name: "pinned" };
+  const root = {
+    userData: { bpHouseFrame: pinned },
+    children: [{ name: "a" }, { name: "lazy" }],
+  };
+  assert.equal(houseFrameOf(root), pinned);
+  assert.equal(houseFrameOf(null), null);
+  const single = { children: [{ name: "only" }], userData: {} };
+  assert.equal(houseFrameOf(single), single.children[0]);
+}
 
 console.log("panelSchematics.test.mjs: ok");
