@@ -1,12 +1,15 @@
 /**
  * Build a real-hardware layout for Panel 3 (RS-3) from Home wiring JSON.
  *
- * Remaps provisional Home GPIOs onto Waveshare ESP32-P4-ETH header pins
- * (27 programmable GPIOs). Overflow from a full board goes to the next ESP.
+ * Remaps provisional Home GPIOs onto Waveshare ESP32-P4-ETH header pins.
+ * Zoning (top -> bottom):
+ *   PTFIX +24V / -24V busbars + Flex Mini + Mean Well PSUs
+ *   -> ESP32-P4 carriers + D4184 banks (packed across full width)
+ *   -> SELV / mains barrier
+ *   -> 230 V only (ABB DS201)
  *
- * Zoning (top → bottom): light WAGO 2002 → networking/PSUs → ESP + D4184 →
- * SELV/mains barrier → 230 V only. Field UTP lands on ESP screw terminals
- * (no WAGO); rack Ethernet enters UniFi Flex Mini Port 1 from above.
+ * No WAGO: light +24 V cores land on red PTFIX; Warm-/Cool- go direct to
+ * D4184 OUT-; field UTP lands on ESP screws; rack ETH -> Flex Mini P1.
  */
 
 import {
@@ -26,25 +29,6 @@ import {
 } from "../constants.mjs";
 
 const HEADER_SET = new Set(HARDWARE.esp32_p4_eth.headerGpios);
-
-/**
- * Map a field circuit to the WAGO conductor label used in Home wiring JSON.
- * Only light CYKY conductors use WAGO; UTP roles are for documentation.
- * @param {object} c
- */
-function fieldConductorLabel(c) {
-  if (c.kind === "contact") return "NC";
-  if (c.kind === "mmwave") {
-    return c.role === "mmwave-tx" ? "UART_TX" : "UART_RX";
-  }
-  if (c.kind === "switch") {
-    const sig = String(c.signal || "");
-    const second = /rocker-2|2-2/.test(sig);
-    if (c.role === "sw-up") return second ? "SW_UP_2" : "SW_UP";
-    if (c.role === "sw-dn") return second ? "SW_DN_2" : "SW_DN";
-  }
-  return null;
-}
 
 /**
  * @param {object} wiring — panel-3-wiring.json
@@ -71,17 +55,22 @@ export function buildPanel3HardwareLayout(wiring) {
     ports: placement.ports,
     summary: {
       fixtures: devices.length,
-      lights: devices.filter((d) => d.deviceType === "ColorTemperatureLight").length,
-      switchDevices: devices.filter((d) => d.deviceType === "GenericSwitch").length,
+      lights: devices.filter((d) => d.deviceType === "ColorTemperatureLight")
+        .length,
+      switchDevices: devices.filter((d) => d.deviceType === "GenericSwitch")
+        .length,
       blinds: 0,
-      sensors: devices.filter((d) =>
-        d.deviceType === "ContactSensor" || d.deviceType === "OccupancySensor",
+      sensors: devices.filter(
+        (d) =>
+          d.deviceType === "ContactSensor" ||
+          d.deviceType === "OccupancySensor",
       ).length,
       pwmChannels: circuits.filter((c) => c.kind === "pwm_drive").length,
       espCount: placement.esps.length,
       pwmAmps: placement.pwms.length,
-      wagoLightCables: placement.tbs.length,
-      wagoSlices: placement.tbs.reduce((n, t) => n + (t.slices?.length || 0), 0),
+      wagoLightCables: 0,
+      wagoSlices: 0,
+      ptfixPorts: 24,
       dinModulesUsed: Math.ceil(placement.usedRailMm / MODULE_MM),
       dinModulesCapacity: placement.railModules,
       enclosure: {
@@ -94,7 +83,7 @@ export function buildPanel3HardwareLayout(wiring) {
       },
       assumedBoardMm: { width: enclosure.widthMm, height: enclosure.heightMm },
       sizeNote:
-        "Panel 3 enclosure sized for Mean Well / Waveshare / D4184 / UniFi Flex Mini footprints with top-exit light WAGO (provisional).",
+        "Panel 3 sized for Mean Well / Waveshare / D4184 / Flex Mini / PTFIX (provisional).",
       boardSynced: false,
     },
     placementMeta: {
@@ -109,17 +98,13 @@ export function buildPanel3HardwareLayout(wiring) {
       allIndoorLightsWired: true,
       headerRemapCount: remapped.changes.length,
       hybridTerminations: true,
+      noWago: true,
     },
     wireColors: WIRE_COLORS,
     catalogue: HARDWARE,
   };
 }
 
-/**
- * Remap each device pin onto a real header GPIO.
- * Prefer keeping Home's ESP board + GPIO when the GPIO is on the header.
- * @param {object[]} devices
- */
 function remapGpios(devices) {
   /** @type {Map<string, Set<number>>} */
   const used = new Map();
@@ -133,7 +118,7 @@ function remapGpios(devices) {
   const conflicts = [];
   /** @type {string[]} */
   const overflowNotes = [];
-  /** @type {Map<string, { esp32: string, gpio: number, headerPin: number|null }>} */
+  /** @type {Map<string, object>} */
   const byKey = new Map();
 
   function nextFree(preferredEsp) {
@@ -145,9 +130,7 @@ function remapGpios(devices) {
       const set = used.get(esp);
       for (const gpio of PREFERRED_FIELD_GPIOS) {
         if (!HEADER_SET.has(gpio)) continue;
-        if (!set.has(gpio)) {
-          return { esp, gpio };
-        }
+        if (!set.has(gpio)) return { esp, gpio };
       }
     }
     return null;
@@ -183,10 +166,10 @@ function remapGpios(devices) {
         esp = slot.esp;
         gpio = slot.gpio;
         if (!onHeader) {
-          reason = `Home GPIO ${homeGpio} not on ESP32-P4-ETH 2×20 header`;
+          reason = `Home GPIO ${homeGpio} not on ESP32-P4-ETH 2x20 header`;
         } else if (homeEsp !== esp) {
           reason = `Home GPIO ${homeGpio} already used on ${homeEsp}; overflow to ${esp}`;
-          overflowNotes.push(reason + ` for ${dev.blueprintsId} ${pin.role}`);
+          overflowNotes.push(`${reason} for ${dev.blueprintsId} ${pin.role}`);
         } else {
           reason = `Home GPIO ${homeGpio} already taken on ${homeEsp}`;
         }
@@ -214,16 +197,10 @@ function remapGpios(devices) {
   return { byKey, changes, conflicts, overflowNotes, usedByEsp: used };
 }
 
-/**
- * @param {object[]} devices
- * @param {ReturnType<typeof remapGpios>} remapped
- */
 function buildCircuits(devices, remapped) {
   /** @type {object[]} */
   const circuits = [];
   let n = 0;
-  /** @type {Map<string, number>} */
-  const d4184IndexByKey = new Map();
   let d4184Seq = 0;
 
   for (const dev of devices) {
@@ -237,7 +214,6 @@ function buildCircuits(devices, remapped) {
         if (!map) continue;
         d4184Seq += 1;
         const moduleId = `P3-D4184-${String(d4184Seq).padStart(2, "0")}`;
-        d4184IndexByKey.set(key, d4184Seq);
         const amps = pwm.sizingAmps ?? 0.25;
         const watts = pwm.sizingWatts ?? Math.round(amps * 24 * 100) / 100;
         const colorLabel = color === "warm" ? "Warm" : "Cool";
@@ -249,7 +225,7 @@ function buildCircuits(devices, remapped) {
           roomName: dev.roomName,
           objectType: dev.objectType,
           cableNumber: dev.cableNumber,
-          tbId: dev.terminalBlock?.tbId,
+          tbId: null,
           esp32: map.esp32,
           gpio: map.gpio,
           headerPin: map.headerPin,
@@ -264,14 +240,14 @@ function buildCircuits(devices, remapped) {
           watts,
           wireClass: color === "warm" ? "PWM_W" : "PWM_C",
           outClass: color === "warm" ? "OUT_W" : "OUT_C",
-          label: `${map.esp32.replace("P3-", "")} GPIO ${map.gpio} → ${moduleId} ${colorLabel} → ${dev.roomName} (${amps} A)`,
+          label: `${map.esp32.replace("P3-", "")} GPIO ${map.gpio} -> ${moduleId} ${colorLabel} -> ${dev.roomName} (${amps} A)`,
           trace: [
             `${map.esp32} (header pin ${map.headerPin}, GPIO ${map.gpio})`,
-            `${moduleId} PWM/TRIG → OUT− (${colorLabel})`,
-            `${dev.terminalBlock?.tbId || "TB"} (${color === "warm" ? "W-" : "C-"})`,
-            `${dev.blueprintsId} · ${dev.roomName} · ${colorLabel} · ${amps} A / ${watts} W`,
-            "Powered by Mean Well NDR-240-24 → D4184 24V+/24V−; +24 V bus at WAGO",
-          ].join(" → "),
+            `${moduleId} PWM/TRIG -> OUT- (${colorLabel})`,
+            `CYKY ${colorLabel}- direct from top entry`,
+            `${dev.blueprintsId} | ${dev.roomName} | ${colorLabel} | ${amps} A / ${watts} W`,
+            "Module 24V from PTFIX/NDR; light +24V cores on red PTFIX only",
+          ].join(" -> "),
         });
       }
     } else if (dev.deviceType === "GenericSwitch") {
@@ -286,7 +262,7 @@ function buildCircuits(devices, remapped) {
           roomName: dev.roomName,
           objectType: dev.objectType,
           cableNumber: dev.cableNumber,
-          tbId: null, // UTP lands on ESP screws — no WAGO
+          tbId: null,
           role: pin.role,
           signal: pin.signal,
           esp32: map.esp32,
@@ -295,12 +271,12 @@ function buildCircuits(devices, remapped) {
           remapped: map.remapped,
           wireClass: "SW",
           directToEsp: true,
-          label: `${map.esp32.replace("P3-", "")} GPIO ${map.gpio} ← ${dev.roomName} ${pin.signal || pin.role}`,
+          label: `${map.esp32.replace("P3-", "")} GPIO ${map.gpio} <- ${dev.roomName} ${pin.signal || pin.role}`,
           trace: [
-            `${dev.blueprintsId} · ${dev.roomName} · ${pin.signal || pin.role}`,
-            "UTP 23–24 AWG (no WAGO) · exits panel top",
+            `${dev.blueprintsId} | ${dev.roomName} | ${pin.signal || pin.role}`,
+            "UTP 23-24 AWG direct to ESP | exits panel top",
             `${map.esp32} screw terminal GPIO ${map.gpio} (pin ${map.headerPin})`,
-          ].join(" → "),
+          ].join(" -> "),
         });
       }
     } else if (dev.deviceType === "ContactSensor") {
@@ -322,12 +298,12 @@ function buildCircuits(devices, remapped) {
           remapped: map.remapped,
           wireClass: "CONTACT",
           directToEsp: true,
-          label: `${map.esp32.replace("P3-", "")} GPIO ${map.gpio} ← ${dev.roomName} ${dev.objectType}`,
+          label: `${map.esp32.replace("P3-", "")} GPIO ${map.gpio} <- ${dev.roomName} ${dev.objectType}`,
           trace: [
-            `${dev.objectType} · ${dev.roomName}`,
-            "UTP 23–24 AWG (no WAGO) · exits panel top",
+            `${dev.objectType} | ${dev.roomName}`,
+            "UTP 23-24 AWG direct to ESP | exits panel top",
             `${map.esp32} GPIO ${map.gpio}`,
-          ].join(" → "),
+          ].join(" -> "),
         });
       }
     } else if (dev.deviceType === "OccupancySensor") {
@@ -349,12 +325,12 @@ function buildCircuits(devices, remapped) {
           remapped: map.remapped,
           wireClass: "MMWAVE",
           directToEsp: true,
-          label: `${map.esp32.replace("P3-", "")} GPIO ${map.gpio} ↔ ${dev.roomName} mmWave ${pin.role}`,
+          label: `${map.esp32.replace("P3-", "")} GPIO ${map.gpio} <-> ${dev.roomName} mmWave ${pin.role}`,
           trace: [
-            `mmWave · ${dev.roomName} · ${pin.role}`,
-            "UTP 23–24 AWG (no WAGO) · exits panel top",
+            `mmWave | ${dev.roomName} | ${pin.role}`,
+            "UTP 23-24 AWG direct to ESP | exits panel top",
             `${map.esp32} GPIO ${map.gpio}`,
-          ].join(" → "),
+          ].join(" -> "),
         });
       }
     }
@@ -364,59 +340,57 @@ function buildCircuits(devices, remapped) {
     id: "ckt-mains-24",
     kind: "mains_power",
     wireClass: "L",
-    label: "230 V → RCBO → NDR-240-24",
+    label: "230 V -> RCBO -> NDR-240-24",
     trace:
-      "Mains L/N/PE (bottom entry) → ABB DS201 B16 A30 → Mean Well NDR-240-24 TB1 (FG, AC/N, AC/L)",
+      "Mains L/N/PE (bottom entry) -> ABB DS201 B16 A30 -> Mean Well NDR-240-24 TB1 (FG, AC/N, AC/L)",
   });
   circuits.push({
     id: "ckt-mains-5",
     kind: "mains_power",
     wireClass: "L",
-    label: "230 V → RCBO → HDR-30-5",
-    trace: "Mains L/N (bottom) → ABB DS201 B16 A30 → Mean Well HDR-30-5 (AC/L, AC/N)",
+    label: "230 V -> RCBO -> HDR-30-5",
+    trace:
+      "Mains L/N (bottom) -> ABB DS201 B16 A30 -> Mean Well HDR-30-5 (AC/L, AC/N)",
   });
   circuits.push({
     id: "ckt-24v-dist",
     kind: "dc_power",
     wireClass: "V24",
-    label: "NDR-240-24 → D4184 amps + light 24V+",
+    label: "NDR-240-24 -> PTFIX +24V / -24V",
     trace:
-      "Mean Well NDR-240-24 TB2 (−V, −V, +V, +V) → each D4184 24V+/24V− and top-rail WAGO 24V+ jumper combs",
+      "Mean Well NDR-240-24 TB2 (+V/-V) -> red/black PTFIX feed-in; D4184 24V+/- from PTFIX; light +24V cores on red PTFIX only",
   });
   circuits.push({
     id: "ckt-5v-dist",
     kind: "dc_power",
     wireClass: "V5",
-    label: "HDR-30-5 → ESP carriers VSYS/GND",
-    trace: "Mean Well HDR-30-5 (+V/−V) → each ESP32-P4 DIN carrier VSYS + GND",
+    label: "HDR-30-5 -> ESP carriers VSYS/GND",
+    trace: "Mean Well HDR-30-5 (+V/-V) -> each ESP32-P4 DIN carrier VSYS + GND",
   });
   circuits.push({
     id: "ckt-eth-uplink",
     kind: "ethernet",
     wireClass: "ETH",
-    label: "RS-1 Cat6A → Flex Mini Port 1 (PoE IN)",
+    label: "RS-1 Cat6A -> Flex Mini Port 1 (PoE IN)",
     trace:
-      "Main rack RS-1 Cat6A UTP (enters panel top) → UniFi Flex Mini Port 1 PoE IN (powers switch; no PoE out)",
+      "Main rack RS-1 Cat6A UTP (enters panel top) -> UniFi Flex Mini Port 1 PoE IN (powers switch; no PoE out)",
   });
 
   return circuits;
 }
 
 /**
- * Place real-scale components inside the enclosure.
  * @param {object} wiring
  * @param {ReturnType<typeof remapGpios>} remapped
  * @param {object[]} circuits
  */
 function placeComponents(wiring, remapped, circuits) {
   const cat = HARDWARE;
-  const duct = 24;
-  const railPitch = 118; // clears compact ESP carrier 92 + D4184 face labels
+  const duct = 22;
 
   const espIds = ["P3-ESP1", "P3-ESP2", "P3-ESP3", "P3-ESP4"].filter(
     (id) => (remapped.usedByEsp.get(id)?.size || 0) > 0,
   );
-  // Flex Mini: Port 1 = uplink; ESP patches start at Port 2
   const esps = espIds.map((id, i) => ({
     id,
     index: i + 1,
@@ -424,7 +398,6 @@ function placeComponents(wiring, remapped, circuits) {
     ethPort: i + 2,
   }));
 
-  // One D4184 per pwm_drive circuit
   const pwms = circuits
     .filter((c) => c.kind === "pwm_drive")
     .map((c, i) => ({
@@ -439,188 +412,181 @@ function placeComponents(wiring, remapped, circuits) {
       roomName: c.roomName,
       deviceId: c.deviceId,
       gpio: c.gpio,
+      cableNumber: c.cableNumber,
     }));
 
-  // WAGO only for ColorTemperatureLight CYKY cables
-  const lightTbIds = new Set(
-    (wiring.devices || [])
-      .filter((d) => d.deviceType === "ColorTemperatureLight" && d.terminalBlock?.tbId)
-      .map((d) => d.terminalBlock.tbId),
+  const lights = (wiring.devices || []).filter(
+    (d) => d.deviceType === "ColorTemperatureLight",
   );
-  const tbs = (wiring.terminalBlocks || [])
-    .filter((tb) => lightTbIds.has(tb.tbId))
-    .map((tb) => {
-      const devices = (wiring.devices || []).filter(
-        (d) => d.terminalBlock?.tbId === tb.tbId,
-      );
-      // Keep only 4-core light conductors (drop any stray UTP labels if present)
-      const conductors = (tb.conductors || []).filter((c) =>
-        ["24V+", "24V+_2", "W-", "C-"].includes(c.label),
-      );
-      return {
-        ...tb,
-        conductors,
-        devices,
-        conductorCount: conductors.length,
-        widthMm: Math.max(1, conductors.length) * cat.wago_2002.pitchMm,
-      };
-    });
 
-  const unifi = cat.usw_flex_mini.mm;
-  const ndr = cat.ndr_240_24.mm;
-  const hdr = cat.hdr_30_5.mm;
-  const upperContentW = unifi.w + 12 + ndr.w + 12 + hdr.w + 20;
-  const upperH = Math.max(unifi.h, ndr.h, hdr.h) + 20;
-
-  // Group D4184s with their driving ESP
   const groups = [];
   for (const esp of esps) {
-    const driven = pwms.filter((p) => p.esp32 === esp.id);
-    groups.push({ esp, pwms: driven });
+    groups.push({
+      esp,
+      pwms: pwms.filter((p) => p.esp32 === esp.id),
+    });
   }
-  const assignedPwm = new Set(groups.flatMap((g) => g.pwms.map((p) => p.id)));
+  const assigned = new Set(groups.flatMap((g) => g.pwms.map((p) => p.id)));
   for (const p of pwms) {
-    if (!assignedPwm.has(p.id) && groups.length) groups[groups.length - 1].pwms.push(p);
+    if (!assigned.has(p.id) && groups.length) {
+      groups[groups.length - 1].pwms.push(p);
+    }
   }
 
   const carrier = cat.esp32_p4_din_carrier.mm;
   const d4184Mm = cat.d4184.mm;
-  /** Left/right band for ESP pin callouts (mm) — wide enough for full GPIO text. */
-  const pinCalloutMm = 72;
-  /** Tight gap ESP → first D4184 (short GPIO wires). */
-  const espPwmGutterMm = 12;
-  /** Gap between adjacent D4184 modules. */
-  const d4184GapMm = 3;
-  /** Vertical drop above each WAGO for upward-exit labels (mm). */
-  const wagoLabelDropMm = 200;
-  const wagoBodyH = cat.wago_2002.mm.h;
-  const fieldRailPitch = wagoBodyH + wagoLabelDropMm + 20;
+  const ptfix = cat.ptfix_pair.mm;
+  const unifi = cat.usw_flex_mini.mm;
+  const ndr = cat.ndr_240_24.mm;
+  const hdr = cat.hdr_30_5.mm;
 
-  // D4184 bank: 2-row grid beside each ESP
+  /** Left band for left-column pin labels. */
+  const pinCalloutLeftMm = 62;
+  /** Right band for right-column pin labels — must clear D4184 faces. */
+  const pinCalloutRightMm = 58;
+  const espPwmGutterMm = 6;
+  const d4184GapX = 4;
+  const d4184GapY = 14; // vertical gap between D4184 rows (room for labels)
+  const groupGapMm = 18;
+
   function bankSize(count) {
     if (count <= 0) return { w: 0, h: 0, cols: 0, rows: 0 };
     const cols = Math.ceil(count / 2);
     const rows = Math.min(2, count);
-    const w = cols * (d4184Mm.w + d4184GapMm) - d4184GapMm;
-    const h = rows * (d4184Mm.h + d4184GapMm) - d4184GapMm;
+    const w = cols * (d4184Mm.w + d4184GapX) - d4184GapX;
+    const h = rows * (d4184Mm.h + d4184GapY) - d4184GapY;
     return { w, h, cols, rows };
   }
 
-  let maxElecRailW = 0;
-  for (const g of groups) {
+  function groupWidth(g) {
     const bank = bankSize(g.pwms.length);
-    const w = pinCalloutMm + carrier.w + espPwmGutterMm + bank.w + pinCalloutMm;
-    maxElecRailW = Math.max(maxElecRailW, w);
+    return (
+      pinCalloutLeftMm +
+      carrier.w +
+      pinCalloutRightMm +
+      espPwmGutterMm +
+      bank.w
+    );
   }
 
-  const endStopMm = 8;
-  const groupGapMm = 10;
-  /** @type {{ tbs: typeof tbs, widthMm: number }[]} */
-  const fieldRails = [];
+  const groupWidths = groups.map(groupWidth);
+  const groupHeights = groups.map((g) =>
+    Math.max(carrier.h, bankSize(g.pwms.length).h) + 16,
+  );
+
+  // Upper row: PTFIX red + PTFIX black + Flex Mini + NDR + HDR
+  const upperGap = 14;
+  const upperContentW =
+    ptfix.w +
+    upperGap +
+    ptfix.w +
+    upperGap +
+    unifi.w +
+    upperGap +
+    ndr.w +
+    upperGap +
+    hdr.w;
+  const upperH = Math.max(ptfix.h, unifi.h, ndr.h, hdr.h) + 28;
+
+  // Pack ESP groups left-to-right across one or more rails (fill width)
+  const targetInterior = Math.max(
+    upperContentW,
+    groupWidths.reduce((a, b) => a + b, 0) +
+      Math.max(0, groups.length - 1) * groupGapMm,
+    36 * MODULE_MM,
+  );
+
+  /** @type {{ groups: typeof groups, widthMm: number, heightMm: number }[]} */
+  const elecRows = [];
   {
     let cur = [];
-    let curW = endStopMm;
-    const targetW = Math.max(maxElecRailW, upperContentW, 36 * MODULE_MM);
-    for (const t of tbs) {
-      const need = t.widthMm + groupGapMm;
-      if (cur.length && curW + need + endStopMm > targetW) {
-        fieldRails.push({ tbs: cur, widthMm: curW + endStopMm });
-        cur = [];
-        curW = endStopMm;
-      }
-      cur.push(t);
-      curW += need;
+    let curW = 0;
+    let curH = 0;
+    const flush = () => {
+      if (!cur.length) return;
+      elecRows.push({ groups: cur, widthMm: curW, heightMm: curH });
+      cur = [];
+      curW = 0;
+      curH = 0;
+    };
+    for (let i = 0; i < groups.length; i++) {
+      const gw = groupWidths[i];
+      const gh = groupHeights[i];
+      const need = (cur.length ? groupGapMm : 0) + gw;
+      if (cur.length && curW + need > targetInterior + 1) flush();
+      cur.push(groups[i]);
+      curW += (cur.length > 1 ? groupGapMm : 0) + gw;
+      curH = Math.max(curH, gh);
     }
-    if (cur.length) fieldRails.push({ tbs: cur, widthMm: curW + endStopMm });
+    flush();
   }
-  const fieldRailW = Math.max(0, ...fieldRails.map((r) => r.widthMm));
 
-  const mainsW =
-    cat.abb_ds201_b16_a30.mm.w + 16 + 54 /* inlet TB */ + 16 + 72 + 72;
+  const elecH =
+    elecRows.reduce((a, r) => a + r.heightMm, 0) +
+    Math.max(0, elecRows.length - 1) * duct +
+    16;
+  const maxElecW = Math.max(0, ...elecRows.map((r) => r.widthMm));
 
+  const mainsW = cat.abb_ds201_b16_a30.mm.w + 16 + 54 + 16 + 72;
   const interiorWidthMm =
     Math.ceil(
-      Math.max(upperContentW, maxElecRailW, fieldRailW, mainsW, 36 * MODULE_MM) /
-        MODULE_MM,
+      Math.max(upperContentW, maxElecW, mainsW, 36 * MODULE_MM) / MODULE_MM,
     ) * MODULE_MM;
-  const candidates = [36, 48, 54, 72, 84];
+  const candidates = [36, 42, 48, 54, 60, 72];
   const railModules =
     candidates.find((c) => c * MODULE_MM >= interiorWidthMm) ||
     Math.ceil(interiorWidthMm / MODULE_MM);
   const railWidthMm = railModules * MODULE_MM;
 
-  const elecRails = groups.length;
-  const bankHeights = groups.map((g) => bankSize(g.pwms.length).h);
-  const elecRowH = Math.max(carrier.h, ...bankHeights, 92) + 18;
-  const elecH = elecRails * Math.max(railPitch, elecRowH) + 20;
-  const fieldH = fieldRails.length * fieldRailPitch + 16;
-  const mainsH = Math.max(railPitch, cat.abb_ds201_b16_a30.mm.h + 24);
+  const mainsH = Math.max(100, cat.abb_ds201_b16_a30.mm.h + 20);
   const barrierH = INSULATION_BARRIER_MM;
-
-  // TOP → BOTTOM: field (WAGO) · upper (Flex Mini + PSUs) · electronics · barrier · mains
   const interiorHeightMm =
-    fieldH + duct + upperH + duct + elecH + duct + barrierH + mainsH;
+    upperH + duct + elecH + duct + barrierH + mainsH;
   const widthMm = railWidthMm + 2 * SIDE_MARGIN_MM;
   const heightMm = interiorHeightMm + 2 * END_MARGIN_MM;
   const depthMm = PANEL_ENCLOSURE_DEPTH_MM[3];
 
   const ox = SIDE_MARGIN_MM;
   const oy = END_MARGIN_MM;
-
-  /** @type {Record<string, { x: number, y: number, label: string }>} */
+  /** @type {Record<string, object>} */
   const ports = {};
 
-  // --- TOP: light WAGO rails (labels hang upward / above the rail) ---
-  const fieldY0 = oy + 12;
-  const placedTbs = [];
-  for (let ri = 0; ri < fieldRails.length; ri++) {
-    const rail = fieldRails[ri];
-    // Body sits below the label band so labels exit toward the ceiling
-    const railY = fieldY0 + ri * fieldRailPitch + wagoLabelDropMm;
-    let tbX = ox + endStopMm;
-    for (const t of rail.tbs) {
-      const slices = buildWagoSlices(t, circuits);
-      const tbPos = {
-        id: t.tbId,
-        cableNumber: t.cableNumber,
-        conductors: t.conductors,
-        devices: t.devices,
-        slices,
-        x: tbX,
-        y: railY,
-        w: t.widthMm,
-        h: wagoBodyH,
-        labelDropMm: wagoLabelDropMm,
-        labelDirection: "up",
-        railIndex: ri,
-      };
-      slices.forEach((slice, i) => {
-        const key = `${t.tbId}::${i}::${slice.label}`;
-        ports[key] = {
-          x: tbX + i * cat.wago_2002.pitchMm + cat.wago_2002.pitchMm / 2,
-          y: railY + wagoBodyH / 2,
-          label: slice.fullLabel,
-        };
-        const alias = `${t.tbId}-${slice.label}`;
-        if (!ports[alias]) ports[alias] = ports[key];
-      });
-      placedTbs.push(tbPos);
-      tbX += t.widthMm + groupGapMm;
-    }
-  }
-
-  // --- Upper: Flex Mini + PSUs ---
-  const upperY = oy + fieldH + duct + 10;
-  let ux = ox + 10;
+  // --- Upper: PTFIX + Flex Mini + PSUs across full width ---
+  const upperY = oy + 14;
+  // Center the upper content across the rail width
+  let ux =
+    ox + Math.max(10, (railWidthMm - upperContentW) / 2);
+  const ptfixRed = {
+    id: "P3-PTFIX-P24",
+    polarity: "plus",
+    color: "RD",
+    x: ux,
+    y: upperY + (Math.max(unifi.h, ndr.h) - ptfix.h) / 2,
+    ...ptfix,
+    model: "PTFIX 6/18 + 6X2,5 NS35A RD",
+    label: "+24V bus",
+  };
+  ux += ptfix.w + upperGap;
+  const ptfixBlk = {
+    id: "P3-PTFIX-N24",
+    polarity: "minus",
+    color: "BK",
+    x: ux,
+    y: upperY + (Math.max(unifi.h, ndr.h) - ptfix.h) / 2,
+    ...ptfix,
+    model: "PTFIX 6/18 + 6X2,5 NS35A BK",
+    label: "-24V / GND bus",
+  };
+  ux += ptfix.w + upperGap;
   const unifiPos = { x: ux, y: upperY, ...unifi, id: "P3-UNIFI" };
-  ux += unifi.w + 16;
+  ux += unifi.w + upperGap;
   const ndrPos = {
     x: ux,
     y: upperY + (unifi.h - ndr.h) / 2,
     ...ndr,
     id: "P3-NDR240",
   };
-  ux += ndr.w + 16;
+  ux += ndr.w + upperGap;
   const hdrPos = {
     x: ux,
     y: upperY + (unifi.h - hdr.h) / 2,
@@ -628,28 +594,44 @@ function placeComponents(wiring, remapped, circuits) {
     id: "P3-HDR30",
   };
 
-  // Flex Mini 5 ports — to-scale RJ45 across the bottom face
-  const portPitch = (unifi.w - 20) / 4;
-  for (let i = 0; i < 5; i++) {
-    const px = unifiPos.x + 10 + i * portPitch;
-    const py = unifiPos.y + unifi.h - 8;
-    const role =
-      i === 0
-        ? "PoE IN · uplink from RS-1"
-        : i <= esps.length
-          ? `ESP32-P4 #${i}`
-          : "Spare";
-    ports[`unifi-P${i + 1}`] = {
-      x: px,
-      y: py,
-      label: `Flex Mini P${i + 1} · ${role}`,
+  // PTFIX ports — feed-in left, outlets across face
+  ports["ptfix-p-feed"] = {
+    x: ptfixRed.x + 6,
+    y: ptfixRed.y + ptfix.h / 2,
+    label: "PTFIX +24V feed-in 6mm2",
+  };
+  ports["ptfix-n-feed"] = {
+    x: ptfixBlk.x + 6,
+    y: ptfixBlk.y + ptfix.h / 2,
+    label: "PTFIX -24V feed-in 6mm2",
+  };
+  for (let i = 0; i < 24; i++) {
+    const col = i % 12;
+    const row = Math.floor(i / 12);
+    ports[`ptfix-p-${i + 1}`] = {
+      x: ptfixRed.x + 14 + col * 4.6,
+      y: ptfixRed.y + 12 + row * 18,
+      label: `PTFIX +24V out ${i + 1}`,
+    };
+    ports[`ptfix-n-${i + 1}`] = {
+      x: ptfixBlk.x + 14 + col * 4.6,
+      y: ptfixBlk.y + 12 + row * 18,
+      label: `PTFIX -24V out ${i + 1}`,
     };
   }
-  // Ceiling entry for rack uplink — top of enclosure (above WAGO), drops to P1
+
+  const portPitch = (unifi.w - 20) / 4;
+  for (let i = 0; i < 5; i++) {
+    ports[`unifi-P${i + 1}`] = {
+      x: unifiPos.x + 10 + i * portPitch,
+      y: unifiPos.y + unifi.h - 8,
+      label: `Flex Mini P${i + 1}`,
+    };
+  }
   ports["eth-uplink-entry"] = {
     x: unifiPos.x + 10,
     y: oy + 2,
-    label: "Cat6A from RS-1 (top entry → Flex Mini P1 PoE IN)",
+    label: "Cat6A from RS-1 (top entry -> Flex Mini P1 PoE IN)",
   };
 
   ports["ndr-PE"] = {
@@ -677,146 +659,210 @@ function placeComponents(wiring, remapped, circuits) {
     y: ndrPos.y + 40,
     label: "NDR +V",
   };
-  ports["hdr-L"] = { x: hdrPos.x + 8, y: hdrPos.y + hdr.h - 6, label: "HDR L" };
-  ports["hdr-N"] = { x: hdrPos.x + 20, y: hdrPos.y + hdr.h - 6, label: "HDR N" };
-  ports["hdr-+V"] = { x: hdrPos.x + 8, y: hdrPos.y + 8, label: "HDR +V" };
-  ports["hdr--V"] = { x: hdrPos.x + 22, y: hdrPos.y + 8, label: "HDR -V" };
+  ports["hdr-L"] = {
+    x: hdrPos.x + 8,
+    y: hdrPos.y + hdr.h - 6,
+    label: "HDR L",
+  };
+  ports["hdr-N"] = {
+    x: hdrPos.x + 20,
+    y: hdrPos.y + hdr.h - 6,
+    label: "HDR N",
+  };
+  ports["hdr-+V"] = {
+    x: hdrPos.x + 8,
+    y: hdrPos.y + 8,
+    label: "HDR +V",
+  };
+  ports["hdr--V"] = {
+    x: hdrPos.x + 22,
+    y: hdrPos.y + 8,
+    label: "HDR -V",
+  };
 
-  // --- Electronics: ESP + D4184 banks ---
-  let elecY = oy + fieldH + duct + upperH + duct + 12;
-  const placedEsps = [];
-  const placedPwms = [];
-  const rowPitch = Math.max(railPitch, elecRowH);
-
-  for (let gi = 0; gi < groups.length; gi++) {
-    const g = groups[gi];
-    const railY = elecY + gi * rowPitch;
-    let x = ox + pinCalloutMm;
-    const bank = bankSize(g.pwms.length);
-
-    const espPos = {
-      id: g.esp.id,
-      index: g.esp.index,
-      ethPort: g.esp.ethPort,
-      gpioCount: g.esp.gpioCount,
-      x,
-      y: railY,
-      w: carrier.w,
-      h: carrier.h,
-      board: cat.esp32_p4_eth,
-      carrier: cat.esp32_p4_din_carrier,
-      calloutMm: pinCalloutMm,
-      rightGutterMm: espPwmGutterMm,
-    };
-    const leftPins = cat.esp32_p4_eth.headerPins.left;
-    const rightPins = cat.esp32_p4_eth.headerPins.right;
-    const pitch = cat.esp32_p4_din_carrier.terminalPitchMm;
-    const pinStartY = railY + 6;
-    leftPins.forEach((p, i) => {
-      ports[`${g.esp.id}-pin${p.pin}`] = {
-        x: x + 3,
-        y: pinStartY + i * pitch,
-        label: `${g.esp.id} ${p.name}`,
-        gpio: p.gpio,
-        pin: p.pin,
-      };
-    });
-    rightPins.forEach((p, i) => {
-      ports[`${g.esp.id}-pin${p.pin}`] = {
-        x: x + carrier.w - 3,
-        y: pinStartY + i * pitch,
-        label: `${g.esp.id} ${p.name}`,
-        gpio: p.gpio,
-        pin: p.pin,
-      };
-    });
-    ports[`${g.esp.id}-rj45`] = {
-      x: x + carrier.w / 2,
-      y: railY + 3,
-      label: `${g.esp.id} RJ45`,
-    };
-    ports[`${g.esp.id}-vsys`] = {
-      x: x + carrier.w - 3,
-      y: pinStartY + 18 * pitch,
-      label: `${g.esp.id} VSYS`,
-    };
-    ports[`${g.esp.id}-gnd`] = {
-      x: x + carrier.w - 3,
-      y: pinStartY + 17 * pitch,
-      label: `${g.esp.id} GND`,
-    };
-    // Ceiling exit stub for UTP field wires from this ESP
-    ports[`${g.esp.id}-utp-exit`] = {
-      x: x + carrier.w / 2,
+  // Light cable top-entry stubs (+24V x2 land on PTFIX; W-/C- go to D4184)
+  let lightPortIdx = 0;
+  for (const light of lights) {
+    const cable = light.cableNumber ?? light.blueprintsId;
+    const entryX =
+      ox + 20 + (lightPortIdx % 10) * ((railWidthMm - 40) / 9);
+    ports[`light-${light.blueprintsId}-entry`] = {
+      x: entryX,
       y: oy + 4,
-      label: `${g.esp.id} UTP field (top exit)`,
+      label: `CYKY #${cable} ${light.roomName} top entry`,
     };
-    placedEsps.push(espPos);
-    x += carrier.w + espPwmGutterMm;
-
-    // Place D4184 in 2-row grid
-    const cols = bank.cols || 1;
-    g.pwms.forEach((p, pi) => {
-      const col = Math.floor(pi / 2);
-      const row = pi % 2;
-      const mx = x + col * (d4184Mm.w + d4184GapMm);
-      const my =
-        railY +
-        (carrier.h - bank.h) / 2 +
-        row * (d4184Mm.h + d4184GapMm);
-      const circ = p.circuit;
-      const colorLabel = circ.color === "warm" ? "Warm" : "Cool";
-      const pwmPos = {
-        id: p.id,
-        index: p.index,
-        channels: p.channels,
-        channelsUsed: 1,
-        totalAmps: p.totalAmps,
-        color: circ.color,
-        roomName: circ.roomName,
-        deviceId: circ.deviceId,
-        gpio: circ.gpio,
-        drivenByEsp: g.esp.id,
-        x: mx,
-        y: my,
-        w: d4184Mm.w,
-        h: d4184Mm.h,
-        pcb: cat.d4184.pcbMm,
-        label: `${circ.roomName} · ${colorLabel}`,
-      };
-      // 5 terminals: PWM+GND left, 24V+/24V− top, OUT− right
-      ports[`${p.id}-PWM`] = {
-        x: mx + 3,
-        y: my + 12,
-        label: `${p.id} PWM/TRIG · GPIO ${circ.gpio}`,
-      };
-      ports[`${p.id}-GND`] = {
-        x: mx + 3,
-        y: my + 28,
-        label: `${p.id} GND`,
-      };
-      ports[`${p.id}-24V+`] = {
-        x: mx + d4184Mm.w / 2 - 4,
-        y: my + 4,
-        label: `${p.id} 24V+`,
-      };
-      ports[`${p.id}-24V-`] = {
-        x: mx + d4184Mm.w / 2 + 4,
-        y: my + 4,
-        label: `${p.id} 24V−`,
-      };
-      ports[`${p.id}-OUT-`] = {
-        x: mx + d4184Mm.w - 3,
-        y: my + d4184Mm.h / 2,
-        label: `${p.id} OUT− · ${circ.roomName} ${colorLabel}`,
-      };
-      placedPwms.push(pwmPos);
-    });
+    ports[`light-${light.blueprintsId}-24v1`] = {
+      x: entryX - 2,
+      y: oy + 4,
+      label: `+24V core 1 Cable #${cable}`,
+    };
+    ports[`light-${light.blueprintsId}-24v2`] = {
+      x: entryX + 2,
+      y: oy + 4,
+      label: `+24V core 2 Cable #${cable}`,
+    };
+    ports[`light-${light.blueprintsId}-W-`] = {
+      x: entryX - 4,
+      y: oy + 4,
+      label: `Warm- Cable #${cable}`,
+    };
+    ports[`light-${light.blueprintsId}-C-`] = {
+      x: entryX + 4,
+      y: oy + 4,
+      label: `Cool- Cable #${cable}`,
+    };
+    lightPortIdx += 1;
   }
 
-  // --- Mains (BOTTOM only) ---
-  const mainsY =
-    oy + fieldH + duct + upperH + duct + elecH + duct + barrierH + 10;
+  // --- Electronics: ESP groups packed across width ---
+  let elecY = oy + upperH + duct + 10;
+  const placedEsps = [];
+  const placedPwms = [];
+  let ptfixOutIdx = 0;
+
+  for (let ri = 0; ri < elecRows.length; ri++) {
+    const row = elecRows[ri];
+    const rowY = elecY;
+    // Center row content in rail width
+    let x = ox + Math.max(8, (railWidthMm - row.widthMm) / 2);
+
+    for (const g of row.groups) {
+      const bank = bankSize(g.pwms.length);
+      const espX = x + pinCalloutLeftMm;
+      const espPos = {
+        id: g.esp.id,
+        index: g.esp.index,
+        ethPort: g.esp.ethPort,
+        gpioCount: g.esp.gpioCount,
+        x: espX,
+        y: rowY,
+        w: carrier.w,
+        h: carrier.h,
+        board: cat.esp32_p4_eth,
+        carrier: cat.esp32_p4_din_carrier,
+        calloutMm: pinCalloutLeftMm,
+        rightGutterMm: pinCalloutRightMm,
+      };
+      const pitch = cat.esp32_p4_din_carrier.terminalPitchMm;
+      const pinStartY = rowY + 6;
+      cat.esp32_p4_eth.headerPins.left.forEach((p, i) => {
+        ports[`${g.esp.id}-pin${p.pin}`] = {
+          x: espX + 3,
+          y: pinStartY + i * pitch,
+          label: `${g.esp.id} ${p.name}`,
+          gpio: p.gpio,
+          pin: p.pin,
+        };
+      });
+      cat.esp32_p4_eth.headerPins.right.forEach((p, i) => {
+        ports[`${g.esp.id}-pin${p.pin}`] = {
+          x: espX + carrier.w - 3,
+          y: pinStartY + i * pitch,
+          label: `${g.esp.id} ${p.name}`,
+          gpio: p.gpio,
+          pin: p.pin,
+        };
+      });
+      ports[`${g.esp.id}-rj45`] = {
+        x: espX + carrier.w / 2,
+        y: rowY + 3,
+        label: `${g.esp.id} RJ45`,
+      };
+      ports[`${g.esp.id}-vsys`] = {
+        x: espX + carrier.w - 3,
+        y: pinStartY + 18 * pitch,
+        label: `${g.esp.id} VSYS`,
+      };
+      ports[`${g.esp.id}-gnd`] = {
+        x: espX + carrier.w - 3,
+        y: pinStartY + 17 * pitch,
+        label: `${g.esp.id} GND`,
+      };
+      ports[`${g.esp.id}-utp-exit`] = {
+        x: espX + carrier.w / 2,
+        y: oy + 4,
+        label: `${g.esp.id} UTP field (top exit)`,
+      };
+      placedEsps.push(espPos);
+
+      const bankX = espX + carrier.w + pinCalloutRightMm + espPwmGutterMm;
+      g.pwms.forEach((p, pi) => {
+        const col = Math.floor(pi / 2);
+        const rowIdx = pi % 2;
+        const mx = bankX + col * (d4184Mm.w + d4184GapX);
+        const my =
+          rowY +
+          (carrier.h - bank.h) / 2 +
+          rowIdx * (d4184Mm.h + d4184GapY);
+        const circ = p.circuit;
+        const colorLabel = circ.color === "warm" ? "Warm" : "Cool";
+        const pwmPos = {
+          id: p.id,
+          index: p.index,
+          channels: p.channels,
+          channelsUsed: 1,
+          totalAmps: p.totalAmps,
+          color: circ.color,
+          roomName: circ.roomName,
+          deviceId: circ.deviceId,
+          gpio: circ.gpio,
+          drivenByEsp: g.esp.id,
+          x: mx,
+          y: my,
+          w: d4184Mm.w,
+          h: d4184Mm.h,
+          pcb: cat.d4184.pcbMm,
+          label: `${circ.roomName} | ${colorLabel}`,
+        };
+        ports[`${p.id}-PWM`] = {
+          x: mx + 3.5,
+          y: my + 16,
+          label: `${p.id} PWM/TRIG | GPIO ${circ.gpio}`,
+        };
+        ports[`${p.id}-GND`] = {
+          x: mx + 3.5,
+          y: my + 34,
+          label: `${p.id} GND`,
+        };
+        ports[`${p.id}-24V+`] = {
+          x: mx + d4184Mm.w / 2 - 5,
+          y: my + 5,
+          label: `${p.id} 24V+`,
+        };
+        ports[`${p.id}-24V-`] = {
+          x: mx + d4184Mm.w / 2 + 5,
+          y: my + 5,
+          label: `${p.id} 24V-`,
+        };
+        ports[`${p.id}-OUT-`] = {
+          x: mx + d4184Mm.w - 3.5,
+          y: my + d4184Mm.h / 2,
+          label: `${p.id} OUT- | ${circ.roomName} ${colorLabel}`,
+        };
+        // Assign PTFIX outlet indices for module supply
+        p.ptfixPlus = (ptfixOutIdx % 24) + 1;
+        p.ptfixMinus = (ptfixOutIdx % 24) + 1;
+        ptfixOutIdx += 1;
+        placedPwms.push(pwmPos);
+      });
+
+      x =
+        bankX +
+        bank.w +
+        groupGapMm;
+    }
+    elecY += row.heightMm + duct;
+  }
+
+  // Assign light +24V cores to PTFIX ports (after module supplies)
+  let plusPort = ptfixOutIdx;
+  for (const light of lights) {
+    light.ptfixPlus1 = (plusPort++ % 24) + 1;
+    light.ptfixPlus2 = (plusPort++ % 24) + 1;
+  }
+
+  // --- Mains bottom ---
+  const mainsY = oy + upperH + duct + elecH + duct + barrierH + 8;
   const rcbo = {
     id: "P3-RCBO",
     x: ox + 10,
@@ -835,7 +881,6 @@ function placeComponents(wiring, remapped, circuits) {
     y: rcbo.y + rcbo.h - 6,
     label: "RCBO out N",
   };
-
   const inlet = {
     id: "P3-MAINS-IN",
     x: ox + 10 + rcbo.w + 20,
@@ -854,19 +899,21 @@ function placeComponents(wiring, remapped, circuits) {
         ampIn: `${c.pwmModule}-PWM`,
         ampGnd: `${c.pwmModule}-GND`,
         ampOut: `${c.pwmModule}-OUT-`,
-        tb: c.tbId ? `${c.tbId}-${c.color === "warm" ? "W-" : "C-"}` : null,
+        lightReturn: `light-${c.deviceId}-${c.color === "warm" ? "W-" : "C-"}`,
+        tb: null,
       };
-    } else if (c.kind === "switch" || c.kind === "contact" || c.kind === "mmwave") {
+    } else if (
+      c.kind === "switch" ||
+      c.kind === "contact" ||
+      c.kind === "mmwave"
+    ) {
       c.ports = {
         esp: `${c.esp32}-pin${c.headerPin}`,
         tb: null,
         ceiling: `${c.esp32}-utp-exit`,
       };
     } else if (c.id === "ckt-eth-uplink") {
-      c.ports = {
-        entry: "eth-uplink-entry",
-        switch: "unifi-P1",
-      };
+      c.ports = { entry: "eth-uplink-entry", switch: "unifi-P1" };
     }
   }
 
@@ -882,9 +929,8 @@ function placeComponents(wiring, remapped, circuits) {
     seriesNote: PANEL_ENCLOSURE_SERIES[3],
   };
 
-  const fieldZoneY = oy;
-  const upperZoneY = oy + fieldH + duct;
-  const elecZoneY = upperZoneY + upperH + duct;
+  const upperZoneY = oy;
+  const elecZoneY = oy + upperH + duct;
   const barrierY = elecZoneY + elecH + duct;
 
   return {
@@ -898,22 +944,17 @@ function placeComponents(wiring, remapped, circuits) {
     },
     railModules,
     railWidthMm,
-    usedRailMm: Math.max(maxElecRailW, fieldRailW),
+    usedRailMm: Math.max(upperContentW, maxElecW),
     zones: {
-      field: {
-        y: fieldZoneY,
-        heightMm: fieldH,
-        label: "TOP · WAGO 2002 light CYKY only (upward exit)",
-      },
       upper: {
         y: upperZoneY,
         heightMm: upperH,
-        label: "Networking + PSUs · UniFi Flex Mini + Mean Well",
+        label: "TOP | PTFIX +24V/-24V + Flex Mini + Mean Well PSUs",
       },
       electronics: {
         y: elecZoneY,
         heightMm: elecH,
-        label: "Electronics · ESP32-P4 carriers + D4184 1-ch amps",
+        label: "Electronics | ESP32-P4 carriers + D4184 1-ch amps",
       },
       barrier: {
         y: barrierY,
@@ -923,92 +964,28 @@ function placeComponents(wiring, remapped, circuits) {
       mains: {
         y: barrierY + barrierH,
         heightMm: mainsH,
-        label: "BOTTOM · Mains 230 V only",
+        label: "BOTTOM | Mains 230 V only",
       },
     },
     ductMm: duct,
-    wagoLabelDropMm,
-    pinCalloutMm,
+    pinCalloutMm: pinCalloutLeftMm,
+    pinCalloutRightMm,
     espPwmGutterMm,
-    pwmCalloutGapMm: d4184GapMm,
+    pwmCalloutGapMm: d4184GapX,
+    ptfixRed,
+    ptfixBlk,
     unifi: unifiPos,
     ndr: ndrPos,
     hdr: hdrPos,
     esps: placedEsps,
     pwms: placedPwms,
-    tbs: placedTbs,
-    fieldRails,
+    tbs: [],
+    lights,
+    fieldRails: [],
     rcbo,
     inlet,
     groups,
+    elecRows,
     ports,
   };
-}
-
-/**
- * One WAGO 2002 slice per light conductor with a full human-readable label.
- * Labels hang upward (toward ceiling exit) — never truncated.
- * @param {object} tb
- * @param {object[]} circuits
- */
-function buildWagoSlices(tb, circuits) {
-  const devices = tb.devices || [];
-  const primary = devices[0];
-  const room = primary?.roomName || "";
-  const cable =
-    tb.cableNumber != null ? `Cable #${tb.cableNumber}` : "Cable (unnumbered)";
-  const fixtureNames = devices.map((d) => {
-    const kind = d.objectType || "Light";
-    return `${d.blueprintsId} ${kind}`;
-  });
-  const fixture = fixtureNames.join(" + ") || tb.tbId;
-
-  return (tb.conductors || []).map((c, index) => {
-    const role = conductorRolePlain(c.label);
-    const circ = circuits.find((k) => {
-      if (k.tbId !== tb.tbId) return false;
-      if (c.label === "W-" && k.color === "warm") return true;
-      if (c.label === "C-" && k.color === "cool") return true;
-      return false;
-    });
-    const amps = circ?.amps != null ? ` · ${circ.amps} A` : "";
-    const fullLabel = room
-      ? `${cable} · ${room} · ${fixture} · ${role}${amps}`
-      : `${cable} · ${fixture} · ${role}${amps}`;
-    return {
-      index,
-      label: c.label,
-      role,
-      fullLabel,
-      housing: wagoHousingColor(c.label),
-      busJumper: c.label === "24V+" || c.label === "24V+_2",
-      circuitId: circ?.id || null,
-      deviceIds: devices.map((d) => d.blueprintsId),
-    };
-  });
-}
-
-/** @param {string} label */
-function conductorRolePlain(label) {
-  switch (label) {
-    case "24V+":
-    case "24V+_2":
-      return "+24 V";
-    case "W-":
-      return "Warm (−)";
-    case "C-":
-      return "Cool (−)";
-    default:
-      return label;
-  }
-}
-
-/** WAGO housing colours by conductor role. */
-function wagoHousingColor(label) {
-  if (label === "24V+" || label === "24V+_2") {
-    return { body: "#C62828", text: "#fff" };
-  }
-  if (label === "W-") return { body: "#FF8F00", text: "#1c1c1e" };
-  if (label === "C-") return { body: "#1565C0", text: "#fff" };
-  return { body: "#B0BEC5", text: "#1c1c1e" };
 }

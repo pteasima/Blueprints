@@ -152,7 +152,7 @@ export const HARDWARE = {
 
   /**
    * Individual 1-channel MOSFET PWM trigger/switch (D4184 / AOD4184).
-   * Two modules per CCT light (Warm + Cool). PCB 34 × 17 mm in a compact
+   * Two modules per CCT light (Warm + Cool). PCB 34 x 17 mm in a compact
    * DIN-rail PCB holder.
    */
   d4184: {
@@ -161,27 +161,69 @@ export const HARDWARE = {
     label: "1-ch MOSFET PWM amp",
     /** Bare PCB mm (ProtoSupplies / XY-MOS listings). */
     pcbMm: /** @type {Mm3} */ ({ w: 34, h: 17, d: 12 }),
-    /** Compact DIN-rail PCB holder envelope (drawn W × H on the panel face). */
-    mm: /** @type {Mm3} */ ({ w: 22, h: 42, d: 30 }),
+    /** Compact DIN-rail PCB holder envelope (drawn W x H on the panel face). */
+    mm: /** @type {Mm3} */ ({ w: 24, h: 48, d: 30 }),
     modules: 1.25,
     channels: 1,
     maxAmps: 15,
-    voltage: "5–36 V DC (Panel 3 uses 24 V)",
+    voltage: "5-36 V DC (Panel 3 uses 24 V)",
     /**
-     * Five terminals used on Panel 3 (OUT+ is tied to VIN+/24V+ on the module
-     * and is not separately landed — +24 V to the light is bus-fed at WAGO).
+     * Five terminals used on Panel 3. Light +24 V cores do NOT pass through
+     * the module — they land on the red PTFIX bus. OUT- switches Warm-/Cool-.
      */
     terminals: {
       control: ["PWM/TRIG", "GND"],
-      supply: ["24V+/DC+", "24V−/DC−"],
-      output: ["OUT−/LOAD−"],
+      supply: ["24V+/DC+", "24V-/DC-"],
+      output: ["OUT-/LOAD-"],
     },
     note:
-      "Dual AOD4184A N-MOSFET low-side switch, 15 A continuous. ESP 3.3 V PWM → TRIG; 24 V from NDR-240-24 on DC+/DC−; OUT− feeds the light Warm or Cool return via WAGO 2002. +24 V cores land on WAGO and are jumper-combed to the 24 V bus.",
+      "Dual AOD4184A N-MOSFET low-side switch, 15 A continuous. ESP 3.3 V PWM -> TRIG; module 24 V from PTFIX/NDR on DC+/DC-; OUT- takes the light Warm or Cool CYKY return directly. Light +24 V cores land only on the red PTFIX bus.",
     sources: [
       "https://protosupplies.com/product/high-power-dual-mosfet-switch-module/",
       "https://mokxi.com/docs/parts/d4184module",
       "https://www.schematik.io/parts/xy-mos-d4184-dual-mosfet-trigger-switch-module",
+    ],
+  },
+
+  /**
+   * Phoenix Contact PTFIX distribution blocks (NS 35A, horizontal).
+   * Panel 3 snaps 6/18 + 6x2.5 together per polarity = 24 push-in ports.
+   */
+  ptfix_6_18: {
+    id: "phoenix-ptfix-6-18x2.5-ns35a",
+    model: "PTFIX 6/18X2,5-NS35A",
+    label: "PTFIX 6/18",
+    /** Width x height x depth mm — Phoenix Contact product page. */
+    mm: /** @type {Mm3} */ ({ w: 56.5, h: 45.7, d: 30.9 }),
+    feedInMm2: 6,
+    outlets: 18,
+    outletMm2: 2.5,
+    sources: [
+      "https://www.phoenixcontact.com/en-pc/products/distribution-block-ptfix-6-18x25-ns35a-rd-3273246",
+    ],
+  },
+  ptfix_6x2_5: {
+    id: "phoenix-ptfix-6x2.5-ns35a",
+    model: "PTFIX 6X2,5-NS35A",
+    label: "PTFIX 6x2.5",
+    /** Width x height x depth mm — Phoenix Contact PTFIX family. */
+    mm: /** @type {Mm3} */ ({ w: 16, h: 45.7, d: 30.9 }),
+    outlets: 6,
+    outletMm2: 2.5,
+    sources: [
+      "https://www.phoenixcontact.com/en-pc/products/distribution-block-ptfix-6-18x25-ns35a-rd-3273246",
+    ],
+  },
+  /** Combined red (+24 V) or black (-24 V) PTFIX pair: 24 ports. */
+  ptfix_pair: {
+    id: "phoenix-ptfix-pair-24",
+    model: "PTFIX 6/18 + PTFIX 6X2,5 (snapped)",
+    label: "PTFIX 24-port bus",
+    mm: /** @type {Mm3} */ ({ w: 72.5, h: 45.7, d: 30.9 }),
+    ports: 24,
+    note: "PTFIX 6/18X2,5-NS35A (56.5 x 45.7) snapped to PTFIX 6X2,5-NS35A (16 x 45.7) = 72.5 x 45.7 mm, 24x 2.5 mm2 push-in + 1x 6 mm2 feed-in.",
+    sources: [
+      "https://www.phoenixcontact.com/en-pc/products/distribution-block-ptfix-6-18x25-ns35a-rd-3273246",
     ],
   },
 

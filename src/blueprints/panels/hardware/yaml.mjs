@@ -74,26 +74,37 @@ export function hardwareLayoutToYamlObject(layout) {
       })),
     })),
     terminations: {
-      lightWagoTop: true,
+      lightWagoTop: false,
+      noWago: true,
+      ptfixPlus24V: true,
+      ptfixMinus24V: true,
+      lightPlus24OnPtfix: true,
+      warmCoolDirectToD4184: true,
       fieldUtpDirectToEsp: true,
       rackEthToFlexMiniPort1: true,
       mainsBottomOnly: true,
     },
-    wagoTerminals: p.tbs.map((t) => ({
-      tbId: t.id,
-      cableNumber: t.cableNumber,
-      xMm: t.x,
-      yMm: t.y,
-      widthMm: t.w,
-      slices: (t.slices || []).map((s) => ({
-        index: s.index,
-        label: s.label,
-        role: s.role,
-        fullLabel: s.fullLabel,
-        busJumper: s.busJumper,
-        circuitId: s.circuitId,
-      })),
-    })),
+    wagoTerminals: [],
+    ptfix: {
+      plus: p.ptfixRed
+        ? {
+            id: p.ptfixRed.id,
+            model: p.ptfixRed.model,
+            mm: { w: p.ptfixRed.w, h: p.ptfixRed.h, d: p.ptfixRed.d },
+            xMm: p.ptfixRed.x,
+            yMm: p.ptfixRed.y,
+          }
+        : null,
+      minus: p.ptfixBlk
+        ? {
+            id: p.ptfixBlk.id,
+            model: p.ptfixBlk.model,
+            mm: { w: p.ptfixBlk.w, h: p.ptfixBlk.h, d: p.ptfixBlk.d },
+            xMm: p.ptfixBlk.x,
+            yMm: p.ptfixBlk.y,
+          }
+        : null,
+    },
     circuits: layout.circuits.map((c) => ({
       id: c.id,
       kind: c.kind,
