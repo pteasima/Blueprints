@@ -250,9 +250,7 @@ function renderDiagram(s) {
     const x2 = b.x + NODE_W / 2;
     const y2 = b.y + NODE_H / 2;
     const hot =
-      edgeHot &&
-      ((activeEdge.from === from && activeEdge.to === to) ||
-        (activeEdge.from === from && activeEdge.to === to));
+      edgeHot && activeEdge.from === from && activeEdge.to === to;
     // Also highlight wildcard transitions targeting these nodes
     const hot2 =
       edgeHot &&

@@ -182,8 +182,12 @@ export function createSwitchLabMachine(opts = {}) {
   let downTapWindowUntil = null;
   /** Suppress the next off/combo handling when a multi-tap already claimed the downs. */
   let multiTapClaimed = false;
-  /** Up that completed Down→Up must not also auto-run blinds on release. */
+  /**
+   * Swallow the next release for a side that was stolen or used only as half
+   * of a Down→Up combo (orphaned opposite-side / overlapping combo).
+   */
   let swallowUpRelease = false;
+  let swallowDownRelease = false;
   /** Down that is arming an exit combo should not auto-close until release without Up. */
   let blindsDownArmed = false;
 
@@ -368,6 +372,16 @@ export function createSwitchLabMachine(opts = {}) {
     // Caller may keep Up held; that Up must not auto-open on release.
     swallowUpRelease = true;
     notify();
+  }
+
+  /**
+   * End a held Down that completed a Down→Up combo and swallow its later release
+   * so blinds short-Down does not start auto_down (overlapping hold).
+   */
+  function endDownForCombo() {
+    const downHeld = heldSide === "down";
+    endHold("down");
+    if (downHeld) swallowDownRelease = true;
   }
 
   function exitBlinds(reason) {
@@ -587,6 +601,16 @@ export function createSwitchLabMachine(opts = {}) {
   }
 
   function beginHold(side) {
+    if (heldSide != null && heldSide !== side) {
+      // Opposite side steals the hold — clear pending Up wait and swallow the
+      // orphaned release so it cannot flip the scene after a deliberate steal.
+      if (heldSide === "up") {
+        taskUpPending = false;
+        swallowUpRelease = true;
+      } else {
+        swallowDownRelease = true;
+      }
+    }
     heldSide = side;
     heldSince = nowFn();
     longPressFired = false;
@@ -601,6 +625,19 @@ export function createSwitchLabMachine(opts = {}) {
     clearTimers("long_press");
     longPressFired = false;
     return wasLong;
+  }
+
+  /** @param {Side} side */
+  function consumeSwallow(side) {
+    if (side === "up" && swallowUpRelease) {
+      swallowUpRelease = false;
+      return true;
+    }
+    if (side === "down" && swallowDownRelease) {
+      swallowDownRelease = false;
+      return true;
+    }
+    return false;
   }
 
   function noteDownTap() {
@@ -656,7 +693,7 @@ export function createSwitchLabMachine(opts = {}) {
       comboOpenUntil = null;
       pendingOff = false;
       downArmed = false;
-      endHold("down");
+      endDownForCombo();
       enterBlinds("combo_enter");
       beginHold("up"); // still holding Up — long-press may jog; short release swallowed
       return snapshot();
@@ -669,7 +706,7 @@ export function createSwitchLabMachine(opts = {}) {
         clearTimers("combo");
         comboOpenUntil = null;
         blindsDownArmed = false;
-        endHold("down");
+        endDownForCombo();
         exitBlinds("combo_exit");
         beginHold("up");
         return snapshot();
@@ -711,7 +748,8 @@ export function createSwitchLabMachine(opts = {}) {
       return snapshot();
     }
 
-    // Down in light mode
+    // Down in light mode — always drop a pending TASK-Up wait (Down steals).
+    taskUpPending = false;
     beginHold("down");
     sceneBeforeDown = targetScene;
     downArmed = true;
@@ -743,21 +781,23 @@ export function createSwitchLabMachine(opts = {}) {
       nowFn = () => pinned;
     }
     emit("release", { side });
+    const swallowed = consumeSwallow(side);
     const wasLong = endHold(side);
+
+    if (swallowed) {
+      // Orphaned opposite-side or combo-completing hold — no scene/motion side effects.
+      taskUpPending = false;
+      if (side === "down") {
+        blindsDownArmed = false;
+        downArmed = false;
+      }
+      notify();
+      return snapshot();
+    }
 
     if (mode === "blinds") {
       bumpBlindsIdle();
       if (side === "up") {
-        if (swallowUpRelease) {
-          swallowUpRelease = false;
-          if (wasLong) {
-            applyBlindProgress();
-            setBlindMotion("idle");
-            setTransition("jog_up", "blinds_idle", "release", "Up release");
-          }
-          notify();
-          return snapshot();
-        }
         if (wasLong) {
           applyBlindProgress();
           setBlindMotion("idle");
@@ -873,6 +913,7 @@ export function createSwitchLabMachine(opts = {}) {
     downTapWindowUntil = null;
     multiTapClaimed = false;
     swallowUpRelease = false;
+    swallowDownRelease = false;
     blindsDownArmed = false;
     lastTransition = null;
     badgePulse = null;
