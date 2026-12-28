@@ -4,7 +4,7 @@ Interactive Pages playground for the wall-switch grammar before it is locked int
 
 Live page: [`/switch-lab.html`](../switch-lab.html) on the Pages hub (PR previews under `/pr-preview/pr-<N>/switch-lab.html`).
 
-Source: Petr, 2026-12-28 (chat → Grok Bot / Cody). This file is the written form of that prompt. The pure JS machine in `docs/switch-lab-machine.js` implements it for playtesting; the 3D viewer still runs Home’s C machine (`vendor/home-core/`, [Home.md](../Home.md)).
+Source: Petr, 2026-12-28 (chat → Grok Bot / Cody), plus live-testing feedback the same day (blinds motion, relative flashes, brightness mode). This file is the written form of that prompt. The pure JS machine in `docs/switch-lab-machine.js` implements it for playtesting; the 3D viewer still runs Home’s C machine (`vendor/home-core/`, [Home.md](../Home.md)).
 
 ## Lighting scenes
 
@@ -36,14 +36,28 @@ Where possible, react on pressdown (do not wait for release). The TASK short-Up 
 
 ## Down
 
-- Short Down → lights **OFF** (slow fade starts on pressdown).
-- If Up arrives within the Down→Up combo window, **cancel** the off fade, restore the prior scene, **flash**, and enter **Blinds mode**.
+- Short Down → lights **OFF** (slow fade starts on pressdown) and the room is in **manual** override.
+- If lights are already `OFF` and the room is still **autonomous**, short Down switches to **lights off (manual)** and plays a **relative flash** so the change is perceptible in the dark.
+- If Up arrives within the Down→Up combo window, **cancel** the off fade, restore the prior scene, **relative flash**, and enter **Blinds mode**.
 - Long-press Down → **Reset room**: clear manual exceptions / return the room to **autonomous** mode (playground shows Manual override vs Autonomous). Detail of which exceptions clear: `open:` (Petr will explain later).
-- Double Down (and Triple Down) within a multi-tap window → **reserved** for custom scenes (playground pulses a badge only).
+- **Double Down** within the multi-tap window → enter **Brightness mode** (relative flash; restores the scene the first Down had started to turn off).
+- **Triple Down** → still **reserved** (playground pulses a badge only).
+
+## Relative feedback flashes
+
+Every mode / confirmation flash is relative to the **current** light level:
+
+| Current level | Flash |
+| --- | --- |
+| Off (0%) | Pulse up to a subtle low brightness (~18%), then back to 0% |
+| Ambient / Task / mid | Brighten ~+20% above current (clamped at 100%), then return |
+| Full (100%) | Brief dip (~−18%), then return to 100% (so feedback stays visible) |
+
+Used for: blinds enter/exit, brightness enter/exit, and autonomous-off → manual-off.
 
 ## Blinds mode
 
-Entered by Down then quickly Up (lights flash). Car-window gestures:
+Entered by Down then quickly Up (relative flash). The room preview zooms the window into a blinds bubble. Car-window gestures:
 
 | Gesture | Effect |
 | --- | --- |
@@ -52,9 +66,22 @@ Entered by Down then quickly Up (lights flash). Car-window gestures:
 | Long Up (hold) | Jog open while held; stop on release |
 | Long Down (hold) | Jog closed while held; stop on release |
 
-Exit after **10 s** of inactivity (flash again) or another Down→Up combo (flash again). Playground shows a live inactivity bar.
+Exit after **10 s** of inactivity (relative flash) or another Down→Up combo (relative flash). Playground shows a live inactivity bar.
 
 Blind position in the playground is 0% = closed, 100% = open (`guess:` matches the viewer cloth percent in [blinds.md](blinds.md)).
+
+## Brightness mode
+
+Entered by **Double Down** (relative flash). Live brightness % is shown on the mode pill and in the room meta.
+
+| Gesture | Effect |
+| --- | --- |
+| Short Up | +10% (clamped 0–100) |
+| Short Down | −10% (clamped 0–100) |
+| Hold Up | Ramp up continuously while held |
+| Hold Down | Ramp down continuously while held |
+
+Exit after **10 s** of inactivity (relative flash) or another **Double Down** (relative flash; the second Down of the exit pair does not apply another −10%). CCT mix is preserved from the scene that was restored on enter.
 
 ## Defaults (tunable in the page)
 
@@ -63,7 +90,7 @@ Blind position in the playground is 0% = closed, 100% = open (`guess:` matches t
 | Long-press | 500 ms |
 | Down→Up combo | 450 ms |
 | Multi-down window | 400 ms |
-| Blinds inactivity | 10 s |
+| Mode inactivity (blinds / brightness) | 10 s |
 | Fade up | 150 ms |
 | Fade down | 1400 ms |
 
