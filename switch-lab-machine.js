@@ -9,9 +9,10 @@
 
 /** @typedef {"off" | "ambient" | "task" | "full"} LightScene */
 /** @typedef {"manual" | "autonomous"} RoomMode */
-/** @typedef {"light" | "blinds"} ControlMode */
+/** @typedef {"light" | "blinds" | "brightness"} ControlMode */
 /** @typedef {"up" | "down"} Side */
 /** @typedef {"idle" | "auto_up" | "auto_down" | "jog_up" | "jog_down"} BlindMotion */
+/** @typedef {"idle" | "ramp_up" | "ramp_down"} BrightMotion */
 /** @typedef {"pressdown" | "release" | "hold" | "combo" | "timeout" | "multi"} TriggerKind */
 
 /**
@@ -25,6 +26,10 @@
  * @property {number} flashPulseMs
  * @property {number} flashCount
  * @property {number} blindsTravelMs
+ * @property {number} brightnessRampMs
+ * @property {number} flashLiftPct
+ * @property {number} flashOffPeakPct
+ * @property {number} flashFullDipPct
  */
 
 /** @type {Timing} */
@@ -35,9 +40,16 @@ export const DEFAULT_TIMING = Object.freeze({
   blindsInactivityMs: 10000,
   fadeUpMs: 150,
   fadeDownMs: 1400,
-  flashPulseMs: 90,
-  flashCount: 3,
+  flashPulseMs: 110,
+  flashCount: 2,
   blindsTravelMs: 2800,
+  brightnessRampMs: 2500,
+  /** Brighten this many points above the current level (ambient/task). */
+  flashLiftPct: 20,
+  /** Peak level when flashing from fully off. */
+  flashOffPeakPct: 18,
+  /** Dip below 100 when flashing at full. */
+  flashFullDipPct: 18,
 });
 
 /** Scene channel levels: warm + cool, 0–100. */
@@ -52,6 +64,50 @@ export const SCENE_LEVELS = Object.freeze({
 const SCENE_RANK = Object.freeze({ off: 0, ambient: 1, task: 2, full: 3 });
 
 /**
+ * Compute relative flash peak levels from the current warm/cool baseline.
+ * Off → subtle low peak; mid levels → lift above; full → dip below then return.
+ *
+ * @param {number} baseWarm
+ * @param {number} baseCool
+ * @param {Timing} timing
+ * @returns {{ baseWarm: number, baseCool: number, peakWarm: number, peakCool: number, dip: boolean }}
+ */
+export function relativeFlashTargets(baseWarm, baseCool, timing = DEFAULT_TIMING) {
+  const base = Math.max(baseWarm, baseCool);
+  const t = mergeTiming(timing);
+  if (base <= 0.5) {
+    const peak = t.flashOffPeakPct;
+    return {
+      baseWarm: 0,
+      baseCool: 0,
+      peakWarm: peak,
+      peakCool: peak * 0.35,
+      dip: false,
+    };
+  }
+  if (base >= 99.5) {
+    const dipTo = Math.max(0, 100 - t.flashFullDipPct);
+    return {
+      baseWarm: 100,
+      baseCool: 100,
+      peakWarm: dipTo,
+      peakCool: dipTo,
+      dip: true,
+    };
+  }
+  const lift = t.flashLiftPct;
+  const peak = Math.min(100, base + lift);
+  const scale = peak / base;
+  return {
+    baseWarm,
+    baseCool,
+    peakWarm: Math.min(100, baseWarm * scale),
+    peakCool: Math.min(100, baseCool * scale),
+    dip: false,
+  };
+}
+
+/**
  * Static graph for the SVG diagram (nodes + labelled edges).
  * Runtime highlighting uses live state; this describes the intended grammar.
  */
@@ -64,7 +120,7 @@ export const GRAPH = Object.freeze({
   ],
   lightBadges: [
     { id: "room_reset", label: "ROOM RESET" },
-    { id: "reserved_2x", label: "2× DOWN" },
+    { id: "off_manual", label: "OFF MANUAL" },
     { id: "reserved_3x", label: "3× DOWN" },
   ],
   blindStates: [
@@ -73,6 +129,11 @@ export const GRAPH = Object.freeze({
     { id: "auto_down", label: "AUTO DOWN" },
     { id: "jog_up", label: "JOG UP" },
     { id: "jog_down", label: "JOG DOWN" },
+  ],
+  brightnessStates: [
+    { id: "brightness", label: "BRIGHTNESS" },
+    { id: "bright_up", label: "+10% / RAMP" },
+    { id: "bright_down", label: "−10% / RAMP" },
   ],
   transitions: [
     { from: "off", to: "ambient", trigger: "pressdown", label: "Up", edge: "up" },
@@ -83,8 +144,9 @@ export const GRAPH = Object.freeze({
     { from: "task", to: "full", trigger: "hold", label: "Up hold", edge: "up" },
     { from: "full", to: "task", trigger: "pressdown", label: "Up", edge: "up" },
     { from: "*", to: "off", trigger: "pressdown", label: "Down short", edge: "down" },
+    { from: "off", to: "off_manual", trigger: "pressdown", label: "Down while off", edge: "down" },
     { from: "*", to: "room_reset", trigger: "hold", label: "Down hold", edge: "down" },
-    { from: "*", to: "reserved_2x", trigger: "multi", label: "2× Down", edge: "down" },
+    { from: "*", to: "brightness", trigger: "multi", label: "2× Down", edge: "down" },
     { from: "*", to: "reserved_3x", trigger: "multi", label: "3× Down", edge: "down" },
     { from: "*", to: "blinds_idle", trigger: "combo", label: "Down→Up", edge: "combo" },
     { from: "blinds_idle", to: "auto_up", trigger: "release", label: "Up short", edge: "up" },
@@ -93,6 +155,10 @@ export const GRAPH = Object.freeze({
     { from: "blinds_idle", to: "jog_down", trigger: "hold", label: "Down hold", edge: "down" },
     { from: "blinds_idle", to: "*", trigger: "timeout", label: "10 s idle", edge: "timeout" },
     { from: "blinds_idle", to: "*", trigger: "combo", label: "Down→Up exit", edge: "combo" },
+    { from: "brightness", to: "bright_up", trigger: "release", label: "Up ±10%/hold", edge: "up" },
+    { from: "brightness", to: "bright_down", trigger: "release", label: "Down ±10%/hold", edge: "down" },
+    { from: "brightness", to: "*", trigger: "timeout", label: "10 s idle", edge: "timeout" },
+    { from: "brightness", to: "*", trigger: "multi", label: "2× Down exit", edge: "down" },
   ],
 });
 
@@ -116,6 +182,18 @@ export function fadeMsFor(from, to, timing) {
 }
 
 /**
+ * Nearest named scene for a free brightness percent (playground label).
+ * @param {number} pct
+ * @returns {LightScene}
+ */
+export function sceneForBrightness(pct) {
+  if (pct <= 0.5) return "off";
+  if (pct >= 99.5) return "full";
+  if (pct < 50) return "ambient";
+  return "task";
+}
+
+/**
  * @param {{
  *   now?: () => number,
  *   timing?: Partial<Timing>,
@@ -124,18 +202,47 @@ export function fadeMsFor(from, to, timing) {
  * }} [opts]
  */
 export function createSwitchLabMachine(opts = {}) {
-  let nowFn = opts.now || (() => Date.now());
+  /** Live clock — never permanently replaced (that froze blinds animation). */
+  let clock = opts.now || (() => Date.now());
+  /** One-shot override while handling an event/tick with an explicit `at`. */
+  let timeOverride = null;
   let timing = mergeTiming(opts.timing);
   const onEvent = opts.onEvent || (() => {});
   const onChange = opts.onChange || (() => {});
+
+  function nowFn() {
+    return timeOverride != null ? timeOverride : clock();
+  }
+
+  /**
+   * Run `fn` with optional pinned time, then restore the live clock.
+   * Tests pass `at` and also mutate their harness clock; the app passes
+   * `performance.now()` per event but must keep the live clock for RAF.
+   * @template T
+   * @param {number | null | undefined} at
+   * @param {() => T} fn
+   * @returns {T}
+   */
+  function withTime(at, fn) {
+    if (at == null) return fn();
+    const prev = timeOverride;
+    timeOverride = at;
+    try {
+      return fn();
+    } finally {
+      timeOverride = prev;
+    }
+  }
 
   /** @type {LightScene} */
   let scene = "off";
   /** @type {LightScene} */
   let targetScene = "off";
-  /** Scene before a Down that may become a blinds combo. */
+  /** Scene before a Down that may become a blinds combo / brightness enter. */
   /** @type {LightScene} */
   let sceneBeforeDown = "off";
+  let warmBeforeDown = 0;
+  let coolBeforeDown = 0;
   /** @type {RoomMode} */
   let roomMode = "autonomous";
   /** @type {ControlMode} */
@@ -151,7 +258,19 @@ export function createSwitchLabMachine(opts = {}) {
   let fadeDuration = 0;
   let fading = false;
 
+  /** Free brightness percent used in brightness mode (and mirrored into warm/cool). */
+  let brightnessPct = 0;
+  /** CCT mix used while ramping brightness (sums need not be 1). */
+  let brightRatioWarm = 1;
+  let brightRatioCool = 0.5;
+
   let flashUntil = 0;
+  let flashStartAt = 0;
+  let flashBaseWarm = 0;
+  let flashBaseCool = 0;
+  let flashPeakWarm = 0;
+  let flashPeakCool = 0;
+  let flashDip = false;
   let flashPhase = 0;
 
   /** @type {BlindMotion} */
@@ -161,7 +280,12 @@ export function createSwitchLabMachine(opts = {}) {
   let blindTo = 50;
   let blindStartAt = 0;
   let blindDuration = 0;
-  let blindsIdleDeadline = null;
+  let modeIdleDeadline = null;
+
+  /** @type {BrightMotion} */
+  let brightMotion = "idle";
+  let brightFrom = 0;
+  let brightStartAt = 0;
 
   /** @type {Side | null} */
   let heldSide = null;
@@ -177,7 +301,7 @@ export function createSwitchLabMachine(opts = {}) {
   /** Task + Up: wait for release vs hold. */
   let taskUpPending = false;
 
-  /** Multi-down counting (short downs in light mode). */
+  /** Multi-down counting (short downs in light / brightness mode). */
   let downTapCount = 0;
   let downTapWindowUntil = null;
   /** Suppress the next off/combo handling when a multi-tap already claimed the downs. */
@@ -256,6 +380,7 @@ export function createSwitchLabMachine(opts = {}) {
     fading = fadeDuration > 0 && (fadeFromWarm !== to.warm || fadeFromCool !== to.cool);
     targetScene = toScene;
     scene = toScene;
+    brightnessPct = Math.max(to.warm, to.cool);
     if (!fading) {
       warm = to.warm;
       cool = to.cool;
@@ -273,34 +398,69 @@ export function createSwitchLabMachine(opts = {}) {
     if (u >= 1) fading = false;
   }
 
-  function startFlash() {
-    flashUntil = nowFn() + timing.flashPulseMs * timing.flashCount * 2;
+  function startFlash(fromWarm = warm, fromCool = cool) {
+    const targets = relativeFlashTargets(fromWarm, fromCool, timing);
+    flashBaseWarm = targets.baseWarm;
+    flashBaseCool = targets.baseCool;
+    flashPeakWarm = targets.peakWarm;
+    flashPeakCool = targets.peakCool;
+    flashDip = targets.dip;
+    const total = timing.flashPulseMs * timing.flashCount * 2;
+    flashStartAt = nowFn();
+    flashUntil = flashStartAt + total;
     flashPhase = 0;
     schedule("flash", timing.flashPulseMs);
-    emit("flash", { until: flashUntil });
+    emit("flash", {
+      until: flashUntil,
+      dip: flashDip,
+      peakWarm: flashPeakWarm,
+      peakCool: flashPeakCool,
+      baseWarm: flashBaseWarm,
+      baseCool: flashBaseCool,
+    });
   }
 
   function flashActive() {
     return nowFn() < flashUntil;
   }
 
-  function flashDimFactor() {
-    if (!flashActive()) return 1;
-    const elapsed = nowFn() - (flashUntil - timing.flashPulseMs * timing.flashCount * 2);
+  /**
+   * Triangle pulse 0→1→0 across each flashPulseMs*2 period, repeated flashCount times.
+   * Peak means "away from baseline" (brighten, or dip when at full).
+   */
+  function flashEnvelope() {
+    if (!flashActive()) return 0;
+    const elapsed = nowFn() - flashStartAt;
     const period = timing.flashPulseMs * 2;
-    const phase = Math.floor(elapsed / timing.flashPulseMs) % 2;
-    flashPhase = phase;
-    return phase === 0 ? 0.15 : 1;
+    const into = elapsed % period;
+    const half = timing.flashPulseMs;
+    flashPhase = into < half ? 0 : 1;
+    if (into < half) return into / half;
+    return 1 - (into - half) / half;
   }
 
-  function bumpBlindsIdle() {
-    if (mode !== "blinds") {
-      blindsIdleDeadline = null;
+  function flashDisplayLevels() {
+    applyFadeProgress();
+    if (!flashActive()) {
+      return { warm, cool, factor: 1 };
+    }
+    const e = flashEnvelope();
+    return {
+      warm: flashBaseWarm + (flashPeakWarm - flashBaseWarm) * e,
+      cool: flashBaseCool + (flashPeakCool - flashBaseCool) * e,
+      factor: e,
+    };
+  }
+
+  function bumpModeIdle() {
+    if (mode !== "blinds" && mode !== "brightness") {
+      modeIdleDeadline = null;
+      clearTimers("mode_idle");
       clearTimers("blinds_idle");
       return;
     }
-    blindsIdleDeadline = nowFn() + timing.blindsInactivityMs;
-    schedule("blinds_idle", timing.blindsInactivityMs);
+    modeIdleDeadline = nowFn() + timing.blindsInactivityMs;
+    schedule("mode_idle", timing.blindsInactivityMs);
   }
 
   function setBlindMotion(motion, toPos = null) {
@@ -351,6 +511,50 @@ export function createSwitchLabMachine(opts = {}) {
     }
   }
 
+  function applyBrightProgress() {
+    if (brightMotion !== "ramp_up" && brightMotion !== "ramp_down") return;
+    const elapsed = nowFn() - brightStartAt;
+    const delta = (elapsed / timing.brightnessRampMs) * 100;
+    const next =
+      brightMotion === "ramp_up"
+        ? Math.min(100, brightFrom + delta)
+        : Math.max(0, brightFrom - delta);
+    setBrightnessImmediate(next);
+    if (next <= 0 || next >= 100) {
+      // Keep ramp flagged until release.
+    }
+  }
+
+  function captureBrightRatio(w, c) {
+    const m = Math.max(w, c);
+    if (m <= 0.5) {
+      brightRatioWarm = 1;
+      brightRatioCool = 0;
+      return;
+    }
+    brightRatioWarm = w / m;
+    brightRatioCool = c / m;
+  }
+
+  function setBrightnessImmediate(pct) {
+    brightnessPct = Math.max(0, Math.min(100, pct));
+    if (brightnessPct <= 0) {
+      warm = 0;
+      cool = 0;
+    } else {
+      warm = brightRatioWarm * brightnessPct;
+      cool = brightRatioCool * brightnessPct;
+    }
+    scene = sceneForBrightness(brightnessPct);
+    targetScene = scene;
+    fading = false;
+  }
+
+  function stepBrightness(delta) {
+    setBrightnessImmediate(brightnessPct + delta);
+    roomMode = "manual";
+  }
+
   function enterBlinds(reason) {
     mode = "blinds";
     downArmed = false;
@@ -360,13 +564,20 @@ export function createSwitchLabMachine(opts = {}) {
     clearTimers("combo");
     clearTimers("long_press");
     taskUpPending = false;
+    brightMotion = "idle";
     // Restore lighting if we had started an off-fade for the combo.
+    // Flash relative to the *restored* scene, not the mid-off-fade levels.
+    let flashW = warm;
+    let flashC = cool;
     if (reason === "combo_enter") {
+      const restored = levelsOf(sceneBeforeDown);
+      flashW = restored.warm;
+      flashC = restored.cool;
       beginFade(sceneBeforeDown);
     }
     setBlindMotion("idle");
-    startFlash();
-    bumpBlindsIdle();
+    startFlash(flashW, flashC);
+    bumpModeIdle();
     setTransition(scene, "blinds_idle", "combo", "Down→Up enter");
     emit("mode", { mode: "blinds", reason });
     // Caller may keep Up held; that Up must not auto-open on release.
@@ -387,7 +598,8 @@ export function createSwitchLabMachine(opts = {}) {
   function exitBlinds(reason) {
     mode = "light";
     setBlindMotion("idle");
-    blindsIdleDeadline = null;
+    modeIdleDeadline = null;
+    clearTimers("mode_idle");
     clearTimers("blinds_idle");
     clearTimers("blinds_travel");
     clearTimers("long_press");
@@ -410,6 +622,66 @@ export function createSwitchLabMachine(opts = {}) {
     notify();
   }
 
+  function enterBrightness(reason) {
+    mode = "brightness";
+    downArmed = false;
+    pendingOff = false;
+    comboOpenUntil = null;
+    // Fresh multi-tap window so exit 2× Down starts from zero.
+    downTapCount = 0;
+    downTapWindowUntil = null;
+    multiTapClaimed = false;
+    clearTimers("multi_down");
+    clearTimers("combo");
+    clearTimers("long_press");
+    taskUpPending = false;
+    setBlindMotion("idle");
+    brightMotion = "idle";
+    // Restore prior scene if the first Down of the double-tap started an off fade.
+    if (reason === "double_down_enter") {
+      warm = warmBeforeDown;
+      cool = coolBeforeDown;
+      fading = false;
+      scene = sceneBeforeDown;
+      targetScene = sceneBeforeDown;
+      brightnessPct = Math.max(warm, cool);
+    } else {
+      brightnessPct = Math.max(warm, cool);
+    }
+    captureBrightRatio(warm, cool);
+    roomMode = "manual";
+    startFlash();
+    bumpModeIdle();
+    pulseBadge("brightness");
+    setTransition(scene, "brightness", "multi", "2× Down → brightness");
+    emit("mode", { mode: "brightness", reason, brightnessPct });
+    notify();
+  }
+
+  function exitBrightness(reason) {
+    mode = "light";
+    brightMotion = "idle";
+    modeIdleDeadline = null;
+    clearTimers("mode_idle");
+    clearTimers("long_press");
+    heldSide = null;
+    heldSince = null;
+    longPressFired = false;
+    downArmed = false;
+    comboOpenUntil = null;
+    taskUpPending = false;
+    downTapCount = 0;
+    startFlash();
+    setTransition(
+      "brightness",
+      scene,
+      reason === "timeout" ? "timeout" : "multi",
+      reason === "timeout" ? "10 s idle exit" : "2× Down exit",
+    );
+    emit("mode", { mode: "light", reason, brightnessPct });
+    notify();
+  }
+
   function goScene(to, trigger, label) {
     const from = scene;
     if (to !== "off") roomMode = "manual";
@@ -423,33 +695,41 @@ export function createSwitchLabMachine(opts = {}) {
     return Math.min(1, Math.max(0, (nowFn() - heldSince) / timing.longPressMs));
   }
 
-  function blindsIdleRemaining() {
-    if (mode !== "blinds" || blindsIdleDeadline == null) return null;
-    return Math.max(0, blindsIdleDeadline - nowFn());
+  function modeIdleRemaining() {
+    if ((mode !== "blinds" && mode !== "brightness") || modeIdleDeadline == null) {
+      return null;
+    }
+    return Math.max(0, modeIdleDeadline - nowFn());
   }
 
   function snapshot() {
     applyFadeProgress();
     applyBlindProgress();
-    const dim = flashDimFactor();
+    applyBrightProgress();
+    const flashed = flashDisplayLevels();
     return {
       mode,
       scene,
       targetScene,
       roomMode,
-      warm: warm * dim,
-      cool: cool * dim,
+      warm: flashed.warm,
+      cool: flashed.cool,
       warmRaw: warm,
       coolRaw: cool,
-      brightness: Math.max(warm, cool) * dim,
+      brightness: Math.max(flashed.warm, flashed.cool),
+      brightnessPct,
       fading,
       fadeDuration,
       fadeMs: fading ? fadeDuration : 0,
       flash: flashActive(),
       flashPhase,
+      flashEnvelope: flashActive() ? flashEnvelope() : 0,
+      flashDip,
       blindPos,
       blindMotion,
-      blindsIdleRemainingMs: blindsIdleRemaining(),
+      brightMotion,
+      blindsIdleRemainingMs: mode === "blinds" ? modeIdleRemaining() : null,
+      brightnessIdleRemainingMs: mode === "brightness" ? modeIdleRemaining() : null,
       blindsIdleTotalMs: timing.blindsInactivityMs,
       heldSide,
       holdProgress: holdProgress(),
@@ -484,7 +764,7 @@ export function createSwitchLabMachine(opts = {}) {
         blindStartAt = nowFn();
         setBlindMotion("jog_up");
         setTransition("blinds_idle", "jog_up", "hold", "Up hold");
-        bumpBlindsIdle();
+        bumpModeIdle();
       } else {
         if (blindMotion === "auto_up" || blindMotion === "auto_down") {
           setBlindMotion("idle");
@@ -493,8 +773,23 @@ export function createSwitchLabMachine(opts = {}) {
         blindStartAt = nowFn();
         setBlindMotion("jog_down");
         setTransition("blinds_idle", "jog_down", "hold", "Down hold");
-        bumpBlindsIdle();
+        bumpModeIdle();
       }
+      notify();
+      return;
+    }
+
+    if (mode === "brightness") {
+      brightFrom = brightnessPct;
+      brightStartAt = nowFn();
+      brightMotion = side === "up" ? "ramp_up" : "ramp_down";
+      setTransition(
+        "brightness",
+        side === "up" ? "bright_up" : "bright_down",
+        "hold",
+        side === "up" ? "Up hold ramp" : "Down hold ramp",
+      );
+      bumpModeIdle();
       notify();
       return;
     }
@@ -519,6 +814,7 @@ export function createSwitchLabMachine(opts = {}) {
       // Stay visually off after reset.
       scene = "off";
       targetScene = "off";
+      brightnessPct = 0;
       notify();
     }
   }
@@ -528,8 +824,9 @@ export function createSwitchLabMachine(opts = {}) {
     // Off already applied on down press; nothing else to do.
   }
 
-  function fireBlindsIdle() {
+  function fireModeIdle() {
     if (mode === "blinds") exitBlinds("timeout");
+    else if (mode === "brightness") exitBrightness("timeout");
   }
 
   function fireBlindsTravel() {
@@ -537,7 +834,7 @@ export function createSwitchLabMachine(opts = {}) {
     if (blindMotion === "auto_up" || blindMotion === "auto_down") {
       blindPos = blindTo;
       blindMotion = "idle";
-      bumpBlindsIdle();
+      bumpModeIdle();
       notify();
     }
   }
@@ -560,7 +857,8 @@ export function createSwitchLabMachine(opts = {}) {
         fireComboTimeout();
         break;
       case "blinds_idle":
-        fireBlindsIdle();
+      case "mode_idle":
+        fireModeIdle();
         break;
       case "blinds_travel":
         fireBlindsTravel();
@@ -586,29 +884,43 @@ export function createSwitchLabMachine(opts = {}) {
    * @param {number} [at]
    */
   function tick(at) {
-    if (at != null) {
-      const pinned = at;
-      nowFn = () => pinned;
-    }
-    const t = nowFn();
-    while (timers.length && timers[0].at <= t) {
-      const tm = timers.shift();
-      handleTimer(tm.kind);
-    }
-    applyFadeProgress();
-    applyBlindProgress();
-    notify();
+    return withTime(at, () => {
+      const t = nowFn();
+      while (timers.length && timers[0].at <= t) {
+        const tm = timers.shift();
+        handleTimer(tm.kind);
+      }
+      applyFadeProgress();
+      applyBlindProgress();
+      applyBrightProgress();
+      notify();
+      return snapshot();
+    });
   }
 
   function beginHold(side) {
     if (heldSide != null && heldSide !== side) {
       // Opposite side steals the hold — clear pending Up wait and swallow the
       // orphaned release so it cannot flip the scene after a deliberate steal.
+      // Also stop any continuous motion the stolen side was driving.
       if (heldSide === "up") {
         taskUpPending = false;
         swallowUpRelease = true;
       } else {
         swallowDownRelease = true;
+      }
+      if (brightMotion !== "idle") {
+        applyBrightProgress();
+        brightMotion = "idle";
+      }
+      if (
+        blindMotion === "jog_up" ||
+        blindMotion === "jog_down" ||
+        blindMotion === "auto_up" ||
+        blindMotion === "auto_down"
+      ) {
+        applyBlindProgress();
+        setBlindMotion("idle");
       }
     }
     heldSide = side;
@@ -640,7 +952,11 @@ export function createSwitchLabMachine(opts = {}) {
     return false;
   }
 
-  function noteDownTap() {
+  /**
+   * @param {"light" | "brightness"} where
+   * @returns {"enter_brightness" | "exit_brightness" | "reserved_3x" | null}
+   */
+  function noteDownTap(where) {
     const t = nowFn();
     if (downTapWindowUntil != null && t <= downTapWindowUntil) {
       downTapCount += 1;
@@ -652,23 +968,19 @@ export function createSwitchLabMachine(opts = {}) {
 
     if (downTapCount === 2) {
       multiTapClaimed = true;
-      pulseBadge("reserved_2x");
-      setTransition(scene, "reserved_2x", "multi", "2× Down (reserved)");
-      emit("reserved", { taps: 2 });
-      notify();
-      return true;
+      if (where === "brightness") return "exit_brightness";
+      return "enter_brightness";
     }
     if (downTapCount >= 3) {
       multiTapClaimed = true;
       pulseBadge("reserved_3x");
       setTransition(scene, "reserved_3x", "multi", "3× Down (reserved)");
       emit("reserved", { taps: 3 });
-      // Reset count so a 4th could start a new sequence later.
       downTapCount = 0;
       notify();
-      return true;
+      return "reserved_3x";
     }
-    return false;
+    return null;
   }
 
   /**
@@ -676,99 +988,129 @@ export function createSwitchLabMachine(opts = {}) {
    * @param {number} [at]
    */
   function press(side, at) {
-    if (at != null) {
-      const pinned = at;
-      nowFn = () => pinned;
-    }
-    emit("press", { side });
+    return withTime(at, () => {
+      emit("press", { side });
 
-    // Combo: Down then Up while combo window open (light mode).
-    if (
-      mode === "light" &&
-      side === "up" &&
-      comboOpenUntil != null &&
-      nowFn() < comboOpenUntil
-    ) {
-      clearTimers("combo");
-      comboOpenUntil = null;
-      pendingOff = false;
-      downArmed = false;
-      endDownForCombo();
-      enterBlinds("combo_enter");
-      beginHold("up"); // still holding Up — long-press may jog; short release swallowed
-      return snapshot();
-    }
-
-    if (mode === "blinds") {
-      bumpBlindsIdle();
-      // Down→Up exit combo while in blinds: Down arms combo, Up exits.
-      if (side === "up" && comboOpenUntil != null && nowFn() < comboOpenUntil) {
+      // Combo: Down then Up while combo window open (light mode).
+      if (
+        mode === "light" &&
+        side === "up" &&
+        comboOpenUntil != null &&
+        nowFn() < comboOpenUntil
+      ) {
         clearTimers("combo");
         comboOpenUntil = null;
-        blindsDownArmed = false;
+        pendingOff = false;
+        downArmed = false;
         endDownForCombo();
-        exitBlinds("combo_exit");
-        beginHold("up");
+        enterBlinds("combo_enter");
+        beginHold("up"); // still holding Up — long-press may jog; short release swallowed
         return snapshot();
       }
-      if (side === "down") {
-        blindsDownArmed = true;
-        comboOpenUntil = nowFn() + timing.downUpComboMs;
-        schedule("combo", timing.downUpComboMs);
-        beginHold("down");
+
+      if (mode === "blinds") {
+        bumpModeIdle();
+        // Down→Up exit combo while in blinds: Down arms combo, Up exits.
+        if (side === "up" && comboOpenUntil != null && nowFn() < comboOpenUntil) {
+          clearTimers("combo");
+          comboOpenUntil = null;
+          blindsDownArmed = false;
+          endDownForCombo();
+          exitBlinds("combo_exit");
+          beginHold("up");
+          return snapshot();
+        }
+        if (side === "down") {
+          blindsDownArmed = true;
+          comboOpenUntil = nowFn() + timing.downUpComboMs;
+          schedule("combo", timing.downUpComboMs);
+          beginHold("down");
+          notify();
+          return snapshot();
+        }
+        // Up in blinds
+        beginHold("up");
         notify();
         return snapshot();
       }
-      // Up in blinds
-      beginHold("up");
+
+      if (mode === "brightness") {
+        bumpModeIdle();
+        beginHold(side);
+        notify();
+        return snapshot();
+      }
+
+      // —— Light mode ——
+      if (side === "up") {
+        beginHold("up");
+        if (scene === "off") {
+          goScene("ambient", "pressdown", "Up → AMBIENT");
+          // Long-press from off continues to FULL.
+        } else if (scene === "ambient") {
+          goScene("task", "pressdown", "Up → TASK");
+        } else if (scene === "task") {
+          // Wait for release vs hold.
+          taskUpPending = true;
+          emit("pending", { kind: "task_up" });
+          notify();
+        } else if (scene === "full") {
+          goScene("task", "pressdown", "Up → TASK");
+          // No further Up long-press from FULL on this hold (spec: react on
+          // pressdown; holding must not bounce TASK→FULL immediately).
+          longPressFired = true;
+          clearTimers("long_press");
+        }
+        return snapshot();
+      }
+
+      // Down in light mode — always drop a pending TASK-Up wait (Down steals).
+      taskUpPending = false;
+      beginHold("down");
+      const continuingMulti =
+        downTapWindowUntil != null &&
+        nowFn() <= downTapWindowUntil &&
+        downTapCount >= 1;
+      // Keep the pre-off snapshot across the second tap of a double-Down.
+      if (!continuingMulti) {
+        if (fading && targetScene !== "off") {
+          sceneBeforeDown = targetScene;
+          warmBeforeDown = fadeToWarm;
+          coolBeforeDown = fadeToCool;
+        } else if (scene !== "off" || Math.max(warm, cool) > 0.5) {
+          sceneBeforeDown = targetScene;
+          warmBeforeDown = warm;
+          coolBeforeDown = cool;
+        } else {
+          sceneBeforeDown = "off";
+          warmBeforeDown = 0;
+          coolBeforeDown = 0;
+        }
+      }
+      downArmed = true;
+      downPressAt = nowFn();
+      comboOpenUntil = nowFn() + timing.downUpComboMs;
+      schedule("combo", timing.downUpComboMs);
+      pendingOff = true;
+      multiTapClaimed = false;
+
+      // Off starts immediately (may be cancelled by Down→Up combo / 2× Down).
+      if (scene !== "off" || Math.max(warm, cool) > 0.5) {
+        beginFade("off");
+        setTransition(sceneBeforeDown, "off", "pressdown", "Down → OFF");
+        roomMode = "manual";
+      } else if (roomMode === "autonomous") {
+        // Already dark + autonomous → manual-off exception with relative flash.
+        roomMode = "manual";
+        pulseBadge("off_manual");
+        startFlash(0, 0);
+        setTransition("off", "off_manual", "pressdown", "Down → OFF MANUAL");
+        emit("off_manual", {});
+      }
+      // Already manual off: press was already emitted; may start double-down on release.
       notify();
       return snapshot();
-    }
-
-    // —— Light mode ——
-    if (side === "up") {
-      beginHold("up");
-      if (scene === "off") {
-        goScene("ambient", "pressdown", "Up → AMBIENT");
-        // Long-press from off continues to FULL.
-      } else if (scene === "ambient") {
-        goScene("task", "pressdown", "Up → TASK");
-      } else if (scene === "task") {
-        // Wait for release vs hold.
-        taskUpPending = true;
-        emit("pending", { kind: "task_up" });
-        notify();
-      } else if (scene === "full") {
-        goScene("task", "pressdown", "Up → TASK");
-        // No further Up long-press from FULL on this hold (spec: react on
-        // pressdown; holding must not bounce TASK→FULL immediately).
-        longPressFired = true;
-        clearTimers("long_press");
-      }
-      return snapshot();
-    }
-
-    // Down in light mode — always drop a pending TASK-Up wait (Down steals).
-    taskUpPending = false;
-    beginHold("down");
-    sceneBeforeDown = targetScene;
-    downArmed = true;
-    downPressAt = nowFn();
-    comboOpenUntil = nowFn() + timing.downUpComboMs;
-    schedule("combo", timing.downUpComboMs);
-    pendingOff = true;
-    multiTapClaimed = false;
-
-    // Off starts immediately (may be cancelled by Down→Up combo).
-    if (scene !== "off") {
-      beginFade("off");
-      setTransition(sceneBeforeDown, "off", "pressdown", "Down → OFF");
-    } else {
-      emit("press", { side: "down", note: "already_off" });
-    }
-    roomMode = "manual";
-    notify();
-    return snapshot();
+    });
   }
 
   /**
@@ -776,116 +1118,155 @@ export function createSwitchLabMachine(opts = {}) {
    * @param {number} [at]
    */
   function release(side, at) {
-    if (at != null) {
-      const pinned = at;
-      nowFn = () => pinned;
-    }
-    emit("release", { side });
-    const swallowed = consumeSwallow(side);
-    const wasLong = endHold(side);
+    return withTime(at, () => {
+      emit("release", { side });
+      const swallowed = consumeSwallow(side);
+      const wasLong = endHold(side);
 
-    if (swallowed) {
-      // Orphaned opposite-side or combo-completing hold — no scene/motion side effects.
-      taskUpPending = false;
-      if (side === "down") {
-        blindsDownArmed = false;
-        downArmed = false;
+      if (swallowed) {
+        // Orphaned opposite-side or combo-completing hold — no scene/motion side effects.
+        taskUpPending = false;
+        if (side === "down") {
+          blindsDownArmed = false;
+          downArmed = false;
+        }
+        notify();
+        return snapshot();
       }
-      notify();
-      return snapshot();
-    }
 
-    if (mode === "blinds") {
-      bumpBlindsIdle();
+      if (mode === "blinds") {
+        bumpModeIdle();
+        if (side === "up") {
+          if (wasLong) {
+            applyBlindProgress();
+            setBlindMotion("idle");
+            setTransition("jog_up", "blinds_idle", "release", "Up release");
+          } else if (
+            blindMotion === "auto_up" ||
+            blindMotion === "auto_down" ||
+            blindMotion === "jog_up" ||
+            blindMotion === "jog_down"
+          ) {
+            applyBlindProgress();
+            setBlindMotion("idle");
+            setTransition("auto_up", "blinds_idle", "release", "Stop");
+          } else if (blindPos < 100) {
+            setBlindMotion("auto_up");
+            setTransition("blinds_idle", "auto_up", "release", "Up short → open");
+          }
+        } else if (side === "down") {
+          blindsDownArmed = false;
+          if (wasLong) {
+            applyBlindProgress();
+            setBlindMotion("idle");
+            setTransition("jog_down", "blinds_idle", "release", "Down release");
+          } else if (
+            blindMotion === "auto_up" ||
+            blindMotion === "auto_down" ||
+            blindMotion === "jog_up" ||
+            blindMotion === "jog_down"
+          ) {
+            applyBlindProgress();
+            setBlindMotion("idle");
+            setTransition("auto_down", "blinds_idle", "release", "Stop");
+          } else if (blindPos > 0) {
+            // Combo window stays open so a quick Up still exits.
+            setBlindMotion("auto_down");
+            setTransition("blinds_idle", "auto_down", "release", "Down short → close");
+          }
+        }
+        notify();
+        return snapshot();
+      }
+
+      if (mode === "brightness") {
+        bumpModeIdle();
+        // Always stop a ramp on any release (including short), so a prior
+        // opposite-button steal cannot leave brightMotion stuck climbing.
+        if (brightMotion !== "idle") applyBrightProgress();
+        brightMotion = "idle";
+        if (side === "up") {
+          if (wasLong) {
+            setTransition("bright_up", "brightness", "release", "Up release");
+          } else {
+            stepBrightness(10);
+            setTransition("brightness", "bright_up", "release", "Up → +10%");
+          }
+        } else if (side === "down") {
+          if (wasLong) {
+            setTransition("bright_down", "brightness", "release", "Down release");
+          } else {
+            const multi = noteDownTap("brightness");
+            if (multi === "exit_brightness") {
+              // Second short Down exits; do not apply another −10%.
+              comboOpenUntil = null;
+              clearTimers("combo");
+              pendingOff = false;
+              downArmed = false;
+              exitBrightness("double_down_exit");
+              return snapshot();
+            }
+            stepBrightness(-10);
+            setTransition("brightness", "bright_down", "release", "Down → −10%");
+          }
+        }
+        notify();
+        return snapshot();
+      }
+
+      // Light mode release
       if (side === "up") {
-        if (wasLong) {
-          applyBlindProgress();
-          setBlindMotion("idle");
-          setTransition("jog_up", "blinds_idle", "release", "Up release");
-        } else if (
-          blindMotion === "auto_up" ||
-          blindMotion === "auto_down" ||
-          blindMotion === "jog_up" ||
-          blindMotion === "jog_down"
-        ) {
-          applyBlindProgress();
-          setBlindMotion("idle");
-          setTransition("auto_up", "blinds_idle", "release", "Stop");
-        } else if (blindPos < 100) {
-          setBlindMotion("auto_up");
-          setTransition("blinds_idle", "auto_up", "release", "Up short → open");
+        if (taskUpPending && !wasLong) {
+          taskUpPending = false;
+          goScene("ambient", "release", "Up short → AMBIENT");
+        } else {
+          taskUpPending = false;
         }
-      } else if (side === "down") {
-        blindsDownArmed = false;
+        // Long-press already moved to FULL on timer.
+        notify();
+        return snapshot();
+      }
+
+      if (side === "down") {
         if (wasLong) {
-          applyBlindProgress();
-          setBlindMotion("idle");
-          setTransition("jog_down", "blinds_idle", "release", "Down release");
-        } else if (
-          blindMotion === "auto_up" ||
-          blindMotion === "auto_down" ||
-          blindMotion === "jog_up" ||
-          blindMotion === "jog_down"
-        ) {
-          applyBlindProgress();
-          setBlindMotion("idle");
-          setTransition("auto_down", "blinds_idle", "release", "Stop");
-        } else if (blindPos > 0) {
-          // Combo window stays open so a quick Up still exits.
-          setBlindMotion("auto_down");
-          setTransition("blinds_idle", "auto_down", "release", "Down short → close");
+          // Reset already handled on long-press fire.
+          pendingOff = false;
+          downArmed = false;
+          notify();
+          return snapshot();
         }
-      }
-      notify();
-      return snapshot();
-    }
 
-    // Light mode release
-    if (side === "up") {
-      if (taskUpPending && !wasLong) {
-        taskUpPending = false;
-        goScene("ambient", "release", "Up short → AMBIENT");
-      } else {
-        taskUpPending = false;
-      }
-      // Long-press already moved to FULL on timer.
-      notify();
-      return snapshot();
-    }
-
-    if (side === "down") {
-      if (wasLong) {
-        // Reset already handled on long-press fire.
-        pendingOff = false;
+        // Short down: count multi-tap; off already started on pressdown.
+        const multi = noteDownTap("light");
+        if (multi === "enter_brightness") {
+          comboOpenUntil = null;
+          clearTimers("combo");
+          pendingOff = false;
+          downArmed = false;
+          enterBrightness("double_down_enter");
+          return snapshot();
+        }
+        if (multi === "reserved_3x") {
+          comboOpenUntil = null;
+          clearTimers("combo");
+          pendingOff = false;
+          downArmed = false;
+        }
+        // Combo window stays open until timeout unless multi-tap claimed it.
         downArmed = false;
         notify();
         return snapshot();
       }
 
-      // Short down: count multi-tap; off already started on pressdown.
-      const reserved = noteDownTap();
-      if (reserved) {
-        // Keep lights off (or whatever scene); reserved is a badge, not a scene change.
-        // Cancel combo so a stray Up does not enter blinds after a multi-tap.
-        comboOpenUntil = null;
-        clearTimers("combo");
-        pendingOff = false;
-        downArmed = false;
-      }
-      // Combo window stays open until timeout unless multi-tap claimed it.
-      downArmed = false;
       notify();
       return snapshot();
-    }
-
-    notify();
-    return snapshot();
+    });
   }
 
   function setTiming(partial) {
     timing = mergeTiming({ ...timing, ...partial });
-    // Refresh blinds idle deadline against new timeout if active.
-    if (mode === "blinds") bumpBlindsIdle();
+    // Refresh mode idle deadline against new timeout if active.
+    if (mode === "blinds" || mode === "brightness") bumpModeIdle();
     notify();
   }
 
@@ -894,14 +1275,18 @@ export function createSwitchLabMachine(opts = {}) {
     scene = "off";
     targetScene = "off";
     sceneBeforeDown = "off";
+    warmBeforeDown = 0;
+    coolBeforeDown = 0;
     roomMode = "autonomous";
     mode = "light";
     warm = cool = 0;
+    brightnessPct = 0;
     fading = false;
     flashUntil = 0;
     blindMotion = "idle";
     blindPos = 50;
-    blindsIdleDeadline = null;
+    brightMotion = "idle";
+    modeIdleDeadline = null;
     heldSide = null;
     heldSince = null;
     longPressFired = false;
@@ -938,7 +1323,8 @@ export function createSwitchLabMachine(opts = {}) {
     resetDefaults,
     /** Test helper: replace clock without pressing. */
     setNow(fn) {
-      nowFn = fn;
+      clock = fn;
+      timeOverride = null;
     },
   };
 }
