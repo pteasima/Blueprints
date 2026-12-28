@@ -38,7 +38,13 @@ function writeSceneQuery(sceneId) {
 /** Layer leaf id of the cable routes (under the "electrical" group). */
 const CABLE_LEAF = "cables";
 
-/** The part groups with the cable leaf added under "electrical" (else it lands in "other"). */
+/** Layer leaf id of to-scale DIN-rail panel schematic planes. */
+const PANEL_SCHEMATIC_LEAF = "panel-schematics";
+
+/** Extra Electrical layer leaves (cables, panel schematics). */
+const ELECTRICAL_LAYER_LEAVES = [CABLE_LEAF, PANEL_SCHEMATIC_LEAF];
+
+/** The part groups with cable + panel-schematic leaves under "electrical". */
 function withCableLeaf(groups) {
   const src = Array.isArray(groups) ? groups : [];
   let placed = false;
@@ -48,7 +54,8 @@ function withCableLeaf(groups) {
       const children = walk(node.children || []);
       if (node.id === "electrical" && !placed) {
         placed = true;
-        return { ...node, children: [...children, CABLE_LEAF] };
+        const extra = ELECTRICAL_LAYER_LEAVES.filter((id) => !children.includes(id));
+        return { ...node, children: [...children, ...extra] };
       }
       return { ...node, children };
     });
@@ -84,6 +91,8 @@ export {
   readSceneQuery,
   writeSceneQuery,
   CABLE_LEAF,
+  PANEL_SCHEMATIC_LEAF,
+  ELECTRICAL_LAYER_LEAVES,
   withCableLeaf,
   LAZY_LAYER_DEFAULT_ON,
   loadFeature,

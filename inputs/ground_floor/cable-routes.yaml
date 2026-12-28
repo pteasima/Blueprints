@@ -21,24 +21,30 @@ boards:
     Name: Rozvaděč 1
     Panel: 1
     Room: 1.04
-    Description: Panel 1, north face of W-024, in 1.04 Technická místnost. Size and height assumed.
+    Description: >-
+      Panel 1, north face of W-024, in 1.04 Technická místnost.
+      Size PROVISIONAL from scripts/generate_panels.mjs (DIN true-scale);
+      previous assumption 0.55×0.90 m was too small for the ESP/PWM/TB load.
     Origin: [17.085, 11.475]
     Elevation: 1.200
     RefDirection: [1, -0]
-    Width: 0.55
+    Width: 1.022
     Depth: 0.12
-    Height: 0.9
+    Height: 0.804
   - id: RS-2
     Name: Rozvaděč 2
     Panel: 2
     Room: 1.05
-    Description: Panel 2, south face of W-022, the west end of corridor 1.05 by the bedroom door. Size and height assumed.
+    Description: >-
+      Panel 2, south face of W-022, the west end of corridor 1.05 by the bedroom door.
+      Size PROVISIONAL from scripts/generate_panels.mjs (DIN true-scale);
+      previous assumption 0.55×0.90 m was too small for the ESP/PWM/TB load.
     Origin: [6.375, 10.025]
     Elevation: 1.200
     RefDirection: [-1, -0]
-    Width: 0.55
+    Width: 0.914
     Depth: 0.12
-    Height: 0.9
+    Height: 0.804
 routes:
   - id: "C1"
     cable: 1

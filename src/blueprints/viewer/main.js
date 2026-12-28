@@ -58,8 +58,13 @@ import {
   CABLE_LEAF,
   LAZY_LAYER_DEFAULT_ON,
   loadFeature,
+  PANEL_SCHEMATIC_LEAF,
   readSceneQuery,
 } from "./viewerBoot.js";
+import {
+  createPanelSchematicLayer,
+  panelSchematicInfoHtml,
+} from "./panelSchematics.js";
 import { attachSceneSetup } from "./sceneSetup.js";
 import { attachModelLoad } from "./modelLoad.js";
 import { attachCameraNav } from "./cameraNav.js";
@@ -156,6 +161,25 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
     ctx.partOpacity.set(CABLE_LEAF, on ? 1 : 0);
     ctx.partLastNonZero.set(CABLE_LEAF, 1);
   }
+  // To-scale DIN-rail panel schematics (docs/panels/): textured planes on
+  // RS-1 / RS-2. Layer leaf under Electrical, off by default, ?panel-schematics=1.
+  const panelList = Array.isArray(options.panels) ? options.panels : options.panels?.panels;
+  ctx.panelManifest = Array.isArray(panelList) ? panelList : [];
+  ctx.hasPanelSchematics = ctx.panelManifest.some(
+    (p) => p?.placement?.origin && !p.placementOpen && !p.placement?.open,
+  );
+  if (ctx.hasPanelSchematics) {
+    const on = ctx.layerOnAtStart(PANEL_SCHEMATIC_LEAF);
+    ctx.partOpacity.set(PANEL_SCHEMATIC_LEAF, on ? 1 : 0);
+    ctx.partLastNonZero.set(PANEL_SCHEMATIC_LEAF, 1);
+    ctx.panelSchematicLayer = createPanelSchematicLayer({
+      panels: ctx.panelManifest,
+      getRoot: () => ctx.root,
+      svgBaseUrl: options.panelSvgBaseUrl || "../",
+    });
+  } else {
+    ctx.panelSchematicLayer = null;
+  }
   // On-demand layers (README "On-demand layers"; `<model>.layers.json`):
   // a Parts leaf whose meshes live in their own GLB, fetched and parsed
   // after the main model so the first picture does not wait for it. On by
@@ -180,9 +204,10 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
   }
   /** Bumped when a lazy layer's meshes arrive (peel batches, colliders). */
   ctx.lazyRevision = 0;
-  /** Cables and on-demand layers: leaves no group slider, view or scene drives. */
-  ctx.isLayerLeaf = (name) => name === CABLE_LEAF || ctx.lazyLayers.has(name);
-  /** Reset / first-load opacity of a layer leaf: cables off, on-demand layers on. */
+  /** Cables, panel schematics, and on-demand layers: no group slider / view / scene. */
+  ctx.isLayerLeaf = (name) =>
+    name === CABLE_LEAF || name === PANEL_SCHEMATIC_LEAF || ctx.lazyLayers.has(name);
+  /** Reset / first-load opacity of a layer leaf: cables + panels off, lazy GLBs on. */
   ctx.layerDefaultOpacity = (name) => (ctx.lazyLayers.has(name) ? (LAZY_LAYER_DEFAULT_ON ? 1 : 0) : 0);
   /** Last opacity written via a group slider (when children diverge). */
   ctx.groupSliderOpacity = new Map();
@@ -1165,6 +1190,48 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
     ctx.walkReady,
     ctx.switchReady || Promise.resolve(),
   ]).then(() => undefined);
+
+  // Tap a panel schematic plane → summary + link to panels.html.
+  if (ctx.panelSchematicLayer) {
+    let panelCard = null;
+    const ensureCard = () => {
+      if (panelCard) return panelCard;
+      panelCard = document.createElement("div");
+      panelCard.id = "panel-schematic-card";
+      panelCard.style.cssText =
+        "position:fixed;z-index:40;left:12px;right:12px;bottom:12px;max-width:22rem;margin:auto;" +
+        "padding:0.85rem 1rem;border-radius:12px;background:rgba(28,28,30,0.92);color:#f5f5f7;" +
+        "font:600 0.9rem/1.35 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;" +
+        "box-shadow:0 8px 28px rgba(0,0,0,0.35);display:none";
+      panelCard.innerHTML = "";
+      document.body.appendChild(panelCard);
+      return panelCard;
+    };
+    ctx.canvas.addEventListener("pointerup", (ev) => {
+      if (!ctx.panelSchematicLayer?.isVisible()) return;
+      if (ev.button != null && ev.button !== 0) return;
+      const rect = ctx.canvas.getBoundingClientRect();
+      const panel = ctx.panelSchematicLayer.pick(
+        ctx.camera,
+        { x: ev.clientX - rect.left, y: ev.clientY - rect.top },
+        rect.width,
+        rect.height,
+      );
+      if (!panel) return;
+      const card = ensureCard();
+      card.innerHTML = panelSchematicInfoHtml(panel, tr);
+      card.style.display = "block";
+      clearTimeout(card._hide);
+      card._hide = setTimeout(() => {
+        card.style.display = "none";
+      }, 12000);
+    });
+    ctx.api.panelSchematics = {
+      visible: () => ctx.panelSchematicLayer?.isVisible() || false,
+      panels: () => ctx.panelManifest,
+    };
+  }
+
   ctx.tick();
   return ctx.api;
 }

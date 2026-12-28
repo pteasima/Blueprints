@@ -1,0 +1,308 @@
+/**
+ * Zoomable DIN-rail panel schematic viewer (docs/panels.html).
+ * Pinch / wheel zoom + pan, tabbed panels, search by CableNumber / blueprintsId.
+ */
+const viewport = document.getElementById("viewport");
+const canvas = document.getElementById("canvas");
+const tabsEl = document.getElementById("tabs");
+const metaEl = document.getElementById("meta");
+const searchEl = document.getElementById("search");
+const bannerEl = document.getElementById("banner");
+
+/** @type {{ id: string, panel: number, name: string, room: string, svg: string, enclosureMm: object, summary: object, placementOpen?: boolean, provisionalSize?: boolean, sizeNote?: string, placement?: object }[]} */
+let panels = [];
+/** @type {string} */
+let activeId = "";
+/** @type {SVGElement | null} */
+let svgEl = null;
+
+let scale = 1;
+let tx = 0;
+let ty = 0;
+let minScale = 0.05;
+let maxScale = 8;
+
+function applyTransform() {
+  canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+}
+
+function fitSvg() {
+  if (!svgEl) return;
+  const vb = svgEl.viewBox.baseVal;
+  const rect = viewport.getBoundingClientRect();
+  const pad = 24;
+  const sx = (rect.width - pad * 2) / vb.width;
+  const sy = (rect.height - pad * 2) / vb.height;
+  scale = Math.max(0.02, Math.min(sx, sy));
+  tx = (rect.width - vb.width * scale) / 2;
+  ty = (rect.height - vb.height * scale) / 2;
+  applyTransform();
+}
+
+function jumpTo(zoneId) {
+  if (!svgEl) return;
+  if (zoneId === "fit") {
+    fitSvg();
+    return;
+  }
+  const map = {
+    upper: "zone-upper",
+    electronics: "zone-electronics",
+    mains: "zone-mains",
+    detail: "zone-electronics-detail",
+  };
+  const target = svgEl.getElementById(map[zoneId] || zoneId);
+  if (!target || typeof target.getBBox !== "function") {
+    fitSvg();
+    return;
+  }
+  const box = target.getBBox();
+  const rect = viewport.getBoundingClientRect();
+  const pad = 40;
+  const sx = (rect.width - pad * 2) / Math.max(box.width, 1);
+  const sy = (rect.height - pad * 2) / Math.max(box.height, 1);
+  scale = Math.max(minScale, Math.min(maxScale, Math.min(sx, sy)));
+  tx = rect.width / 2 - (box.x + box.width / 2) * scale;
+  ty = rect.height / 2 - (box.y + box.height / 2) * scale;
+  applyTransform();
+}
+
+function renderMeta(panel) {
+  const e = panel.enclosureMm || {};
+  const s = panel.summary || {};
+  metaEl.innerHTML = `
+    <h2>${escapeHtml(panel.name)}</h2>
+    <dl>
+      <dt>Room</dt><dd>${escapeHtml(panel.room || "—")}</dd>
+      <dt>Enclosure</dt><dd>${e.width} × ${e.height} × ${e.depth} mm</dd>
+      <dt>Lights</dt><dd>${s.lights ?? "—"}</dd>
+      <dt>PWM channels</dt><dd>${s.pwmChannels ?? "—"}</dd>
+      <dt>ESP32</dt><dd>${s.espCount ?? "—"}</dd>
+      <dt>PWM amps</dt><dd>${s.pwmAmps ?? "—"}</dd>
+      <dt>DIN modules</dt><dd>${s.dinModulesUsed ?? "—"} / ${s.dinModulesCapacity ?? "—"}</dd>
+      <dt>Switches</dt><dd>${s.switches ?? "—"}</dd>
+      <dt>Blinds</dt><dd>${s.blinds ?? "—"}</dd>
+      <dt>Sensors</dt><dd>${s.sensors ?? "—"}</dd>
+    </dl>
+    ${
+      panel.placementOpen
+        ? `<p class="note">open: 3D wall placement not modelled yet (CableRoutes.md).</p>`
+        : `<p><a href="./viewer/?m=ground_floor&amp;panel-schematics=1#${escapeHtml(panel.id)}">Open in 3D viewer</a></p>`
+    }
+    ${panel.provisionalSize ? `<p class="note">${escapeHtml(panel.sizeNote || "Enclosure size is provisional.")}</p>` : ""}
+  `;
+}
+
+function escapeHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function loadPanel(id) {
+  const panel = panels.find((p) => p.id === id);
+  if (!panel) return;
+  activeId = id;
+  for (const btn of tabsEl.querySelectorAll("button")) {
+    btn.setAttribute("aria-selected", btn.dataset.id === id ? "true" : "false");
+  }
+  renderMeta(panel);
+  const url = `./${panel.svg}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Failed to load ${url}`);
+  const text = await res.text();
+  canvas.innerHTML = text;
+  svgEl = canvas.querySelector("svg");
+  if (svgEl) {
+    // Soft glow filter for search hits
+    let defs = svgEl.querySelector("defs");
+    if (!defs) {
+      defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+      svgEl.prepend(defs);
+    }
+    if (!svgEl.querySelector("#hit-glow")) {
+      defs.insertAdjacentHTML(
+        "beforeend",
+        `<filter id="hit-glow"><feDropShadow dx="0" dy="0" stdDeviation="1.2" flood-color="#0f6e56"/></filter>`,
+      );
+    }
+  }
+  fitSvg();
+  applySearch(searchEl.value || "");
+  history.replaceState(null, "", `#${id}`);
+}
+
+function applySearch(raw) {
+  const q = String(raw || "").trim().toLowerCase();
+  if (!svgEl) return;
+  const nodes = svgEl.querySelectorAll(".searchable, [data-search], [data-id]");
+  if (!q) {
+    for (const n of nodes) {
+      n.classList.remove("is-hit", "is-dim");
+    }
+    return;
+  }
+  let hits = 0;
+  for (const n of nodes) {
+    const hay = [
+      n.getAttribute("data-search"),
+      n.getAttribute("data-id"),
+      n.getAttribute("id"),
+      n.textContent,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    const match = hay.includes(q);
+    n.classList.toggle("is-hit", match);
+    n.classList.toggle("is-dim", !match);
+    if (match) hits += 1;
+  }
+  if (hits === 1) {
+    const hit = svgEl.querySelector(".is-hit");
+    if (hit && typeof hit.getBBox === "function") {
+      try {
+        const box = hit.getBBox();
+        const rect = viewport.getBoundingClientRect();
+        scale = Math.min(maxScale, Math.max(scale, 1.2));
+        tx = rect.width / 2 - (box.x + box.width / 2) * scale;
+        ty = rect.height / 2 - (box.y + box.height / 2) * scale;
+        applyTransform();
+      } catch {
+        /* empty bbox */
+      }
+    }
+  }
+}
+
+function buildTabs() {
+  tabsEl.innerHTML = "";
+  for (const p of panels) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.id = p.id;
+    btn.setAttribute("role", "tab");
+    btn.textContent = `Panel ${p.panel} · ${p.room?.split(" ")[0] || p.id}`;
+    btn.addEventListener("click", () => loadPanel(p.id));
+    tabsEl.appendChild(btn);
+  }
+}
+
+// Pan / zoom
+let pointers = new Map();
+let panX = 0;
+let panY = 0;
+let pinchStartDist = 0;
+let pinchStartScale = 1;
+let pinchMid = { x: 0, y: 0 };
+
+function pointerPos(e) {
+  const rect = viewport.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+viewport.addEventListener("pointerdown", (e) => {
+  viewport.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, pointerPos(e));
+  viewport.classList.add("is-panning");
+  if (pointers.size === 1) {
+    panX = e.clientX - tx;
+    panY = e.clientY - ty;
+  } else if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+    pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    pinchStartScale = scale;
+    pinchMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+  }
+});
+
+viewport.addEventListener("pointermove", (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, pointerPos(e));
+  if (pointers.size === 1) {
+    tx = e.clientX - panX;
+    ty = e.clientY - panY;
+    applyTransform();
+  } else if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    if (pinchStartDist > 0) {
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      const next = Math.min(maxScale, Math.max(minScale, pinchStartScale * (dist / pinchStartDist)));
+      const worldX = (pinchMid.x - tx) / scale;
+      const worldY = (pinchMid.y - ty) / scale;
+      scale = next;
+      tx = mid.x - worldX * scale;
+      ty = mid.y - worldY * scale;
+      applyTransform();
+    }
+  }
+});
+
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (!pointers.size) viewport.classList.remove("is-panning");
+}
+viewport.addEventListener("pointerup", endPointer);
+viewport.addEventListener("pointercancel", endPointer);
+
+viewport.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    const pos = pointerPos(e);
+    const worldX = (pos.x - tx) / scale;
+    const worldY = (pos.y - ty) / scale;
+    const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+    scale = Math.min(maxScale, Math.max(minScale, scale * factor));
+    tx = pos.x - worldX * scale;
+    ty = pos.y - worldY * scale;
+    applyTransform();
+  },
+  { passive: false },
+);
+
+document.getElementById("jumps").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-jump]");
+  if (!btn) return;
+  jumpTo(btn.dataset.jump);
+});
+
+searchEl.addEventListener("input", () => applySearch(searchEl.value));
+
+window.addEventListener("resize", () => {
+  // Keep centre roughly stable on rotate.
+  applyTransform();
+});
+
+const manifestUrl = "./panels/manifest.json";
+const manifest = await fetch(manifestUrl).then((r) => {
+  if (!r.ok) throw new Error(`missing ${manifestUrl}`);
+  return r.json();
+});
+panels = Array.isArray(manifest.panels) ? manifest.panels : [];
+if (manifest.banner && bannerEl) bannerEl.textContent = manifest.banner;
+buildTabs();
+
+const hash = (location.hash || "").replace(/^#/, "");
+const start =
+  panels.find((p) => p.id === hash)?.id ||
+  panels.find((p) => p.id === "panel-1")?.id ||
+  panels[0]?.id;
+if (!start) throw new Error("No panels in manifest");
+await loadPanel(start);
+
+window.__panelsApp = {
+  panels: () => panels,
+  activeId: () => activeId,
+  scale: () => scale,
+  search: (q) => {
+    searchEl.value = q;
+    applySearch(q);
+    return svgEl?.querySelectorAll(".is-hit").length || 0;
+  },
+  jump: (z) => jumpTo(z),
+  load: (id) => loadPanel(id),
+};

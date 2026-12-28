@@ -185,6 +185,12 @@ export function attachRenderLoop(ctx) {
     ctx.prevUsedPeel = usedPeel;
     // Selection outline and move arrows, drawn over the finished frame.
     ctx.editMode?.renderOverlay(ctx.renderer, ctx.camera);
+    // To-scale panel schematic planes (Electrical › panel-schematics).
+    if (ctx.panelSchematicLayer) {
+      const on = (ctx.partOpacity.get("panel-schematics") ?? 0) > 1e-3;
+      ctx.panelSchematicLayer.setVisible(on);
+      ctx.panelSchematicLayer.render(ctx.renderer, ctx.camera);
+    }
     const r1 = performance.now();
     ctx.frameStats.frames += 1;
     ctx.frameStats.renderMs += r1 - r0;
