@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1502 1724" width="1502" height="1724" data-panel="1" data-provisional="true">
 <title>Rozvaděč 1 — DIN-rail schematic</title>
 <desc>PROVISIONAL — wiring &amp; pinout subject to final spec</desc>
@@ -35,7 +35,7 @@
 </g>
 <g id="zone-upper" data-zone="upper" data-height-mm="140">
 <text class="zone" x="105" y="176">Upper · PoE + PSUs · 140 mm · 1 rail</text>
-<g id="R1" data-rail="R1" data-modules="54">
+<g id="upper-R1" data-rail="upper-R1" data-modules="54">
 <rect class="rail" x="105" y="200" width="972" height="18" rx="1"/>
 <text class="tiny" x="1073" y="198" text-anchor="end">54M · 972 mm · used 440 mm</text>
 <g class="searchable" id="POE1" data-kind="poe_switch" data-group="" data-search="POE1">
@@ -58,7 +58,7 @@
 </g>
 <g id="zone-electronics" data-zone="electronics" data-height-mm="420">
 <text class="zone" x="105" y="316">Electronics · ESP / PWM / TB · 420 mm · 3 rails</text>
-<g id="R1" data-rail="R1" data-modules="54">
+<g id="elec-R1" data-rail="elec-R1" data-modules="54">
 <rect class="rail" x="105" y="340" width="972" height="18" rx="1"/>
 <text class="tiny" x="1073" y="338" text-anchor="end">54M · 972 mm · used 885 mm</text>
 <g class="searchable" id="ESP1" data-kind="esp32_p4" data-group="ESP1" data-search="ESP1 TB-C58-S C58-S C58 58 TB-C63-S C63-S C63 63 TB-C68-S C68-S C68 68 TB-C76-S C76-S C76 76 TB-C79-S C79-S C79 79 TB-C80-S C80-S C80 80 TB-C85-S C85-S C85 85 TB-C96-S C96-S C96 96 TB-C44-V C44-V C44 44 TB-C60-V-2 C60-V-2 C60 60 TB-C78-V C78-V C78 78 TB-C89-V-1 C89-V-1 C89 89 TB-C197-V C197-V C197 197 TB-C92-B C92-B C92 92 TB-C43-M C43-M C43 43 TB-C52-R C52-R C52 52 TB-C67-M C67-M C67 67 TB-C78-M C78-M TB-C87-M C87-M C87 87 TB-C199-M C199-M C199 199">
@@ -93,7 +93,7 @@
 <text class="tiny" x="488" y="357" text-anchor="middle">C68</text>
 </g>
 <g class="searchable" data-search="TB-C76-S C76-S C76 C76">
-<rect x="498.40000000000003" y="348" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<rect x="498.4" y="348" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
 <text class="tiny" x="508.8" y="357" text-anchor="middle">C76</text>
 </g>
 <g class="searchable" data-search="TB-C79-S C79-S C79 C79">
@@ -106,35 +106,35 @@
 </g>
 <g class="searchable" data-search="TB-C85-S C85-S C85 C85">
 <rect x="560.8" y="348" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="571.1999999999999" y="357" text-anchor="middle">C85</text>
+<text class="tiny" x="571.2" y="357" text-anchor="middle">C85</text>
 </g>
 <g class="searchable" data-search="TB-C96-S C96-S C96 C96">
-<rect x="581.5999999999999" y="348" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="591.9999999999999" y="357" text-anchor="middle">C96</text>
+<rect x="581.6" y="348" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="592" y="357" text-anchor="middle">C96</text>
 </g>
 <g class="searchable" data-search="TB-C44-V C44-V C44 C44">
-<rect x="602.3999999999999" y="348" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="610.1999999999998" y="357" text-anchor="middle">C44</text>
+<rect x="602.4" y="348" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="610.2" y="357" text-anchor="middle">C44</text>
 </g>
 <g class="searchable" data-search="TB-C60-V-2 C60-V-2 C60 C60">
-<rect x="617.9999999999999" y="348" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="625.7999999999998" y="357" text-anchor="middle">C60</text>
+<rect x="618" y="348" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="625.8" y="357" text-anchor="middle">C60</text>
 </g>
 <g class="searchable" data-search="TB-C78-V C78-V C78 C78">
-<rect x="633.5999999999999" y="348" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="641.3999999999999" y="357" text-anchor="middle">C78</text>
+<rect x="633.6" y="348" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="641.4" y="357" text-anchor="middle">C78</text>
 </g>
 <g class="searchable" data-search="TB-C89-V-1 C89-V-1 C89 C89">
-<rect x="649.1999999999999" y="348" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="656.9999999999999" y="357" text-anchor="middle">C89</text>
+<rect x="649.2" y="348" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="657" y="357" text-anchor="middle">C89</text>
 </g>
 <g class="searchable" data-search="TB-C197-V C197-V C197 C197">
-<rect x="664.8" y="348" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="672.5999999999999" y="357" text-anchor="middle">C1…</text>
+<rect x="664.8" y="348" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="672.6" y="357" text-anchor="middle">C1…</text>
 </g>
 <g class="searchable" data-search="TB-C92-B C92-B C92 C92">
-<rect x="680.4" y="348" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="688.1999999999999" y="357" text-anchor="middle">C92</text>
+<rect x="680.4" y="348" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="688.2" y="357" text-anchor="middle">C92</text>
 </g>
 <g class="searchable" data-search="TB-C43-M C43-M C43 C43">
 <rect x="696" y="348" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
@@ -145,20 +145,20 @@
 <text class="tiny" x="716.8" y="357" text-anchor="middle">C52</text>
 </g>
 <g class="searchable" data-search="TB-C67-M C67-M C67 C67">
-<rect x="727.1999999999999" y="348" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<rect x="727.2" y="348" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
 <text class="tiny" x="732.4" y="357" text-anchor="middle">C67</text>
 </g>
 <g class="searchable" data-search="TB-C78-M C78-M C78 C78">
-<rect x="737.5999999999999" y="348" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<rect x="737.6" y="348" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
 <text class="tiny" x="742.8" y="357" text-anchor="middle">C78</text>
 </g>
 <g class="searchable" data-search="TB-C87-M C87-M C87 C87">
-<rect x="747.9999999999999" y="348" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="753.1999999999999" y="357" text-anchor="middle">C87</text>
+<rect x="748" y="348" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="753.2" y="357" text-anchor="middle">C87</text>
 </g>
 <g class="searchable" data-search="TB-C199-M C199-M C199 C199">
-<rect x="758.3999999999999" y="348" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="763.5999999999999" y="357" text-anchor="middle">C1…</text>
+<rect x="758.4" y="348" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="763.6" y="357" text-anchor="middle">C1…</text>
 </g>
 </g>
 <g class="searchable" id="ESP2" data-kind="esp32_p4" data-group="ESP2" data-search="ESP2 TB-C97-S C97-S C97 97 TB-C139-S C139-S C139 139 TB-C143-S C143-S C143 143 TB-C166-S-1 C166-S-1 C166 166 TB-C166-S-2 C166-S-2 TB-C167-S-1 C167-S-1 C167 167 TB-C167-S-2 C167-S-2 TB-C168-S-1 C168-S-1 C168 168 TB-C168-S-2 C168-S-2 TB-C45-V C45-V C45 45 TB-C67-V C67-V C67 67 TB-C87-V C87-V C87 87 TB-C89-V-2 C89-V-2 C89 89 TB-C200-V C200-V C200 200 TB-C95-B C95-B C95 95 TB-C44-M C44-M C44 44 TB-C59-M C59-M C59 59 TB-C69-R C69-R C69 69 TB-C81-R C81-R C81 81 TB-C88-M C88-M C88 88">
@@ -172,7 +172,7 @@
 <text class="tiny" x="931.8" y="362" text-anchor="middle">C97 C139 C143 C166</text>
 </g>
 </g>
-<g id="R2" data-rail="R2" data-modules="54">
+<g id="elec-R2" data-rail="elec-R2" data-modules="54">
 <rect class="rail" x="105" y="480" width="972" height="18" rx="1"/>
 <text class="tiny" x="1073" y="478" text-anchor="end">54M · 972 mm · used 795 mm</text>
 <g class="searchable" id="ESP2-PWM2" data-kind="pwm_8ch" data-group="ESP2" data-search="ESP2-PWM2 ESP2 C167-S-1 C167 C167-S-2 C168-S-1 C168 C168-S-2">
@@ -197,16 +197,16 @@
 <text class="tiny" x="262.4" y="497" text-anchor="middle">C1…</text>
 </g>
 <g class="searchable" data-search="TB-C166-S-1 C166-S-1 C166 C166">
-<rect x="267.59999999999997" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="277.99999999999994" y="497" text-anchor="middle">C166</text>
+<rect x="267.6" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="278" y="497" text-anchor="middle">C166</text>
 </g>
 <g class="searchable" data-search="TB-C166-S-2 C166-S-2 C166 C166">
 <rect x="288.4" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="298.79999999999995" y="497" text-anchor="middle">C166</text>
+<text class="tiny" x="298.8" y="497" text-anchor="middle">C166</text>
 </g>
 <g class="searchable" data-search="TB-C167-S-1 C167-S-1 C167 C167">
 <rect x="309.2" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="319.59999999999997" y="497" text-anchor="middle">C167</text>
+<text class="tiny" x="319.6" y="497" text-anchor="middle">C167</text>
 </g>
 <g class="searchable" data-search="TB-C167-S-2 C167-S-2 C167 C167">
 <rect x="330" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
@@ -221,48 +221,48 @@
 <text class="tiny" x="382" y="497" text-anchor="middle">C168</text>
 </g>
 <g class="searchable" data-search="TB-C45-V C45-V C45 C45">
-<rect x="392.40000000000003" y="488" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="400.20000000000005" y="497" text-anchor="middle">C45</text>
+<rect x="392.4" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="400.2" y="497" text-anchor="middle">C45</text>
 </g>
 <g class="searchable" data-search="TB-C67-V C67-V C67 C67">
-<rect x="408.00000000000006" y="488" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="415.80000000000007" y="497" text-anchor="middle">C67</text>
+<rect x="408" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="415.8" y="497" text-anchor="middle">C67</text>
 </g>
 <g class="searchable" data-search="TB-C87-V C87-V C87 C87">
-<rect x="423.6000000000001" y="488" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="431.4000000000001" y="497" text-anchor="middle">C87</text>
+<rect x="423.6" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="431.4" y="497" text-anchor="middle">C87</text>
 </g>
 <g class="searchable" data-search="TB-C89-V-2 C89-V-2 C89 C89">
-<rect x="439.2000000000001" y="488" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="447.0000000000001" y="497" text-anchor="middle">C89</text>
+<rect x="439.2" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="447" y="497" text-anchor="middle">C89</text>
 </g>
 <g class="searchable" data-search="TB-C200-V C200-V C200 C200">
-<rect x="454.8000000000001" y="488" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="462.60000000000014" y="497" text-anchor="middle">C2…</text>
+<rect x="454.8" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="462.6" y="497" text-anchor="middle">C2…</text>
 </g>
 <g class="searchable" data-search="TB-C95-B C95-B C95 C95">
-<rect x="470.40000000000015" y="488" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="478.20000000000016" y="497" text-anchor="middle">C95</text>
+<rect x="470.4" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="478.2" y="497" text-anchor="middle">C95</text>
 </g>
 <g class="searchable" data-search="TB-C44-M C44-M C44 C44">
-<rect x="486.00000000000017" y="488" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="491.20000000000016" y="497" text-anchor="middle">C44</text>
+<rect x="486" y="488" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="491.2" y="497" text-anchor="middle">C44</text>
 </g>
 <g class="searchable" data-search="TB-C59-M C59-M C59 C59">
-<rect x="496.40000000000015" y="488" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="501.60000000000014" y="497" text-anchor="middle">C59</text>
+<rect x="496.4" y="488" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="501.6" y="497" text-anchor="middle">C59</text>
 </g>
 <g class="searchable" data-search="TB-C69-R C69-R C69 C69">
-<rect x="506.8000000000001" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="517.2000000000002" y="497" text-anchor="middle">C69</text>
+<rect x="506.8" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="517.2" y="497" text-anchor="middle">C69</text>
 </g>
 <g class="searchable" data-search="TB-C81-R C81-R C81 C81">
-<rect x="527.6000000000001" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="538.0000000000001" y="497" text-anchor="middle">C81</text>
+<rect x="527.6" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="538" y="497" text-anchor="middle">C81</text>
 </g>
 <g class="searchable" data-search="TB-C88-M C88-M C88 C88">
-<rect x="548.4000000000001" y="488" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="553.6000000000001" y="497" text-anchor="middle">C88</text>
+<rect x="548.4" y="488" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="553.6" y="497" text-anchor="middle">C88</text>
 </g>
 </g>
 <g class="searchable" id="ESP3" data-kind="esp32_p4" data-group="ESP3" data-search="ESP3 TB-C170-S-1 C170-S-1 C170 170 TB-C170-S-2 C170-S-2 TB-C172-S C172-S C172 172 TB-C174-S C174-S C174 174 TB-C176-S C176-S C176 176 TB-C178-S C178-S C178 178 TB-C180-S C180-S C180 180 TB-C181-S C181-S C181 181 TB-C59-V C59-V C59 59 TB-C70-V C70-V C70 70 TB-C88-V-1 C88-V-1 C88 88 TB-C185-V C185-V C185 185 TB-C44-R C44-R C44 44 TB-C59-R C59-R TB-C70-M C70-M TB-C83-M C83-M C83 83 TB-C89-M C89-M C89 89">
@@ -282,7 +282,7 @@
 <text class="tiny" x="833.8" y="502" text-anchor="middle">C176 C178 C180 C181</text>
 </g>
 </g>
-<g id="R3" data-rail="R3" data-modules="54">
+<g id="elec-R3" data-rail="elec-R3" data-modules="54">
 <rect class="rail" x="105" y="620" width="972" height="18" rx="1"/>
 <text class="tiny" x="1073" y="618" text-anchor="end">54M · 972 mm · used 956 mm</text>
 <g class="searchable" id="ESP3-TB" data-kind="tb_bank" data-group="ESP3" data-search="ESP3-TB ESP3 TB-C170-S-1 C170-S-1 C170 170 TB-C170-S-2 C170-S-2 TB-C172-S C172-S C172 172 TB-C174-S C174-S C174 174 TB-C176-S C176-S C176 176 TB-C178-S C178-S C178 178 TB-C180-S C180-S C180 180 TB-C181-S C181-S C181 181 TB-C59-V C59-V C59 59 TB-C70-V C70-V C70 70 TB-C88-V-1 C88-V-1 C88 88 TB-C185-V C185-V C185 185 TB-C44-R C44-R C44 44 TB-C59-R C59-R TB-C70-M C70-M TB-C83-M C83-M C83 83 TB-C89-M C89-M C89 89">
@@ -305,56 +305,56 @@
 <text class="tiny" x="178.8" y="637" text-anchor="middle">C174</text>
 </g>
 <g class="searchable" data-search="TB-C176-S C176-S C176 C176">
-<rect x="189.20000000000002" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="199.60000000000002" y="637" text-anchor="middle">C176</text>
+<rect x="189.2" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="199.6" y="637" text-anchor="middle">C176</text>
 </g>
 <g class="searchable" data-search="TB-C178-S C178-S C178 C178">
-<rect x="210.00000000000003" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="220.40000000000003" y="637" text-anchor="middle">C178</text>
+<rect x="210" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="220.4" y="637" text-anchor="middle">C178</text>
 </g>
 <g class="searchable" data-search="TB-C180-S C180-S C180 C180">
-<rect x="230.80000000000004" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="241.20000000000005" y="637" text-anchor="middle">C180</text>
+<rect x="230.8" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="241.2" y="637" text-anchor="middle">C180</text>
 </g>
 <g class="searchable" data-search="TB-C181-S C181-S C181 C181">
-<rect x="251.60000000000005" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="262.00000000000006" y="637" text-anchor="middle">C181</text>
+<rect x="251.6" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="262" y="637" text-anchor="middle">C181</text>
 </g>
 <g class="searchable" data-search="TB-C59-V C59-V C59 C59">
-<rect x="272.40000000000003" y="628" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="280.20000000000005" y="637" text-anchor="middle">C59</text>
+<rect x="272.4" y="628" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="280.2" y="637" text-anchor="middle">C59</text>
 </g>
 <g class="searchable" data-search="TB-C70-V C70-V C70 C70">
-<rect x="288.00000000000006" y="628" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="295.80000000000007" y="637" text-anchor="middle">C70</text>
+<rect x="288" y="628" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="295.8" y="637" text-anchor="middle">C70</text>
 </g>
 <g class="searchable" data-search="TB-C88-V-1 C88-V-1 C88 C88">
-<rect x="303.6000000000001" y="628" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="311.4000000000001" y="637" text-anchor="middle">C88</text>
+<rect x="303.6" y="628" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="311.4" y="637" text-anchor="middle">C88</text>
 </g>
 <g class="searchable" data-search="TB-C185-V C185-V C185 C185">
-<rect x="319.2000000000001" y="628" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="327.0000000000001" y="637" text-anchor="middle">C1…</text>
+<rect x="319.2" y="628" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="327" y="637" text-anchor="middle">C1…</text>
 </g>
 <g class="searchable" data-search="TB-C44-R C44-R C44 C44">
-<rect x="334.8000000000001" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="345.2000000000001" y="637" text-anchor="middle">C44</text>
+<rect x="334.8" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="345.2" y="637" text-anchor="middle">C44</text>
 </g>
 <g class="searchable" data-search="TB-C59-R C59-R C59 C59">
-<rect x="355.60000000000014" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="366.0000000000001" y="637" text-anchor="middle">C59</text>
+<rect x="355.6" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="366" y="637" text-anchor="middle">C59</text>
 </g>
 <g class="searchable" data-search="TB-C70-M C70-M C70 C70">
-<rect x="376.40000000000015" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="381.60000000000014" y="637" text-anchor="middle">C70</text>
+<rect x="376.4" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="381.6" y="637" text-anchor="middle">C70</text>
 </g>
 <g class="searchable" data-search="TB-C83-M C83-M C83 C83">
-<rect x="386.8000000000001" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="392.0000000000001" y="637" text-anchor="middle">C83</text>
+<rect x="386.8" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="392" y="637" text-anchor="middle">C83</text>
 </g>
 <g class="searchable" data-search="TB-C89-M C89-M C89 C89">
-<rect x="397.2000000000001" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="402.4000000000001" y="637" text-anchor="middle">C89</text>
+<rect x="397.2" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="402.4" y="637" text-anchor="middle">C89</text>
 </g>
 </g>
 <g class="searchable" id="ESP4" data-kind="esp32_p4" data-group="ESP4" data-search="ESP4 TB-C182-S C182-S C182 182 TB-C183-S C183-S C183 183 TB-C184-S C184-S C184 184 TB-C186-S C186-S C186 186 TB-C187-S C187-S C187 187 TB-C188-S C188-S C188 188 TB-NC-1.02-S-2 NC-1.02-S-2 TB-C60-V-1 C60-V-1 C60 60 TB-C77-V C77-V C77 77 TB-C88-V-2 C88-V-2 C88 88 TB-C196-V C196-V C196 196 TB-C45-M C45-M C45 45 TB-C60-M C60-M TB-C77-M C77-M TB-C84-M C84-M C84 84 TB-C196-M C196-M">
@@ -391,60 +391,60 @@
 <text class="tiny" x="820.8" y="637" text-anchor="middle">C183</text>
 </g>
 <g class="searchable" data-search="TB-C184-S C184-S C184 C184">
-<rect x="831.1999999999999" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="841.5999999999999" y="637" text-anchor="middle">C184</text>
+<rect x="831.2" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="841.6" y="637" text-anchor="middle">C184</text>
 </g>
 <g class="searchable" data-search="TB-C186-S C186-S C186 C186">
-<rect x="851.9999999999999" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="862.3999999999999" y="637" text-anchor="middle">C186</text>
+<rect x="852" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="862.4" y="637" text-anchor="middle">C186</text>
 </g>
 <g class="searchable" data-search="TB-C187-S C187-S C187 C187">
-<rect x="872.7999999999998" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="883.1999999999998" y="637" text-anchor="middle">C187</text>
+<rect x="872.8" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="883.2" y="637" text-anchor="middle">C187</text>
 </g>
 <g class="searchable" data-search="TB-C188-S C188-S C188 C188">
-<rect x="893.5999999999998" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="903.9999999999998" y="637" text-anchor="middle">C188</text>
+<rect x="893.6" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="904" y="637" text-anchor="middle">C188</text>
 </g>
 <g class="searchable" data-search="TB-NC-1.02-S-2 NC-1.02-S-2 NC-1.02-S-2 ">
-<rect x="914.3999999999997" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="924.7999999999997" y="637" text-anchor="middle">NC-1…</text>
+<rect x="914.4" y="628" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="924.8" y="637" text-anchor="middle">NC-1…</text>
 </g>
 <g class="searchable" data-search="TB-C60-V-1 C60-V-1 C60 C60">
-<rect x="935.1999999999997" y="628" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="942.9999999999997" y="637" text-anchor="middle">C60</text>
+<rect x="935.2" y="628" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="943" y="637" text-anchor="middle">C60</text>
 </g>
 <g class="searchable" data-search="TB-C77-V C77-V C77 C77">
-<rect x="950.7999999999997" y="628" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="958.5999999999997" y="637" text-anchor="middle">C77</text>
+<rect x="950.8" y="628" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="958.6" y="637" text-anchor="middle">C77</text>
 </g>
 <g class="searchable" data-search="TB-C88-V-2 C88-V-2 C88 C88">
-<rect x="966.3999999999997" y="628" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="974.1999999999997" y="637" text-anchor="middle">C88</text>
+<rect x="966.4" y="628" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="974.2" y="637" text-anchor="middle">C88</text>
 </g>
 <g class="searchable" data-search="TB-C196-V C196-V C196 C196">
-<rect x="981.9999999999998" y="628" width="15.600000000000001" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="989.7999999999997" y="637" text-anchor="middle">C1…</text>
+<rect x="982" y="628" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="989.8" y="637" text-anchor="middle">C1…</text>
 </g>
 <g class="searchable" data-search="TB-C45-M C45-M C45 C45">
-<rect x="997.5999999999998" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="1002.7999999999998" y="637" text-anchor="middle">C45</text>
+<rect x="997.6" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="1002.8" y="637" text-anchor="middle">C45</text>
 </g>
 <g class="searchable" data-search="TB-C60-M C60-M C60 C60">
-<rect x="1007.9999999999998" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="1013.1999999999998" y="637" text-anchor="middle">C60</text>
+<rect x="1008" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="1013.2" y="637" text-anchor="middle">C60</text>
 </g>
 <g class="searchable" data-search="TB-C77-M C77-M C77 C77">
-<rect x="1018.3999999999997" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="1023.5999999999998" y="637" text-anchor="middle">C77</text>
+<rect x="1018.4" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="1023.6" y="637" text-anchor="middle">C77</text>
 </g>
 <g class="searchable" data-search="TB-C84-M C84-M C84 C84">
-<rect x="1028.7999999999997" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="1033.9999999999998" y="637" text-anchor="middle">C84</text>
+<rect x="1028.8" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="1034" y="637" text-anchor="middle">C84</text>
 </g>
 <g class="searchable" data-search="TB-C196-M C196-M C196 C196">
-<rect x="1039.1999999999998" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
-<text class="tiny" x="1044.3999999999999" y="637" text-anchor="middle">C1…</text>
+<rect x="1039.2" y="628" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="1044.4" y="637" text-anchor="middle">C1…</text>
 </g>
 </g>
 </g>
@@ -455,7 +455,7 @@
 </g>
 <g id="zone-mains" data-zone="mains" data-height-mm="140">
 <text class="zone" x="105" y="760">Mains · 230 V · 140 mm · 1 rail</text>
-<g id="R1" data-rail="R1" data-modules="54">
+<g id="mains-R1" data-rail="mains-R1" data-modules="54">
 <rect class="rail" x="105" y="784" width="972" height="18" rx="1"/>
 <text class="tiny" x="1073" y="782" text-anchor="end">54M · 972 mm · used 324 mm</text>
 <g class="searchable" id="INLET" data-kind="mains_inlet" data-group="" data-search="INLET">
@@ -1301,7 +1301,7 @@
 <text class="legend" x="0" y="728"><tspan font-weight="700">Assumed box</tspan></text>
 <text class="sub" x="0" y="740" style="font-size:10px">550 × 900 mm</text>
 <text class="legend" x="0" y="756"><tspan font-weight="700">Size check</tspan></text>
-<text class="sub" x="0" y="768" style="font-size:10px">Exceeds assumed board 550×900 mm — enclosure 1022×804 mm is provisional; sync 3D board box</text>
+<text class="sub" x="0" y="768" style="font-size:10px">Provisional DIN enclosure 1022×804×120 mm; 3D board box Width/Height synced (replaces legacy 550×900 mm guess)</text>
 </g>
 <g id="search-index" display="none">
 <text data-id="C13-E" data-cable="C13" data-code="E">C13-E C13</text>

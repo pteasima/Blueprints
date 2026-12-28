@@ -7,9 +7,9 @@
    "Name": "Rozvaděč 1",
    "Panel": 1,
    "Room": 1.04,
-   "Description": "Panel 1, north face of W-024, in 1.04 Technická místnost. Size PROVISIONAL from scripts/generate_panels.mjs (DIN true-scale); previous assumption 0.55×0.90 m was too small for the ESP/PWM/TB load.",
+   "Description": "Panel 1, north face of W-024, in 1.04 Technická místnost. Size PROVISIONAL from scripts/generate_panels.mjs (DIN true-scale). Origin centred on the solid wall west of OP23 (clear x 15.625–17.550): ~452 mm clearance to the west corner and to door OP23.",
    "Origin": [
-    17.085,
+    16.077,
     11.475
    ],
    "Elevation": 1.2,
@@ -26,9 +26,9 @@
    "Name": "Rozvaděč 2",
    "Panel": 2,
    "Room": 1.05,
-   "Description": "Panel 2, south face of W-022, the west end of corridor 1.05 by the bedroom door. Size PROVISIONAL from scripts/generate_panels.mjs (DIN true-scale); previous assumption 0.55×0.90 m was too small for the ESP/PWM/TB load.",
+   "Description": "Panel 2, south face of W-022, the west end of corridor 1.05 by the bedroom door. Size PROVISIONAL from scripts/generate_panels.mjs (DIN true-scale). Origin set so the 914 mm box sits fully on W-022 (axis x 5.6875–14.2875) with ~100 mm clearance from the west corner / W-033 and clear of OP11.",
    "Origin": [
-    6.375,
+    6.702,
     10.025
    ],
    "Elevation": 1.2,
@@ -804,17 +804,17 @@
    "to": "C13-E",
    "points": [
     [
-     17.125,
+     16.117,
      11.445,
      2.1
     ],
     [
-     17.125,
+     16.117,
      11.445,
      2.56
     ],
     [
-     17.125,
+     16.117,
      8.97,
      2.56
     ],
@@ -834,10 +834,10 @@
      0.442
     ]
    ],
-   "length": 22.368,
+   "length": 21.36,
    "note": "Panel 1: through W-024, west along corridor 1.05 in the soffit, over W-033 into the band.",
    "schedule": 25.0,
-   "cableModelled": 22.37
+   "cableModelled": 21.36
   },
   {
    "id": "C14",
@@ -849,17 +849,17 @@
    "to": "C14-W",
    "points": [
     [
-     17.155,
+     16.147,
      11.445,
      2.1
     ],
     [
-     17.155,
+     16.147,
      11.445,
      2.575
     ],
     [
-     17.155,
+     16.147,
      8.94,
      2.575
     ],
@@ -879,10 +879,10 @@
      2.5
     ]
    ],
-   "length": 19.325,
+   "length": 18.317,
    "note": "Panel 1: through W-024, west along corridor 1.05 in the soffit, over W-033 into the band.",
    "schedule": 23.0,
-   "cableModelled": 19.32
+   "cableModelled": 18.32
   },
   {
    "id": "C12",

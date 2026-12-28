@@ -53,12 +53,15 @@ and marked provisional.
 
 ## Panel map
 
-| Panel | Board | Room / wall | 3D placement |
-| --- | --- | --- | --- |
-| 1 | RS-1 | 1.04 Technická místnost, north face of W-024 | Yes |
-| 2 | RS-2 | 1.05 Chodba, south face of W-022 | Yes |
-| 3 | — | East wing (~x 34.8 / y 9.9) | **open:** no wall coordinates yet |
-| 4 | — | East wing (~x 34.7 / y 5.4) | **open:** no wall coordinates yet |
+| Panel | Board | Room / wall | Origin (provisional) | 3D placement |
+| --- | --- | --- | --- | --- |
+| 1 | RS-1 | 1.04 Technická místnost, north face of W-024 | `[16.077, 11.475]` · centred west of OP23 (~452 mm to corner & door) | Yes |
+| 2 | RS-2 | 1.05 Chodba, south face of W-022 | `[6.702, 10.025]` · ~100 mm clear of W-033 / west end | Yes |
+| 3 | — | East wing (~x 34.8 / y 9.9) | — | **open:** no wall coordinates yet |
+| 4 | — | East wing (~x 34.7 / y 5.4) | — | **open:** no wall coordinates yet |
+
+`panels.test.mjs` checks every placed board fits its host wall and does not
+overlap door/window openings on that wall (`wallFit.mjs`).
 
 Fixture → panel assignment is Soupis `Rozvaděč` stored as `Pset_YamlIfc.Panel`
 ([electrical/PlanNotes.md](../electrical/PlanNotes.md)). Indoor lights are CCT

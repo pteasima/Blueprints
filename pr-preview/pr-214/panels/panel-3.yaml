@@ -29,11 +29,12 @@ summary:
     depthMm: 120
     interiorWidthMm: 972
     interiorHeightMm: 444
-  sizeNote: Exceeds assumed board 550×900 mm — enclosure 1022×524 mm is provisional; sync 3D board box
+  sizeNote: Provisional DIN enclosure 1022×524×120 mm (no wall board yet; legacy guess was 550×900 mm)
   assumedBoardMm:
     width: 550
     height: 900
     depth: 120
+  boardSynced: false
 rail:
   capacityModules: 54
   widthMm: 972
@@ -49,13 +50,14 @@ placement:
   heightM: 0.524
   depthM: 0.12
   provisionalSize: true
+  boardSynced: false
   open: Wall coordinates not modelled yet (CableRoutes.md).
 zones:
   upper:
     label: Upper · PoE + PSUs
     heightMm: 140
     rails:
-      - id: R1
+      - id: upper-R1
         capacityModules: 54
         usedMm: 315
         items:
@@ -81,7 +83,7 @@ zones:
     label: Electronics · ESP / PWM / TB
     heightMm: 140
     rails:
-      - id: R1
+      - id: elec-R1
         capacityModules: 54
         usedMm: 871.2
         items:
@@ -177,7 +179,7 @@ zones:
     label: Mains · 230 V
     heightMm: 140
     rails:
-      - id: R1
+      - id: mains-R1
         capacityModules: 54
         usedMm: 306
         items:

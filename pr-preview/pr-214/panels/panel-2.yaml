@@ -29,11 +29,14 @@ summary:
     depthMm: 120
     interiorWidthMm: 864
     interiorHeightMm: 724
-  sizeNote: Exceeds assumed board 550×900 mm — enclosure 914×804 mm is provisional; sync 3D board box
+  sizeNote: >-
+    Provisional DIN enclosure 914×804×120 mm; 3D board box Width/Height synced (replaces legacy
+    550×900 mm guess)
   assumedBoardMm:
     width: 550
     height: 900
     depth: 120
+  boardSynced: true
 rail:
   capacityModules: 48
   widthMm: 864
@@ -42,7 +45,7 @@ rail:
   moduleMm: 18
 placement:
   origin:
-    - 6.375
+    - 6.702
     - 10.025
   elevation: 1.2
   refDirection:
@@ -53,12 +56,13 @@ placement:
   heightM: 0.804
   depthM: 0.12
   provisionalSize: true
+  boardSynced: true
 zones:
   upper:
     label: Upper · PoE + PSUs
     heightMm: 140
     rails:
-      - id: R1
+      - id: upper-R1
         capacityModules: 48
         usedMm: 440
         items:
@@ -90,7 +94,7 @@ zones:
     label: Electronics · ESP / PWM / TB
     heightMm: 420
     rails:
-      - id: R1
+      - id: elec-R1
         capacityModules: 48
         usedMm: 809.2
         items:
@@ -160,7 +164,7 @@ zones:
             widthMm: 8
             label: ESP2-gap1
             groupId: ESP2
-      - id: R2
+      - id: elec-R2
         capacityModules: 48
         usedMm: 828.4
         items:
@@ -230,7 +234,7 @@ zones:
             widthMm: 4
             label: ESP3-PWM1-gap
             groupId: ESP3
-      - id: R3
+      - id: elec-R3
         capacityModules: 48
         usedMm: 340.4
         items:
@@ -272,7 +276,7 @@ zones:
     label: Mains · 230 V
     heightMm: 140
     rails:
-      - id: R1
+      - id: mains-R1
         capacityModules: 48
         usedMm: 396
         items:
