@@ -17,11 +17,11 @@ meta:
   placementOpen: true
 sizingWatts24V: 158
 enclosureMm:
-  width: 698
-  height: 1604.2
+  width: 1022
+  height: 1317.7
   depth: 300
-  interiorWidth: 648
-  interiorHeight: 1524.2
+  interiorWidth: 972
+  interiorHeight: 1237.7
 depthCheck:
   enclosureDepthMm: 300
   mountingPlateMm: 2
@@ -1421,8 +1421,8 @@ wagoTerminals:
         circuitId: ckt-30
   - tbId: P3-TB-132
     cableNumber: 132
-    xMm: 33
-    yMm: 1038.7
+    xMm: 657.4
+    yMm: 752.2
     widthMm: 46.800000000000004
     slices:
       - index: 0
@@ -1493,8 +1493,8 @@ wagoTerminals:
         circuitId: ckt-33
   - tbId: P3-TB-165
     cableNumber: 165
-    xMm: 93.80000000000001
-    yMm: 1038.7
+    xMm: 718.1999999999999
+    yMm: 752.2
     widthMm: 20.8
     slices:
       - index: 0
@@ -1523,8 +1523,8 @@ wagoTerminals:
         circuitId: ckt-39
   - tbId: P3-TB-X-NC-1.19-R
     cableNumber: null
-    xMm: 128.60000000000002
-    yMm: 1038.7
+    xMm: 752.9999999999999
+    yMm: 752.2
     widthMm: 20.8
     slices:
       - index: 0
@@ -1553,8 +1553,8 @@ wagoTerminals:
         circuitId: ckt-52
   - tbId: P3-TB-X-Q132-S
     cableNumber: null
-    xMm: 163.40000000000003
-    yMm: 1038.7
+    xMm: 787.7999999999998
+    yMm: 752.2
     widthMm: 20.8
     slices:
       - index: 0
@@ -1583,8 +1583,8 @@ wagoTerminals:
         circuitId: ckt-54
   - tbId: P3-TB-X-Q133-S
     cableNumber: null
-    xMm: 198.20000000000005
-    yMm: 1038.7
+    xMm: 822.5999999999998
+    yMm: 752.2
     widthMm: 20.8
     slices:
       - index: 0
@@ -1613,8 +1613,8 @@ wagoTerminals:
         circuitId: ckt-56
   - tbId: P3-TB-X-Q92-V
     cableNumber: null
-    xMm: 233.00000000000006
-    yMm: 1038.7
+    xMm: 857.3999999999997
+    yMm: 752.2
     widthMm: 20.8
     slices:
       - index: 0
@@ -2247,7 +2247,7 @@ circuits:
   - id: ckt-mains-24
     kind: mains_power
     label: 230 V → RCBO → NDR-240-24
-    trace: Mains L/N/PE → ABB DS201 B16 A30 → Mean Well NDR-240-24 (L/N/PE)
+    trace: Mains L/N/PE → ABB DS201 B16 A30 → Mean Well NDR-240-24 TB1 (FG, AC/N, AC/L)
     deviceId: null
     wireClass: L
     ports: null
@@ -2261,7 +2261,7 @@ circuits:
   - id: ckt-24v-dist
     kind: dc_power
     label: NDR-240-24 → PWM amps + light 24V+
-    trace: Mean Well NDR-240-24 (+V/−V) → HSF08P-P 24V+/24V- and WAGO 24V+
+    trace: Mean Well NDR-240-24 TB2 (−V, −V, +V, +V) → HSF08P-P 24V+/24V- and WAGO 24V+
     deviceId: null
     wireClass: V24
     ports: null
@@ -2281,14 +2281,14 @@ summary:
   pwmChannels: 20
   espCount: 3
   pwmAmps: 3
-  dinModulesUsed: 36
-  dinModulesCapacity: 36
+  dinModulesUsed: 53
+  dinModulesCapacity: 54
   enclosure:
-    widthMm: 698
-    heightMm: 1604.2
+    widthMm: 1022
+    heightMm: 1317.7
     depthMm: 300
-    interiorWidthMm: 648
-    interiorHeightMm: 1524.2
+    interiorWidthMm: 972
+    interiorHeightMm: 1237.7
     depthCheck:
       enclosureDepthMm: 300
       mountingPlateMm: 2
@@ -2300,8 +2300,8 @@ summary:
       ok: true
       seriesNote: Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep
   assumedBoardMm:
-    width: 698
-    height: 1604.2
+    width: 1022
+    height: 1317.7
   sizeNote: >-
     Panel 3 enclosure sized for real Mean Well / Waveshare / HSF08P / UniFi footprints
     (provisional).

@@ -139,13 +139,13 @@
       "svg": "panels/panel-3.svg",
       "yaml": "panels/panel-3.yaml",
       "enclosureMm": {
-        "width": 698,
-        "height": 1604.2,
+        "width": 1022,
+        "height": 1317.7,
         "depth": 300
       },
       "assumedBoardMm": {
-        "width": 698,
-        "height": 1604.2
+        "width": 1022,
+        "height": 1317.7
       },
       "provisionalSize": true,
       "boardSynced": false,
@@ -163,8 +163,8 @@
         "pwmChannels": 20,
         "espCount": 3,
         "pwmAmps": 3,
-        "dinModulesUsed": 36,
-        "dinModulesCapacity": 36
+        "dinModulesUsed": 53,
+        "dinModulesCapacity": 54
       },
       "checks": {
         "gpioConflicts": [],
