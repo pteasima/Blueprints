@@ -72,22 +72,22 @@ The merge happens at load, so a model needs no extra work to get one draw per el
 - **Few, shared materials.** The merge makes one mesh per element **and material**, so an element with five materials draws five times. Use the shared palette materials and one material per element where the real object is one finish; do not give each face its own colour or a near-duplicate material.
 - **No needless tiny elements.** Every element node is at least one draw, one edge overlay, a pick target and an IFC row. Screws, hinges, cable ties, feet that nobody needs to select: leave them out or fold them into their host. Real separate products (a fixture, a cabinet, a drawer front) stay separate elements.
 - **Moving parts are their own nodes.** Doors, drawers and sliding panes move as one node (`doors.js`, `windows.js`). Keep each moving part its own element node; do not fuse a drawer front into the carcass, and keep each window pane its own node (operable windows skip the merge, see Guards).
-- **Heavy repeated geometry goes in its own layer.** Gridfinity baseplates (11.8k faces) live in `ground_floor.gridfinity.glb`, an on-demand layer (`write_lazy_layers`), so the first picture does not wait for them and `?gridfinity=0` skips them. Do the same for any similar bulk detail (tiles as solids, slats, perforations, stacked items).
+- **Heavy repeated geometry goes in its own layer.** Gridfinity baseplates (11.8k faces) live in `ground_floor.gridfinity.glb`, an on-demand layer (`write_lazy_layers`), so the first picture does not wait for them and `?gridfinity=0` skips them. Exterior Z90 blinds (eight facade packs) live in `ground_floor.blind.glb` for the same reason — keeping them in the main GLB would push past the 55,000 triangle limit ([design/blinds.md](../design/blinds.md)). Do the same for any similar bulk detail (tiles as solids, slats, perforations, stacked items).
 - **Textures.** Realistic textures come from `docs/materials` and are capped on phones (`qualityBudget` in `realistic.js`). Do not embed textures in the GLB.
 
-**Automated budget.** `node scripts/model_budget.mjs` reads the exported GLBs' JSON and fails when `ground_floor.glb` or `ground_floor.gridfinity.glb` is over its limit. The `model-budget` workflow runs it on every pull request that changes those GLBs (Node only, it pulls only those two files from LFS). Run it after an export. Limits, about 1.5× today's numbers (2026-11-20):
+**Automated budget.** `node scripts/model_budget.mjs` reads the exported GLBs' JSON and fails when `ground_floor.glb`, `ground_floor.gridfinity.glb` or `ground_floor.blind.glb` is over its limit. The `model-budget` workflow runs it on every pull request that changes those GLBs (Node only, it pulls those files from LFS). Run it after an export. Limits keep about 1.5× headroom over the 2026-11-20 baseline; the "today" cells below are the ground-floor export with eight Z90 packs on the blind layer (2026-12-28):
 
-| limit | `ground_floor.glb` today / max | `ground_floor.gridfinity.glb` today / max |
-| --- | ---: | ---: |
-| nodes | 1,231 / 1,900 | 19 / 40 |
-| element meshes (mesh nodes) | 1,229 / 1,900 | 18 / 40 |
-| draws after the merge (element × material) | 1,229 / 1,900 | 18 / 40 |
-| CAD faces (glTF primitives) | 8,850 / 13,500 | 11,823 / 18,000 |
-| triangles | 35,608 / 55,000 | 37,704 / 57,000 |
-| materials | 25 / 40 | 1 / 4 |
-| file size | 6.2 / 10 MB | 7.75 / 12 MB |
-| triangles in the heaviest element | 900 / 5,000 | 2,476 / 5,000 |
-| faces in the element with the most | 450 / 1,000 | 776 / 1,200 |
+| limit | `ground_floor.glb` today / max | `ground_floor.gridfinity.glb` today / max | `ground_floor.blind.glb` max |
+| --- | ---: | ---: | ---: |
+| nodes | 1,335 / 1,900 | 28 / 40 | 50 |
+| element meshes (mesh nodes) | 1,305 / 1,900 | 27 / 40 | 50 |
+| draws after the merge (element × material) | 1,305 / 1,900 | 27 / 40 | 50 |
+| CAD faces (glTF primitives) | 9,970 / 13,500 | 4,206 / 18,000 | 400 |
+| triangles | 53,720 / 55,000 | 8,412 / 57,000 | 2,000 |
+| materials | 32 / 40 | 1 / 4 | 4 |
+| file size | 7.49 / 10 MB | 2.6 / 12 MB | 2 MB |
+| triangles in the heaviest element | 1,664 / 5,000 | 336 / 5,000 | 200 |
+| faces in the element with the most | 444 / 1,000 | 168 / 1,200 | 50 |
 
 2026-11-20 d: the island's MERIVOBOX inner drawers brought the layer to 33 plates and over its face, triangle and size limits (21,723 faces, 69,276 triangles, 14.2 MB). The plates are now exported as one unfused compound of the floor and ribs each (same look, one material) instead of a fused solid: 5,166 faces, 10,332 triangles, 3.2 MB. No limit was raised. Nodes are 34 / 40.
 
