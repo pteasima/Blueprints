@@ -158,7 +158,7 @@ function drawUpper(parts, p, layout) {
   // UniFi
   const u = p.unifi;
   parts.push(
-    `<g class="searchable hit" id="${u.id}" data-kind="poe_switch" data-search="unifi poe switch lite" data-circuit="ckt-eth">`,
+    `<g class="searchable hit" id="${u.id}" data-kind="poe_switch" data-search="unifi poe switch lite">`,
   );
   parts.push(`<rect class="mod" x="${u.x}" y="${u.y}" width="${u.w}" height="${u.h}" fill="#263238" rx="2"/>`);
   parts.push(`<rect x="${u.x + 4}" y="${u.y + 4}" width="${u.w - 8}" height="14" fill="#37474f" rx="1"/>`);
@@ -193,18 +193,21 @@ function drawUpper(parts, p, layout) {
   parts.push(
     `<text class="micro" x="${n.x + n.w / 2}" y="${n.y + 32}" text-anchor="middle">${n.w} × ${n.h} × ${n.d} mm</text>`,
   );
-  // Top DC terminals
-  for (const [i, name] of ["+V", "+V", "-V", "-V"].entries()) {
+  // TB2 top DC — Mean Well SPEC left→right: −V, −V, +V, +V
+  for (const [i, name] of ["-V", "-V", "+V", "+V"].entries()) {
     const tx = n.x + 10 + i * 12;
     parts.push(screwTerminal(tx, n.y + 40, name, name.startsWith("+") ? "#C62828" : "#212121"));
   }
   parts.push(`<circle cx="${n.x + n.w / 2}" cy="${n.y + 58}" r="3" fill="#2E7D32"/><text class="micro" x="${n.x + n.w / 2 + 10}" y="${n.y + 60}">DC OK</text>`);
   parts.push(`<text class="micro" x="${n.x + n.w / 2}" y="${n.y + 72}" text-anchor="middle">V ADJ</text>`);
-  // Bottom AC
-  for (const [i, name] of ["L", "N", "PE"].entries()) {
+  // TB1 bottom AC — Mean Well SPEC left→right: FG (PE), AC/N, AC/L
+  for (const [i, name] of [
+    ["FG", "url(#pe-stripe)"],
+    ["AC/N", "#1E5AA8"],
+    ["AC/L", "#8B4513"],
+  ].entries()) {
     const tx = n.x + 14 + i * 16;
-    const fill = name === "PE" ? "url(#pe-stripe)" : name === "L" ? "#8B4513" : "#1E5AA8";
-    parts.push(screwTerminal(tx, n.y + n.h - 14, name, fill));
+    parts.push(screwTerminal(tx, n.y + n.h - 14, name[0], name[1]));
   }
   parts.push(`</g>`);
 
@@ -364,13 +367,28 @@ function drawPwmAmp(parts, pwm, layout) {
   parts.push(
     `<text class="micro" x="${pwm.x + pwm.w / 2}" y="${pwm.y + 8}" text-anchor="middle">8-ch · ${pwm.w} × ${pwm.h} × 50 mm · ${pwm.totalAmps} A</text>`,
   );
-  parts.push(screwTerminal(pwm.x + 18, pwm.y + 28, "24V+", "#C62828"));
-  parts.push(screwTerminal(pwm.x + 36, pwm.y + 28, "24V-", "#212121"));
-  parts.push(screwTerminal(pwm.x + pwm.w - 18, pwm.y + pwm.h - 10, "V+", "#C62828"));
+  parts.push(screwTerminal(pwm.x + 18, pwm.y + 18, "24V+", "#C62828"));
+  parts.push(screwTerminal(pwm.x + 36, pwm.y + 18, "24V-", "#212121"));
+  // V+ common anode — bottom-left, clear of CH7/CH8 on the right face
+  parts.push(
+    `<g class="hit" data-port="${esc(pwm.id)}-V+" data-circuit="ckt-24v-dist" data-search="${esc(pwm.id)} V+">`,
+  );
+  parts.push(screwTerminal(pwm.x + 22, pwm.y + pwm.h - 8, "V+", "#C62828"));
+  parts.push(`</g>`);
+
+  const chPitch = 5.5;
+  const chStart = 28;
+  // COM (GND reference for opto inputs) above IN1
+  parts.push(
+    `<g class="hit" data-port="${esc(pwm.id)}-COM" data-circuit="${esc(`ckt-com-${pwm.id}`)}" data-search="${esc(pwm.id)} COM GND" data-trace="${esc(`${pwm.drivenByEsp || "ESP"} GND → ${pwm.id} COM (opto input common)`)}">`,
+  );
+  parts.push(`<circle class="screw" cx="${pwm.x + 8}" cy="${pwm.y + chStart}" r="1.5" fill="#424242"/>`);
+  parts.push(`<text class="micro" x="${pwm.x + 12}" y="${pwm.y + chStart + 1.2}">COM</text>`);
+  parts.push(`</g>`);
 
   for (let ch = 1; ch <= 8; ch++) {
     const circ = pwm.channels.find((c) => c.pwmChannel === ch);
-    const iy = pwm.y + 36 + ch * 6.2;
+    const iy = pwm.y + chStart + ch * chPitch;
     const inFill = circ ? (circ.color === "warm" ? "#F9A825" : "#00ACC1") : "#fafafa";
     const outFill = circ ? (circ.color === "warm" ? "#FF8F00" : "#1565C0") : "#fafafa";
     const full = circ
@@ -577,12 +595,15 @@ function drawWires(parts, p, layout) {
     );
   }
 
-  // Ethernet patches
+  // Ethernet patches — plain-English per-port traces (never raw ckt-eth)
   for (const esp of p.esps) {
-    route(`unifi-P${esp.ethPort}`, `${esp.id}-rj45`, "ETH", "ckt-eth", "eth");
+    const ethId = `ckt-eth-${esp.id}`;
+    const ethTrace = `UniFi Switch Lite 8 PoE (Port ${esp.ethPort}) → Cat6 patch → ESP32-P4 #${esp.index} (${esp.id}) RJ45 Ethernet`;
+    traceById.set(ethId, ethTrace);
+    route(`unifi-P${esp.ethPort}`, `${esp.id}-rj45`, "ETH", ethId, "eth");
   }
 
-  // Mains to PSUs
+  // Mains to PSUs (NDR TB1: FG / AC/N / AC/L)
   route("mains-L", "rcbo-in-L", "L", "ckt-mains-24");
   route("mains-N", "rcbo-in-N", "N", "ckt-mains-24");
   route("rcbo-out-L", "ndr-L", "L", "ckt-mains-24");
@@ -591,7 +612,7 @@ function drawWires(parts, p, layout) {
   route("rcbo-out-L", "hdr-L", "L", "ckt-mains-5");
   route("rcbo-out-N", "hdr-N", "N", "ckt-mains-5");
 
-  // 24 V distribution to amps
+  // 24 V distribution to amps (NDR TB2: −V left, +V right)
   for (const pwm of p.pwms) {
     route("ndr-+V", `${pwm.id}-24V+`, "V24", "ckt-24v-dist");
     route("ndr--V", `${pwm.id}-24V-`, "G24", "ckt-24v-dist");
@@ -607,6 +628,16 @@ function drawWires(parts, p, layout) {
   for (const esp of p.esps) {
     route("hdr-+V", `${esp.id}-vsys`, "V5", "ckt-5v-dist");
     route("hdr--V", `${esp.id}-gnd`, "G5", "ckt-5v-dist");
+  }
+
+  // PWM COM ← ESP carrier GND (opto input common)
+  for (const pwm of p.pwms) {
+    const espId = pwm.drivenByEsp;
+    if (!espId) continue;
+    const comId = `ckt-com-${pwm.id}`;
+    const comTrace = `${espId} GND → ${pwm.id} COM (opto input common)`;
+    traceById.set(comId, comTrace);
+    route(`${espId}-gnd`, `${pwm.id}-COM`, "G5", comId);
   }
 
   // Signal circuits

@@ -25,7 +25,7 @@ type under each WAGO slice (one column per 5.2 mm).
 | --- | --- | --- | --- |
 | ESP32-P4 + ETH | Waveshare ESP32-P4-ETH | board 78 × 21 | [wiki](https://www.waveshare.com/wiki/ESP32-P4-ETH), [pinout](https://chiptron.eu/pinouts/waveshare-esp32-p4-eth-pinout/) |
 | DIN carrier | CZH-LABS / OONO D-1414T | 90 × 72.5 × 17.4 | [sargineer drawing](https://sargineer.com/p/ada-5096-pico-terminal), [CZH-LABS](https://czh-labs.com/products/din-rail-mount-screw-terminal-block-breakout-module-for-raspberry-pi-pico) |
-| 24 V PSU | Mean Well NDR-240-24 | 63 × 125.2 × 113.5 | [NDR-240-SPEC](https://www.meanwell.com/Upload/PDF/NDR-240/NDR-240-SPEC.pdf) |
+| 24 V PSU | Mean Well NDR-240-24 | 63 × 125.2 × 113.5 · TB1 L→R FG / AC/N / AC/L · TB2 L→R −V / −V / +V / +V | [NDR-240-SPEC](https://www.meanwell.com/Upload/PDF/NDR-240/NDR-240-SPEC.pdf) |
 | 5 V PSU | Mean Well HDR-30-5 | 35 × 90 × 54.5 | [HDR-30-SPEC](https://www.meanwell.com/Upload/PDF/HDR-30/HDR-30-SPEC.PDF) |
 | 8-ch PWM amp | HSF08P-P opto MOSFET | 80 × 90 × 50 | [Plexishop](https://plexishop.it/en/mosfet-boards/6921-8ch-power-module-opto-isolated-mosfet-hsf08p-p-in-pnp-out-pnp.html) |
 | PoE switch | UniFi Switch Lite 8 PoE | 163.7 × 99.6 × 31.7 | [datasheet](https://dl.ui.com/ds/usw-lite-8-poe.pdf) |

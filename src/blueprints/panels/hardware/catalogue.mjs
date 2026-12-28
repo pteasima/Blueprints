@@ -106,9 +106,14 @@ export const HARDWARE = {
     /** W × H × D mm from Mean Well NDR-240-SPEC. */
     mm: /** @type {Mm3} */ ({ w: 63, h: 125.2, d: 113.5 }),
     modules: 3.5,
+    /**
+     * Front-view terminal order from Mean Well NDR-240-SPEC (left → right).
+     * TB1 (bottom / AC): FG (PE), AC/N, AC/L
+     * TB2 (top / DC): −V, −V, +V, +V
+     */
     terminals: {
-      bottom: ["L", "N", "PE"],
-      top: ["+V", "+V", "-V", "-V"],
+      bottom: ["FG", "AC/N", "AC/L"],
+      top: ["-V", "-V", "+V", "+V"],
     },
     features: ["V ADJ", "DC OK LED"],
     sources: ["https://www.meanwell.com/Upload/PDF/NDR-240/NDR-240-SPEC.pdf"],

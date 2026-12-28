@@ -346,7 +346,8 @@ function buildCircuits(devices, remapped) {
     kind: "mains_power",
     wireClass: "L",
     label: "230 V → RCBO → NDR-240-24",
-    trace: "Mains L/N/PE → ABB DS201 B16 A30 → Mean Well NDR-240-24 (L/N/PE)",
+    trace:
+      "Mains L/N/PE → ABB DS201 B16 A30 → Mean Well NDR-240-24 TB1 (FG, AC/N, AC/L)",
   });
   circuits.push({
     id: "ckt-mains-5",
@@ -360,7 +361,8 @@ function buildCircuits(devices, remapped) {
     kind: "dc_power",
     wireClass: "V24",
     label: "NDR-240-24 → PWM amps + light 24V+",
-    trace: "Mean Well NDR-240-24 (+V/−V) → HSF08P-P 24V+/24V- and WAGO 24V+",
+    trace:
+      "Mean Well NDR-240-24 TB2 (−V, −V, +V, +V) → HSF08P-P 24V+/24V- and WAGO 24V+",
   });
   circuits.push({
     id: "ckt-5v-dist",
@@ -466,9 +468,18 @@ function placeComponents(wiring, remapped, circuits) {
 
   const carrier = cat.pico_din_carrier.mm;
   const pwmMm = cat.pwm_8ch.mm;
-  const gap = 8;
-  /** Horizontal margin beside ESP/PWM for full-text pin/channel callouts (mm). */
+  /** Left-side band for ESP left-column pin callouts (mm). */
   const pinCalloutMm = 175;
+  /**
+   * Gutter between ESP carrier right edge and the first PWM amp — holds the
+   * ESP right-column (pins 21–40) callouts so they never sit under the amp face.
+   */
+  const espPwmGutterMm = 170;
+  /**
+   * Gap after each PWM amp for its CH1–8 callouts so the next amp face never
+   * paints over them (same band width as the trailing pinCalloutMm).
+   */
+  const pwmCalloutGapMm = pinCalloutMm;
   /** Vertical drop below each WAGO slice for full rotated labels (mm). */
   const wagoLabelDropMm = 210;
   const wagoBodyH = cat.wago_2002.mm.h;
@@ -479,9 +490,8 @@ function placeComponents(wiring, remapped, circuits) {
     const w =
       pinCalloutMm +
       carrier.w +
-      gap +
-      g.pwms.length * (pwmMm.w + gap) +
-      pinCalloutMm;
+      espPwmGutterMm +
+      g.pwms.length * (pwmMm.w + pwmCalloutGapMm);
     maxElecRailW = Math.max(maxElecRailW, w);
   }
 
@@ -555,11 +565,33 @@ function placeComponents(wiring, remapped, circuits) {
     const py = unifiPos.y + unifi.h - 8;
     ports[`unifi-P${i + 1}`] = { x: px, y: py, label: `UniFi P${i + 1}` };
   }
-  ports["ndr-L"] = { x: ndrPos.x + 10, y: ndrPos.y + ndr.h - 6, label: "NDR L" };
-  ports["ndr-N"] = { x: ndrPos.x + 22, y: ndrPos.y + ndr.h - 6, label: "NDR N" };
-  ports["ndr-PE"] = { x: ndrPos.x + 34, y: ndrPos.y + ndr.h - 6, label: "NDR PE" };
-  ports["ndr-+V"] = { x: ndrPos.x + 14, y: ndrPos.y + 8, label: "NDR +V" };
-  ports["ndr--V"] = { x: ndrPos.x + 40, y: ndrPos.y + 8, label: "NDR -V" };
+  // NDR-240 TB1 bottom L→R: FG, AC/N, AC/L · TB2 top L→R: −V, −V, +V, +V
+  // Port coords match screwTerminal positions in hardwareSvg.drawUpper.
+  ports["ndr-PE"] = {
+    x: ndrPos.x + 14,
+    y: ndrPos.y + ndr.h - 14,
+    label: "NDR FG (PE)",
+  };
+  ports["ndr-N"] = {
+    x: ndrPos.x + 30,
+    y: ndrPos.y + ndr.h - 14,
+    label: "NDR AC/N",
+  };
+  ports["ndr-L"] = {
+    x: ndrPos.x + 46,
+    y: ndrPos.y + ndr.h - 14,
+    label: "NDR AC/L",
+  };
+  ports["ndr--V"] = {
+    x: ndrPos.x + 10,
+    y: ndrPos.y + 40,
+    label: "NDR -V",
+  };
+  ports["ndr-+V"] = {
+    x: ndrPos.x + 34,
+    y: ndrPos.y + 40,
+    label: "NDR +V",
+  };
   ports["hdr-L"] = { x: hdrPos.x + 8, y: hdrPos.y + hdr.h - 6, label: "HDR L" };
   ports["hdr-N"] = { x: hdrPos.x + 20, y: hdrPos.y + hdr.h - 6, label: "HDR N" };
   ports["hdr-+V"] = { x: hdrPos.x + 8, y: hdrPos.y + 8, label: "HDR +V" };
@@ -588,6 +620,7 @@ function placeComponents(wiring, remapped, circuits) {
       board: cat.esp32_p4_eth,
       carrier: cat.pico_din_carrier,
       calloutMm: pinCalloutMm,
+      rightGutterMm: espPwmGutterMm,
     };
     const leftPins = cat.esp32_p4_eth.headerPins.left;
     const rightPins = cat.esp32_p4_eth.headerPins.right;
@@ -627,7 +660,8 @@ function placeComponents(wiring, remapped, circuits) {
       label: `${g.esp.id} GND`,
     };
     placedEsps.push(espPos);
-    x += carrier.w + gap;
+    // Right-column callouts live in this gutter; PWM starts after it.
+    x += carrier.w + espPwmGutterMm;
 
     for (const p of g.pwms) {
       const pwmPos = {
@@ -636,33 +670,43 @@ function placeComponents(wiring, remapped, circuits) {
         channels: p.channels,
         channelsUsed: p.channelsUsed,
         totalAmps: p.totalAmps,
+        drivenByEsp: g.esp.id,
         x,
         y: railY + (carrier.h - pwmMm.h) / 2,
         w: pwmMm.w,
         h: pwmMm.h,
         calloutMm: pinCalloutMm,
       };
+      // IN1..8 + COM on left; CH1..8 on right; V+ clear at bottom-left
+      const chPitch = 5.5;
+      const chStart = 28;
+      ports[`${p.id}-COM`] = {
+        x: x + 8,
+        y: pwmPos.y + chStart,
+        label: `${p.id} COM`,
+      };
       for (let ch = 1; ch <= 8; ch++) {
         ports[`${p.id}-IN${ch}`] = {
-          x: x + 6,
-          y: pwmPos.y + 14 + ch * 8,
+          x: x + 8,
+          y: pwmPos.y + chStart + ch * chPitch,
           label: `${p.id} IN${ch}`,
         };
         ports[`${p.id}-CH${ch}`] = {
-          x: x + pwmMm.w - 6,
-          y: pwmPos.y + 14 + ch * 8,
+          x: x + pwmMm.w - 8,
+          y: pwmPos.y + chStart + ch * chPitch,
           label: `${p.id} CH${ch}-`,
         };
       }
-      ports[`${p.id}-24V+`] = { x: x + 20, y: pwmPos.y + 6, label: `${p.id} 24V+` };
-      ports[`${p.id}-24V-`] = { x: x + 40, y: pwmPos.y + 6, label: `${p.id} 24V-` };
+      ports[`${p.id}-24V+`] = { x: x + 20, y: pwmPos.y + 8, label: `${p.id} 24V+` };
+      ports[`${p.id}-24V-`] = { x: x + 40, y: pwmPos.y + 8, label: `${p.id} 24V-` };
+      // V+ common anode — bottom-left, clear of CH7/CH8 on the right
       ports[`${p.id}-V+`] = {
-        x: x + pwmMm.w - 20,
-        y: pwmPos.y + pwmMm.h - 6,
+        x: x + 22,
+        y: pwmPos.y + pwmMm.h - 8,
         label: `${p.id} V+`,
       };
       placedPwms.push(pwmPos);
-      x += pwmMm.w + gap;
+      x += pwmMm.w + pwmCalloutGapMm;
     }
   }
 
@@ -797,6 +841,8 @@ function placeComponents(wiring, remapped, circuits) {
     ductMm: duct,
     wagoLabelDropMm,
     pinCalloutMm,
+    espPwmGutterMm,
+    pwmCalloutGapMm,
     unifi: unifiPos,
     ndr: ndrPos,
     hdr: hdrPos,
