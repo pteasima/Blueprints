@@ -159,7 +159,7 @@ function drawZoneLabels(parts, p) {
     electronics: `Electronics | ${nEsp}x ESP + L/R D4184`,
     barrier: "SELV / mains barrier",
     mains: (p.relays || []).length
-      ? "BOTTOM | 230 V + relays + socket"
+      ? `BOTTOM | 230 V + ${(p.relays || []).length}x M457V + socket`
       : "BOTTOM | 230 V + socket",
   };
   parts.push(`<g id="zone-labels">`);
@@ -506,7 +506,11 @@ function pinCalloutFull(circ) {
     return `GPIO${circ.gpio} -> ${circ.pwmModule} TRIG ${shortRoom(circ.roomName)} ${color} ${cores}`;
   }
   if (circ.kind === "blind_coil") {
-    return `GPIO${circ.gpio} ${circ.coil} ${shortRoom(circ.roomName)}`;
+    const mod = circ.relayModule
+      ? circ.relayModule.replace(/^P\d+-/, "")
+      : "M457V";
+    const ch = circ.relayChannel != null ? ` IN${circ.relayChannel}` : "";
+    return `GPIO${circ.gpio} ${circ.coil} ${mod}${ch} ${shortRoom(circ.roomName)}`;
   }
   if (circ.kind === "switch") {
     return `GPIO${circ.gpio} <- UTP ${shortRoom(circ.roomName)} ${circ.signal || circ.role}`;
@@ -529,13 +533,11 @@ function shortRoom(room) {
 function drawD4184(parts, pwm, layout) {
   const circ = pwm.channels[0] || pwm.circuit;
   const colorLabel =
-    pwm.kind === "blind_coil" || pwm.coil
-      ? pwm.coil || (pwm.color === "dir" ? "DIR" : "MOVE")
-      : pwm.color === "cool"
-        ? "Cool"
-        : pwm.color === "white"
-          ? "White"
-          : "Warm";
+    pwm.color === "cool"
+      ? "Cool"
+      : pwm.color === "white"
+        ? "White"
+        : "Warm";
   const coresShort =
     pwm.channelMode === "single" || pwm.color === "white" ? "2c" : "4c";
   const loadGroup = pwm.loadGroup || pwm.psuGroup?.pairIndex || null;
@@ -551,7 +553,7 @@ function drawD4184(parts, pwm, layout) {
   ]
     .filter(Boolean)
     .join(" ");
-  const warm = pwm.color === "warm" || pwm.color === "move";
+  const warm = pwm.color === "warm";
   const white = pwm.color === "white";
   const fill = white ? "#f1f8e9" : warm ? "#fff8e1" : "#e3f2fd";
   const mirrored = Boolean(pwm.mirrored);
@@ -723,33 +725,75 @@ function drawMains(parts, p) {
   }
 
   const relays = p.relays || [];
-  if (relays.length) {
-    const x0 = relays[0].x;
-    const x1 = relays[relays.length - 1].x + relays[relays.length - 1].w;
+  // Draw a DIN rail under any secondary-rail M457V modules.
+  const secondary = relays.filter((r) => r.rail === "secondary");
+  if (secondary.length) {
+    const y = secondary[0].y + secondary[0].h / 2 - 9;
     parts.push(
-      `<text class="micro" x="${(x0 + x1) / 2}" y="${relays[0].y + relays[0].h + 8}" text-anchor="middle">MOVE+DIR | NC=DN / NO=UP</text>`,
+      `<rect class="rail" x="25" y="${y}" width="${p.railWidthMm}" height="18" rx="1"/>`,
     );
   }
-  for (let i = 0; i < relays.length; i += 2) {
-    const move = relays[i];
-    const dir = relays[i + 1] || move;
-    const x0 = move.x;
-    const x1 = dir.x + dir.w;
+  for (const mod of relays) {
+    const blindList = (mod.blinds || []).join(" ");
+    const search = [
+      mod.id,
+      "m457v",
+      "hadex",
+      "blind",
+      "relay",
+      blindList,
+      "pending bench test",
+      "3.3V",
+    ]
+      .filter(Boolean)
+      .join(" ");
     parts.push(
-      `<text class="micro" x="${(x0 + x1) / 2}" y="${move.y - 3}" text-anchor="middle">${esc(move.blindId)}</text>`,
-    );
-  }
-  for (const rel of relays) {
-    parts.push(
-      `<g class="searchable hit" id="${esc(rel.id)}" data-kind="blind_relay" data-search="${esc(rel.label)} plc-rsc ${esc(rel.blindId)}" data-circuit="">`,
+      `<g class="searchable hit" id="${esc(mod.id)}" data-kind="blind_relay" data-search="${esc(search)}" data-circuit="">`,
     );
     parts.push(
-      `<rect class="mod" x="${rel.x}" y="${rel.y}" width="${rel.w}" height="${rel.h}" fill="${rel.role === "MOVE" ? "#ede7f6" : "#e0f2f1"}" rx="0.6"/>`,
+      `<rect class="mod" x="${mod.x}" y="${mod.y}" width="${mod.w}" height="${mod.h}" fill="#ede7f6" rx="1.2"/>`,
     );
     parts.push(
-      `<text class="micro" x="${rel.x + rel.w / 2}" y="${rel.y + 14}" text-anchor="middle">${rel.role === "MOVE" ? "M" : "D"}</text>`,
+      `<text class="label" x="${mod.x + mod.w / 2}" y="${mod.y + 12}" text-anchor="middle">Hadex M457V</text>`,
     );
+    parts.push(
+      `<text class="micro" x="${mod.x + mod.w / 2}" y="${mod.y + 22}" text-anchor="middle">8-ch SPDT | 24 V | 10 A</text>`,
+    );
+    parts.push(
+      `<text class="micro" x="${mod.x + mod.w / 2}" y="${mod.y + 32}" text-anchor="middle">${esc((mod.blinds || []).join(" "))}</text>`,
+    );
+    parts.push(
+      `<text class="micro" x="${mod.x + mod.w / 2}" y="${mod.y + 42}" text-anchor="middle">MOVE+DIR | NC=DN / NO=UP</text>`,
+    );
+    parts.push(
+      `<text class="micro" x="${mod.x + mod.w / 2}" y="${mod.y + 54}" text-anchor="middle" style="fill:#b45309">pending bench test @ 3.3 V</text>`,
+    );
+    parts.push(
+      `<text class="micro" x="${mod.x + mod.w / 2}" y="${mod.y + mod.h - 6}" text-anchor="middle">${mod.w} x ${mod.h} x ${mod.d} mm${mod.rail === "secondary" ? " | 2nd rail" : ""}</text>`,
+    );
+    // Channel ticks for assigned MOVE/DIR pairs
+    for (const [blindId, pair] of Object.entries(mod.channels || {})) {
+      for (const [coil, channel] of Object.entries(pair)) {
+        const col = (channel - 1) % 4;
+        const row = Math.floor((channel - 1) / 4);
+        const cx = mod.x + 40 + col * 24;
+        const cy = mod.y + 28 + row * 28;
+        parts.push(
+          `<circle class="screw" cx="${cx}" cy="${cy}" r="1.6" fill="${coil === "MOVE" ? "#7e57c2" : "#26a69a"}"/>`,
+        );
+        parts.push(
+          `<text class="tiny" x="${cx}" y="${cy + 8}" text-anchor="middle">${channel}:${coil === "MOVE" ? "M" : "D"}</text>`,
+        );
+      }
+    }
     parts.push(`</g>`);
+  }
+  if (relays.length) {
+    const ys = relays.map((r) => r.y + r.h);
+    const yMax = Math.max(...ys);
+    parts.push(
+      `<text class="micro" x="${p.railWidthMm / 2 + 25}" y="${yMax + 10}" text-anchor="middle">ESP 3.3 V GPIO -> M457V IN (S/S to GND) | interlock on contacts</text>`,
+    );
   }
 
   parts.push(`</g>`);
@@ -883,7 +927,7 @@ function drawWires(parts, p, layout) {
 
   for (const c of layout.circuits) {
     if (!c.ports) continue;
-    if (c.kind === "pwm_drive" || c.kind === "blind_coil") {
+    if (c.kind === "pwm_drive") {
       route(c.ports.esp, c.ports.ampIn, c.wireClass, c.id);
       if (c.ports.ampGnd) {
         route(`${c.esp32}-gnd`, c.ports.ampGnd, "G5", c.id);
@@ -892,9 +936,9 @@ function drawWires(parts, p, layout) {
       if (c.ports.lightReturn) {
         route(c.ports.lightReturn, c.ports.ampOut, c.outClass, c.id);
       }
-      if (c.kind === "blind_coil" && c.ports.relay) {
-        route(c.ports.ampOut, c.ports.relay, "V24", c.id);
-      }
+    } else if (c.kind === "blind_coil" && c.ports.esp && c.ports.relay) {
+      // ESP GPIO drives M457V IN directly (no D4184 coil driver).
+      route(c.ports.esp, c.ports.relay, c.wireClass, c.id);
     } else if (c.directToEsp && c.ports.esp && c.ports.ceiling) {
       route(c.ports.esp, c.ports.ceiling, c.wireClass, c.id, "utp");
     }
@@ -934,7 +978,12 @@ function drawLegend(parts, layout, x, y0) {
     ],
     ["Eaton Z-SD230-BS", "44 x 75 x 65 mm | 2.5 modules"],
     ...(layout.placement.relays || []).length
-      ? [["PLC-RSC-24DC/21", "6.2 x 80 x 94 mm | MOVE+DIR"]]
+      ? [
+          [
+            `Hadex M457V x${(layout.placement.relays || []).length}`,
+            "147 x 85 x 43 mm | 8-ch SPDT | pending bench test @ 3.3 V",
+          ],
+        ]
       : [],
     ...(layout.placement.wago221
       ? [["WAGO 221-415 DIN carrier", "PSU isolate | not field TB"]]
@@ -942,6 +991,7 @@ function drawLegend(parts, layout, x, y0) {
     ["Load groups", "G1..Gn = independent PSU + PTFIX pair"],
     ["2c White", "Outdoor DimmableLight | left-header"],
     ["4c Warm/Cool", "CCT | Warm left / Cool right"],
+    ["Blind dead time", "500 ms between direction changes (firmware)"],
   ];
   for (const [a, b] of items) {
     parts.push(`<text class="legend" x="0" y="${y}">${esc(a)}</text>`);

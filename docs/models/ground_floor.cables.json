@@ -26,19 +26,19 @@
    "Name": "Rozvaděč 2",
    "Panel": 2,
    "Room": 1.05,
-   "Description": "Panel 2, south face of W-022, the west end of corridor 1.05 by the bedroom door. Size PROVISIONAL from scripts/generate_panels.mjs (DIN true-scale). Outer width fixed at 600 mm; real-hardware stack (PTFIX / Flex Mini / NDR-480-24 / ESP rows / blind relays) sizes the height. Depth 300 mm: provisional Schrack Technik wall-mount steel enclosure. Corridor clear width face-to-face ≈ 550 mm (W-022 south at y 10.025 to y 9.475 spur line); remaining after the cabinet ≈ 250 mm — tight, flag for Petr. Origin set so the 600 mm box sits fully on W-022 (axis x 5.6875–14.2875) with ~100 mm clearance from the west corner / W-033 and clear of OP11.",
+   "Description": "Panel 2, south face of W-022, the west end of corridor 1.05 by the bedroom door. Size PROVISIONAL from scripts/generate_panels.mjs (DIN true-scale). Outer width fixed at 600 mm; real-hardware stack (PTFIX / Flex Mini / XDR-960E-24 / ESP rows / Hadex M457V blind relays on two mains DIN rails) sizes the height (1.3809 m after M457V secondary rail). Depth 300 mm: provisional Schrack Technik wall-mount steel enclosure. Corridor clear width face-to-face ≈ 550 mm (W-022 south at y 10.025 to y 9.475 spur line); remaining after the cabinet ≈ 250 mm — tight, flag for Petr. Origin set so the 600 mm box sits fully on W-022 (axis x 5.6875–14.2875) with ~100 mm clearance from the west corner / W-033 and clear of OP11. Elevation lowered from 1.200 m to 1.110 m so the taller M457V stack still fits under the 2.5 m wall (top at 2.4909 m).",
    "Origin": [
     6.702,
     10.025
    ],
-   "Elevation": 1.2,
+   "Elevation": 1.11,
    "RefDirection": [
     -1,
     0
    ],
    "Width": 0.6,
    "Depth": 0.3,
-   "Height": 1.2679
+   "Height": 1.3809
   }
  ],
  "routes": [

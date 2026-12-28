@@ -357,17 +357,27 @@ export const HARDWARE = {
     ],
   },
 
-  plc_rsc_24dc_21: {
-    id: "phoenix-plc-rsc-24dc-21",
-    model: "Phoenix Contact PLC-RSC-24DC/21 (2966171)",
-    label: "PLC-RSC 24 V relay",
-    /** Front face W × H; depth 94 mm. 6 kV coil-to-contact isolation. */
-    mm: /** @type {Mm3} */ ({ w: 6.2, h: 80, d: 94 }),
-    coil: "24 V DC / 9 mA",
-    contacts: "1× SPDT 6 A / 250 V AC",
-    note: "Slim DIN relay. Two per Somfy blind: MOVE (power) + DIR (direction). MOVE NO feeds DIR COM; DIR NC = Down, DIR NO = Up — Up and Down cannot energize together.",
+  /**
+   * Hadex M457V — 8-channel SPDT DIN-rail relay module for exterior blinds.
+   * Owner-approved 2026-12-28: only blind relay SKU. ESP32-P4 3.3 V GPIOs drive
+   * IN directly when S/S is tied to GND (active-HIGH, logic 1 = 3–24 V).
+   * Pending bench test at 3.3 V (manufacturer states 3 V; ~1.2 mA estimated).
+   */
+  hadex_m457v: {
+    id: "hadex-m457v",
+    model: "Hadex M457V",
+    label: "M457V 8-ch SPDT relay",
+    /** W × H × D mm from Hadex product page (DIN-rail module). */
+    mm: /** @type {Mm3} */ ({ w: 147, h: 85, d: 43 }),
+    channels: 8,
+    supply: "24 V DC",
+    contacts: "8× SPDT Hongfa HF3FF 10 A / 250 V AC",
+    inputs: "Optically isolated; active-HIGH with S/S tied to GND (−24 V / PTFIX BK)",
+    pendingBenchTest: "3.3 V GPIO drive (manufacturer states 3 V; ~1.2 mA est.)",
+    note:
+      "8-channel SPDT DIN relay. Blind interlock: MOVE NO -> DIR COM; DIR NC = Down, DIR NO = Up. Two adjacent channels per motor (MOVE + DIR) on the same module and same ESP32. 24 V supply shares GND with ESP. Pending bench test at 3.3 V.",
     sources: [
-      "https://www.phoenixcontact.com/en-pc/products/relay-module-plc-rsc-24dc-21-2966171",
+      "https://hadex.cz/m457v-modul-rele-8x-high-low-spoust-napaj-24v-kontakt-230v10a-na-din/",
     ],
   },
 
@@ -403,22 +413,30 @@ export const WIRE_COLORS = {
   MMWAVE: { color: "#00897B", label: "mmWave UART (teal)" },
   ETH: { color: "#455A64", label: "Ethernet patch (slate)" },
   UTP: { color: "#6A1B9A", label: "Field UTP to ceiling (violet)" },
+  BLIND_UP: { color: "#16a085", label: "Blind MOVE / Up drive (teal)" },
+  BLIND_DN: { color: "#2ecc71", label: "Blind DIR / Down select (green)" },
 };
 
 /**
- * GPIOs that MUST stay inputs only on ESP32-P4-ETH (never D4184 PWM):
+ * GPIOs that MUST stay inputs only on ESP32-P4-ETH (never D4184 PWM / blind OUT):
  * GPIO7/8 = onboard I2C pull-ups to 3.3 V; GPIO24/25 = default USB-JTAG.
+ * Also never: GPIO45 (not on header), GPIO9–13 / GPIO53 (onboard audio).
  */
 export const INPUT_ONLY_GPIOS = [7, 8, 24, 25];
 
 /**
- * Glitch-free header GPIOs safe for D4184 PWM outputs.
+ * Glitch-free header GPIOs safe for D4184 PWM outputs (lighting).
  * (GPIO45 is not on the Waveshare 2×20 header — omitted.)
  */
 export const PWM_SAFE_GPIOS = [
   2, 3, 4, 5, 6, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 32, 33, 46, 47,
   48, 54,
 ];
+
+/**
+ * Blind relay drive GPIOs: PWM-safe minus GPIO2 (reserved — never blind OUT).
+ */
+export const BLIND_SAFE_GPIOS = PWM_SAFE_GPIOS.filter((g) => g !== 2);
 
 /** Preferred field GPIOs: PWM-safe first, then input-only (inputs / contacts). */
 export const PREFERRED_FIELD_GPIOS = [...PWM_SAFE_GPIOS, ...INPUT_ONLY_GPIOS];

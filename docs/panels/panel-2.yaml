@@ -18,10 +18,10 @@ meta:
 sizingWatts24V: 1260.564
 enclosureMm:
   width: 600
-  height: 1267.9
+  height: 1380.9
   depth: 300
   interiorWidth: 550
-  interiorHeight: 1187.9
+  interiorHeight: 1300.9
 depthCheck:
   enclosureDepthMm: 300
   mountingPlateMm: 2
@@ -202,17 +202,18 @@ catalogue:
     note: >-
       DIN-rail 230 V / 16 A service socket, Czech Type E earth pin + shutters, IP20. Fed from the
       panel RCBO on the bottom 230 V rail.
-  plc_rsc_24dc_21:
-    model: Phoenix Contact PLC-RSC-24DC/21 (2966171)
+  hadex_m457v:
+    model: Hadex M457V
     mm:
-      w: 6.2
-      h: 80
-      d: 94
+      w: 147
+      h: 85
+      d: 43
     sources:
-      - https://www.phoenixcontact.com/en-pc/products/relay-module-plc-rsc-24dc-21-2966171
+      - https://hadex.cz/m457v-modul-rele-8x-high-low-spoust-napaj-24v-kontakt-230v10a-na-din/
     note: >-
-      Slim DIN relay. Two per Somfy blind: MOVE (power) + DIR (direction). MOVE NO feeds DIR COM;
-      DIR NC = Down, DIR NO = Up — Up and Down cannot energize together.
+      8-channel SPDT DIN relay. Blind interlock: MOVE NO -> DIR COM; DIR NC = Down, DIR NO = Up. Two
+      adjacent channels per motor (MOVE + DIR) on the same module and same ESP32. 24 V supply shares
+      GND with ESP. Pending bench test at 3.3 V.
   cable_duct:
     model: Slotted wiring duct 25×40
     mm:
@@ -836,7 +837,7 @@ gpioRemap:
       to:
         esp: P2-ESP1
         gpio: 16
-      reason: Blind coil MOVE remapped onto glitch-free GPIO 16 (P2-ESP1)
+      reason: Blind MOVE on P2-ESP1 GPIO 16 (M457V IN; same ESP as pair)
     - deviceId: C16-B
       role: blind-dn
       from:
@@ -845,7 +846,7 @@ gpioRemap:
       to:
         esp: P2-ESP1
         gpio: 27
-      reason: Blind coil DIR remapped onto glitch-free GPIO 27 (P2-ESP1)
+      reason: Blind DIR on P2-ESP1 GPIO 27 (M457V IN; same ESP as pair)
     - deviceId: C18-B
       role: blind-up
       from:
@@ -854,7 +855,7 @@ gpioRemap:
       to:
         esp: P2-ESP2
         gpio: 15
-      reason: Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP2)
+      reason: Blind MOVE on P2-ESP2 GPIO 15 (M457V IN; same ESP as pair)
     - deviceId: C18-B
       role: blind-dn
       from:
@@ -863,7 +864,7 @@ gpioRemap:
       to:
         esp: P2-ESP2
         gpio: 27
-      reason: Blind coil DIR remapped onto glitch-free GPIO 27 (P2-ESP2)
+      reason: Blind DIR on P2-ESP2 GPIO 27 (M457V IN; same ESP as pair)
     - deviceId: C46-B
       role: blind-up
       from:
@@ -872,7 +873,7 @@ gpioRemap:
       to:
         esp: P2-ESP3
         gpio: 15
-      reason: Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP3)
+      reason: Blind MOVE on P2-ESP3 GPIO 15 (M457V IN; same ESP as pair)
     - deviceId: C46-B
       role: blind-dn
       from:
@@ -881,7 +882,7 @@ gpioRemap:
       to:
         esp: P2-ESP3
         gpio: 32
-      reason: Blind coil DIR remapped onto glitch-free GPIO 32 (P2-ESP3)
+      reason: Blind DIR on P2-ESP3 GPIO 32 (M457V IN; same ESP as pair)
     - deviceId: C61-B
       role: blind-up
       from:
@@ -890,7 +891,7 @@ gpioRemap:
       to:
         esp: P2-ESP4
         gpio: 15
-      reason: Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP4)
+      reason: Blind MOVE on P2-ESP4 GPIO 15 (M457V IN; same ESP as pair)
     - deviceId: C61-B
       role: blind-dn
       from:
@@ -899,7 +900,7 @@ gpioRemap:
       to:
         esp: P2-ESP4
         gpio: 27
-      reason: Blind coil DIR remapped onto glitch-free GPIO 27 (P2-ESP4)
+      reason: Blind DIR on P2-ESP4 GPIO 27 (M457V IN; same ESP as pair)
     - deviceId: C66-B
       role: blind-up
       from:
@@ -908,7 +909,7 @@ gpioRemap:
       to:
         esp: P2-ESP5
         gpio: 15
-      reason: Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP5)
+      reason: Blind MOVE on P2-ESP5 GPIO 15 (M457V IN; same ESP as pair)
     - deviceId: C66-B
       role: blind-dn
       from:
@@ -917,7 +918,7 @@ gpioRemap:
       to:
         esp: P2-ESP5
         gpio: 26
-      reason: Blind coil DIR remapped onto glitch-free GPIO 26 (P2-ESP5)
+      reason: Blind DIR on P2-ESP5 GPIO 26 (M457V IN; same ESP as pair)
     - deviceId: C10-V
       role: sw-up
       from:
@@ -1350,16 +1351,16 @@ gpioRemap:
     - PWM balanced onto P2-ESP6 (was P2-ESP4 GPIO 33) for Q64-S pwm-cool
     - PWM balanced onto P2-ESP1 (was P2-ESP4 GPIO 16) for Q65-S pwm-warm
     - PWM balanced onto P2-ESP1 (was P2-ESP4 GPIO 32) for Q65-S pwm-cool
-    - Blind coil MOVE remapped onto glitch-free GPIO 16 (P2-ESP1) for C16-B
-    - Blind coil DIR remapped onto glitch-free GPIO 27 (P2-ESP1) for C16-B
-    - Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP2) for C18-B
-    - Blind coil DIR remapped onto glitch-free GPIO 27 (P2-ESP2) for C18-B
-    - Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP3) for C46-B
-    - Blind coil DIR remapped onto glitch-free GPIO 32 (P2-ESP3) for C46-B
-    - Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP4) for C61-B
-    - Blind coil DIR remapped onto glitch-free GPIO 27 (P2-ESP4) for C61-B
-    - Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP5) for C66-B
-    - Blind coil DIR remapped onto glitch-free GPIO 26 (P2-ESP5) for C66-B
+    - Blind MOVE on P2-ESP1 GPIO 16 (M457V IN; same ESP as pair) for C16-B
+    - Blind DIR on P2-ESP1 GPIO 27 (M457V IN; same ESP as pair) for C16-B
+    - Blind MOVE on P2-ESP2 GPIO 15 (M457V IN; same ESP as pair) for C18-B
+    - Blind DIR on P2-ESP2 GPIO 27 (M457V IN; same ESP as pair) for C18-B
+    - Blind MOVE on P2-ESP3 GPIO 15 (M457V IN; same ESP as pair) for C46-B
+    - Blind DIR on P2-ESP3 GPIO 32 (M457V IN; same ESP as pair) for C46-B
+    - Blind MOVE on P2-ESP4 GPIO 15 (M457V IN; same ESP as pair) for C61-B
+    - Blind DIR on P2-ESP4 GPIO 27 (M457V IN; same ESP as pair) for C61-B
+    - Blind MOVE on P2-ESP5 GPIO 15 (M457V IN; same ESP as pair) for C66-B
+    - Blind DIR on P2-ESP5 GPIO 26 (M457V IN; same ESP as pair) for C66-B
     - Home GPIO 24 already used on P2-ESP3; overflow to P2-ESP1 for C35-V sw-up
     - Home GPIO 25 already used on P2-ESP3; overflow to P2-ESP1 for C35-V sw-dn
     - Home GPIO 19 already used on P2-ESP2; overflow to P2-ESP1 for C9-R mmwave-tx
@@ -1382,7 +1383,7 @@ esps:
   - id: P2-ESP2
     ethPort: 3
     gpioCount: 27
-    xMm: 293
+    xMm: 279
     yMm: 422.9
     carrierMm:
       w: 42
@@ -1408,7 +1409,7 @@ esps:
   - id: P2-ESP4
     ethPort: 2
     gpioCount: 19
-    xMm: 293
+    xMm: 279
     yMm: 694.9
     carrierMm:
       w: 42
@@ -1503,34 +1504,7 @@ pwmAmps:
           P2-ESP1 (header pin 14, GPIO 3, left) -> P2-D4184-11 PWM/TRIG -> OUT- (White) -> CYKY L-
           direct from top entry (2-core) -> C142-S | 1.12 Pokoj | White | 2.083 A / 50 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-12
-    model: D4184 / AOD4184
-    channelsUsed: 1
-    totalAmps: 0.01
-    color: move
-    roomName: 1.11 Ložnice
-    deviceId: C16-B
-    gpio: 16
-    drivenByEsp: P2-ESP1
-    xMm: 151
-    yMm: 290.9
-    holderMm:
-      w: 24
-      h: 48
-    channels:
-      - color: move
-        deviceId: C16-B
-        roomName: 1.11 Ložnice
-        amps: 0.01
-        esp32: P2-ESP1
-        gpio: 16
-        headerPin: 6
-        tbId: null
-        label: ESP1 GPIO 16 -> P2-D4184-12 MOVE -> 1.11 Ložnice C16-B
-        trace: >-
-          P2-ESP1 GPIO 16 (pin 6) -> P2-D4184-12 active-HIGH driver -> PLC-RSC MOVE coil -> C16-B |
-          1.11 Ložnice | MOVE | NC=DN / NO=UP on DIR
-  - id: P2-D4184-26
+  - id: P2-D4184-22
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 2.083
@@ -1540,7 +1514,7 @@ pwmAmps:
     gpio: 4
     drivenByEsp: P2-ESP1
     xMm: 151
-    yMm: 352.9
+    yMm: 290.9
     holderMm:
       w: 24
       h: 48
@@ -1554,12 +1528,12 @@ pwmAmps:
         gpio: 4
         headerPin: 12
         tbId: null
-        label: ESP1 GPIO 4 -> P2-D4184-26 White -> 1.10 Šatna (2.083 A, 2-core)
+        label: ESP1 GPIO 4 -> P2-D4184-22 White -> 1.10 Šatna (2.083 A, 2-core)
         trace: >-
-          P2-ESP1 (header pin 12, GPIO 4, left) -> P2-D4184-26 PWM/TRIG -> OUT- (White) -> CYKY L-
+          P2-ESP1 (header pin 12, GPIO 4, left) -> P2-D4184-22 PWM/TRIG -> OUT- (White) -> CYKY L-
           direct from top entry (2-core) -> C25-S | 1.10 Šatna | White | 2.083 A / 50 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-36
+  - id: P2-D4184-32
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -1568,8 +1542,8 @@ pwmAmps:
     deviceId: C30-S
     gpio: 5
     drivenByEsp: P2-ESP1
-    xMm: 179
-    yMm: 290.9
+    xMm: 151
+    yMm: 352.9
     holderMm:
       w: 24
       h: 48
@@ -1583,12 +1557,12 @@ pwmAmps:
         gpio: 5
         headerPin: 11
         tbId: null
-        label: ESP1 GPIO 5 -> P2-D4184-36 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
+        label: ESP1 GPIO 5 -> P2-D4184-32 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP1 (header pin 11, GPIO 5, left) -> P2-D4184-36 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP1 (header pin 11, GPIO 5, left) -> P2-D4184-32 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C30-S | 1.09 Koupelna | Warm | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-50
+  - id: P2-D4184-44
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -1598,7 +1572,7 @@ pwmAmps:
     gpio: 6
     drivenByEsp: P2-ESP1
     xMm: 179
-    yMm: 352.9
+    yMm: 290.9
     holderMm:
       w: 24
       h: 48
@@ -1612,12 +1586,12 @@ pwmAmps:
         gpio: 6
         headerPin: 10
         tbId: null
-        label: ESP1 GPIO 6 -> P2-D4184-50 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
+        label: ESP1 GPIO 6 -> P2-D4184-44 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP1 (header pin 10, GPIO 6, left) -> P2-D4184-50 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP1 (header pin 10, GPIO 6, left) -> P2-D4184-44 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C51-S | 1.08 Prádelna | Warm | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-66
+  - id: P2-D4184-56
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 2.012
@@ -1626,8 +1600,8 @@ pwmAmps:
     deviceId: C8-S
     gpio: 14
     drivenByEsp: P2-ESP1
-    xMm: 207
-    yMm: 290.9
+    xMm: 179
+    yMm: 352.9
     holderMm:
       w: 24
       h: 48
@@ -1641,12 +1615,12 @@ pwmAmps:
         gpio: 14
         headerPin: 9
         tbId: null
-        label: ESP1 GPIO 14 -> P2-D4184-66 Warm -> 1.11 Ložnice (2.012 A, 4-core CCT)
+        label: ESP1 GPIO 14 -> P2-D4184-56 Warm -> 1.11 Ložnice (2.012 A, 4-core CCT)
         trace: >-
-          P2-ESP1 (header pin 9, GPIO 14, left) -> P2-D4184-66 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP1 (header pin 9, GPIO 14, left) -> P2-D4184-56 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C8-S | 1.11 Ložnice | Warm | 2.012 A / 48.3 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-76
+  - id: P2-D4184-66
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -1656,7 +1630,7 @@ pwmAmps:
     gpio: 15
     drivenByEsp: P2-ESP1
     xMm: 207
-    yMm: 352.9
+    yMm: 290.9
     holderMm:
       w: 24
       h: 48
@@ -1670,9 +1644,9 @@ pwmAmps:
         gpio: 15
         headerPin: 7
         tbId: null
-        label: ESP1 GPIO 15 -> P2-D4184-76 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
+        label: ESP1 GPIO 15 -> P2-D4184-66 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP1 (header pin 7, GPIO 15, left) -> P2-D4184-76 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP1 (header pin 7, GPIO 15, left) -> P2-D4184-66 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> Q65-S | 1.05 Chodba | Warm | 0.25 A / 6 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P2-D4184-02
@@ -1704,34 +1678,7 @@ pwmAmps:
           P2-ESP1 (header pin 35, GPIO 20, right) -> P2-D4184-02 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C100-S | 1.12 Pokoj | Cool | 1.25 A / 30 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-13
-    model: D4184 / AOD4184
-    channelsUsed: 1
-    totalAmps: 0.01
-    color: dir
-    roomName: 1.11 Ložnice
-    deviceId: C16-B
-    gpio: 27
-    drivenByEsp: P2-ESP1
-    xMm: 397
-    yMm: 352.9
-    holderMm:
-      w: 24
-      h: 48
-    channels:
-      - color: dir
-        deviceId: C16-B
-        roomName: 1.11 Ložnice
-        amps: 0.01
-        esp32: P2-ESP1
-        gpio: 27
-        headerPin: 27
-        tbId: null
-        label: ESP1 GPIO 27 -> P2-D4184-13 DIR -> 1.11 Ložnice C16-B
-        trace: >-
-          P2-ESP1 GPIO 27 (pin 27) -> P2-D4184-13 active-HIGH driver -> PLC-RSC DIR coil -> C16-B |
-          1.11 Ložnice | DIR | NC=DN / NO=UP on DIR
-  - id: P2-D4184-37
+  - id: P2-D4184-33
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -1740,8 +1687,8 @@ pwmAmps:
     deviceId: C30-S
     gpio: 21
     drivenByEsp: P2-ESP1
-    xMm: 425
-    yMm: 290.9
+    xMm: 397
+    yMm: 352.9
     holderMm:
       w: 24
       h: 48
@@ -1755,12 +1702,12 @@ pwmAmps:
         gpio: 21
         headerPin: 34
         tbId: null
-        label: ESP1 GPIO 21 -> P2-D4184-37 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
+        label: ESP1 GPIO 21 -> P2-D4184-33 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP1 (header pin 34, GPIO 21, right) -> P2-D4184-37 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP1 (header pin 34, GPIO 21, right) -> P2-D4184-33 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C30-S | 1.09 Koupelna | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-51
+  - id: P2-D4184-45
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -1770,7 +1717,7 @@ pwmAmps:
     gpio: 22
     drivenByEsp: P2-ESP1
     xMm: 425
-    yMm: 352.9
+    yMm: 290.9
     holderMm:
       w: 24
       h: 48
@@ -1784,12 +1731,12 @@ pwmAmps:
         gpio: 22
         headerPin: 32
         tbId: null
-        label: ESP1 GPIO 22 -> P2-D4184-51 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
+        label: ESP1 GPIO 22 -> P2-D4184-45 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP1 (header pin 32, GPIO 22, right) -> P2-D4184-51 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP1 (header pin 32, GPIO 22, right) -> P2-D4184-45 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C51-S | 1.08 Prádelna | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-67
+  - id: P2-D4184-57
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 2.012
@@ -1798,8 +1745,8 @@ pwmAmps:
     deviceId: C8-S
     gpio: 23
     drivenByEsp: P2-ESP1
-    xMm: 453
-    yMm: 290.9
+    xMm: 425
+    yMm: 352.9
     holderMm:
       w: 24
       h: 48
@@ -1813,12 +1760,12 @@ pwmAmps:
         gpio: 23
         headerPin: 31
         tbId: null
-        label: ESP1 GPIO 23 -> P2-D4184-67 Cool -> 1.11 Ložnice (2.012 A, 4-core CCT)
+        label: ESP1 GPIO 23 -> P2-D4184-57 Cool -> 1.11 Ložnice (2.012 A, 4-core CCT)
         trace: >-
-          P2-ESP1 (header pin 31, GPIO 23, right) -> P2-D4184-67 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP1 (header pin 31, GPIO 23, right) -> P2-D4184-57 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C8-S | 1.11 Ložnice | Cool | 2.012 A / 48.3 W
           -> Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-77
+  - id: P2-D4184-67
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -1828,7 +1775,7 @@ pwmAmps:
     gpio: 26
     drivenByEsp: P2-ESP1
     xMm: 453
-    yMm: 352.9
+    yMm: 290.9
     holderMm:
       w: 24
       h: 48
@@ -1842,9 +1789,9 @@ pwmAmps:
         gpio: 26
         headerPin: 29
         tbId: null
-        label: ESP1 GPIO 26 -> P2-D4184-77 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
+        label: ESP1 GPIO 26 -> P2-D4184-67 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP1 (header pin 29, GPIO 26, right) -> P2-D4184-77 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP1 (header pin 29, GPIO 26, right) -> P2-D4184-67 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> Q65-S | 1.05 Chodba | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P2-D4184-03
@@ -1856,7 +1803,7 @@ pwmAmps:
     deviceId: C101-S
     gpio: 2
     drivenByEsp: P2-ESP2
-    xMm: 123
+    xMm: 137
     yMm: 426.9
     holderMm:
       w: 24
@@ -1876,34 +1823,7 @@ pwmAmps:
           P2-ESP2 (header pin 15, GPIO 2, left) -> P2-D4184-03 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C101-S | 1.12 Pokoj | Warm | 0.833 A / 20 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-14
-    model: D4184 / AOD4184
-    channelsUsed: 1
-    totalAmps: 0.01
-    color: move
-    roomName: 1.11 Ložnice
-    deviceId: C18-B
-    gpio: 15
-    drivenByEsp: P2-ESP2
-    xMm: 123
-    yMm: 488.9
-    holderMm:
-      w: 24
-      h: 48
-    channels:
-      - color: move
-        deviceId: C18-B
-        roomName: 1.11 Ložnice
-        amps: 0.01
-        esp32: P2-ESP2
-        gpio: 15
-        headerPin: 7
-        tbId: null
-        label: ESP2 GPIO 15 -> P2-D4184-14 MOVE -> 1.11 Ložnice C18-B
-        trace: >-
-          P2-ESP2 GPIO 15 (pin 7) -> P2-D4184-14 active-HIGH driver -> PLC-RSC MOVE coil -> C18-B |
-          1.11 Ložnice | MOVE | NC=DN / NO=UP on DIR
-  - id: P2-D4184-16
+  - id: P2-D4184-12
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.208
@@ -1912,8 +1832,8 @@ pwmAmps:
     deviceId: C2-S
     gpio: 3
     drivenByEsp: P2-ESP2
-    xMm: 151
-    yMm: 426.9
+    xMm: 137
+    yMm: 488.9
     holderMm:
       w: 24
       h: 48
@@ -1927,12 +1847,12 @@ pwmAmps:
         gpio: 3
         headerPin: 14
         tbId: null
-        label: ESP2 GPIO 3 -> P2-D4184-16 Warm -> 1.11 Ložnice (0.208 A, 4-core CCT)
+        label: ESP2 GPIO 3 -> P2-D4184-12 Warm -> 1.11 Ložnice (0.208 A, 4-core CCT)
         trace: >-
-          P2-ESP2 (header pin 14, GPIO 3, left) -> P2-D4184-16 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP2 (header pin 14, GPIO 3, left) -> P2-D4184-12 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C2-S | 1.11 Ložnice | Warm | 0.208 A / 5 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-27
+  - id: P2-D4184-23
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 2.083
@@ -1941,8 +1861,8 @@ pwmAmps:
     deviceId: C26-S
     gpio: 4
     drivenByEsp: P2-ESP2
-    xMm: 151
-    yMm: 488.9
+    xMm: 165
+    yMm: 426.9
     holderMm:
       w: 24
       h: 48
@@ -1956,12 +1876,12 @@ pwmAmps:
         gpio: 4
         headerPin: 12
         tbId: null
-        label: ESP2 GPIO 4 -> P2-D4184-27 White -> 1.10 Šatna (2.083 A, 2-core)
+        label: ESP2 GPIO 4 -> P2-D4184-23 White -> 1.10 Šatna (2.083 A, 2-core)
         trace: >-
-          P2-ESP2 (header pin 12, GPIO 4, left) -> P2-D4184-27 PWM/TRIG -> OUT- (White) -> CYKY L-
+          P2-ESP2 (header pin 12, GPIO 4, left) -> P2-D4184-23 PWM/TRIG -> OUT- (White) -> CYKY L-
           direct from top entry (2-core) -> C26-S | 1.10 Šatna | White | 2.083 A / 50 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-38
+  - id: P2-D4184-34
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 1.048
@@ -1970,8 +1890,8 @@ pwmAmps:
     deviceId: C34-S
     gpio: 5
     drivenByEsp: P2-ESP2
-    xMm: 179
-    yMm: 426.9
+    xMm: 165
+    yMm: 488.9
     holderMm:
       w: 24
       h: 48
@@ -1985,12 +1905,12 @@ pwmAmps:
         gpio: 5
         headerPin: 11
         tbId: null
-        label: ESP2 GPIO 5 -> P2-D4184-38 Warm -> 1.12 Pokoj (1.048 A, 4-core CCT)
+        label: ESP2 GPIO 5 -> P2-D4184-34 Warm -> 1.12 Pokoj (1.048 A, 4-core CCT)
         trace: >-
-          P2-ESP2 (header pin 11, GPIO 5, left) -> P2-D4184-38 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP2 (header pin 11, GPIO 5, left) -> P2-D4184-34 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C34-S | 1.12 Pokoj | Warm | 1.048 A / 25.151 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-56
+  - id: P2-D4184-46
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 2.012
@@ -1999,8 +1919,8 @@ pwmAmps:
     deviceId: C7-S
     gpio: 6
     drivenByEsp: P2-ESP2
-    xMm: 179
-    yMm: 488.9
+    xMm: 193
+    yMm: 426.9
     holderMm:
       w: 24
       h: 48
@@ -2014,12 +1934,12 @@ pwmAmps:
         gpio: 6
         headerPin: 10
         tbId: null
-        label: ESP2 GPIO 6 -> P2-D4184-56 Warm -> 1.11 Ložnice (2.012 A, 4-core CCT)
+        label: ESP2 GPIO 6 -> P2-D4184-46 Warm -> 1.11 Ložnice (2.012 A, 4-core CCT)
         trace: >-
-          P2-ESP2 (header pin 10, GPIO 6, left) -> P2-D4184-56 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP2 (header pin 10, GPIO 6, left) -> P2-D4184-46 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C7-S | 1.11 Ložnice | Warm | 2.012 A / 48.3 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-68
+  - id: P2-D4184-58
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 1.25
@@ -2028,8 +1948,8 @@ pwmAmps:
     deviceId: C98-S
     gpio: 14
     drivenByEsp: P2-ESP2
-    xMm: 207
-    yMm: 426.9
+    xMm: 193
+    yMm: 488.9
     holderMm:
       w: 24
       h: 48
@@ -2043,9 +1963,9 @@ pwmAmps:
         gpio: 14
         headerPin: 9
         tbId: null
-        label: ESP2 GPIO 14 -> P2-D4184-68 Warm -> 1.13 Pokoj (1.25 A, 4-core CCT)
+        label: ESP2 GPIO 14 -> P2-D4184-58 Warm -> 1.13 Pokoj (1.25 A, 4-core CCT)
         trace: >-
-          P2-ESP2 (header pin 9, GPIO 14, left) -> P2-D4184-68 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP2 (header pin 9, GPIO 14, left) -> P2-D4184-58 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C98-S | 1.13 Pokoj | Warm | 1.25 A / 30 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P2-D4184-04
@@ -2057,7 +1977,7 @@ pwmAmps:
     deviceId: C101-S
     gpio: 20
     drivenByEsp: P2-ESP2
-    xMm: 397
+    xMm: 383
     yMm: 426.9
     holderMm:
       w: 24
@@ -2077,34 +1997,7 @@ pwmAmps:
           P2-ESP2 (header pin 35, GPIO 20, right) -> P2-D4184-04 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C101-S | 1.12 Pokoj | Cool | 0.833 A / 20 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-15
-    model: D4184 / AOD4184
-    channelsUsed: 1
-    totalAmps: 0.01
-    color: dir
-    roomName: 1.11 Ložnice
-    deviceId: C18-B
-    gpio: 27
-    drivenByEsp: P2-ESP2
-    xMm: 397
-    yMm: 488.9
-    holderMm:
-      w: 24
-      h: 48
-    channels:
-      - color: dir
-        deviceId: C18-B
-        roomName: 1.11 Ložnice
-        amps: 0.01
-        esp32: P2-ESP2
-        gpio: 27
-        headerPin: 27
-        tbId: null
-        label: ESP2 GPIO 27 -> P2-D4184-15 DIR -> 1.11 Ložnice C18-B
-        trace: >-
-          P2-ESP2 GPIO 27 (pin 27) -> P2-D4184-15 active-HIGH driver -> PLC-RSC DIR coil -> C18-B |
-          1.11 Ložnice | DIR | NC=DN / NO=UP on DIR
-  - id: P2-D4184-17
+  - id: P2-D4184-13
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.208
@@ -2113,8 +2006,8 @@ pwmAmps:
     deviceId: C2-S
     gpio: 21
     drivenByEsp: P2-ESP2
-    xMm: 425
-    yMm: 426.9
+    xMm: 383
+    yMm: 488.9
     holderMm:
       w: 24
       h: 48
@@ -2128,12 +2021,12 @@ pwmAmps:
         gpio: 21
         headerPin: 34
         tbId: null
-        label: ESP2 GPIO 21 -> P2-D4184-17 Cool -> 1.11 Ložnice (0.208 A, 4-core CCT)
+        label: ESP2 GPIO 21 -> P2-D4184-13 Cool -> 1.11 Ložnice (0.208 A, 4-core CCT)
         trace: >-
-          P2-ESP2 (header pin 34, GPIO 21, right) -> P2-D4184-17 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP2 (header pin 34, GPIO 21, right) -> P2-D4184-13 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C2-S | 1.11 Ložnice | Cool | 0.208 A / 5 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-39
+  - id: P2-D4184-35
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 1.048
@@ -2142,8 +2035,8 @@ pwmAmps:
     deviceId: C34-S
     gpio: 22
     drivenByEsp: P2-ESP2
-    xMm: 425
-    yMm: 488.9
+    xMm: 411
+    yMm: 426.9
     holderMm:
       w: 24
       h: 48
@@ -2157,12 +2050,12 @@ pwmAmps:
         gpio: 22
         headerPin: 32
         tbId: null
-        label: ESP2 GPIO 22 -> P2-D4184-39 Cool -> 1.12 Pokoj (1.048 A, 4-core CCT)
+        label: ESP2 GPIO 22 -> P2-D4184-35 Cool -> 1.12 Pokoj (1.048 A, 4-core CCT)
         trace: >-
-          P2-ESP2 (header pin 32, GPIO 22, right) -> P2-D4184-39 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP2 (header pin 32, GPIO 22, right) -> P2-D4184-35 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C34-S | 1.12 Pokoj | Cool | 1.048 A / 25.151 W
           -> Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-57
+  - id: P2-D4184-47
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 2.012
@@ -2171,8 +2064,8 @@ pwmAmps:
     deviceId: C7-S
     gpio: 23
     drivenByEsp: P2-ESP2
-    xMm: 453
-    yMm: 426.9
+    xMm: 411
+    yMm: 488.9
     holderMm:
       w: 24
       h: 48
@@ -2186,12 +2079,12 @@ pwmAmps:
         gpio: 23
         headerPin: 31
         tbId: null
-        label: ESP2 GPIO 23 -> P2-D4184-57 Cool -> 1.11 Ložnice (2.012 A, 4-core CCT)
+        label: ESP2 GPIO 23 -> P2-D4184-47 Cool -> 1.11 Ložnice (2.012 A, 4-core CCT)
         trace: >-
-          P2-ESP2 (header pin 31, GPIO 23, right) -> P2-D4184-57 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP2 (header pin 31, GPIO 23, right) -> P2-D4184-47 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C7-S | 1.11 Ložnice | Cool | 2.012 A / 48.3 W
           -> Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-69
+  - id: P2-D4184-59
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 1.25
@@ -2200,8 +2093,8 @@ pwmAmps:
     deviceId: C98-S
     gpio: 26
     drivenByEsp: P2-ESP2
-    xMm: 453
-    yMm: 488.9
+    xMm: 439
+    yMm: 426.9
     holderMm:
       w: 24
       h: 48
@@ -2215,9 +2108,9 @@ pwmAmps:
         gpio: 26
         headerPin: 29
         tbId: null
-        label: ESP2 GPIO 26 -> P2-D4184-69 Cool -> 1.13 Pokoj (1.25 A, 4-core CCT)
+        label: ESP2 GPIO 26 -> P2-D4184-59 Cool -> 1.13 Pokoj (1.25 A, 4-core CCT)
         trace: >-
-          P2-ESP2 (header pin 29, GPIO 26, right) -> P2-D4184-69 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP2 (header pin 29, GPIO 26, right) -> P2-D4184-59 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C98-S | 1.13 Pokoj | Cool | 1.25 A / 30 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P2-D4184-05
@@ -2229,7 +2122,7 @@ pwmAmps:
     deviceId: C12-S
     gpio: 2
     drivenByEsp: P2-ESP3
-    xMm: 109
+    xMm: 137
     yMm: 562.9
     holderMm:
       w: 24
@@ -2249,7 +2142,7 @@ pwmAmps:
           P2-ESP3 (header pin 15, GPIO 2, left) -> P2-D4184-05 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C12-S | 1.11 Ložnice | Warm | 2.5 A / 60 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-18
+  - id: P2-D4184-14
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2258,7 +2151,7 @@ pwmAmps:
     deviceId: C20-S
     gpio: 3
     drivenByEsp: P2-ESP3
-    xMm: 109
+    xMm: 137
     yMm: 624.9
     holderMm:
       w: 24
@@ -2273,12 +2166,12 @@ pwmAmps:
         gpio: 3
         headerPin: 14
         tbId: null
-        label: ESP3 GPIO 3 -> P2-D4184-18 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
+        label: ESP3 GPIO 3 -> P2-D4184-14 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP3 (header pin 14, GPIO 3, left) -> P2-D4184-18 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP3 (header pin 14, GPIO 3, left) -> P2-D4184-14 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C20-S | 1.10 Šatna | Warm | 0.25 A / 6 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-28
+  - id: P2-D4184-24
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2287,7 +2180,7 @@ pwmAmps:
     deviceId: C27-S
     gpio: 4
     drivenByEsp: P2-ESP3
-    xMm: 137
+    xMm: 165
     yMm: 562.9
     holderMm:
       w: 24
@@ -2302,39 +2195,12 @@ pwmAmps:
         gpio: 4
         headerPin: 12
         tbId: null
-        label: ESP3 GPIO 4 -> P2-D4184-28 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
+        label: ESP3 GPIO 4 -> P2-D4184-24 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP3 (header pin 12, GPIO 4, left) -> P2-D4184-28 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP3 (header pin 12, GPIO 4, left) -> P2-D4184-24 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C27-S | 1.09 Koupelna | Warm | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-40
-    model: D4184 / AOD4184
-    channelsUsed: 1
-    totalAmps: 0.01
-    color: move
-    roomName: 1.11 Ložnice
-    deviceId: C46-B
-    gpio: 15
-    drivenByEsp: P2-ESP3
-    xMm: 137
-    yMm: 624.9
-    holderMm:
-      w: 24
-      h: 48
-    channels:
-      - color: move
-        deviceId: C46-B
-        roomName: 1.11 Ložnice
-        amps: 0.01
-        esp32: P2-ESP3
-        gpio: 15
-        headerPin: 7
-        tbId: null
-        label: ESP3 GPIO 15 -> P2-D4184-40 MOVE -> 1.11 Ložnice C46-B
-        trace: >-
-          P2-ESP3 GPIO 15 (pin 7) -> P2-D4184-40 active-HIGH driver -> PLC-RSC MOVE coil -> C46-B |
-          1.11 Ložnice | MOVE | NC=DN / NO=UP on DIR
-  - id: P2-D4184-42
+  - id: P2-D4184-36
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2344,7 +2210,7 @@ pwmAmps:
     gpio: 5
     drivenByEsp: P2-ESP3
     xMm: 165
-    yMm: 562.9
+    yMm: 624.9
     holderMm:
       w: 24
       h: 48
@@ -2358,12 +2224,12 @@ pwmAmps:
         gpio: 5
         headerPin: 11
         tbId: null
-        label: ESP3 GPIO 5 -> P2-D4184-42 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
+        label: ESP3 GPIO 5 -> P2-D4184-36 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP3 (header pin 11, GPIO 5, left) -> P2-D4184-42 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP3 (header pin 11, GPIO 5, left) -> P2-D4184-36 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C48-S | 1.08 Prádelna | Warm | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-58
+  - id: P2-D4184-48
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2372,8 +2238,8 @@ pwmAmps:
     deviceId: C71-S
     gpio: 6
     drivenByEsp: P2-ESP3
-    xMm: 165
-    yMm: 624.9
+    xMm: 193
+    yMm: 562.9
     holderMm:
       w: 24
       h: 48
@@ -2387,12 +2253,12 @@ pwmAmps:
         gpio: 6
         headerPin: 10
         tbId: null
-        label: ESP3 GPIO 6 -> P2-D4184-58 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
+        label: ESP3 GPIO 6 -> P2-D4184-48 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP3 (header pin 10, GPIO 6, left) -> P2-D4184-58 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP3 (header pin 10, GPIO 6, left) -> P2-D4184-48 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C71-S | 1.05 Chodba | Warm | 0.25 A / 6 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-70
+  - id: P2-D4184-60
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.833
@@ -2402,7 +2268,7 @@ pwmAmps:
     gpio: 14
     drivenByEsp: P2-ESP3
     xMm: 193
-    yMm: 562.9
+    yMm: 624.9
     holderMm:
       w: 24
       h: 48
@@ -2416,9 +2282,9 @@ pwmAmps:
         gpio: 14
         headerPin: 9
         tbId: null
-        label: ESP3 GPIO 14 -> P2-D4184-70 Warm -> 1.13 Pokoj (0.833 A, 4-core CCT)
+        label: ESP3 GPIO 14 -> P2-D4184-60 Warm -> 1.13 Pokoj (0.833 A, 4-core CCT)
         trace: >-
-          P2-ESP3 (header pin 9, GPIO 14, left) -> P2-D4184-70 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP3 (header pin 9, GPIO 14, left) -> P2-D4184-60 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C99-S | 1.13 Pokoj | Warm | 0.833 A / 20 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P2-D4184-06
@@ -2450,7 +2316,7 @@ pwmAmps:
           P2-ESP3 (header pin 35, GPIO 20, right) -> P2-D4184-06 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C12-S | 1.11 Ložnice | Cool | 2.5 A / 60 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-19
+  - id: P2-D4184-15
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2474,12 +2340,12 @@ pwmAmps:
         gpio: 21
         headerPin: 34
         tbId: null
-        label: ESP3 GPIO 21 -> P2-D4184-19 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
+        label: ESP3 GPIO 21 -> P2-D4184-15 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP3 (header pin 34, GPIO 21, right) -> P2-D4184-19 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP3 (header pin 34, GPIO 21, right) -> P2-D4184-15 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C20-S | 1.10 Šatna | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-29
+  - id: P2-D4184-25
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2503,39 +2369,12 @@ pwmAmps:
         gpio: 22
         headerPin: 32
         tbId: null
-        label: ESP3 GPIO 22 -> P2-D4184-29 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
+        label: ESP3 GPIO 22 -> P2-D4184-25 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP3 (header pin 32, GPIO 22, right) -> P2-D4184-29 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP3 (header pin 32, GPIO 22, right) -> P2-D4184-25 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C27-S | 1.09 Koupelna | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-41
-    model: D4184 / AOD4184
-    channelsUsed: 1
-    totalAmps: 0.01
-    color: dir
-    roomName: 1.11 Ložnice
-    deviceId: C46-B
-    gpio: 32
-    drivenByEsp: P2-ESP3
-    xMm: 411
-    yMm: 624.9
-    holderMm:
-      w: 24
-      h: 48
-    channels:
-      - color: dir
-        deviceId: C46-B
-        roomName: 1.11 Ložnice
-        amps: 0.01
-        esp32: P2-ESP3
-        gpio: 32
-        headerPin: 26
-        tbId: null
-        label: ESP3 GPIO 32 -> P2-D4184-41 DIR -> 1.11 Ložnice C46-B
-        trace: >-
-          P2-ESP3 GPIO 32 (pin 26) -> P2-D4184-41 active-HIGH driver -> PLC-RSC DIR coil -> C46-B |
-          1.11 Ložnice | DIR | NC=DN / NO=UP on DIR
-  - id: P2-D4184-43
+  - id: P2-D4184-37
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2544,8 +2383,8 @@ pwmAmps:
     deviceId: C48-S
     gpio: 23
     drivenByEsp: P2-ESP3
-    xMm: 439
-    yMm: 562.9
+    xMm: 411
+    yMm: 624.9
     holderMm:
       w: 24
       h: 48
@@ -2559,12 +2398,12 @@ pwmAmps:
         gpio: 23
         headerPin: 31
         tbId: null
-        label: ESP3 GPIO 23 -> P2-D4184-43 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
+        label: ESP3 GPIO 23 -> P2-D4184-37 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP3 (header pin 31, GPIO 23, right) -> P2-D4184-43 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP3 (header pin 31, GPIO 23, right) -> P2-D4184-37 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C48-S | 1.08 Prádelna | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-59
+  - id: P2-D4184-49
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2574,7 +2413,7 @@ pwmAmps:
     gpio: 26
     drivenByEsp: P2-ESP3
     xMm: 439
-    yMm: 624.9
+    yMm: 562.9
     holderMm:
       w: 24
       h: 48
@@ -2588,12 +2427,12 @@ pwmAmps:
         gpio: 26
         headerPin: 29
         tbId: null
-        label: ESP3 GPIO 26 -> P2-D4184-59 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
+        label: ESP3 GPIO 26 -> P2-D4184-49 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP3 (header pin 29, GPIO 26, right) -> P2-D4184-59 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP3 (header pin 29, GPIO 26, right) -> P2-D4184-49 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C71-S | 1.05 Chodba | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-71
+  - id: P2-D4184-61
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.833
@@ -2602,8 +2441,8 @@ pwmAmps:
     deviceId: C99-S
     gpio: 27
     drivenByEsp: P2-ESP3
-    xMm: 467
-    yMm: 562.9
+    xMm: 439
+    yMm: 624.9
     holderMm:
       w: 24
       h: 48
@@ -2617,9 +2456,9 @@ pwmAmps:
         gpio: 27
         headerPin: 27
         tbId: null
-        label: ESP3 GPIO 27 -> P2-D4184-71 Cool -> 1.13 Pokoj (0.833 A, 4-core CCT)
+        label: ESP3 GPIO 27 -> P2-D4184-61 Cool -> 1.13 Pokoj (0.833 A, 4-core CCT)
         trace: >-
-          P2-ESP3 (header pin 27, GPIO 27, right) -> P2-D4184-71 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP3 (header pin 27, GPIO 27, right) -> P2-D4184-61 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C99-S | 1.13 Pokoj | Cool | 0.833 A / 20 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P2-D4184-07
@@ -2631,7 +2470,7 @@ pwmAmps:
     deviceId: C129-S
     gpio: 2
     drivenByEsp: P2-ESP4
-    xMm: 123
+    xMm: 137
     yMm: 698.9
     holderMm:
       w: 24
@@ -2651,7 +2490,7 @@ pwmAmps:
           P2-ESP4 (header pin 15, GPIO 2, left) -> P2-D4184-07 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C129-S | 1.09 Koupelna | Warm | 0.683 A / 16.38 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-20
+  - id: P2-D4184-16
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2660,7 +2499,7 @@ pwmAmps:
     deviceId: C21-S
     gpio: 3
     drivenByEsp: P2-ESP4
-    xMm: 123
+    xMm: 137
     yMm: 760.9
     holderMm:
       w: 24
@@ -2675,12 +2514,12 @@ pwmAmps:
         gpio: 3
         headerPin: 14
         tbId: null
-        label: ESP4 GPIO 3 -> P2-D4184-20 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
+        label: ESP4 GPIO 3 -> P2-D4184-16 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP4 (header pin 14, GPIO 3, left) -> P2-D4184-20 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP4 (header pin 14, GPIO 3, left) -> P2-D4184-16 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C21-S | 1.10 Šatna | Warm | 0.25 A / 6 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-30
+  - id: P2-D4184-26
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2689,7 +2528,7 @@ pwmAmps:
     deviceId: C28-S
     gpio: 4
     drivenByEsp: P2-ESP4
-    xMm: 151
+    xMm: 165
     yMm: 698.9
     holderMm:
       w: 24
@@ -2704,12 +2543,12 @@ pwmAmps:
         gpio: 4
         headerPin: 12
         tbId: null
-        label: ESP4 GPIO 4 -> P2-D4184-30 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
+        label: ESP4 GPIO 4 -> P2-D4184-26 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP4 (header pin 12, GPIO 4, left) -> P2-D4184-30 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP4 (header pin 12, GPIO 4, left) -> P2-D4184-26 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C28-S | 1.09 Koupelna | Warm | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-44
+  - id: P2-D4184-38
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2718,7 +2557,7 @@ pwmAmps:
     deviceId: C49-S
     gpio: 5
     drivenByEsp: P2-ESP4
-    xMm: 151
+    xMm: 165
     yMm: 760.9
     holderMm:
       w: 24
@@ -2733,39 +2572,12 @@ pwmAmps:
         gpio: 5
         headerPin: 11
         tbId: null
-        label: ESP4 GPIO 5 -> P2-D4184-44 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
+        label: ESP4 GPIO 5 -> P2-D4184-38 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP4 (header pin 11, GPIO 5, left) -> P2-D4184-44 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP4 (header pin 11, GPIO 5, left) -> P2-D4184-38 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C49-S | 1.08 Prádelna | Warm | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-52
-    model: D4184 / AOD4184
-    channelsUsed: 1
-    totalAmps: 0.01
-    color: move
-    roomName: 1.12 Pokoj
-    deviceId: C61-B
-    gpio: 15
-    drivenByEsp: P2-ESP4
-    xMm: 179
-    yMm: 698.9
-    holderMm:
-      w: 24
-      h: 48
-    channels:
-      - color: move
-        deviceId: C61-B
-        roomName: 1.12 Pokoj
-        amps: 0.01
-        esp32: P2-ESP4
-        gpio: 15
-        headerPin: 7
-        tbId: null
-        label: ESP4 GPIO 15 -> P2-D4184-52 MOVE -> 1.12 Pokoj C61-B
-        trace: >-
-          P2-ESP4 GPIO 15 (pin 7) -> P2-D4184-52 active-HIGH driver -> PLC-RSC MOVE coil -> C61-B |
-          1.12 Pokoj | MOVE | NC=DN / NO=UP on DIR
-  - id: P2-D4184-60
+  - id: P2-D4184-50
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2774,8 +2586,8 @@ pwmAmps:
     deviceId: C72-S
     gpio: 6
     drivenByEsp: P2-ESP4
-    xMm: 179
-    yMm: 760.9
+    xMm: 193
+    yMm: 698.9
     holderMm:
       w: 24
       h: 48
@@ -2789,12 +2601,12 @@ pwmAmps:
         gpio: 6
         headerPin: 10
         tbId: null
-        label: ESP4 GPIO 6 -> P2-D4184-60 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
+        label: ESP4 GPIO 6 -> P2-D4184-50 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP4 (header pin 10, GPIO 6, left) -> P2-D4184-60 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP4 (header pin 10, GPIO 6, left) -> P2-D4184-50 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C72-S | 1.05 Chodba | Warm | 0.25 A / 6 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-72
+  - id: P2-D4184-62
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 2.083
@@ -2803,8 +2615,8 @@ pwmAmps:
     deviceId: LAMP-X-W
     gpio: 14
     drivenByEsp: P2-ESP4
-    xMm: 207
-    yMm: 698.9
+    xMm: 193
+    yMm: 760.9
     holderMm:
       w: 24
       h: 48
@@ -2818,9 +2630,9 @@ pwmAmps:
         gpio: 14
         headerPin: 9
         tbId: null
-        label: ESP4 GPIO 14 -> P2-D4184-72 White -> 1.11 Ložnice (2.083 A, 2-core)
+        label: ESP4 GPIO 14 -> P2-D4184-62 White -> 1.11 Ložnice (2.083 A, 2-core)
         trace: >-
-          P2-ESP4 (header pin 9, GPIO 14, left) -> P2-D4184-72 PWM/TRIG -> OUT- (White) -> CYKY L-
+          P2-ESP4 (header pin 9, GPIO 14, left) -> P2-D4184-62 PWM/TRIG -> OUT- (White) -> CYKY L-
           direct from top entry (2-core) -> LAMP-X-W | 1.11 Ložnice | White | 2.083 A / 50 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P2-D4184-08
@@ -2832,7 +2644,7 @@ pwmAmps:
     deviceId: C129-S
     gpio: 20
     drivenByEsp: P2-ESP4
-    xMm: 397
+    xMm: 383
     yMm: 698.9
     holderMm:
       w: 24
@@ -2852,7 +2664,7 @@ pwmAmps:
           P2-ESP4 (header pin 35, GPIO 20, right) -> P2-D4184-08 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C129-S | 1.09 Koupelna | Cool | 0.683 A /
           16.38 W -> Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-21
+  - id: P2-D4184-17
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2861,7 +2673,7 @@ pwmAmps:
     deviceId: C21-S
     gpio: 21
     drivenByEsp: P2-ESP4
-    xMm: 397
+    xMm: 383
     yMm: 760.9
     holderMm:
       w: 24
@@ -2876,12 +2688,12 @@ pwmAmps:
         gpio: 21
         headerPin: 34
         tbId: null
-        label: ESP4 GPIO 21 -> P2-D4184-21 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
+        label: ESP4 GPIO 21 -> P2-D4184-17 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP4 (header pin 34, GPIO 21, right) -> P2-D4184-21 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP4 (header pin 34, GPIO 21, right) -> P2-D4184-17 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C21-S | 1.10 Šatna | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-31
+  - id: P2-D4184-27
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2890,7 +2702,7 @@ pwmAmps:
     deviceId: C28-S
     gpio: 22
     drivenByEsp: P2-ESP4
-    xMm: 425
+    xMm: 411
     yMm: 698.9
     holderMm:
       w: 24
@@ -2905,12 +2717,12 @@ pwmAmps:
         gpio: 22
         headerPin: 32
         tbId: null
-        label: ESP4 GPIO 22 -> P2-D4184-31 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
+        label: ESP4 GPIO 22 -> P2-D4184-27 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP4 (header pin 32, GPIO 22, right) -> P2-D4184-31 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP4 (header pin 32, GPIO 22, right) -> P2-D4184-27 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C28-S | 1.09 Koupelna | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-45
+  - id: P2-D4184-39
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2919,7 +2731,7 @@ pwmAmps:
     deviceId: C49-S
     gpio: 23
     drivenByEsp: P2-ESP4
-    xMm: 425
+    xMm: 411
     yMm: 760.9
     holderMm:
       w: 24
@@ -2934,39 +2746,12 @@ pwmAmps:
         gpio: 23
         headerPin: 31
         tbId: null
-        label: ESP4 GPIO 23 -> P2-D4184-45 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
+        label: ESP4 GPIO 23 -> P2-D4184-39 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP4 (header pin 31, GPIO 23, right) -> P2-D4184-45 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP4 (header pin 31, GPIO 23, right) -> P2-D4184-39 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C49-S | 1.08 Prádelna | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-53
-    model: D4184 / AOD4184
-    channelsUsed: 1
-    totalAmps: 0.01
-    color: dir
-    roomName: 1.12 Pokoj
-    deviceId: C61-B
-    gpio: 27
-    drivenByEsp: P2-ESP4
-    xMm: 453
-    yMm: 698.9
-    holderMm:
-      w: 24
-      h: 48
-    channels:
-      - color: dir
-        deviceId: C61-B
-        roomName: 1.12 Pokoj
-        amps: 0.01
-        esp32: P2-ESP4
-        gpio: 27
-        headerPin: 27
-        tbId: null
-        label: ESP4 GPIO 27 -> P2-D4184-53 DIR -> 1.12 Pokoj C61-B
-        trace: >-
-          P2-ESP4 GPIO 27 (pin 27) -> P2-D4184-53 active-HIGH driver -> PLC-RSC DIR coil -> C61-B |
-          1.12 Pokoj | DIR | NC=DN / NO=UP on DIR
-  - id: P2-D4184-61
+  - id: P2-D4184-51
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -2975,8 +2760,8 @@ pwmAmps:
     deviceId: C72-S
     gpio: 26
     drivenByEsp: P2-ESP4
-    xMm: 453
-    yMm: 760.9
+    xMm: 439
+    yMm: 698.9
     holderMm:
       w: 24
       h: 48
@@ -2990,9 +2775,9 @@ pwmAmps:
         gpio: 26
         headerPin: 29
         tbId: null
-        label: ESP4 GPIO 26 -> P2-D4184-61 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
+        label: ESP4 GPIO 26 -> P2-D4184-51 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP4 (header pin 29, GPIO 26, right) -> P2-D4184-61 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP4 (header pin 29, GPIO 26, right) -> P2-D4184-51 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C72-S | 1.05 Chodba | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P2-D4184-09
@@ -3004,7 +2789,7 @@ pwmAmps:
     deviceId: C140-S
     gpio: 2
     drivenByEsp: P2-ESP5
-    xMm: 123
+    xMm: 151
     yMm: 834.9
     holderMm:
       w: 24
@@ -3024,7 +2809,7 @@ pwmAmps:
           P2-ESP5 (header pin 15, GPIO 2, left) -> P2-D4184-09 PWM/TRIG -> OUT- (White) -> CYKY L-
           direct from top entry (2-core) -> C140-S | 1.12 Pokoj | White | 2.083 A / 50 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-22
+  - id: P2-D4184-18
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -3033,7 +2818,7 @@ pwmAmps:
     deviceId: C22-S
     gpio: 3
     drivenByEsp: P2-ESP5
-    xMm: 123
+    xMm: 151
     yMm: 896.9
     holderMm:
       w: 24
@@ -3048,12 +2833,12 @@ pwmAmps:
         gpio: 3
         headerPin: 14
         tbId: null
-        label: ESP5 GPIO 3 -> P2-D4184-22 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
+        label: ESP5 GPIO 3 -> P2-D4184-18 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP5 (header pin 14, GPIO 3, left) -> P2-D4184-22 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP5 (header pin 14, GPIO 3, left) -> P2-D4184-18 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C22-S | 1.10 Šatna | Warm | 0.25 A / 6 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-32
+  - id: P2-D4184-28
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -3062,7 +2847,7 @@ pwmAmps:
     deviceId: C29-S
     gpio: 4
     drivenByEsp: P2-ESP5
-    xMm: 151
+    xMm: 179
     yMm: 834.9
     holderMm:
       w: 24
@@ -3077,12 +2862,12 @@ pwmAmps:
         gpio: 4
         headerPin: 12
         tbId: null
-        label: ESP5 GPIO 4 -> P2-D4184-32 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
+        label: ESP5 GPIO 4 -> P2-D4184-28 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP5 (header pin 12, GPIO 4, left) -> P2-D4184-32 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP5 (header pin 12, GPIO 4, left) -> P2-D4184-28 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C29-S | 1.09 Koupelna | Warm | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-46
+  - id: P2-D4184-40
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.208
@@ -3091,7 +2876,7 @@ pwmAmps:
     deviceId: C5-S
     gpio: 5
     drivenByEsp: P2-ESP5
-    xMm: 151
+    xMm: 179
     yMm: 896.9
     holderMm:
       w: 24
@@ -3106,39 +2891,12 @@ pwmAmps:
         gpio: 5
         headerPin: 11
         tbId: null
-        label: ESP5 GPIO 5 -> P2-D4184-46 Warm -> 1.11 Ložnice (0.208 A, 4-core CCT)
+        label: ESP5 GPIO 5 -> P2-D4184-40 Warm -> 1.11 Ložnice (0.208 A, 4-core CCT)
         trace: >-
-          P2-ESP5 (header pin 11, GPIO 5, left) -> P2-D4184-46 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP5 (header pin 11, GPIO 5, left) -> P2-D4184-40 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C5-S | 1.11 Ložnice | Warm | 0.208 A / 5 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-54
-    model: D4184 / AOD4184
-    channelsUsed: 1
-    totalAmps: 0.01
-    color: move
-    roomName: 1.12 Pokoj
-    deviceId: C66-B
-    gpio: 15
-    drivenByEsp: P2-ESP5
-    xMm: 179
-    yMm: 834.9
-    holderMm:
-      w: 24
-      h: 48
-    channels:
-      - color: move
-        deviceId: C66-B
-        roomName: 1.12 Pokoj
-        amps: 0.01
-        esp32: P2-ESP5
-        gpio: 15
-        headerPin: 7
-        tbId: null
-        label: ESP5 GPIO 15 -> P2-D4184-54 MOVE -> 1.12 Pokoj C66-B
-        trace: >-
-          P2-ESP5 GPIO 15 (pin 7) -> P2-D4184-54 active-HIGH driver -> PLC-RSC MOVE coil -> C66-B |
-          1.12 Pokoj | MOVE | NC=DN / NO=UP on DIR
-  - id: P2-D4184-62
+  - id: P2-D4184-52
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -3147,8 +2905,8 @@ pwmAmps:
     deviceId: C73-S
     gpio: 6
     drivenByEsp: P2-ESP5
-    xMm: 179
-    yMm: 896.9
+    xMm: 207
+    yMm: 834.9
     holderMm:
       w: 24
       h: 48
@@ -3162,12 +2920,12 @@ pwmAmps:
         gpio: 6
         headerPin: 10
         tbId: null
-        label: ESP5 GPIO 6 -> P2-D4184-62 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
+        label: ESP5 GPIO 6 -> P2-D4184-52 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP5 (header pin 10, GPIO 6, left) -> P2-D4184-62 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP5 (header pin 10, GPIO 6, left) -> P2-D4184-52 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C73-S | 1.05 Chodba | Warm | 0.25 A / 6 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-73
+  - id: P2-D4184-63
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 2.083
@@ -3177,7 +2935,7 @@ pwmAmps:
     gpio: 14
     drivenByEsp: P2-ESP5
     xMm: 207
-    yMm: 834.9
+    yMm: 896.9
     holderMm:
       w: 24
       h: 48
@@ -3191,12 +2949,12 @@ pwmAmps:
         gpio: 14
         headerPin: 9
         tbId: null
-        label: ESP5 GPIO 14 -> P2-D4184-73 White -> 1.09 Koupelna (2.083 A, 2-core)
+        label: ESP5 GPIO 14 -> P2-D4184-63 White -> 1.09 Koupelna (2.083 A, 2-core)
         trace: >-
-          P2-ESP5 (header pin 9, GPIO 14, left) -> P2-D4184-73 PWM/TRIG -> OUT- (White) -> CYKY L-
+          P2-ESP5 (header pin 9, GPIO 14, left) -> P2-D4184-63 PWM/TRIG -> OUT- (White) -> CYKY L-
           direct from top entry (2-core) -> Q130-S | 1.09 Koupelna | White | 2.083 A / 50 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-23
+  - id: P2-D4184-19
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -3220,12 +2978,12 @@ pwmAmps:
         gpio: 20
         headerPin: 35
         tbId: null
-        label: ESP5 GPIO 20 -> P2-D4184-23 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
+        label: ESP5 GPIO 20 -> P2-D4184-19 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP5 (header pin 35, GPIO 20, right) -> P2-D4184-23 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP5 (header pin 35, GPIO 20, right) -> P2-D4184-19 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C22-S | 1.10 Šatna | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-33
+  - id: P2-D4184-29
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -3249,12 +3007,12 @@ pwmAmps:
         gpio: 21
         headerPin: 34
         tbId: null
-        label: ESP5 GPIO 21 -> P2-D4184-33 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
+        label: ESP5 GPIO 21 -> P2-D4184-29 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP5 (header pin 34, GPIO 21, right) -> P2-D4184-33 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP5 (header pin 34, GPIO 21, right) -> P2-D4184-29 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C29-S | 1.09 Koupelna | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-47
+  - id: P2-D4184-41
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.208
@@ -3278,39 +3036,12 @@ pwmAmps:
         gpio: 22
         headerPin: 32
         tbId: null
-        label: ESP5 GPIO 22 -> P2-D4184-47 Cool -> 1.11 Ložnice (0.208 A, 4-core CCT)
+        label: ESP5 GPIO 22 -> P2-D4184-41 Cool -> 1.11 Ložnice (0.208 A, 4-core CCT)
         trace: >-
-          P2-ESP5 (header pin 32, GPIO 22, right) -> P2-D4184-47 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP5 (header pin 32, GPIO 22, right) -> P2-D4184-41 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C5-S | 1.11 Ložnice | Cool | 0.208 A / 5 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-55
-    model: D4184 / AOD4184
-    channelsUsed: 1
-    totalAmps: 0.01
-    color: dir
-    roomName: 1.12 Pokoj
-    deviceId: C66-B
-    gpio: 26
-    drivenByEsp: P2-ESP5
-    xMm: 425
-    yMm: 896.9
-    holderMm:
-      w: 24
-      h: 48
-    channels:
-      - color: dir
-        deviceId: C66-B
-        roomName: 1.12 Pokoj
-        amps: 0.01
-        esp32: P2-ESP5
-        gpio: 26
-        headerPin: 29
-        tbId: null
-        label: ESP5 GPIO 26 -> P2-D4184-55 DIR -> 1.12 Pokoj C66-B
-        trace: >-
-          P2-ESP5 GPIO 26 (pin 29) -> P2-D4184-55 active-HIGH driver -> PLC-RSC DIR coil -> C66-B |
-          1.12 Pokoj | DIR | NC=DN / NO=UP on DIR
-  - id: P2-D4184-63
+  - id: P2-D4184-53
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -3319,8 +3050,8 @@ pwmAmps:
     deviceId: C73-S
     gpio: 23
     drivenByEsp: P2-ESP5
-    xMm: 453
-    yMm: 834.9
+    xMm: 425
+    yMm: 896.9
     holderMm:
       w: 24
       h: 48
@@ -3334,9 +3065,9 @@ pwmAmps:
         gpio: 23
         headerPin: 31
         tbId: null
-        label: ESP5 GPIO 23 -> P2-D4184-63 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
+        label: ESP5 GPIO 23 -> P2-D4184-53 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP5 (header pin 31, GPIO 23, right) -> P2-D4184-63 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP5 (header pin 31, GPIO 23, right) -> P2-D4184-53 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C73-S | 1.05 Chodba | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P2-D4184-10
@@ -3368,7 +3099,7 @@ pwmAmps:
           P2-ESP6 (header pin 15, GPIO 2, left) -> P2-D4184-10 PWM/TRIG -> OUT- (White) -> CYKY L-
           direct from top entry (2-core) -> C141-S | 1.12 Pokoj | White | 2.083 A / 50 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-24
+  - id: P2-D4184-20
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -3392,12 +3123,12 @@ pwmAmps:
         gpio: 3
         headerPin: 14
         tbId: null
-        label: ESP6 GPIO 3 -> P2-D4184-24 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
+        label: ESP6 GPIO 3 -> P2-D4184-20 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP6 (header pin 14, GPIO 3, left) -> P2-D4184-24 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP6 (header pin 14, GPIO 3, left) -> P2-D4184-20 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C23-S | 1.10 Šatna | Warm | 0.25 A / 6 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-34
+  - id: P2-D4184-30
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.833
@@ -3421,12 +3152,12 @@ pwmAmps:
         gpio: 4
         headerPin: 12
         tbId: null
-        label: ESP6 GPIO 4 -> P2-D4184-34 Warm -> 1.11 Ložnice (0.833 A, 4-core CCT)
+        label: ESP6 GPIO 4 -> P2-D4184-30 Warm -> 1.11 Ložnice (0.833 A, 4-core CCT)
         trace: >-
-          P2-ESP6 (header pin 12, GPIO 4, left) -> P2-D4184-34 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP6 (header pin 12, GPIO 4, left) -> P2-D4184-30 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C3-S | 1.11 Ložnice | Warm | 0.833 A / 20 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-48
+  - id: P2-D4184-42
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -3450,12 +3181,12 @@ pwmAmps:
         gpio: 5
         headerPin: 11
         tbId: null
-        label: ESP6 GPIO 5 -> P2-D4184-48 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
+        label: ESP6 GPIO 5 -> P2-D4184-42 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP6 (header pin 11, GPIO 5, left) -> P2-D4184-48 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP6 (header pin 11, GPIO 5, left) -> P2-D4184-42 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C50-S | 1.08 Prádelna | Warm | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-64
+  - id: P2-D4184-54
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 1.048
@@ -3479,12 +3210,12 @@ pwmAmps:
         gpio: 6
         headerPin: 10
         tbId: null
-        label: ESP6 GPIO 6 -> P2-D4184-64 Warm -> 1.13 Pokoj (1.048 A, 4-core CCT)
+        label: ESP6 GPIO 6 -> P2-D4184-54 Warm -> 1.13 Pokoj (1.048 A, 4-core CCT)
         trace: >-
-          P2-ESP6 (header pin 10, GPIO 6, left) -> P2-D4184-64 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP6 (header pin 10, GPIO 6, left) -> P2-D4184-54 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> C75-S | 1.13 Pokoj | Warm | 1.048 A / 25.151 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-74
+  - id: P2-D4184-64
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -3508,12 +3239,12 @@ pwmAmps:
         gpio: 14
         headerPin: 9
         tbId: null
-        label: ESP6 GPIO 14 -> P2-D4184-74 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
+        label: ESP6 GPIO 14 -> P2-D4184-64 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP6 (header pin 9, GPIO 14, left) -> P2-D4184-74 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          P2-ESP6 (header pin 9, GPIO 14, left) -> P2-D4184-64 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
           direct from top entry (4-core CCT) -> Q64-S | 1.05 Chodba | Warm | 0.25 A / 6 W -> Module
           24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-25
+  - id: P2-D4184-21
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -3537,12 +3268,12 @@ pwmAmps:
         gpio: 20
         headerPin: 35
         tbId: null
-        label: ESP6 GPIO 20 -> P2-D4184-25 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
+        label: ESP6 GPIO 20 -> P2-D4184-21 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP6 (header pin 35, GPIO 20, right) -> P2-D4184-25 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP6 (header pin 35, GPIO 20, right) -> P2-D4184-21 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C23-S | 1.10 Šatna | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-35
+  - id: P2-D4184-31
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.833
@@ -3566,12 +3297,12 @@ pwmAmps:
         gpio: 21
         headerPin: 34
         tbId: null
-        label: ESP6 GPIO 21 -> P2-D4184-35 Cool -> 1.11 Ložnice (0.833 A, 4-core CCT)
+        label: ESP6 GPIO 21 -> P2-D4184-31 Cool -> 1.11 Ložnice (0.833 A, 4-core CCT)
         trace: >-
-          P2-ESP6 (header pin 34, GPIO 21, right) -> P2-D4184-35 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP6 (header pin 34, GPIO 21, right) -> P2-D4184-31 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C3-S | 1.11 Ložnice | Cool | 0.833 A / 20 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-49
+  - id: P2-D4184-43
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -3595,12 +3326,12 @@ pwmAmps:
         gpio: 22
         headerPin: 32
         tbId: null
-        label: ESP6 GPIO 22 -> P2-D4184-49 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
+        label: ESP6 GPIO 22 -> P2-D4184-43 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP6 (header pin 32, GPIO 22, right) -> P2-D4184-49 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP6 (header pin 32, GPIO 22, right) -> P2-D4184-43 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C50-S | 1.08 Prádelna | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-65
+  - id: P2-D4184-55
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 1.048
@@ -3624,12 +3355,12 @@ pwmAmps:
         gpio: 23
         headerPin: 31
         tbId: null
-        label: ESP6 GPIO 23 -> P2-D4184-65 Cool -> 1.13 Pokoj (1.048 A, 4-core CCT)
+        label: ESP6 GPIO 23 -> P2-D4184-55 Cool -> 1.13 Pokoj (1.048 A, 4-core CCT)
         trace: >-
-          P2-ESP6 (header pin 31, GPIO 23, right) -> P2-D4184-65 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP6 (header pin 31, GPIO 23, right) -> P2-D4184-55 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> C75-S | 1.13 Pokoj | Cool | 1.048 A / 25.151 W
           -> Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
-  - id: P2-D4184-75
+  - id: P2-D4184-65
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
@@ -3653,17 +3384,63 @@ pwmAmps:
         gpio: 26
         headerPin: 29
         tbId: null
-        label: ESP6 GPIO 26 -> P2-D4184-75 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
+        label: ESP6 GPIO 26 -> P2-D4184-65 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
         trace: >-
-          P2-ESP6 (header pin 29, GPIO 26, right) -> P2-D4184-75 PWM/TRIG -> OUT- (Cool) -> CYKY
+          P2-ESP6 (header pin 29, GPIO 26, right) -> P2-D4184-65 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> Q64-S | 1.05 Chodba | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+blindRelayModules:
+  - id: P2-M457V-1
+    model: Hadex M457V
+    pendingBenchTest: 3.3 V GPIO drive (manufacturer states 3 V; ~1.2 mA est.)
+    blinds:
+      - C16-B
+      - C18-B
+      - C46-B
+      - C61-B
+    channels:
+      C16-B:
+        MOVE: 1
+        DIR: 2
+      C18-B:
+        MOVE: 3
+        DIR: 4
+      C46-B:
+        MOVE: 5
+        DIR: 6
+      C61-B:
+        MOVE: 7
+        DIR: 8
+    rail: primary
+    xMm: 288
+    yMm: 1134.9
+    mm:
+      w: 147
+      h: 85
+      d: 43
+  - id: P2-M457V-2
+    model: Hadex M457V
+    pendingBenchTest: 3.3 V GPIO drive (manufacturer states 3 V; ~1.2 mA est.)
+    blinds:
+      - C66-B
+    channels:
+      C66-B:
+        MOVE: 1
+        DIR: 2
+    rail: secondary
+    xMm: 35
+    yMm: 1235.9
+    mm:
+      w: 147
+      h: 85
+      d: 43
 terminations:
   noWago: true
   ptfixPlus24V: true
   ptfixMinus24V: true
   lightPlus24OnPtfix: true
   warmCoolDirectToD4184: true
+  blindsDirectToM457v: true
   fieldUtpDirectToEsp: true
   rackEthToFlexMiniPort1: true
   mainsBottomOnly: true
@@ -3948,36 +3725,36 @@ circuits:
       relay: null
   - id: ckt-18
     kind: blind_coil
-    label: ESP1 GPIO 16 -> P2-D4184-12 MOVE -> 1.11 Ložnice C16-B
+    label: ESP1 GPIO 16 -> P2-M457V-1 IN1 MOVE -> 1.11 Ložnice C16-B
     trace: >-
-      P2-ESP1 GPIO 16 (pin 6) -> P2-D4184-12 active-HIGH driver -> PLC-RSC MOVE coil -> C16-B | 1.11
-      Ložnice | MOVE | NC=DN / NO=UP on DIR
+      P2-ESP1 GPIO 16 (pin 6) -> P2-M457V-1 IN1 MOVE (active-HIGH 3.3 V, pending bench test) ->
+      C16-B | 1.11 Ložnice | MOVE NO->DIR COM | NC=DN / NO=UP
     deviceId: C16-B
     wireClass: BLIND_UP
     ports:
       esp: P2-ESP1-pin6
-      ampIn: P2-D4184-12-PWM
-      ampGnd: P2-D4184-12-GND
-      ampOut: P2-D4184-12-OUT-
+      ampIn: null
+      ampGnd: null
+      ampOut: null
       lightReturn: null
       tb: null
-      relay: P2-REL-C16-B-MOVE-A1
+      relay: P2-M457V-1-IN1
   - id: ckt-19
     kind: blind_coil
-    label: ESP1 GPIO 27 -> P2-D4184-13 DIR -> 1.11 Ložnice C16-B
+    label: ESP1 GPIO 27 -> P2-M457V-1 IN2 DIR -> 1.11 Ložnice C16-B
     trace: >-
-      P2-ESP1 GPIO 27 (pin 27) -> P2-D4184-13 active-HIGH driver -> PLC-RSC DIR coil -> C16-B | 1.11
-      Ložnice | DIR | NC=DN / NO=UP on DIR
+      P2-ESP1 GPIO 27 (pin 27) -> P2-M457V-1 IN2 DIR (active-HIGH 3.3 V, pending bench test) ->
+      C16-B | 1.11 Ložnice | MOVE NO->DIR COM | NC=DN / NO=UP
     deviceId: C16-B
     wireClass: BLIND_DN
     ports:
       esp: P2-ESP1-pin27
-      ampIn: P2-D4184-13-PWM
-      ampGnd: P2-D4184-13-GND
-      ampOut: P2-D4184-13-OUT-
+      ampIn: null
+      ampGnd: null
+      ampOut: null
       lightReturn: null
       tb: null
-      relay: P2-REL-C16-B-DIR-A1
+      relay: P2-M457V-1-IN2
   - id: ckt-20
     kind: contact
     label: ESP3 GPIO 16 <- 1.10 Šatna DoorContact
@@ -4014,36 +3791,36 @@ circuits:
       ceiling: P2-ESP3-utp-exit
   - id: ckt-23
     kind: blind_coil
-    label: ESP2 GPIO 15 -> P2-D4184-14 MOVE -> 1.11 Ložnice C18-B
+    label: ESP2 GPIO 15 -> P2-M457V-1 IN3 MOVE -> 1.11 Ložnice C18-B
     trace: >-
-      P2-ESP2 GPIO 15 (pin 7) -> P2-D4184-14 active-HIGH driver -> PLC-RSC MOVE coil -> C18-B | 1.11
-      Ložnice | MOVE | NC=DN / NO=UP on DIR
+      P2-ESP2 GPIO 15 (pin 7) -> P2-M457V-1 IN3 MOVE (active-HIGH 3.3 V, pending bench test) ->
+      C18-B | 1.11 Ložnice | MOVE NO->DIR COM | NC=DN / NO=UP
     deviceId: C18-B
     wireClass: BLIND_UP
     ports:
       esp: P2-ESP2-pin7
-      ampIn: P2-D4184-14-PWM
-      ampGnd: P2-D4184-14-GND
-      ampOut: P2-D4184-14-OUT-
+      ampIn: null
+      ampGnd: null
+      ampOut: null
       lightReturn: null
       tb: null
-      relay: P2-REL-C18-B-MOVE-A1
+      relay: P2-M457V-1-IN3
   - id: ckt-24
     kind: blind_coil
-    label: ESP2 GPIO 27 -> P2-D4184-15 DIR -> 1.11 Ložnice C18-B
+    label: ESP2 GPIO 27 -> P2-M457V-1 IN4 DIR -> 1.11 Ložnice C18-B
     trace: >-
-      P2-ESP2 GPIO 27 (pin 27) -> P2-D4184-15 active-HIGH driver -> PLC-RSC DIR coil -> C18-B | 1.11
-      Ložnice | DIR | NC=DN / NO=UP on DIR
+      P2-ESP2 GPIO 27 (pin 27) -> P2-M457V-1 IN4 DIR (active-HIGH 3.3 V, pending bench test) ->
+      C18-B | 1.11 Ložnice | MOVE NO->DIR COM | NC=DN / NO=UP
     deviceId: C18-B
     wireClass: BLIND_DN
     ports:
       esp: P2-ESP2-pin27
-      ampIn: P2-D4184-15-PWM
-      ampGnd: P2-D4184-15-GND
-      ampOut: P2-D4184-15-OUT-
+      ampIn: null
+      ampGnd: null
+      ampOut: null
       lightReturn: null
       tb: null
-      relay: P2-REL-C18-B-DIR-A1
+      relay: P2-M457V-1-IN4
   - id: ckt-25
     kind: contact
     label: ESP5 GPIO 24 <- 1.09 Koupelna DoorContact
@@ -4082,171 +3859,171 @@ circuits:
       ceiling: P2-ESP5-utp-exit
   - id: ckt-28
     kind: pwm_drive
-    label: ESP2 GPIO 3 -> P2-D4184-16 Warm -> 1.11 Ložnice (0.208 A, 4-core CCT)
+    label: ESP2 GPIO 3 -> P2-D4184-12 Warm -> 1.11 Ložnice (0.208 A, 4-core CCT)
     trace: >-
-      P2-ESP2 (header pin 14, GPIO 3, left) -> P2-D4184-16 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP2 (header pin 14, GPIO 3, left) -> P2-D4184-12 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C2-S | 1.11 Ložnice | Warm | 0.208 A / 5 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C2-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP2-pin14
-      ampIn: P2-D4184-16-PWM
-      ampGnd: P2-D4184-16-GND
-      ampOut: P2-D4184-16-OUT-
+      ampIn: P2-D4184-12-PWM
+      ampGnd: P2-D4184-12-GND
+      ampOut: P2-D4184-12-OUT-
       lightReturn: light-C2-S-W-
       tb: null
       relay: null
   - id: ckt-29
     kind: pwm_drive
-    label: ESP2 GPIO 21 -> P2-D4184-17 Cool -> 1.11 Ložnice (0.208 A, 4-core CCT)
+    label: ESP2 GPIO 21 -> P2-D4184-13 Cool -> 1.11 Ložnice (0.208 A, 4-core CCT)
     trace: >-
-      P2-ESP2 (header pin 34, GPIO 21, right) -> P2-D4184-17 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP2 (header pin 34, GPIO 21, right) -> P2-D4184-13 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C2-S | 1.11 Ložnice | Cool | 0.208 A / 5 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C2-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP2-pin34
-      ampIn: P2-D4184-17-PWM
-      ampGnd: P2-D4184-17-GND
-      ampOut: P2-D4184-17-OUT-
+      ampIn: P2-D4184-13-PWM
+      ampGnd: P2-D4184-13-GND
+      ampOut: P2-D4184-13-OUT-
       lightReturn: light-C2-S-C-
       tb: null
       relay: null
   - id: ckt-30
     kind: pwm_drive
-    label: ESP3 GPIO 3 -> P2-D4184-18 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
+    label: ESP3 GPIO 3 -> P2-D4184-14 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP3 (header pin 14, GPIO 3, left) -> P2-D4184-18 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP3 (header pin 14, GPIO 3, left) -> P2-D4184-14 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C20-S | 1.10 Šatna | Warm | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C20-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP3-pin14
-      ampIn: P2-D4184-18-PWM
-      ampGnd: P2-D4184-18-GND
-      ampOut: P2-D4184-18-OUT-
+      ampIn: P2-D4184-14-PWM
+      ampGnd: P2-D4184-14-GND
+      ampOut: P2-D4184-14-OUT-
       lightReturn: light-C20-S-W-
       tb: null
       relay: null
   - id: ckt-31
     kind: pwm_drive
-    label: ESP3 GPIO 21 -> P2-D4184-19 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
+    label: ESP3 GPIO 21 -> P2-D4184-15 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP3 (header pin 34, GPIO 21, right) -> P2-D4184-19 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP3 (header pin 34, GPIO 21, right) -> P2-D4184-15 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C20-S | 1.10 Šatna | Cool | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C20-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP3-pin34
-      ampIn: P2-D4184-19-PWM
-      ampGnd: P2-D4184-19-GND
-      ampOut: P2-D4184-19-OUT-
+      ampIn: P2-D4184-15-PWM
+      ampGnd: P2-D4184-15-GND
+      ampOut: P2-D4184-15-OUT-
       lightReturn: light-C20-S-C-
       tb: null
       relay: null
   - id: ckt-32
     kind: pwm_drive
-    label: ESP4 GPIO 3 -> P2-D4184-20 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
+    label: ESP4 GPIO 3 -> P2-D4184-16 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP4 (header pin 14, GPIO 3, left) -> P2-D4184-20 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP4 (header pin 14, GPIO 3, left) -> P2-D4184-16 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C21-S | 1.10 Šatna | Warm | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C21-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP4-pin14
-      ampIn: P2-D4184-20-PWM
-      ampGnd: P2-D4184-20-GND
-      ampOut: P2-D4184-20-OUT-
+      ampIn: P2-D4184-16-PWM
+      ampGnd: P2-D4184-16-GND
+      ampOut: P2-D4184-16-OUT-
       lightReturn: light-C21-S-W-
       tb: null
       relay: null
   - id: ckt-33
     kind: pwm_drive
-    label: ESP4 GPIO 21 -> P2-D4184-21 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
+    label: ESP4 GPIO 21 -> P2-D4184-17 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP4 (header pin 34, GPIO 21, right) -> P2-D4184-21 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP4 (header pin 34, GPIO 21, right) -> P2-D4184-17 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C21-S | 1.10 Šatna | Cool | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C21-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP4-pin34
-      ampIn: P2-D4184-21-PWM
-      ampGnd: P2-D4184-21-GND
-      ampOut: P2-D4184-21-OUT-
+      ampIn: P2-D4184-17-PWM
+      ampGnd: P2-D4184-17-GND
+      ampOut: P2-D4184-17-OUT-
       lightReturn: light-C21-S-C-
       tb: null
       relay: null
   - id: ckt-34
     kind: pwm_drive
-    label: ESP5 GPIO 3 -> P2-D4184-22 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
+    label: ESP5 GPIO 3 -> P2-D4184-18 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP5 (header pin 14, GPIO 3, left) -> P2-D4184-22 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP5 (header pin 14, GPIO 3, left) -> P2-D4184-18 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C22-S | 1.10 Šatna | Warm | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C22-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP5-pin14
-      ampIn: P2-D4184-22-PWM
-      ampGnd: P2-D4184-22-GND
-      ampOut: P2-D4184-22-OUT-
+      ampIn: P2-D4184-18-PWM
+      ampGnd: P2-D4184-18-GND
+      ampOut: P2-D4184-18-OUT-
       lightReturn: light-C22-S-W-
       tb: null
       relay: null
   - id: ckt-35
     kind: pwm_drive
-    label: ESP5 GPIO 20 -> P2-D4184-23 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
+    label: ESP5 GPIO 20 -> P2-D4184-19 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP5 (header pin 35, GPIO 20, right) -> P2-D4184-23 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP5 (header pin 35, GPIO 20, right) -> P2-D4184-19 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C22-S | 1.10 Šatna | Cool | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C22-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP5-pin35
-      ampIn: P2-D4184-23-PWM
-      ampGnd: P2-D4184-23-GND
-      ampOut: P2-D4184-23-OUT-
+      ampIn: P2-D4184-19-PWM
+      ampGnd: P2-D4184-19-GND
+      ampOut: P2-D4184-19-OUT-
       lightReturn: light-C22-S-C-
       tb: null
       relay: null
   - id: ckt-36
     kind: pwm_drive
-    label: ESP6 GPIO 3 -> P2-D4184-24 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
+    label: ESP6 GPIO 3 -> P2-D4184-20 Warm -> 1.10 Šatna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP6 (header pin 14, GPIO 3, left) -> P2-D4184-24 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP6 (header pin 14, GPIO 3, left) -> P2-D4184-20 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C23-S | 1.10 Šatna | Warm | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C23-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP6-pin14
-      ampIn: P2-D4184-24-PWM
-      ampGnd: P2-D4184-24-GND
-      ampOut: P2-D4184-24-OUT-
+      ampIn: P2-D4184-20-PWM
+      ampGnd: P2-D4184-20-GND
+      ampOut: P2-D4184-20-OUT-
       lightReturn: light-C23-S-W-
       tb: null
       relay: null
   - id: ckt-37
     kind: pwm_drive
-    label: ESP6 GPIO 20 -> P2-D4184-25 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
+    label: ESP6 GPIO 20 -> P2-D4184-21 Cool -> 1.10 Šatna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP6 (header pin 35, GPIO 20, right) -> P2-D4184-25 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP6 (header pin 35, GPIO 20, right) -> P2-D4184-21 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C23-S | 1.10 Šatna | Cool | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C23-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP6-pin35
-      ampIn: P2-D4184-25-PWM
-      ampGnd: P2-D4184-25-GND
-      ampOut: P2-D4184-25-OUT-
+      ampIn: P2-D4184-21-PWM
+      ampGnd: P2-D4184-21-GND
+      ampOut: P2-D4184-21-OUT-
       lightReturn: light-C23-S-C-
       tb: null
       relay: null
@@ -4300,205 +4077,205 @@ circuits:
       ceiling: P2-ESP3-utp-exit
   - id: ckt-42
     kind: pwm_drive
-    label: ESP1 GPIO 4 -> P2-D4184-26 White -> 1.10 Šatna (2.083 A, 2-core)
+    label: ESP1 GPIO 4 -> P2-D4184-22 White -> 1.10 Šatna (2.083 A, 2-core)
     trace: >-
-      P2-ESP1 (header pin 12, GPIO 4, left) -> P2-D4184-26 PWM/TRIG -> OUT- (White) -> CYKY L-
+      P2-ESP1 (header pin 12, GPIO 4, left) -> P2-D4184-22 PWM/TRIG -> OUT- (White) -> CYKY L-
       direct from top entry (2-core) -> C25-S | 1.10 Šatna | White | 2.083 A / 50 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C25-S
     wireClass: PWM_WHITE
     ports:
       esp: P2-ESP1-pin12
-      ampIn: P2-D4184-26-PWM
-      ampGnd: P2-D4184-26-GND
-      ampOut: P2-D4184-26-OUT-
+      ampIn: P2-D4184-22-PWM
+      ampGnd: P2-D4184-22-GND
+      ampOut: P2-D4184-22-OUT-
       lightReturn: light-C25-S-L-
       tb: null
       relay: null
   - id: ckt-43
     kind: pwm_drive
-    label: ESP2 GPIO 4 -> P2-D4184-27 White -> 1.10 Šatna (2.083 A, 2-core)
+    label: ESP2 GPIO 4 -> P2-D4184-23 White -> 1.10 Šatna (2.083 A, 2-core)
     trace: >-
-      P2-ESP2 (header pin 12, GPIO 4, left) -> P2-D4184-27 PWM/TRIG -> OUT- (White) -> CYKY L-
+      P2-ESP2 (header pin 12, GPIO 4, left) -> P2-D4184-23 PWM/TRIG -> OUT- (White) -> CYKY L-
       direct from top entry (2-core) -> C26-S | 1.10 Šatna | White | 2.083 A / 50 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C26-S
     wireClass: PWM_WHITE
     ports:
       esp: P2-ESP2-pin12
-      ampIn: P2-D4184-27-PWM
-      ampGnd: P2-D4184-27-GND
-      ampOut: P2-D4184-27-OUT-
+      ampIn: P2-D4184-23-PWM
+      ampGnd: P2-D4184-23-GND
+      ampOut: P2-D4184-23-OUT-
       lightReturn: light-C26-S-L-
       tb: null
       relay: null
   - id: ckt-44
     kind: pwm_drive
-    label: ESP3 GPIO 4 -> P2-D4184-28 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
+    label: ESP3 GPIO 4 -> P2-D4184-24 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP3 (header pin 12, GPIO 4, left) -> P2-D4184-28 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP3 (header pin 12, GPIO 4, left) -> P2-D4184-24 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C27-S | 1.09 Koupelna | Warm | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C27-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP3-pin12
-      ampIn: P2-D4184-28-PWM
-      ampGnd: P2-D4184-28-GND
-      ampOut: P2-D4184-28-OUT-
+      ampIn: P2-D4184-24-PWM
+      ampGnd: P2-D4184-24-GND
+      ampOut: P2-D4184-24-OUT-
       lightReturn: light-C27-S-W-
       tb: null
       relay: null
   - id: ckt-45
     kind: pwm_drive
-    label: ESP3 GPIO 22 -> P2-D4184-29 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
+    label: ESP3 GPIO 22 -> P2-D4184-25 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP3 (header pin 32, GPIO 22, right) -> P2-D4184-29 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP3 (header pin 32, GPIO 22, right) -> P2-D4184-25 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C27-S | 1.09 Koupelna | Cool | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C27-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP3-pin32
-      ampIn: P2-D4184-29-PWM
-      ampGnd: P2-D4184-29-GND
-      ampOut: P2-D4184-29-OUT-
+      ampIn: P2-D4184-25-PWM
+      ampGnd: P2-D4184-25-GND
+      ampOut: P2-D4184-25-OUT-
       lightReturn: light-C27-S-C-
       tb: null
       relay: null
   - id: ckt-46
     kind: pwm_drive
-    label: ESP4 GPIO 4 -> P2-D4184-30 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
+    label: ESP4 GPIO 4 -> P2-D4184-26 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP4 (header pin 12, GPIO 4, left) -> P2-D4184-30 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP4 (header pin 12, GPIO 4, left) -> P2-D4184-26 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C28-S | 1.09 Koupelna | Warm | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C28-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP4-pin12
-      ampIn: P2-D4184-30-PWM
-      ampGnd: P2-D4184-30-GND
-      ampOut: P2-D4184-30-OUT-
+      ampIn: P2-D4184-26-PWM
+      ampGnd: P2-D4184-26-GND
+      ampOut: P2-D4184-26-OUT-
       lightReturn: light-C28-S-W-
       tb: null
       relay: null
   - id: ckt-47
     kind: pwm_drive
-    label: ESP4 GPIO 22 -> P2-D4184-31 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
+    label: ESP4 GPIO 22 -> P2-D4184-27 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP4 (header pin 32, GPIO 22, right) -> P2-D4184-31 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP4 (header pin 32, GPIO 22, right) -> P2-D4184-27 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C28-S | 1.09 Koupelna | Cool | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C28-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP4-pin32
-      ampIn: P2-D4184-31-PWM
-      ampGnd: P2-D4184-31-GND
-      ampOut: P2-D4184-31-OUT-
+      ampIn: P2-D4184-27-PWM
+      ampGnd: P2-D4184-27-GND
+      ampOut: P2-D4184-27-OUT-
       lightReturn: light-C28-S-C-
       tb: null
       relay: null
   - id: ckt-48
     kind: pwm_drive
-    label: ESP5 GPIO 4 -> P2-D4184-32 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
+    label: ESP5 GPIO 4 -> P2-D4184-28 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP5 (header pin 12, GPIO 4, left) -> P2-D4184-32 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP5 (header pin 12, GPIO 4, left) -> P2-D4184-28 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C29-S | 1.09 Koupelna | Warm | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C29-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP5-pin12
-      ampIn: P2-D4184-32-PWM
-      ampGnd: P2-D4184-32-GND
-      ampOut: P2-D4184-32-OUT-
+      ampIn: P2-D4184-28-PWM
+      ampGnd: P2-D4184-28-GND
+      ampOut: P2-D4184-28-OUT-
       lightReturn: light-C29-S-W-
       tb: null
       relay: null
   - id: ckt-49
     kind: pwm_drive
-    label: ESP5 GPIO 21 -> P2-D4184-33 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
+    label: ESP5 GPIO 21 -> P2-D4184-29 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP5 (header pin 34, GPIO 21, right) -> P2-D4184-33 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP5 (header pin 34, GPIO 21, right) -> P2-D4184-29 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C29-S | 1.09 Koupelna | Cool | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C29-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP5-pin34
-      ampIn: P2-D4184-33-PWM
-      ampGnd: P2-D4184-33-GND
-      ampOut: P2-D4184-33-OUT-
+      ampIn: P2-D4184-29-PWM
+      ampGnd: P2-D4184-29-GND
+      ampOut: P2-D4184-29-OUT-
       lightReturn: light-C29-S-C-
       tb: null
       relay: null
   - id: ckt-50
     kind: pwm_drive
-    label: ESP6 GPIO 4 -> P2-D4184-34 Warm -> 1.11 Ložnice (0.833 A, 4-core CCT)
+    label: ESP6 GPIO 4 -> P2-D4184-30 Warm -> 1.11 Ložnice (0.833 A, 4-core CCT)
     trace: >-
-      P2-ESP6 (header pin 12, GPIO 4, left) -> P2-D4184-34 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP6 (header pin 12, GPIO 4, left) -> P2-D4184-30 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C3-S | 1.11 Ložnice | Warm | 0.833 A / 20 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C3-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP6-pin12
-      ampIn: P2-D4184-34-PWM
-      ampGnd: P2-D4184-34-GND
-      ampOut: P2-D4184-34-OUT-
+      ampIn: P2-D4184-30-PWM
+      ampGnd: P2-D4184-30-GND
+      ampOut: P2-D4184-30-OUT-
       lightReturn: light-C3-S-W-
       tb: null
       relay: null
   - id: ckt-51
     kind: pwm_drive
-    label: ESP6 GPIO 21 -> P2-D4184-35 Cool -> 1.11 Ložnice (0.833 A, 4-core CCT)
+    label: ESP6 GPIO 21 -> P2-D4184-31 Cool -> 1.11 Ložnice (0.833 A, 4-core CCT)
     trace: >-
-      P2-ESP6 (header pin 34, GPIO 21, right) -> P2-D4184-35 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP6 (header pin 34, GPIO 21, right) -> P2-D4184-31 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C3-S | 1.11 Ložnice | Cool | 0.833 A / 20 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C3-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP6-pin34
-      ampIn: P2-D4184-35-PWM
-      ampGnd: P2-D4184-35-GND
-      ampOut: P2-D4184-35-OUT-
+      ampIn: P2-D4184-31-PWM
+      ampGnd: P2-D4184-31-GND
+      ampOut: P2-D4184-31-OUT-
       lightReturn: light-C3-S-C-
       tb: null
       relay: null
   - id: ckt-52
     kind: pwm_drive
-    label: ESP1 GPIO 5 -> P2-D4184-36 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
+    label: ESP1 GPIO 5 -> P2-D4184-32 Warm -> 1.09 Koupelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP1 (header pin 11, GPIO 5, left) -> P2-D4184-36 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP1 (header pin 11, GPIO 5, left) -> P2-D4184-32 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C30-S | 1.09 Koupelna | Warm | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C30-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP1-pin11
-      ampIn: P2-D4184-36-PWM
-      ampGnd: P2-D4184-36-GND
-      ampOut: P2-D4184-36-OUT-
+      ampIn: P2-D4184-32-PWM
+      ampGnd: P2-D4184-32-GND
+      ampOut: P2-D4184-32-OUT-
       lightReturn: light-C30-S-W-
       tb: null
       relay: null
   - id: ckt-53
     kind: pwm_drive
-    label: ESP1 GPIO 21 -> P2-D4184-37 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
+    label: ESP1 GPIO 21 -> P2-D4184-33 Cool -> 1.09 Koupelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP1 (header pin 34, GPIO 21, right) -> P2-D4184-37 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP1 (header pin 34, GPIO 21, right) -> P2-D4184-33 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C30-S | 1.09 Koupelna | Cool | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C30-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP1-pin34
-      ampIn: P2-D4184-37-PWM
-      ampGnd: P2-D4184-37-GND
-      ampOut: P2-D4184-37-OUT-
+      ampIn: P2-D4184-33-PWM
+      ampGnd: P2-D4184-33-GND
+      ampOut: P2-D4184-33-OUT-
       lightReturn: light-C30-S-C-
       tb: null
       relay: null
@@ -4644,35 +4421,35 @@ circuits:
       ceiling: P2-ESP3-utp-exit
   - id: ckt-66
     kind: pwm_drive
-    label: ESP2 GPIO 5 -> P2-D4184-38 Warm -> 1.12 Pokoj (1.048 A, 4-core CCT)
+    label: ESP2 GPIO 5 -> P2-D4184-34 Warm -> 1.12 Pokoj (1.048 A, 4-core CCT)
     trace: >-
-      P2-ESP2 (header pin 11, GPIO 5, left) -> P2-D4184-38 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP2 (header pin 11, GPIO 5, left) -> P2-D4184-34 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C34-S | 1.12 Pokoj | Warm | 1.048 A / 25.151 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C34-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP2-pin11
-      ampIn: P2-D4184-38-PWM
-      ampGnd: P2-D4184-38-GND
-      ampOut: P2-D4184-38-OUT-
+      ampIn: P2-D4184-34-PWM
+      ampGnd: P2-D4184-34-GND
+      ampOut: P2-D4184-34-OUT-
       lightReturn: light-C34-S-W-
       tb: null
       relay: null
   - id: ckt-67
     kind: pwm_drive
-    label: ESP2 GPIO 22 -> P2-D4184-39 Cool -> 1.12 Pokoj (1.048 A, 4-core CCT)
+    label: ESP2 GPIO 22 -> P2-D4184-35 Cool -> 1.12 Pokoj (1.048 A, 4-core CCT)
     trace: >-
-      P2-ESP2 (header pin 32, GPIO 22, right) -> P2-D4184-39 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP2 (header pin 32, GPIO 22, right) -> P2-D4184-35 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C34-S | 1.12 Pokoj | Cool | 1.048 A / 25.151 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C34-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP2-pin32
-      ampIn: P2-D4184-39-PWM
-      ampGnd: P2-D4184-39-GND
-      ampOut: P2-D4184-39-OUT-
+      ampIn: P2-D4184-35-PWM
+      ampGnd: P2-D4184-35-GND
+      ampOut: P2-D4184-35-OUT-
       lightReturn: light-C34-S-C-
       tb: null
       relay: null
@@ -4932,36 +4709,36 @@ circuits:
       ceiling: P2-ESP4-utp-exit
   - id: ckt-90
     kind: blind_coil
-    label: ESP3 GPIO 15 -> P2-D4184-40 MOVE -> 1.11 Ložnice C46-B
+    label: ESP3 GPIO 15 -> P2-M457V-1 IN5 MOVE -> 1.11 Ložnice C46-B
     trace: >-
-      P2-ESP3 GPIO 15 (pin 7) -> P2-D4184-40 active-HIGH driver -> PLC-RSC MOVE coil -> C46-B | 1.11
-      Ložnice | MOVE | NC=DN / NO=UP on DIR
+      P2-ESP3 GPIO 15 (pin 7) -> P2-M457V-1 IN5 MOVE (active-HIGH 3.3 V, pending bench test) ->
+      C46-B | 1.11 Ložnice | MOVE NO->DIR COM | NC=DN / NO=UP
     deviceId: C46-B
     wireClass: BLIND_UP
     ports:
       esp: P2-ESP3-pin7
-      ampIn: P2-D4184-40-PWM
-      ampGnd: P2-D4184-40-GND
-      ampOut: P2-D4184-40-OUT-
+      ampIn: null
+      ampGnd: null
+      ampOut: null
       lightReturn: null
       tb: null
-      relay: P2-REL-C46-B-MOVE-A1
+      relay: P2-M457V-1-IN5
   - id: ckt-91
     kind: blind_coil
-    label: ESP3 GPIO 32 -> P2-D4184-41 DIR -> 1.11 Ložnice C46-B
+    label: ESP3 GPIO 32 -> P2-M457V-1 IN6 DIR -> 1.11 Ložnice C46-B
     trace: >-
-      P2-ESP3 GPIO 32 (pin 26) -> P2-D4184-41 active-HIGH driver -> PLC-RSC DIR coil -> C46-B | 1.11
-      Ložnice | DIR | NC=DN / NO=UP on DIR
+      P2-ESP3 GPIO 32 (pin 26) -> P2-M457V-1 IN6 DIR (active-HIGH 3.3 V, pending bench test) ->
+      C46-B | 1.11 Ložnice | MOVE NO->DIR COM | NC=DN / NO=UP
     deviceId: C46-B
     wireClass: BLIND_DN
     ports:
       esp: P2-ESP3-pin26
-      ampIn: P2-D4184-41-PWM
-      ampGnd: P2-D4184-41-GND
-      ampOut: P2-D4184-41-OUT-
+      ampIn: null
+      ampGnd: null
+      ampOut: null
       lightReturn: null
       tb: null
-      relay: P2-REL-C46-B-DIR-A1
+      relay: P2-M457V-1-IN6
   - id: ckt-92
     kind: mmwave
     label: ESP6 GPIO 25 <-> 1.08 Prádelna mmWave mmwave-tx
@@ -4988,171 +4765,171 @@ circuits:
       ceiling: P2-ESP6-utp-exit
   - id: ckt-94
     kind: pwm_drive
-    label: ESP3 GPIO 5 -> P2-D4184-42 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
+    label: ESP3 GPIO 5 -> P2-D4184-36 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP3 (header pin 11, GPIO 5, left) -> P2-D4184-42 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP3 (header pin 11, GPIO 5, left) -> P2-D4184-36 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C48-S | 1.08 Prádelna | Warm | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C48-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP3-pin11
-      ampIn: P2-D4184-42-PWM
-      ampGnd: P2-D4184-42-GND
-      ampOut: P2-D4184-42-OUT-
+      ampIn: P2-D4184-36-PWM
+      ampGnd: P2-D4184-36-GND
+      ampOut: P2-D4184-36-OUT-
       lightReturn: light-C48-S-W-
       tb: null
       relay: null
   - id: ckt-95
     kind: pwm_drive
-    label: ESP3 GPIO 23 -> P2-D4184-43 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
+    label: ESP3 GPIO 23 -> P2-D4184-37 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP3 (header pin 31, GPIO 23, right) -> P2-D4184-43 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP3 (header pin 31, GPIO 23, right) -> P2-D4184-37 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C48-S | 1.08 Prádelna | Cool | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C48-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP3-pin31
-      ampIn: P2-D4184-43-PWM
-      ampGnd: P2-D4184-43-GND
-      ampOut: P2-D4184-43-OUT-
+      ampIn: P2-D4184-37-PWM
+      ampGnd: P2-D4184-37-GND
+      ampOut: P2-D4184-37-OUT-
       lightReturn: light-C48-S-C-
       tb: null
       relay: null
   - id: ckt-96
     kind: pwm_drive
-    label: ESP4 GPIO 5 -> P2-D4184-44 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
+    label: ESP4 GPIO 5 -> P2-D4184-38 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP4 (header pin 11, GPIO 5, left) -> P2-D4184-44 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP4 (header pin 11, GPIO 5, left) -> P2-D4184-38 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C49-S | 1.08 Prádelna | Warm | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C49-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP4-pin11
-      ampIn: P2-D4184-44-PWM
-      ampGnd: P2-D4184-44-GND
-      ampOut: P2-D4184-44-OUT-
+      ampIn: P2-D4184-38-PWM
+      ampGnd: P2-D4184-38-GND
+      ampOut: P2-D4184-38-OUT-
       lightReturn: light-C49-S-W-
       tb: null
       relay: null
   - id: ckt-97
     kind: pwm_drive
-    label: ESP4 GPIO 23 -> P2-D4184-45 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
+    label: ESP4 GPIO 23 -> P2-D4184-39 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP4 (header pin 31, GPIO 23, right) -> P2-D4184-45 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP4 (header pin 31, GPIO 23, right) -> P2-D4184-39 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C49-S | 1.08 Prádelna | Cool | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C49-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP4-pin31
-      ampIn: P2-D4184-45-PWM
-      ampGnd: P2-D4184-45-GND
-      ampOut: P2-D4184-45-OUT-
+      ampIn: P2-D4184-39-PWM
+      ampGnd: P2-D4184-39-GND
+      ampOut: P2-D4184-39-OUT-
       lightReturn: light-C49-S-C-
       tb: null
       relay: null
   - id: ckt-98
     kind: pwm_drive
-    label: ESP5 GPIO 5 -> P2-D4184-46 Warm -> 1.11 Ložnice (0.208 A, 4-core CCT)
+    label: ESP5 GPIO 5 -> P2-D4184-40 Warm -> 1.11 Ložnice (0.208 A, 4-core CCT)
     trace: >-
-      P2-ESP5 (header pin 11, GPIO 5, left) -> P2-D4184-46 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP5 (header pin 11, GPIO 5, left) -> P2-D4184-40 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C5-S | 1.11 Ložnice | Warm | 0.208 A / 5 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C5-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP5-pin11
-      ampIn: P2-D4184-46-PWM
-      ampGnd: P2-D4184-46-GND
-      ampOut: P2-D4184-46-OUT-
+      ampIn: P2-D4184-40-PWM
+      ampGnd: P2-D4184-40-GND
+      ampOut: P2-D4184-40-OUT-
       lightReturn: light-C5-S-W-
       tb: null
       relay: null
   - id: ckt-99
     kind: pwm_drive
-    label: ESP5 GPIO 22 -> P2-D4184-47 Cool -> 1.11 Ložnice (0.208 A, 4-core CCT)
+    label: ESP5 GPIO 22 -> P2-D4184-41 Cool -> 1.11 Ložnice (0.208 A, 4-core CCT)
     trace: >-
-      P2-ESP5 (header pin 32, GPIO 22, right) -> P2-D4184-47 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP5 (header pin 32, GPIO 22, right) -> P2-D4184-41 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C5-S | 1.11 Ložnice | Cool | 0.208 A / 5 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C5-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP5-pin32
-      ampIn: P2-D4184-47-PWM
-      ampGnd: P2-D4184-47-GND
-      ampOut: P2-D4184-47-OUT-
+      ampIn: P2-D4184-41-PWM
+      ampGnd: P2-D4184-41-GND
+      ampOut: P2-D4184-41-OUT-
       lightReturn: light-C5-S-C-
       tb: null
       relay: null
   - id: ckt-100
     kind: pwm_drive
-    label: ESP6 GPIO 5 -> P2-D4184-48 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
+    label: ESP6 GPIO 5 -> P2-D4184-42 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP6 (header pin 11, GPIO 5, left) -> P2-D4184-48 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP6 (header pin 11, GPIO 5, left) -> P2-D4184-42 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C50-S | 1.08 Prádelna | Warm | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C50-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP6-pin11
-      ampIn: P2-D4184-48-PWM
-      ampGnd: P2-D4184-48-GND
-      ampOut: P2-D4184-48-OUT-
+      ampIn: P2-D4184-42-PWM
+      ampGnd: P2-D4184-42-GND
+      ampOut: P2-D4184-42-OUT-
       lightReturn: light-C50-S-W-
       tb: null
       relay: null
   - id: ckt-101
     kind: pwm_drive
-    label: ESP6 GPIO 22 -> P2-D4184-49 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
+    label: ESP6 GPIO 22 -> P2-D4184-43 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP6 (header pin 32, GPIO 22, right) -> P2-D4184-49 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP6 (header pin 32, GPIO 22, right) -> P2-D4184-43 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C50-S | 1.08 Prádelna | Cool | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C50-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP6-pin32
-      ampIn: P2-D4184-49-PWM
-      ampGnd: P2-D4184-49-GND
-      ampOut: P2-D4184-49-OUT-
+      ampIn: P2-D4184-43-PWM
+      ampGnd: P2-D4184-43-GND
+      ampOut: P2-D4184-43-OUT-
       lightReturn: light-C50-S-C-
       tb: null
       relay: null
   - id: ckt-102
     kind: pwm_drive
-    label: ESP1 GPIO 6 -> P2-D4184-50 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
+    label: ESP1 GPIO 6 -> P2-D4184-44 Warm -> 1.08 Prádelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP1 (header pin 10, GPIO 6, left) -> P2-D4184-50 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP1 (header pin 10, GPIO 6, left) -> P2-D4184-44 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C51-S | 1.08 Prádelna | Warm | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C51-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP1-pin10
-      ampIn: P2-D4184-50-PWM
-      ampGnd: P2-D4184-50-GND
-      ampOut: P2-D4184-50-OUT-
+      ampIn: P2-D4184-44-PWM
+      ampGnd: P2-D4184-44-GND
+      ampOut: P2-D4184-44-OUT-
       lightReturn: light-C51-S-W-
       tb: null
       relay: null
   - id: ckt-103
     kind: pwm_drive
-    label: ESP1 GPIO 22 -> P2-D4184-51 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
+    label: ESP1 GPIO 22 -> P2-D4184-45 Cool -> 1.08 Prádelna (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP1 (header pin 32, GPIO 22, right) -> P2-D4184-51 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP1 (header pin 32, GPIO 22, right) -> P2-D4184-45 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C51-S | 1.08 Prádelna | Cool | 0.25 A / 6 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C51-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP1-pin32
-      ampIn: P2-D4184-51-PWM
-      ampGnd: P2-D4184-51-GND
-      ampOut: P2-D4184-51-OUT-
+      ampIn: P2-D4184-45-PWM
+      ampGnd: P2-D4184-45-GND
+      ampOut: P2-D4184-45-OUT-
       lightReturn: light-C51-S-C-
       tb: null
       relay: null
@@ -5230,269 +5007,269 @@ circuits:
       ceiling: P2-ESP2-utp-exit
   - id: ckt-110
     kind: blind_coil
-    label: ESP4 GPIO 15 -> P2-D4184-52 MOVE -> 1.12 Pokoj C61-B
+    label: ESP4 GPIO 15 -> P2-M457V-1 IN7 MOVE -> 1.12 Pokoj C61-B
     trace: >-
-      P2-ESP4 GPIO 15 (pin 7) -> P2-D4184-52 active-HIGH driver -> PLC-RSC MOVE coil -> C61-B | 1.12
-      Pokoj | MOVE | NC=DN / NO=UP on DIR
+      P2-ESP4 GPIO 15 (pin 7) -> P2-M457V-1 IN7 MOVE (active-HIGH 3.3 V, pending bench test) ->
+      C61-B | 1.12 Pokoj | MOVE NO->DIR COM | NC=DN / NO=UP
     deviceId: C61-B
     wireClass: BLIND_UP
     ports:
       esp: P2-ESP4-pin7
-      ampIn: P2-D4184-52-PWM
-      ampGnd: P2-D4184-52-GND
-      ampOut: P2-D4184-52-OUT-
+      ampIn: null
+      ampGnd: null
+      ampOut: null
       lightReturn: null
       tb: null
-      relay: P2-REL-C61-B-MOVE-A1
+      relay: P2-M457V-1-IN7
   - id: ckt-111
     kind: blind_coil
-    label: ESP4 GPIO 27 -> P2-D4184-53 DIR -> 1.12 Pokoj C61-B
+    label: ESP4 GPIO 27 -> P2-M457V-1 IN8 DIR -> 1.12 Pokoj C61-B
     trace: >-
-      P2-ESP4 GPIO 27 (pin 27) -> P2-D4184-53 active-HIGH driver -> PLC-RSC DIR coil -> C61-B | 1.12
-      Pokoj | DIR | NC=DN / NO=UP on DIR
+      P2-ESP4 GPIO 27 (pin 27) -> P2-M457V-1 IN8 DIR (active-HIGH 3.3 V, pending bench test) ->
+      C61-B | 1.12 Pokoj | MOVE NO->DIR COM | NC=DN / NO=UP
     deviceId: C61-B
     wireClass: BLIND_DN
     ports:
       esp: P2-ESP4-pin27
-      ampIn: P2-D4184-53-PWM
-      ampGnd: P2-D4184-53-GND
-      ampOut: P2-D4184-53-OUT-
+      ampIn: null
+      ampGnd: null
+      ampOut: null
       lightReturn: null
       tb: null
-      relay: P2-REL-C61-B-DIR-A1
+      relay: P2-M457V-1-IN8
   - id: ckt-112
     kind: blind_coil
-    label: ESP5 GPIO 15 -> P2-D4184-54 MOVE -> 1.12 Pokoj C66-B
+    label: ESP5 GPIO 15 -> P2-M457V-2 IN1 MOVE -> 1.12 Pokoj C66-B
     trace: >-
-      P2-ESP5 GPIO 15 (pin 7) -> P2-D4184-54 active-HIGH driver -> PLC-RSC MOVE coil -> C66-B | 1.12
-      Pokoj | MOVE | NC=DN / NO=UP on DIR
+      P2-ESP5 GPIO 15 (pin 7) -> P2-M457V-2 IN1 MOVE (active-HIGH 3.3 V, pending bench test) ->
+      C66-B | 1.12 Pokoj | MOVE NO->DIR COM | NC=DN / NO=UP
     deviceId: C66-B
     wireClass: BLIND_UP
     ports:
       esp: P2-ESP5-pin7
-      ampIn: P2-D4184-54-PWM
-      ampGnd: P2-D4184-54-GND
-      ampOut: P2-D4184-54-OUT-
+      ampIn: null
+      ampGnd: null
+      ampOut: null
       lightReturn: null
       tb: null
-      relay: P2-REL-C66-B-MOVE-A1
+      relay: P2-M457V-2-IN1
   - id: ckt-113
     kind: blind_coil
-    label: ESP5 GPIO 26 -> P2-D4184-55 DIR -> 1.12 Pokoj C66-B
+    label: ESP5 GPIO 26 -> P2-M457V-2 IN2 DIR -> 1.12 Pokoj C66-B
     trace: >-
-      P2-ESP5 GPIO 26 (pin 29) -> P2-D4184-55 active-HIGH driver -> PLC-RSC DIR coil -> C66-B | 1.12
-      Pokoj | DIR | NC=DN / NO=UP on DIR
+      P2-ESP5 GPIO 26 (pin 29) -> P2-M457V-2 IN2 DIR (active-HIGH 3.3 V, pending bench test) ->
+      C66-B | 1.12 Pokoj | MOVE NO->DIR COM | NC=DN / NO=UP
     deviceId: C66-B
     wireClass: BLIND_DN
     ports:
       esp: P2-ESP5-pin29
-      ampIn: P2-D4184-55-PWM
-      ampGnd: P2-D4184-55-GND
-      ampOut: P2-D4184-55-OUT-
+      ampIn: null
+      ampGnd: null
+      ampOut: null
       lightReturn: null
       tb: null
-      relay: P2-REL-C66-B-DIR-A1
+      relay: P2-M457V-2-IN2
   - id: ckt-114
     kind: pwm_drive
-    label: ESP2 GPIO 6 -> P2-D4184-56 Warm -> 1.11 Ložnice (2.012 A, 4-core CCT)
+    label: ESP2 GPIO 6 -> P2-D4184-46 Warm -> 1.11 Ložnice (2.012 A, 4-core CCT)
     trace: >-
-      P2-ESP2 (header pin 10, GPIO 6, left) -> P2-D4184-56 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP2 (header pin 10, GPIO 6, left) -> P2-D4184-46 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C7-S | 1.11 Ložnice | Warm | 2.012 A / 48.3 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C7-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP2-pin10
-      ampIn: P2-D4184-56-PWM
-      ampGnd: P2-D4184-56-GND
-      ampOut: P2-D4184-56-OUT-
+      ampIn: P2-D4184-46-PWM
+      ampGnd: P2-D4184-46-GND
+      ampOut: P2-D4184-46-OUT-
       lightReturn: light-C7-S-W-
       tb: null
       relay: null
   - id: ckt-115
     kind: pwm_drive
-    label: ESP2 GPIO 23 -> P2-D4184-57 Cool -> 1.11 Ložnice (2.012 A, 4-core CCT)
+    label: ESP2 GPIO 23 -> P2-D4184-47 Cool -> 1.11 Ložnice (2.012 A, 4-core CCT)
     trace: >-
-      P2-ESP2 (header pin 31, GPIO 23, right) -> P2-D4184-57 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP2 (header pin 31, GPIO 23, right) -> P2-D4184-47 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C7-S | 1.11 Ložnice | Cool | 2.012 A / 48.3 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C7-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP2-pin31
-      ampIn: P2-D4184-57-PWM
-      ampGnd: P2-D4184-57-GND
-      ampOut: P2-D4184-57-OUT-
+      ampIn: P2-D4184-47-PWM
+      ampGnd: P2-D4184-47-GND
+      ampOut: P2-D4184-47-OUT-
       lightReturn: light-C7-S-C-
       tb: null
       relay: null
   - id: ckt-116
     kind: pwm_drive
-    label: ESP3 GPIO 6 -> P2-D4184-58 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
+    label: ESP3 GPIO 6 -> P2-D4184-48 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP3 (header pin 10, GPIO 6, left) -> P2-D4184-58 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP3 (header pin 10, GPIO 6, left) -> P2-D4184-48 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C71-S | 1.05 Chodba | Warm | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C71-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP3-pin10
-      ampIn: P2-D4184-58-PWM
-      ampGnd: P2-D4184-58-GND
-      ampOut: P2-D4184-58-OUT-
+      ampIn: P2-D4184-48-PWM
+      ampGnd: P2-D4184-48-GND
+      ampOut: P2-D4184-48-OUT-
       lightReturn: light-C71-S-W-
       tb: null
       relay: null
   - id: ckt-117
     kind: pwm_drive
-    label: ESP3 GPIO 26 -> P2-D4184-59 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
+    label: ESP3 GPIO 26 -> P2-D4184-49 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP3 (header pin 29, GPIO 26, right) -> P2-D4184-59 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP3 (header pin 29, GPIO 26, right) -> P2-D4184-49 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C71-S | 1.05 Chodba | Cool | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C71-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP3-pin29
-      ampIn: P2-D4184-59-PWM
-      ampGnd: P2-D4184-59-GND
-      ampOut: P2-D4184-59-OUT-
+      ampIn: P2-D4184-49-PWM
+      ampGnd: P2-D4184-49-GND
+      ampOut: P2-D4184-49-OUT-
       lightReturn: light-C71-S-C-
       tb: null
       relay: null
   - id: ckt-118
     kind: pwm_drive
-    label: ESP4 GPIO 6 -> P2-D4184-60 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
+    label: ESP4 GPIO 6 -> P2-D4184-50 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP4 (header pin 10, GPIO 6, left) -> P2-D4184-60 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP4 (header pin 10, GPIO 6, left) -> P2-D4184-50 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C72-S | 1.05 Chodba | Warm | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C72-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP4-pin10
-      ampIn: P2-D4184-60-PWM
-      ampGnd: P2-D4184-60-GND
-      ampOut: P2-D4184-60-OUT-
+      ampIn: P2-D4184-50-PWM
+      ampGnd: P2-D4184-50-GND
+      ampOut: P2-D4184-50-OUT-
       lightReturn: light-C72-S-W-
       tb: null
       relay: null
   - id: ckt-119
     kind: pwm_drive
-    label: ESP4 GPIO 26 -> P2-D4184-61 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
+    label: ESP4 GPIO 26 -> P2-D4184-51 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP4 (header pin 29, GPIO 26, right) -> P2-D4184-61 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP4 (header pin 29, GPIO 26, right) -> P2-D4184-51 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C72-S | 1.05 Chodba | Cool | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C72-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP4-pin29
-      ampIn: P2-D4184-61-PWM
-      ampGnd: P2-D4184-61-GND
-      ampOut: P2-D4184-61-OUT-
+      ampIn: P2-D4184-51-PWM
+      ampGnd: P2-D4184-51-GND
+      ampOut: P2-D4184-51-OUT-
       lightReturn: light-C72-S-C-
       tb: null
       relay: null
   - id: ckt-120
     kind: pwm_drive
-    label: ESP5 GPIO 6 -> P2-D4184-62 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
+    label: ESP5 GPIO 6 -> P2-D4184-52 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP5 (header pin 10, GPIO 6, left) -> P2-D4184-62 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP5 (header pin 10, GPIO 6, left) -> P2-D4184-52 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C73-S | 1.05 Chodba | Warm | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C73-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP5-pin10
-      ampIn: P2-D4184-62-PWM
-      ampGnd: P2-D4184-62-GND
-      ampOut: P2-D4184-62-OUT-
+      ampIn: P2-D4184-52-PWM
+      ampGnd: P2-D4184-52-GND
+      ampOut: P2-D4184-52-OUT-
       lightReturn: light-C73-S-W-
       tb: null
       relay: null
   - id: ckt-121
     kind: pwm_drive
-    label: ESP5 GPIO 23 -> P2-D4184-63 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
+    label: ESP5 GPIO 23 -> P2-D4184-53 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP5 (header pin 31, GPIO 23, right) -> P2-D4184-63 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP5 (header pin 31, GPIO 23, right) -> P2-D4184-53 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C73-S | 1.05 Chodba | Cool | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C73-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP5-pin31
-      ampIn: P2-D4184-63-PWM
-      ampGnd: P2-D4184-63-GND
-      ampOut: P2-D4184-63-OUT-
+      ampIn: P2-D4184-53-PWM
+      ampGnd: P2-D4184-53-GND
+      ampOut: P2-D4184-53-OUT-
       lightReturn: light-C73-S-C-
       tb: null
       relay: null
   - id: ckt-122
     kind: pwm_drive
-    label: ESP6 GPIO 6 -> P2-D4184-64 Warm -> 1.13 Pokoj (1.048 A, 4-core CCT)
+    label: ESP6 GPIO 6 -> P2-D4184-54 Warm -> 1.13 Pokoj (1.048 A, 4-core CCT)
     trace: >-
-      P2-ESP6 (header pin 10, GPIO 6, left) -> P2-D4184-64 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP6 (header pin 10, GPIO 6, left) -> P2-D4184-54 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C75-S | 1.13 Pokoj | Warm | 1.048 A / 25.151 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C75-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP6-pin10
-      ampIn: P2-D4184-64-PWM
-      ampGnd: P2-D4184-64-GND
-      ampOut: P2-D4184-64-OUT-
+      ampIn: P2-D4184-54-PWM
+      ampGnd: P2-D4184-54-GND
+      ampOut: P2-D4184-54-OUT-
       lightReturn: light-C75-S-W-
       tb: null
       relay: null
   - id: ckt-123
     kind: pwm_drive
-    label: ESP6 GPIO 23 -> P2-D4184-65 Cool -> 1.13 Pokoj (1.048 A, 4-core CCT)
+    label: ESP6 GPIO 23 -> P2-D4184-55 Cool -> 1.13 Pokoj (1.048 A, 4-core CCT)
     trace: >-
-      P2-ESP6 (header pin 31, GPIO 23, right) -> P2-D4184-65 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP6 (header pin 31, GPIO 23, right) -> P2-D4184-55 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C75-S | 1.13 Pokoj | Cool | 1.048 A / 25.151 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C75-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP6-pin31
-      ampIn: P2-D4184-65-PWM
-      ampGnd: P2-D4184-65-GND
-      ampOut: P2-D4184-65-OUT-
+      ampIn: P2-D4184-55-PWM
+      ampGnd: P2-D4184-55-GND
+      ampOut: P2-D4184-55-OUT-
       lightReturn: light-C75-S-C-
       tb: null
       relay: null
   - id: ckt-124
     kind: pwm_drive
-    label: ESP1 GPIO 14 -> P2-D4184-66 Warm -> 1.11 Ložnice (2.012 A, 4-core CCT)
+    label: ESP1 GPIO 14 -> P2-D4184-56 Warm -> 1.11 Ložnice (2.012 A, 4-core CCT)
     trace: >-
-      P2-ESP1 (header pin 9, GPIO 14, left) -> P2-D4184-66 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP1 (header pin 9, GPIO 14, left) -> P2-D4184-56 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C8-S | 1.11 Ložnice | Warm | 2.012 A / 48.3 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C8-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP1-pin9
-      ampIn: P2-D4184-66-PWM
-      ampGnd: P2-D4184-66-GND
-      ampOut: P2-D4184-66-OUT-
+      ampIn: P2-D4184-56-PWM
+      ampGnd: P2-D4184-56-GND
+      ampOut: P2-D4184-56-OUT-
       lightReturn: light-C8-S-W-
       tb: null
       relay: null
   - id: ckt-125
     kind: pwm_drive
-    label: ESP1 GPIO 23 -> P2-D4184-67 Cool -> 1.11 Ložnice (2.012 A, 4-core CCT)
+    label: ESP1 GPIO 23 -> P2-D4184-57 Cool -> 1.11 Ložnice (2.012 A, 4-core CCT)
     trace: >-
-      P2-ESP1 (header pin 31, GPIO 23, right) -> P2-D4184-67 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP1 (header pin 31, GPIO 23, right) -> P2-D4184-57 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C8-S | 1.11 Ložnice | Cool | 2.012 A / 48.3 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C8-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP1-pin31
-      ampIn: P2-D4184-67-PWM
-      ampGnd: P2-D4184-67-GND
-      ampOut: P2-D4184-67-OUT-
+      ampIn: P2-D4184-57-PWM
+      ampGnd: P2-D4184-57-GND
+      ampOut: P2-D4184-57-OUT-
       lightReturn: light-C8-S-C-
       tb: null
       relay: null
@@ -5534,171 +5311,171 @@ circuits:
       ceiling: P2-ESP1-utp-exit
   - id: ckt-129
     kind: pwm_drive
-    label: ESP2 GPIO 14 -> P2-D4184-68 Warm -> 1.13 Pokoj (1.25 A, 4-core CCT)
+    label: ESP2 GPIO 14 -> P2-D4184-58 Warm -> 1.13 Pokoj (1.25 A, 4-core CCT)
     trace: >-
-      P2-ESP2 (header pin 9, GPIO 14, left) -> P2-D4184-68 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP2 (header pin 9, GPIO 14, left) -> P2-D4184-58 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C98-S | 1.13 Pokoj | Warm | 1.25 A / 30 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C98-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP2-pin9
-      ampIn: P2-D4184-68-PWM
-      ampGnd: P2-D4184-68-GND
-      ampOut: P2-D4184-68-OUT-
+      ampIn: P2-D4184-58-PWM
+      ampGnd: P2-D4184-58-GND
+      ampOut: P2-D4184-58-OUT-
       lightReturn: light-C98-S-W-
       tb: null
       relay: null
   - id: ckt-130
     kind: pwm_drive
-    label: ESP2 GPIO 26 -> P2-D4184-69 Cool -> 1.13 Pokoj (1.25 A, 4-core CCT)
+    label: ESP2 GPIO 26 -> P2-D4184-59 Cool -> 1.13 Pokoj (1.25 A, 4-core CCT)
     trace: >-
-      P2-ESP2 (header pin 29, GPIO 26, right) -> P2-D4184-69 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP2 (header pin 29, GPIO 26, right) -> P2-D4184-59 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C98-S | 1.13 Pokoj | Cool | 1.25 A / 30 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C98-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP2-pin29
-      ampIn: P2-D4184-69-PWM
-      ampGnd: P2-D4184-69-GND
-      ampOut: P2-D4184-69-OUT-
+      ampIn: P2-D4184-59-PWM
+      ampGnd: P2-D4184-59-GND
+      ampOut: P2-D4184-59-OUT-
       lightReturn: light-C98-S-C-
       tb: null
       relay: null
   - id: ckt-131
     kind: pwm_drive
-    label: ESP3 GPIO 14 -> P2-D4184-70 Warm -> 1.13 Pokoj (0.833 A, 4-core CCT)
+    label: ESP3 GPIO 14 -> P2-D4184-60 Warm -> 1.13 Pokoj (0.833 A, 4-core CCT)
     trace: >-
-      P2-ESP3 (header pin 9, GPIO 14, left) -> P2-D4184-70 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP3 (header pin 9, GPIO 14, left) -> P2-D4184-60 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> C99-S | 1.13 Pokoj | Warm | 0.833 A / 20 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C99-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP3-pin9
-      ampIn: P2-D4184-70-PWM
-      ampGnd: P2-D4184-70-GND
-      ampOut: P2-D4184-70-OUT-
+      ampIn: P2-D4184-60-PWM
+      ampGnd: P2-D4184-60-GND
+      ampOut: P2-D4184-60-OUT-
       lightReturn: light-C99-S-W-
       tb: null
       relay: null
   - id: ckt-132
     kind: pwm_drive
-    label: ESP3 GPIO 27 -> P2-D4184-71 Cool -> 1.13 Pokoj (0.833 A, 4-core CCT)
+    label: ESP3 GPIO 27 -> P2-D4184-61 Cool -> 1.13 Pokoj (0.833 A, 4-core CCT)
     trace: >-
-      P2-ESP3 (header pin 27, GPIO 27, right) -> P2-D4184-71 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP3 (header pin 27, GPIO 27, right) -> P2-D4184-61 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> C99-S | 1.13 Pokoj | Cool | 0.833 A / 20 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C99-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP3-pin27
-      ampIn: P2-D4184-71-PWM
-      ampGnd: P2-D4184-71-GND
-      ampOut: P2-D4184-71-OUT-
+      ampIn: P2-D4184-61-PWM
+      ampGnd: P2-D4184-61-GND
+      ampOut: P2-D4184-61-OUT-
       lightReturn: light-C99-S-C-
       tb: null
       relay: null
   - id: ckt-133
     kind: pwm_drive
-    label: ESP4 GPIO 14 -> P2-D4184-72 White -> 1.11 Ložnice (2.083 A, 2-core)
+    label: ESP4 GPIO 14 -> P2-D4184-62 White -> 1.11 Ložnice (2.083 A, 2-core)
     trace: >-
-      P2-ESP4 (header pin 9, GPIO 14, left) -> P2-D4184-72 PWM/TRIG -> OUT- (White) -> CYKY L-
+      P2-ESP4 (header pin 9, GPIO 14, left) -> P2-D4184-62 PWM/TRIG -> OUT- (White) -> CYKY L-
       direct from top entry (2-core) -> LAMP-X-W | 1.11 Ložnice | White | 2.083 A / 50 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: LAMP-X-W
     wireClass: PWM_WHITE
     ports:
       esp: P2-ESP4-pin9
-      ampIn: P2-D4184-72-PWM
-      ampGnd: P2-D4184-72-GND
-      ampOut: P2-D4184-72-OUT-
+      ampIn: P2-D4184-62-PWM
+      ampGnd: P2-D4184-62-GND
+      ampOut: P2-D4184-62-OUT-
       lightReturn: light-LAMP-X-W-L-
       tb: null
       relay: null
   - id: ckt-134
     kind: pwm_drive
-    label: ESP5 GPIO 14 -> P2-D4184-73 White -> 1.09 Koupelna (2.083 A, 2-core)
+    label: ESP5 GPIO 14 -> P2-D4184-63 White -> 1.09 Koupelna (2.083 A, 2-core)
     trace: >-
-      P2-ESP5 (header pin 9, GPIO 14, left) -> P2-D4184-73 PWM/TRIG -> OUT- (White) -> CYKY L-
+      P2-ESP5 (header pin 9, GPIO 14, left) -> P2-D4184-63 PWM/TRIG -> OUT- (White) -> CYKY L-
       direct from top entry (2-core) -> Q130-S | 1.09 Koupelna | White | 2.083 A / 50 W -> Module
       24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: Q130-S
     wireClass: PWM_WHITE
     ports:
       esp: P2-ESP5-pin9
-      ampIn: P2-D4184-73-PWM
-      ampGnd: P2-D4184-73-GND
-      ampOut: P2-D4184-73-OUT-
+      ampIn: P2-D4184-63-PWM
+      ampGnd: P2-D4184-63-GND
+      ampOut: P2-D4184-63-OUT-
       lightReturn: light-Q130-S-L-
       tb: null
       relay: null
   - id: ckt-135
     kind: pwm_drive
-    label: ESP6 GPIO 14 -> P2-D4184-74 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
+    label: ESP6 GPIO 14 -> P2-D4184-64 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP6 (header pin 9, GPIO 14, left) -> P2-D4184-74 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP6 (header pin 9, GPIO 14, left) -> P2-D4184-64 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> Q64-S | 1.05 Chodba | Warm | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: Q64-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP6-pin9
-      ampIn: P2-D4184-74-PWM
-      ampGnd: P2-D4184-74-GND
-      ampOut: P2-D4184-74-OUT-
+      ampIn: P2-D4184-64-PWM
+      ampGnd: P2-D4184-64-GND
+      ampOut: P2-D4184-64-OUT-
       lightReturn: light-Q64-S-W-
       tb: null
       relay: null
   - id: ckt-136
     kind: pwm_drive
-    label: ESP6 GPIO 26 -> P2-D4184-75 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
+    label: ESP6 GPIO 26 -> P2-D4184-65 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP6 (header pin 29, GPIO 26, right) -> P2-D4184-75 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP6 (header pin 29, GPIO 26, right) -> P2-D4184-65 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> Q64-S | 1.05 Chodba | Cool | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: Q64-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP6-pin29
-      ampIn: P2-D4184-75-PWM
-      ampGnd: P2-D4184-75-GND
-      ampOut: P2-D4184-75-OUT-
+      ampIn: P2-D4184-65-PWM
+      ampGnd: P2-D4184-65-GND
+      ampOut: P2-D4184-65-OUT-
       lightReturn: light-Q64-S-C-
       tb: null
       relay: null
   - id: ckt-137
     kind: pwm_drive
-    label: ESP1 GPIO 15 -> P2-D4184-76 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
+    label: ESP1 GPIO 15 -> P2-D4184-66 Warm -> 1.05 Chodba (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP1 (header pin 7, GPIO 15, left) -> P2-D4184-76 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      P2-ESP1 (header pin 7, GPIO 15, left) -> P2-D4184-66 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
       direct from top entry (4-core CCT) -> Q65-S | 1.05 Chodba | Warm | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: Q65-S
     wireClass: PWM_W
     ports:
       esp: P2-ESP1-pin7
-      ampIn: P2-D4184-76-PWM
-      ampGnd: P2-D4184-76-GND
-      ampOut: P2-D4184-76-OUT-
+      ampIn: P2-D4184-66-PWM
+      ampGnd: P2-D4184-66-GND
+      ampOut: P2-D4184-66-OUT-
       lightReturn: light-Q65-S-W-
       tb: null
       relay: null
   - id: ckt-138
     kind: pwm_drive
-    label: ESP1 GPIO 26 -> P2-D4184-77 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
+    label: ESP1 GPIO 26 -> P2-D4184-67 Cool -> 1.05 Chodba (0.25 A, 4-core CCT)
     trace: >-
-      P2-ESP1 (header pin 29, GPIO 26, right) -> P2-D4184-77 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      P2-ESP1 (header pin 29, GPIO 26, right) -> P2-D4184-67 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
       direct from top entry (4-core CCT) -> Q65-S | 1.05 Chodba | Cool | 0.25 A / 6 W -> Module 24V
       from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: Q65-S
     wireClass: PWM_C
     ports:
       esp: P2-ESP1-pin29
-      ampIn: P2-D4184-77-PWM
-      ampGnd: P2-D4184-77-GND
-      ampOut: P2-D4184-77-OUT-
+      ampIn: P2-D4184-67-PWM
+      ampGnd: P2-D4184-67-GND
+      ampOut: P2-D4184-67-OUT-
       lightReturn: light-Q65-S-C-
       tb: null
       relay: null
@@ -5787,7 +5564,7 @@ summary:
   sensors: 18
   pwmChannels: 67
   espCount: 6
-  pwmAmps: 77
+  pwmAmps: 67
   psuCount: 2
   psuModel: Mean Well XDR-960E-24
   ptfixPairs: 2
@@ -5797,10 +5574,10 @@ summary:
   dinModulesCapacity: 30
   enclosure:
     widthMm: 600
-    heightMm: 1267.9
+    heightMm: 1380.9
     depthMm: 300
     interiorWidthMm: 550
-    interiorHeightMm: 1187.9
+    interiorHeightMm: 1300.9
     depthCheck:
       enclosureDepthMm: 300
       mountingPlateMm: 2
@@ -5815,10 +5592,11 @@ summary:
         (full-height wardrobe; height sized to DIN stack)
   assumedBoardMm:
     width: 600
-    height: 1267.9
+    height: 1380.9
   sizeNote: >-
-    Panel 2 real hardware 600 x 1267.9 x 300 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 /
-    Waveshare / D4184 / Eaton Z-SD230-BS; provisional); 3D board box Width/Height/Depth synced.
+    Panel 2 real hardware 600 x 1380.9 x 300 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 /
+    Waveshare / D4184 / M457V blinds / Eaton Z-SD230-BS; provisional); 3D board box
+    Width/Height/Depth synced.
   boardSynced: true
 checks:
   gpioConflicts: []
@@ -5878,16 +5656,16 @@ checks:
     - PWM balanced onto P2-ESP6 (was P2-ESP4 GPIO 33) for Q64-S pwm-cool
     - PWM balanced onto P2-ESP1 (was P2-ESP4 GPIO 16) for Q65-S pwm-warm
     - PWM balanced onto P2-ESP1 (was P2-ESP4 GPIO 32) for Q65-S pwm-cool
-    - Blind coil MOVE remapped onto glitch-free GPIO 16 (P2-ESP1) for C16-B
-    - Blind coil DIR remapped onto glitch-free GPIO 27 (P2-ESP1) for C16-B
-    - Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP2) for C18-B
-    - Blind coil DIR remapped onto glitch-free GPIO 27 (P2-ESP2) for C18-B
-    - Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP3) for C46-B
-    - Blind coil DIR remapped onto glitch-free GPIO 32 (P2-ESP3) for C46-B
-    - Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP4) for C61-B
-    - Blind coil DIR remapped onto glitch-free GPIO 27 (P2-ESP4) for C61-B
-    - Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP5) for C66-B
-    - Blind coil DIR remapped onto glitch-free GPIO 26 (P2-ESP5) for C66-B
+    - Blind MOVE on P2-ESP1 GPIO 16 (M457V IN; same ESP as pair) for C16-B
+    - Blind DIR on P2-ESP1 GPIO 27 (M457V IN; same ESP as pair) for C16-B
+    - Blind MOVE on P2-ESP2 GPIO 15 (M457V IN; same ESP as pair) for C18-B
+    - Blind DIR on P2-ESP2 GPIO 27 (M457V IN; same ESP as pair) for C18-B
+    - Blind MOVE on P2-ESP3 GPIO 15 (M457V IN; same ESP as pair) for C46-B
+    - Blind DIR on P2-ESP3 GPIO 32 (M457V IN; same ESP as pair) for C46-B
+    - Blind MOVE on P2-ESP4 GPIO 15 (M457V IN; same ESP as pair) for C61-B
+    - Blind DIR on P2-ESP4 GPIO 27 (M457V IN; same ESP as pair) for C61-B
+    - Blind MOVE on P2-ESP5 GPIO 15 (M457V IN; same ESP as pair) for C66-B
+    - Blind DIR on P2-ESP5 GPIO 26 (M457V IN; same ESP as pair) for C66-B
     - Home GPIO 24 already used on P2-ESP3; overflow to P2-ESP1 for C35-V sw-up
     - Home GPIO 25 already used on P2-ESP3; overflow to P2-ESP1 for C35-V sw-dn
     - Home GPIO 19 already used on P2-ESP2; overflow to P2-ESP1 for C9-R mmwave-tx
@@ -5899,6 +5677,7 @@ checks:
   noWago2002: true
   pwmOnInputOnlyGpios: []
   serviceSocket: true
-  blindRelays: 10
+  blindRelays: 2
+  m457vModules: 2
   independentPsus: true
   parallelOperation: false

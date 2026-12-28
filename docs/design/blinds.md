@@ -16,6 +16,8 @@ plumbing; their switch bindings land when Home wires those rooms.
 | Plan | Motors sit on the outer face beside each window (`facade` in [electrical/PlanNotes.md](../electrical/PlanNotes.md)). Bedroom: cable 16 → OP02, cable 18 → OP01, cable 46 → OP05 ([bedroom-1.11.yaml](../../inputs/ground_floor/bedroom-1.11.yaml), [1.11-geometry.md](../electrical/rooms/1.11-geometry.md)). South bay: cable 61 → OP08 (1.12), cable 66 → OP13 (1.13, Soupis under 1.12), cable 92 → OP16 (1.14), cable 95 → OP21 (1.15, Soupis under 1.14), cable 130 → OP35 (1.23). |
 | Windows | Opening sizes and sill 0 / head 2.45 m from [ground-floor.yaml](../../inputs/ground_floor/ground-floor.yaml) wall axes + `AlongAxis`/`Width` (W-030 west, W-002 / W-001 south): [ground-floor.md](ground-floor.md), [OpeningsSpec.md](../OpeningsSpec.md). |
 | Behaviour | 0 % = fully up / open, 100 % = fully down / closed; travel estimate 60 s; starts at 50 % estimated (Home `SwitchBehaviorDesign.md` A5). |
+| Interlock dead time | **500 ms** between direction changes (owner-approved 2026-12-28; was 150 ms). Firmware / Home; panel contacts also interlock MOVE NO → DIR COM. |
+| Panel relays | Hadex **M457V** only — see [panels.md](panels.md) (pending bench test at 3.3 V). |
 
 ## Model
 
