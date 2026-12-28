@@ -133,7 +133,7 @@ From [electrical/Questions.md](electrical/Questions.md#all-rooms-except-111-2026
 
 From [electrical/Questions.md](electrical/Questions.md#cable-routes-pilot-111-112); assumptions are numbered in [CableRoutes.md](electrical/CableRoutes.md#routing-rules):
 
-1. Boards RS-1 and RS-2: positions, size and height of the boxes.
+1. Boards RS-1 and RS-2: positions OK from FixturePlan? Enclosure sizes are now provisional from the DIN generator (Panel 1 ≈ 1022×804×120 mm, Panel 2 ≈ 914×804×120 mm; see design/panels.md) — confirm product boxes.
 2. Cable 9: one UTP onward to the window contact, or a home run?
 3. Cables 100, 101 and 34: which way, and which end of the strip is fed?
 4. Blinds 61 and 66: up W-002 and along the facade, or another way?
