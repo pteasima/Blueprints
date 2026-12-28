@@ -131,6 +131,7 @@ lightFixtures:
     Width: 0.1
     Depth: 0.1
     Height: 0.18
+    Wattage: 50
     PropertySets:
       - Name: Pset_YamlIfc
         Properties:
@@ -152,15 +153,17 @@ lightFixtures:
     Width: 0.1
     Depth: 0.1
     Height: 0.18
+    Wattage: 50
     PropertySets:
       - Name: Pset_YamlIfc
         Properties:
           CableNumber: 141
+          Panel: 2
           DeviceCode: "S"
           CableSpec: CYKY 2x2.5
           CableLength: 5
           Note: napojen na 140
-          Question: C141 is the bedroom south-facade lamp (LAMP-X-S, parked in the bedroom work). The plan marks it 7(141); I placed it as C141-S. Delete in edit mode if it should stay parked.
+          Question: C141 is the bedroom south-facade lamp (former LAMP-X-S). Kept as C141-S; do not re-add LAMP-X-S in bedroom-1.11. The west facade lamp is LAMP-X-W.
   - id: C142-S
     Name: Světlo 142 venku
     Description: Plan mark 7(142). Plan symbol Out-door. 1.13 south facade lamp, chained from 140.
@@ -173,10 +176,12 @@ lightFixtures:
     Width: 0.1
     Depth: 0.1
     Height: 0.18
+    Wattage: 50
     PropertySets:
       - Name: Pset_YamlIfc
         Properties:
           CableNumber: 142
+          Panel: 2
           DeviceCode: "S"
           CableSpec: CYKY 2x2.5
           CableLength: 4

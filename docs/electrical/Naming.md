@@ -23,7 +23,7 @@ The id is `C<cable>-<code>`. The cable number is also the property `CableNumber`
 
 A copy added in the viewer edit mode gets the next free `C<cable>-<code>-<n>` ([EditMode.md](EditMode.md)).
 
-Power sockets (`SOCK-`) have a current id and no cable number: the schedule has no row, and wiring is skipped. Cable 6 and cable 11 are off the plan for now. The bed `BED-1.11` is 2000×1800 and is not a device id.
+Power sockets (`SOCK-`) have a current id and no cable number: the schedule has no row, and wiring is skipped. Cable 6 is `C6-V` + `C6-2V` (outdoor buttons). The west facade lamp keeps the parked id `LAMP-X-W` because plan mark `5(012)` conflicts with pendant cable 12. Cable 11 stays off the plan for now. The bed `BED-1.11` is 2000×1800 and is not a device id.
 
 ## Proposed scheme
 
@@ -71,3 +71,6 @@ An exterior device is named from the room where its cable comes through the wall
 | C46-B | 1.11-XR1 | exterior | facade |
 | C18-B | 1.11-XR2 | exterior | facade |
 | C16-B | 1.11-XR3 | exterior | facade |
+| LAMP-X-W | 1.11-XL1 | exterior | facade |
+| C6-V | 1.11-XB1 | exterior | 1350 |
+| C6-2V | 1.11-XB2 | exterior | 1350+71 |

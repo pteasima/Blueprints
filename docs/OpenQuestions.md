@@ -90,7 +90,7 @@ From [electrical/Questions.md](electrical/Questions.md#all-rooms-except-111-2026
 1. Blinds cable: plan 4(…) (CYKY 3×1.5) vs Soupis CYKY 4×1.5.
 2. Model gaps: missing wall on the 1.01 west pier and the corridor east side; C90-V and C87-V float.
 3. Cable 15: Soupis garage lights vs plan marks on a bedroom north-band light; where is the garage box?
-4. No position on the plan: C191–C194, C200-V, C201-E, C164.
+4. Pergola Paths for C191–C194 are provisional (no pergola solid yet). Still no position: C200-V, C201-E, C164.
 5. 1.15 desk and bed drives have no cable rows. Do they need their own data outlets?
 6. Plan notes that are not fixtures yet (sockets at boards, EV-charging, “indukce 3”, hood power, garage-door sockets).
 7. Bedroom items still parked (C6, C11, north-band lights, west facade lamp, south-west outdoor socket).

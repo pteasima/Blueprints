@@ -7,10 +7,10 @@ Raised while placing every fixture from FixturePlan.pdf and the Soupis sheet. Ea
 1. Blinds: the plan marks every blind cable 4(…) (CYKY 3x1.5, the gutter cable), Soupis says CYKY 4x1.5. The YAML stores the Soupis spec. Which is right?
 2. Model gaps: the model has no wall on the 1.01 west pier between OP32 and OP33 (y 9.65–10.25) and none on the corridor east side between W-051 and the OP24 jamb (y 9.65–10.25). C90-V and C87-V sit at the plan dots there and float in the model.
 3. Cable 15: Soupis says the 400 W garage lights (1.16, CYKY 4x6, into a box); the plan has no garage light and instead marks 2(015) on a bedroom north-band light. C15-S is listed in 1.16 with no position. Where is the garage box, and which cable feeds the bedroom north-band lights (2(015), 2(016))?
-4. No position on the plan: C191–C194 (pergola, future), C200-V and C201-E (1.02, added 3.4.2026), C164 (Topas 8 Modbus link, garden). They are in the table without a body; place them with edit mode later or tell me where.
+4. Pergola Paths for C191–C194 are provisional (terrace south of W-023; no pergola solid yet). Confirm once the pergola exists. Still no position: C200-V and C201-E (1.02, added 3.4.2026), C164 (Topas 8 Modbus link, garden).
 5. 1.15 desk and bed drives (gear symbols, "přes ethernet") have no cable rows, so they are not modelled. Do they need their own data outlets?
 6. Plan notes that are not fixtures yet: a socket at every distribution board (none drawn by panels 1–4), the 400 V EV-charging and spray-plaster socket in the garage (todo), "indukce 3" in the kitchen, the hood power in the shelf (C183 note), and "2x sekční garážová vrata možná potřebují zásuvku". Should any of these become sockets now?
-7. Bedroom items still parked (not changed by this work): C6 (outdoor 532-4U at the south-west corner), C11 (entry light), the two north-band LP170R lights, the west facade lamp (plan 5(012), but C12 is the pendant), and the south-west outdoor socket.
+7. Bedroom items still parked: C11 (entry light), the two north-band LP170R lights, and the south-west outdoor socket. Cable 6 is now `C6-V` + `C6-2V` at the south-west corner. West facade lamp is `LAMP-X-W` (plan mark `5(012)` conflicts with pendant cable 12; plan legend E27+UTP vs 2-core mark — provisional 50 W 24 V OutdoorLamp on RS-2).
 8. **1.01** `Q133-S`: 1.01 lights are marked 2(132) and 2(133). Soupis 132 is the 1.20 V,M,R cable and 133 the 1.08 gutter; Soupis has no light row for 1.01. Which cables?
 9. **1.01** `Q92-V`: Button by the 1.01→1.17 door is marked 1(092); Soupis 92 is the 1.14 blind. Which cable?
 10. **1.01** `NC-1.01-A`: Key symbols at the entrance (OP39a), the 1.01→1.17 door and the garzonka door have no cable. Door locks fed from the Aliro boxes? Remove them if not fixtures.
@@ -35,7 +35,7 @@ Raised while placing every fixture from FixturePlan.pdf and the Soupis sheet. Ea
 23. **1.10** `C24-V`: Cable 24: Soupis says V (single button), the plan draws an outdoor 532-4U (double). Modelled as a double.
 24. **1.10** `C17-M`: Door contact for the OP03 double pocket door: placed at the head, centre of the opening, where the two leaves meet. Where should the reed go on a pocket door?
 25. **1.12** `C34-S`: C34/C75/C76 L strips in 1.12–1.14 follow the drawn bed outline. Floor level (under the bed) assumed — or are they something else?
-26. **1.12** `C141-S`: C141 is the bedroom south-facade lamp (LAMP-X-S, parked in the bedroom work). The plan marks it 7(141); I placed it as C141-S. Delete in edit mode if it should stay parked.
+26. **1.12** `C141-S`: Bedroom south-facade lamp (former LAMP-X-S). Kept as C141-S; west facade is `LAMP-X-W` in 1.11.
 27. **1.15** `NC-1.15-S`: 1.15 has a strip drawn around the bed outline with no cable number. Is it a fixture, and on which cable?
 28. **1.15** `NC-1.15-V`: Unlabelled button by the 1.15 desk: which cable, and is it on the desk?
 29. **1.15** `C83-M`: 1.15 contacts C83 and C84 sit in the room near the west wall with no door or window there. What do they sense (furniture doors?)
@@ -50,7 +50,7 @@ Raised while placing every fixture from FixturePlan.pdf and the Soupis sheet. Ea
 
 ## Room 1.11
 
-Nothing in the latest review is unresolved. Cable 6 and cable 11 stay off the plan until they are added back. The bedroom header called the green plan mark panel(cable); it is cabletype(cable) (see PlanNotes.md). Only that comment changed.
+Cable 6 is back (`C6-V`, `C6-2V`). `LAMP-X-W` is on the west facade with an open cable-number / fixture-type question (plan mark `5(012)` vs pendant cable 12; E27+UTP legend vs 2-core mark). Cable 11 and SOCK-X stay parked. The bedroom header called the green plan mark panel(cable); it is cabletype(cable) (see PlanNotes.md).
 
 ## Cable routes (pilot 1.11, 1.12)
 

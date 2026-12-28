@@ -31,8 +31,8 @@
 <text x="348.5" y="111.8" font-size="8" fill="#3d6d86" text-anchor="middle">OP18</text>
 <line x1="515.0" y1="-17.3" x2="618.5" y2="-17.3" stroke="#f7f4ee" stroke-width="5.5"/>
 <line x1="620.8" y1="-415.5" x2="620.8" y2="-496.5" stroke="#f7f4ee" stroke-width="41.5"/>
-<line x1="479.0" y1="557.6" x2="798.5" y2="557.6" stroke="#9fd3ef" stroke-width="34.8"/>
-<text x="638.8" y="560.6" font-size="8" fill="#3d6d86" text-anchor="middle">OP21</text>
+<line x1="480.4" y1="557.6" x2="798.5" y2="557.6" stroke="#9fd3ef" stroke-width="34.8"/>
+<text x="639.4" y="560.6" font-size="8" fill="#3d6d86" text-anchor="middle">OP21</text>
 <line x1="690.5" y1="108.8" x2="771.5" y2="108.8" stroke="#f7f4ee" stroke-width="23.5"/>
 <text x="731.0" y="111.8" font-size="8" fill="#3d6d86" text-anchor="middle">OP22</text>
 <line x1="803.0" y1="-191.6" x2="884.0" y2="-191.6" stroke="#f7f4ee" stroke-width="12.2"/>

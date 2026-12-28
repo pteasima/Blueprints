@@ -61,7 +61,7 @@ Assumptions (please check):
 6. **Cable 12** (the pendant): the last vertical leg is the pendant's own cord.
 7. **Blinds 16, 18, 46** (1.11) and **61, 66** (1.12 east facade): floor along the walls, up inside the exterior wall to the motor. 61 and 66 go up in W-002 by the 1.12 south-east corner and along the facade.
 8. **Exterior lamp 140**: up into the 1.12 attic, out over the wall plate and down the facade under the insulation (Soupis: "1.12 na pudu, ven nad pozednici"). 141 and 142 run on from the 140 lamp along the facade, under the eaves. 230 V in the attic is the Soupis exception to the floor rule.
-9. Not routed: cable 6 (outdoor buttons) and cable 11 (the entry light), both removed from the plan for now. The sensors inside boxes (C9-R, C33-R) need no tail.
+9. Not routed yet: cable 6 (outdoor buttons `C6-V` / `C6-2V`, now placed) and cable 11 (the entry light, still parked). The sensors inside boxes (C9-R, C33-R) need no tail.
 10. Soupis lengths probably include a reserve; differences under 2 m (or 25 %) are not flagged.
 
 ## Lengths: modelled vs Soupis
