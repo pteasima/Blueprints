@@ -17,17 +17,22 @@ the same real-hardware style Petr approved on Panel 3 (PR #222): PTFIX buses,
 Flex Mini, Mean Well, Waveshare ESP32-P4-ETH, individual D4184s, 24 mm SELV
 barrier, bottom 230 V. **No WAGO 2002** field terminals on any panel.
 
-| Panel | Enclosure (provisional) | 24 V PSUs | Flex Mini | Blinds |
-| --- | --- | --- | --- | --- |
-| 1 RS-1 | **800 mm** wide × 450 mm deep tall cabinet | 5× NDR-480-24 (2400 W for 1833 W) | 2 (PoE + USB-C) | 2 → 4× PLC-RSC |
-| 2 RS-2 | **600 mm** × 300 mm wardrobe cabinet | 3× NDR-480-24 (1440 W for 911 W) | 2 | 5 → 10× PLC-RSC |
-| 3 RS-3 | **600 × 780.2 × 300 mm** (approved) | 1× NDR-240-24 | 1 | 0 |
-| 4 RS-4 | **600 mm** × 300 mm class | 1× NDR-240-24 | 1 | 1 → 2× PLC-RSC |
+**Confirmed 24 V PSU plan (Petr 2026-12-28):** independent Mean Well supplies —
+**no parallel operation**, **no extra 20 % headroom**. One PTFIX RD/BK pair per
+PSU. Max **2× XDR per C16 RCBO**. Outdoor `DimmableLight` fixtures are single-
+channel 2-core (White, left-header D4184); CCT stays Warm left / Cool right.
+
+| Panel | Enclosure (provisional) | 24 V PSUs (independent) | RCBO | Flex Mini | Blinds |
+| --- | --- | --- | --- | --- | --- |
+| 1 RS-1 | **800 mm** wide × 450 mm deep tall cabinet | **3× XDR-960E-24** (894 / 887 / 892 W of 2673 W) | **2× C16** | 2 (PoE + USB-C) | 2 → 4× PLC-RSC |
+| 2 RS-2 | **600 mm** × 300 mm wardrobe cabinet | **2× XDR-960E-24** (626 / 634 W of 1261 W) | 1× C16 | 2 | 5 → 10× PLC-RSC |
+| 3 RS-3 | **600 × ~780 × 300 mm** | **1× XDR-960E-24** (758 W) | 1× C16 | 1 | 0 |
+| 4 RS-4 | **600 mm** × 300 mm class | **1× NDR-480-24** (416 W) | 1× C16 | 1 | 1 → 2× PLC-RSC |
 
 Every panel has **1× Eaton Z-SD230-BS (266876)** DIN service socket on the
-bottom 230 V rail, fed from the ABB DS201. Mean Well 24 V / 5 V PSUs stay
-hardwired to that RCBO. Panels 1–2 fan AC through **WAGO 221-415** lever
-blocks in a DIN carrier so one dead PSU can be isolated.
+bottom 230 V rail, fed from the panel C16 RCBO. Mean Well 24 V / 5 V PSUs stay
+hardwired to that RCBO (not via the socket). Multi-PSU Panels 1–2 fan AC through
+**WAGO 221-415** lever blocks in a DIN carrier so one dead PSU can be isolated.
 
 Blind actuators use two **PLC-RSC-24DC/21 (2966171)** relays (MOVE + DIR)
 with a hardware interlock: MOVE NO → DIR COM; DIR NC = Down, DIR NO = Up.
@@ -48,7 +53,8 @@ D4184 `OUT−`. Field UTP and rack ETH enter from the top.
 | --- | --- | --- | --- |
 | ESP32-P4 + ETH | Waveshare ESP32-P4-ETH | datasheet **78 × 21**; drawn **21 × 78** vertical | [wiki](https://www.waveshare.com/wiki/ESP32-P4-ETH), [docs](https://docs.waveshare.com/ESP32-P4-ETH), [pinout](https://chiptron.eu/pinouts/waveshare-esp32-p4-eth-pinout/) |
 | DIN carrier | Compact P4 screw-terminal (provisional) | **42 × 92 × 18** · terminals on both long sides | Sized for the vertical 21×78 board; see catalogue note |
-| 24 V PSU | Mean Well NDR-240-24 | 63 × 125.2 × 113.5 · TB1 L→R FG / AC/N / AC/L · TB2 L→R −V / −V / +V / +V | [NDR-240-SPEC](https://www.meanwell.com/Upload/PDF/NDR-240/NDR-240-SPEC.pdf) |
+| 24 V PSU (RS-1..3) | Mean Well XDR-960E-24 | 96 × 125.2 × 132 · 40 A / 960 W · independent load groups | [XDR-960E-SPEC](https://www.meanwell.com/Upload/PDF/XDR-960E/XDR-960E-SPEC.pdf) |
+| 24 V PSU (RS-4) | Mean Well NDR-480-24 | 85.5 × 125.2 × 128.5 · 20 A / 480 W | [NDR-480-SPEC](https://www.meanwell.com/Upload/PDF/NDR-480/NDR-480-SPEC.PDF) |
 | 5 V PSU | Mean Well HDR-30-5 | 35 × 90 × 54.5 | [HDR-30-SPEC](https://www.meanwell.com/Upload/PDF/HDR-30/HDR-30-SPEC.PDF) |
 | 1-ch PWM amp | D4184 / AOD4184 MOSFET | PCB **34 × 17**; DIN holder **24 × 48** · terminals PWM/TRIG, GND, 24V+/DC+, 24V−/DC−, OUT−/LOAD− | [ProtoSupplies](https://protosupplies.com/product/high-power-dual-mosfet-switch-module/), [Mokxi](https://mokxi.com/docs/parts/d4184module) |
 | Network switch | UniFi Flex Mini (`USW-Flex-Mini`) | **107.2 × 70.2 × 21.2** · 5× GbE · PoE-*powered* on Port 1 · **no PoE out** | [datasheet](https://dl.ui.com/ds/usw-flex-mini.pdf), [techspecs](https://techspecs.ui.com/unifi/switching/usw-flex-mini) |
@@ -106,8 +112,8 @@ node src/blueprints/panels/panels-transform.test.mjs
 
 | Zone | Contents |
 | --- | --- |
-| **TOP · Upper** | PTFIX +24 V / −24 V busbars + UniFi Flex Mini + Mean Well NDR-240-24 / HDR-30-5 (centered in 600 mm) |
-| **Electronics** | **3 stacked DIN-rail rows** — one centered `ESP32-P4-ETH` carrier per row (`P3-ESP1`…`P3-ESP3`); left-header `D4184`s on the **left**, right-header `D4184`s on the **right** |
+| **TOP · Upper** | PTFIX +24 V / −24 V busbars (1 pair per PSU) + UniFi Flex Mini + Mean Well XDR-960E-24 / NDR-480-24 + HDR-30-5 |
+| **Electronics** | **Stacked DIN-rail rows** — one centered `ESP32-P4-ETH` carrier per row; left-header `D4184`s (Warm / White) on the **left**, right-header `D4184`s (Cool) on the **right** |
 | **Barrier** | Explicit insulation strip between SELV and mains |
 | **BOTTOM · Mains** | 230 V inlet + ABB DS201 only |
 
