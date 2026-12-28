@@ -2,10 +2,13 @@
  * Pure pan / zoom transform math for the panel schematics viewer.
  * Kept free of DOM so unit tests can pin focal-point behaviour.
  *
- * Coordinate space: viewport-local CSS pixels. Canvas uses
- * `translate(tx, ty) scale(scale)` with transform-origin 0 0, so a
- * schematic (world) point maps to screen as:
+ * Coordinate space: viewport-local CSS pixels. The live viewer applies the
+ * transform as a native SVG `viewBox` (not CSS `transform: scale()`), so
+ * WebKit/Safari re-renders crisp vectors at any zoom. The (tx, ty, scale)
+ * model is unchanged:
  *   screen = world * scale + {tx, ty}
+ * which is equivalent to:
+ *   viewBox = (-tx/scale, -ty/scale, viewportW/scale, viewportH/scale)
  */
 
 /** CSS px per millimetre (96 dpi CSS reference). */
@@ -110,6 +113,43 @@ export function worldToScreen(world, transform) {
     x: world.x * transform.scale + transform.tx,
     y: world.y * transform.scale + transform.ty,
   };
+}
+
+/**
+ * Project (tx, ty, scale) onto an SVG viewBox that maps the viewport 1:1.
+ * @param {{ tx: number, ty: number, scale: number }} transform
+ * @param {number} viewportW
+ * @param {number} viewportH
+ * @returns {{ x: number, y: number, w: number, h: number }}
+ */
+export function transformToViewBox(transform, viewportW, viewportH) {
+  const s = transform.scale > 0 ? transform.scale : 1e-9;
+  return {
+    x: -transform.tx / s,
+    y: -transform.ty / s,
+    w: viewportW / s,
+    h: viewportH / s,
+  };
+}
+
+/**
+ * Inverse of {@link transformToViewBox}.
+ * @param {{ x: number, y: number, w: number, h: number }} viewBox
+ * @param {number} viewportW
+ * @param {number} viewportH
+ */
+export function viewBoxToTransform(viewBox, viewportW, viewportH) {
+  const scale = viewportW / Math.max(viewBox.w, 1e-9);
+  return {
+    scale,
+    tx: -viewBox.x * scale,
+    ty: -viewBox.y * scale,
+  };
+}
+
+/** Format a viewBox object as the SVG attribute string. */
+export function formatViewBox(viewBox) {
+  return `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`;
 }
 
 /**

@@ -1,6 +1,10 @@
 /**
  * Zoomable DIN-rail panel schematic viewer (docs/panels.html).
  * Pinch / wheel zoom + pan, tabbed panels, search by CableNumber / blueprintsId.
+ *
+ * Zoom is applied via native SVG `viewBox` (not CSS `transform: scale()`), so
+ * WebKit/Safari re-renders crisp vector paths and fonts at Retina DPR at any
+ * zoom level (maxScale ≥ 60).
  */
 import {
   applyPan,
@@ -8,11 +12,13 @@ import {
   beginPinch,
   centerBoxTransform,
   fitTransform,
+  formatViewBox,
   reanchorPan,
   screenToWorld,
   svgCssSize,
+  transformToViewBox,
   zoomAt,
-} from "./panels-transform.mjs?v=5543c07668";
+} from "./panels-transform.mjs?v=viewbox60";
 
 const viewport = document.getElementById("viewport");
 const canvas = document.getElementById("canvas");
@@ -27,42 +33,63 @@ let panels = [];
 let activeId = "";
 /** @type {SVGElement | null} */
 let svgEl = null;
+/** Intrinsic schematic size in user units (1 uu = 1 mm for panel SVGs). */
+let contentW = 1;
+let contentH = 1;
 
 let scale = 1;
 let tx = 0;
 let ty = 0;
 let minScale = 0.05;
-/** Near-infinite crisp vector zoom — enough to read a single 5.2 mm WAGO slice. */
-let maxScale = 40;
+/** Near-infinite crisp vector zoom — enough to fill the phone with one screw. */
+let maxScale = 60;
 
+/**
+ * Apply pan/zoom by rewriting the SVG viewBox. Never uses CSS scale/will-change
+ * (those rasterize once and blur on Safari).
+ */
 function applyTransform() {
-  canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+  if (!svgEl) return;
+  const rect = viewport.getBoundingClientRect();
+  const vw = Math.max(rect.width, 1);
+  const vh = Math.max(rect.height, 1);
+  const vb = transformToViewBox({ tx, ty, scale }, vw, vh);
+  svgEl.setAttribute("viewBox", formatViewBox(vb));
+  svgEl.setAttribute("width", String(vw));
+  svgEl.setAttribute("height", String(vh));
+  svgEl.setAttribute("preserveAspectRatio", "none");
 }
 
 /**
- * Force unitless width/height equal to the viewBox, so rendered CSS px match
- * getBBox() user units. mm/cm attrs otherwise make the SVG layout larger than
- * the coordinate space fit / jump / pinch use.
+ * Capture intrinsic content size from the authored viewBox, then let
+ * applyTransform own width/height/viewBox for the viewport.
  */
-function normalizeSvgCssSize(svg) {
+function prepareSvgForViewBoxZoom(svg) {
   const vb = svg.viewBox?.baseVal;
-  if (!vb || !(vb.width > 0) || !(vb.height > 0)) return { width: 0, height: 0 };
-  // Drop unitful attrs (e.g. width="1502mm") that would desync CSS px from
-  // viewBox / getBBox; keep 1 user unit = 1 CSS px for the transform stack.
-  svg.setAttribute("width", String(vb.width));
-  svg.setAttribute("height", String(vb.height));
-  return { width: vb.width, height: vb.height };
+  if (vb && vb.width > 0 && vb.height > 0) {
+    contentW = vb.width;
+    contentH = vb.height;
+  } else {
+    const size = svgCssSize({
+      widthAttr: svg.getAttribute("width"),
+      heightAttr: svg.getAttribute("height"),
+      viewBoxWidth: Number(svg.getAttribute("width")) || 1,
+      viewBoxHeight: Number(svg.getAttribute("height")) || 1,
+    });
+    contentW = size.width;
+    contentH = size.height;
+  }
+  // Stash authored extent for fit / jump; live viewBox is rewritten on every frame.
+  svg.dataset.contentW = String(contentW);
+  svg.dataset.contentH = String(contentH);
+  svg.style.display = "block";
+  svg.style.maxWidth = "none";
+  svg.style.background = "#fffdf8";
+  return { width: contentW, height: contentH };
 }
 
 function contentSize() {
-  if (!svgEl) return { width: 1, height: 1 };
-  const vb = svgEl.viewBox.baseVal;
-  return svgCssSize({
-    widthAttr: svgEl.getAttribute("width"),
-    heightAttr: svgEl.getAttribute("height"),
-    viewBoxWidth: vb.width,
-    viewBoxHeight: vb.height,
-  });
+  return { width: contentW || 1, height: contentH || 1 };
 }
 
 function fitSvg() {
@@ -133,7 +160,7 @@ function renderMeta(panel, traceHtml = "") {
       <dt>Switches</dt><dd>${s.switches ?? "—"}</dd>
       <dt>Blinds</dt><dd>${s.blinds ?? "—"}</dd>
       <dt>Sensors</dt><dd>${s.sensors ?? "—"}</dd>
-      ${panel.hardwareMode ? `<dt>Mode</dt><dd>real hardware · zoom to 40×</dd>` : ""}
+      ${panel.hardwareMode ? `<dt>Mode</dt><dd>real hardware · viewBox zoom to 60×</dd>` : ""}
     </dl>
     <div class="trace" id="trace">${traceHtml || "<p class=\"trace-hint\">Click a wire, pin, amp channel or WAGO terminal to trace the circuit.</p>"}</div>
     ${
@@ -168,8 +195,7 @@ async function loadPanel(id) {
   canvas.innerHTML = text;
   svgEl = canvas.querySelector("svg");
   if (svgEl) {
-    normalizeSvgCssSize(svgEl);
-    // Soft glow filter for search hits
+    prepareSvgForViewBoxZoom(svgEl);
     let defs = svgEl.querySelector("defs");
     if (!defs) {
       defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
@@ -208,7 +234,6 @@ function bindCircuitTrace(svg, panel) {
       hit.getAttribute("data-search") ||
       traceNode?.getAttribute("data-trace") ||
       circuitId;
-    // Prefer a wire/path title or nearby text for the human sentence
     const human = findCircuitTraceText(svg, circuitId) || label;
     renderMeta(panel, `<h3>Circuit trace</h3><p>${escapeHtml(human)}</p><p class="trace-id">${escapeHtml(circuitId)}</p>`);
   });
@@ -310,6 +335,8 @@ let panX = 0;
 let panY = 0;
 /** @type {{ startDist: number, startScale: number, startWorld: { x: number, y: number } } | null} */
 let pinch = null;
+let lastTapAt = 0;
+let lastTapPos = { x: 0, y: 0 };
 
 function pointerPos(e) {
   const rect = viewport.getBoundingClientRect();
@@ -352,13 +379,29 @@ viewport.addEventListener("pointermove", (e) => {
 });
 
 function endPointer(e) {
+  const pos = pointers.get(e.pointerId) || pointerPos(e);
   pointers.delete(e.pointerId);
   if (!pointers.size) {
     viewport.classList.remove("is-panning");
     pinch = null;
+    // Double-tap zoom (touch / mouse) at the tap focal point.
+    const now = performance.now();
+    const dt = now - lastTapAt;
+    const dist = Math.hypot(pos.x - lastTapPos.x, pos.y - lastTapPos.y);
+    if (dt > 0 && dt < 320 && dist < 28) {
+      const target = scale < maxScale * 0.5 ? Math.min(maxScale, scale * 2.5) : Math.max(minScale, scale / 2.5);
+      const next = zoomAt({ tx, ty, scale }, pos, target);
+      scale = next.scale;
+      tx = next.tx;
+      ty = next.ty;
+      applyTransform();
+      lastTapAt = 0;
+    } else {
+      lastTapAt = now;
+      lastTapPos = pos;
+    }
     return;
   }
-  // Dropping from 2 → 1: re-anchor so the remaining finger never teleports.
   if (pointers.size === 1) {
     const remaining = [...pointers.values()][0];
     const anchor = reanchorPan(remaining, { tx, ty });
@@ -400,7 +443,6 @@ document.getElementById("jumps").addEventListener("click", (e) => {
 searchEl.addEventListener("input", () => applySearch(searchEl.value));
 
 window.addEventListener("resize", () => {
-  // Keep centre roughly stable on rotate.
   applyTransform();
 });
 
@@ -426,6 +468,7 @@ window.__panelsApp = {
   activeId: () => activeId,
   scale: () => scale,
   transform: () => ({ scale, tx, ty }),
+  viewBox: () => svgEl?.getAttribute("viewBox") || "",
   search: (q) => {
     searchEl.value = q;
     applySearch(q);
@@ -435,7 +478,6 @@ window.__panelsApp = {
   load: (id) => loadPanel(id),
 };
 
-// Re-export helpers for smoke / Playwright assertions.
 window.__panelsTransform = {
   screenToWorld,
   beginPinch,
@@ -445,4 +487,6 @@ window.__panelsTransform = {
   fitTransform,
   centerBoxTransform,
   svgCssSize,
+  transformToViewBox,
+  formatViewBox,
 };

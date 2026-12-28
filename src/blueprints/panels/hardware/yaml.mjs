@@ -48,9 +48,18 @@ export function hardwareLayoutToYamlObject(layout) {
     })),
     pwmAmps: p.pwms.map((a) => ({
       id: a.id,
-      channelsUsed: a.channelsUsed,
+      model: "D4184 / AOD4184",
+      channelsUsed: a.channelsUsed ?? 1,
       totalAmps: a.totalAmps,
-      channels: a.channels.map((c) => ({
+      color: a.color || a.channels?.[0]?.color || null,
+      roomName: a.roomName || a.channels?.[0]?.roomName || null,
+      deviceId: a.deviceId || a.channels?.[0]?.deviceId || null,
+      gpio: a.gpio || a.channels?.[0]?.gpio || null,
+      drivenByEsp: a.drivenByEsp || null,
+      xMm: a.x,
+      yMm: a.y,
+      holderMm: { w: a.w, h: a.h },
+      channels: (a.channels || []).map((c) => ({
         ch: c.pwmChannel,
         color: c.color,
         deviceId: c.deviceId,
@@ -64,21 +73,38 @@ export function hardwareLayoutToYamlObject(layout) {
         trace: c.trace,
       })),
     })),
-    wagoTerminals: p.tbs.map((t) => ({
-      tbId: t.id,
-      cableNumber: t.cableNumber,
-      xMm: t.x,
-      yMm: t.y,
-      widthMm: t.w,
-      slices: (t.slices || []).map((s) => ({
-        index: s.index,
-        label: s.label,
-        role: s.role,
-        fullLabel: s.fullLabel,
-        busJumper: s.busJumper,
-        circuitId: s.circuitId,
-      })),
-    })),
+    terminations: {
+      lightWagoTop: false,
+      noWago: true,
+      ptfixPlus24V: true,
+      ptfixMinus24V: true,
+      lightPlus24OnPtfix: true,
+      warmCoolDirectToD4184: true,
+      fieldUtpDirectToEsp: true,
+      rackEthToFlexMiniPort1: true,
+      mainsBottomOnly: true,
+    },
+    wagoTerminals: [],
+    ptfix: {
+      plus: p.ptfixRed
+        ? {
+            id: p.ptfixRed.id,
+            model: p.ptfixRed.model,
+            mm: { w: p.ptfixRed.w, h: p.ptfixRed.h, d: p.ptfixRed.d },
+            xMm: p.ptfixRed.x,
+            yMm: p.ptfixRed.y,
+          }
+        : null,
+      minus: p.ptfixBlk
+        ? {
+            id: p.ptfixBlk.id,
+            model: p.ptfixBlk.model,
+            mm: { w: p.ptfixBlk.w, h: p.ptfixBlk.h, d: p.ptfixBlk.d },
+            xMm: p.ptfixBlk.x,
+            yMm: p.ptfixBlk.y,
+          }
+        : null,
+    },
     circuits: layout.circuits.map((c) => ({
       id: c.id,
       kind: c.kind,

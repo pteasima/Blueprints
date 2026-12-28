@@ -117,7 +117,8 @@ for (const panelNumber of [1, 2, 3, 4]) {
   assert.match(yamlText, new RegExp(`panel: ${panelNumber}`));
   if (panelNumber === 3 && /hardwareMode:\s*true/.test(yamlText)) {
     assert.match(svgText, /data-hardware="1"/);
-    assert.match(svgText, /wago-slice/);
+    assert.match(svgText, /PTFIX/);
+    assert.doesNotMatch(svgText, /wago-slice/);
     assert.doesNotMatch(svgText, /TB×/);
   } else {
     assert.match(svgText, new RegExp(`${widthMm} mm outer width`));

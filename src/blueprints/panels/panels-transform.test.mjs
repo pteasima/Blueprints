@@ -15,9 +15,12 @@ import {
   centerBoxTransform,
   cssPxFromSvgLength,
   fitTransform,
+  formatViewBox,
   reanchorPan,
   screenToWorld,
   svgCssSize,
+  transformToViewBox,
+  viewBoxToTransform,
   worldToScreen,
   zoomAt,
 } from "../../../docs/panels-transform.mjs";
@@ -194,6 +197,45 @@ assert.equal(cssPxFromSvgLength(null), null);
   const under = screenToWorld(focal, next);
   assert.ok(Math.abs(under.x - world.x) < 0.01);
   assert.ok(Math.abs(under.y - world.y) < 0.01);
+}
+
+// --- viewBox projection matches CSS transform model ------------------------
+
+{
+  const viewportW = 390;
+  const viewportH = 700;
+  const transform = { tx: 40, ty: -120, scale: 12.5 };
+  const vb = transformToViewBox(transform, viewportW, viewportH);
+  assert.ok(Math.abs(vb.w - viewportW / transform.scale) < 1e-9);
+  assert.ok(Math.abs(vb.h - viewportH / transform.scale) < 1e-9);
+  assert.ok(Math.abs(vb.x - -transform.tx / transform.scale) < 1e-9);
+  assert.ok(Math.abs(vb.y - -transform.ty / transform.scale) < 1e-9);
+  assert.equal(formatViewBox(vb), `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+
+  // Round-trip preserves tx/ty/scale.
+  const back = viewBoxToTransform(vb, viewportW, viewportH);
+  assert.ok(Math.abs(back.scale - transform.scale) < 1e-9);
+  assert.ok(Math.abs(back.tx - transform.tx) < 1e-6);
+  assert.ok(Math.abs(back.ty - transform.ty) < 1e-6);
+
+  // Focal lock still holds when the same transform is applied as viewBox:
+  // world under viewport centre equals screenToWorld of that centre.
+  const focal = { x: viewportW / 2, y: viewportH / 2 };
+  const world = screenToWorld(focal, transform);
+  // viewBox pixel (focal) maps to world = viewBox.x + focal.x * (vb.w/viewportW)
+  const worldFromVb = {
+    x: vb.x + (focal.x / viewportW) * vb.w,
+    y: vb.y + (focal.y / viewportH) * vb.h,
+  };
+  assert.ok(Math.abs(worldFromVb.x - world.x) < 1e-9, "viewBox focal x");
+  assert.ok(Math.abs(worldFromVb.y - world.y) < 1e-9, "viewBox focal y");
+}
+
+{
+  // Deep zoom (60×) still projects finite viewBox extents.
+  const vb = transformToViewBox({ tx: 100, ty: 200, scale: 60 }, 390, 700);
+  assert.ok(vb.w > 0 && vb.w < 10, `deep zoom viewBox w ${vb.w}`);
+  assert.ok(Number.isFinite(vb.x) && Number.isFinite(vb.y));
 }
 
 console.log("panels-transform.test.mjs: ok");

@@ -14,8 +14,14 @@ export const HARDWARE = {
     id: "waveshare-esp32-p4-eth",
     model: "Waveshare ESP32-P4-ETH",
     label: "ESP32-P4-ETH",
-    /** Board outline (mm) — Waveshare wiki / user manual. */
-    boardMm: /** @type {Mm3} */ ({ w: 78, h: 21, d: 12 }),
+    /**
+     * Board outline (mm) — Waveshare wiki / user manual mechanical drawing.
+     * Pico-compatible 2×20 header; long axis is the pin-row direction.
+     * Drawn on the panel with the long axis vertical (21 × 78 face).
+     */
+    boardMm: /** @type {Mm3} */ ({ w: 21, h: 78, d: 12 }),
+    /** Datasheet length × width before orientation (for docs / legend). */
+    datasheetMm: { length: 78, width: 21 },
     /** Programmable GPIOs on the 2×20 Pico-compatible header (27 total). */
     headerGpios: [
       54, 19, 18, 17, 16, 15, 14, 6, 5, 4, 3, 2, 8, 7, 24, 25, 48, 47, 46, 33, 32,
@@ -78,23 +84,28 @@ export const HARDWARE = {
     onboardReserved: [9, 10, 11, 12, 13, 53],
     sources: [
       "https://www.waveshare.com/wiki/ESP32-P4-ETH",
+      "https://docs.waveshare.com/ESP32-P4-ETH",
       "https://chiptron.eu/pinouts/waveshare-esp32-p4-eth-pinout/",
       "https://www.cnx-software.com/2025/08/20/waveshare-esp32-p4-eth-development-board-supports-ethernet-and-poe/",
     ],
   },
 
-  pico_din_carrier: {
-    id: "czh-labs-d-1414t",
-    model: "CZH-LABS / OONO D-1414T",
-    label: "DIN Pico screw-terminal carrier",
-    /** PCB + DIN carrier envelope (mm). Source: sargineer measured drawing. */
-    mm: /** @type {Mm3} */ ({ w: 90, h: 72.5, d: 17.4 }),
-    terminalPitchMm: 5.0,
-    mountHolesMm: { spacing: { x: 84, y: 66.5 } },
+  /**
+   * Compact DIN-rail screw-terminal carrier sized for a vertically-mounted
+   * Waveshare ESP32-P4-ETH (21 × 78 mm face). Screw terminals along both
+   * long sides. Provisional until a P4-specific commercial carrier is bought.
+   */
+  esp32_p4_din_carrier: {
+    id: "esp32-p4-din-carrier-compact",
+    model: "Compact DIN screw-terminal carrier (ESP32-P4)",
+    label: "DIN P4 screw-terminal carrier",
+    /** W × H × D mm — narrow × tall so the 21×78 board reads as a rectangle. */
+    mm: /** @type {Mm3} */ ({ w: 42, h: 92, d: 18 }),
+    terminalPitchMm: 4.0,
     note:
-      "Pico 2×20 screw-terminal breakout on DINKLE DIN carrier. ESP32-P4-ETH (78 mm) is longer than a Pico (51 mm) and overhangs the socket toward the RJ45/USB-C end — documented provisional fit until a P4-specific DIN carrier is selected.",
+      "Provisional compact DIN carrier: ~42 × 92 mm envelope with screw terminals on left/right long sides. Seats Waveshare ESP32-P4-ETH (78 × 21 mm datasheet) with long axis vertical. UTP field conductors land directly on these screws (no WAGO).",
     sources: [
-      "https://sargineer.com/p/ada-5096-pico-terminal",
+      "https://www.waveshare.com/wiki/ESP32-P4-ETH",
       "https://czh-labs.com/products/din-rail-mount-screw-terminal-block-breakout-module-for-raspberry-pi-pico",
     ],
   },
@@ -139,40 +150,100 @@ export const HARDWARE = {
     sources: ["https://www.meanwell.com/Upload/PDF/HDR-30/HDR-30-SPEC.PDF"],
   },
 
-  pwm_8ch: {
-    id: "hsf08p-p",
-    model: "HSF08P-P",
-    label: "8-ch opto MOSFET PWM amp",
-    /** Module envelope mm (DIN plastic carrier). */
-    mm: /** @type {Mm3} */ ({ w: 80, h: 90, d: 50 }),
-    modules: 5,
-    channels: 8,
-    maxAmpsPerChannel: 3,
-    voltage: "12/24 V DC",
+  /**
+   * Individual 1-channel MOSFET PWM trigger/switch (D4184 / AOD4184).
+   * Two modules per CCT light (Warm + Cool). PCB 34 x 17 mm in a compact
+   * DIN-rail PCB holder.
+   */
+  d4184: {
+    id: "d4184-aod4184",
+    model: "D4184 / AOD4184",
+    label: "1-ch MOSFET PWM amp",
+    /** Bare PCB mm (ProtoSupplies / XY-MOS listings). */
+    pcbMm: /** @type {Mm3} */ ({ w: 34, h: 17, d: 12 }),
+    /** Compact DIN-rail PCB holder envelope (drawn W x H on the panel face). */
+    mm: /** @type {Mm3} */ ({ w: 24, h: 48, d: 30 }),
+    modules: 1.25,
+    channels: 1,
+    maxAmps: 15,
+    voltage: "5-36 V DC (Panel 3 uses 24 V)",
+    /**
+     * Five terminals used on Panel 3. Light +24 V cores do NOT pass through
+     * the module — they land on the red PTFIX bus. OUT- switches Warm-/Cool-.
+     */
     terminals: {
-      inputs: ["COM", "IN1", "IN2", "IN3", "IN4", "IN5", "IN6", "IN7", "IN8"],
-      power: ["24V+", "24V-"],
-      outputs: ["CH1-", "CH2-", "CH3-", "CH4-", "CH5-", "CH6-", "CH7-", "CH8-", "V+"],
+      control: ["PWM/TRIG", "GND"],
+      supply: ["24V+/DC+", "24V-/DC-"],
+      output: ["OUT-/LOAD-"],
     },
-    note: "Opto-isolated PNP MOSFET power module, DIN-rail plastic support, screw terminals 5.08 mm. ESP 3.3 V PWM drives opto inputs (COM = GND).",
+    note:
+      "Dual AOD4184A N-MOSFET low-side switch, 15 A continuous. ESP 3.3 V PWM -> TRIG; module 24 V from PTFIX/NDR on DC+/DC-; OUT- takes the light Warm or Cool CYKY return directly. Light +24 V cores land only on the red PTFIX bus.",
     sources: [
-      "https://plexishop.it/en/mosfet-boards/6921-8ch-power-module-opto-isolated-mosfet-hsf08p-p-in-pnp-out-pnp.html",
+      "https://protosupplies.com/product/high-power-dual-mosfet-switch-module/",
+      "https://mokxi.com/docs/parts/d4184module",
+      "https://www.schematik.io/parts/xy-mos-d4184-dual-mosfet-trigger-switch-module",
     ],
   },
 
-  usw_lite_8_poe: {
-    id: "unifi-usw-lite-8-poe",
-    model: "UniFi Switch Lite 8 PoE (USW-Lite-8-PoE)",
-    label: "UniFi Lite 8 PoE",
-    /** Ubiquiti datasheet order: 99.6 × 163.7 × 31.7 mm. Drawn as W×H on panel face. */
-    mm: /** @type {Mm3} */ ({ w: 163.7, h: 99.6, d: 31.7 }),
-    ports: 8,
-    poePorts: 4,
-    poeBudgetW: 52,
-    note: "Not a DIN device — seated on the upper equipment shelf / DIN shelf plate.",
+  /**
+   * Phoenix Contact PTFIX distribution blocks (NS 35A, horizontal).
+   * Panel 3 snaps 6/18 + 6x2.5 together per polarity = 24 push-in ports.
+   */
+  ptfix_6_18: {
+    id: "phoenix-ptfix-6-18x2.5-ns35a",
+    model: "PTFIX 6/18X2,5-NS35A",
+    label: "PTFIX 6/18",
+    /** Width x height x depth mm — Phoenix Contact product page. */
+    mm: /** @type {Mm3} */ ({ w: 56.5, h: 45.7, d: 30.9 }),
+    feedInMm2: 6,
+    outlets: 18,
+    outletMm2: 2.5,
     sources: [
-      "https://dl.ui.com/ds/usw-lite-8-poe.pdf",
-      "https://techspecs.ui.com/unifi/switching/usw-lite-8-poe",
+      "https://www.phoenixcontact.com/en-pc/products/distribution-block-ptfix-6-18x25-ns35a-rd-3273246",
+    ],
+  },
+  ptfix_6x2_5: {
+    id: "phoenix-ptfix-6x2.5-ns35a",
+    model: "PTFIX 6X2,5-NS35A",
+    label: "PTFIX 6x2.5",
+    /** Width x height x depth mm — Phoenix Contact PTFIX family. */
+    mm: /** @type {Mm3} */ ({ w: 16, h: 45.7, d: 30.9 }),
+    outlets: 6,
+    outletMm2: 2.5,
+    sources: [
+      "https://www.phoenixcontact.com/en-pc/products/distribution-block-ptfix-6-18x25-ns35a-rd-3273246",
+    ],
+  },
+  /** Combined red (+24 V) or black (-24 V) PTFIX pair: 24 ports. */
+  ptfix_pair: {
+    id: "phoenix-ptfix-pair-24",
+    model: "PTFIX 6/18 + PTFIX 6X2,5 (snapped)",
+    label: "PTFIX 24-port bus",
+    mm: /** @type {Mm3} */ ({ w: 72.5, h: 45.7, d: 30.9 }),
+    ports: 24,
+    note: "PTFIX 6/18X2,5-NS35A (56.5 x 45.7) snapped to PTFIX 6X2,5-NS35A (16 x 45.7) = 72.5 x 45.7 mm, 24x 2.5 mm2 push-in + 1x 6 mm2 feed-in.",
+    sources: [
+      "https://www.phoenixcontact.com/en-pc/products/distribution-block-ptfix-6-18x25-ns35a-rd-3273246",
+    ],
+  },
+
+  usw_flex_mini: {
+    id: "unifi-usw-flex-mini",
+    model: "UniFi Flex Mini (USW-Flex-Mini)",
+    label: "UniFi Flex Mini",
+    /** Ubiquiti datasheet: 107.2 × 70.2 × 21.2 mm. Drawn W×H on panel face. */
+    mm: /** @type {Mm3} */ ({ w: 107.2, h: 70.2, d: 21.2 }),
+    ports: 5,
+    /**
+     * Port 1 is PoE-*powered* (802.3af input) — no PoE output on any port.
+     * Panel 3: P1 = Cat6A uplink from RS-1; P2/P3 = ESP patches; P4/P5 spare.
+     */
+    poeInPort: 1,
+    poeOutput: false,
+    note: "5-port GbE. PoE-powered on Port 1 only; no PoE out. Not a DIN device — upper shelf / DIN shelf plate. Rack UTP enters from the top into Port 1.",
+    sources: [
+      "https://dl.ui.com/ds/usw-flex-mini.pdf",
+      "https://techspecs.ui.com/unifi/switching/usw-flex-mini",
     ],
   },
 
@@ -230,6 +301,7 @@ export const WIRE_COLORS = {
   CONTACT: { color: "#8E24AA", label: "Door/window contact (purple)" },
   MMWAVE: { color: "#00897B", label: "mmWave UART (teal)" },
   ETH: { color: "#455A64", label: "Ethernet patch (slate)" },
+  UTP: { color: "#6A1B9A", label: "Field UTP to ceiling (violet)" },
 };
 
 /** Preferred field GPIOs on ESP32-P4-ETH (exclude USB D± when possible). */
