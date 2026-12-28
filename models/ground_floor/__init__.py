@@ -62,8 +62,10 @@ south toward a wall drain in the north pre-wall. EPS under the shower is 60+40.
 
 Bedroom 1.11 field devices are ``bedroom-1.11.yaml``. Lights, buttons,
 sensors, outlets, and blind actuators are boxes in the room. Exterior
-blind cloth and head boxes for OP01/OP02/OP05 are coverings on the
-facade (docs/design/blinds.md).
+Z90 blind cloth and head boxes for every ground-floor facade blind
+(OP01/OP02/OP05/OP08/OP13/OP16/OP21/OP35) are coverings on the facade
+(docs/design/blinds.md); their solids ship in the on-demand ``blind``
+layer so ``ground_floor.glb`` stays under the triangle budget.
 
     python -m blueprints.export ground_floor
 """
@@ -97,6 +99,8 @@ from .constants import (
     LABEL_CABINET,
     LABEL_GRIDFINITY,
     GRIDFINITY_ON_DEMAND,
+    LABEL_BLIND,
+    BLINDS_ON_DEMAND,
     LABEL_APPLIANCE,
     LABEL_SINK,
     LABEL_FURNITURE,

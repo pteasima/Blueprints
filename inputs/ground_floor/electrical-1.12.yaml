@@ -420,3 +420,56 @@ actuators:
           CableSpec: CYKY 4x1.5
           CableLength: 12
           Note: vsechny venkovni kabely, vcetne tohoto, jsou znaceny misnosti, kde je pruraz
+# Exterior Z90 blinds (docs/design/blinds.md). PositionOnly: the viewer
+# solids (head cassette, guide rails, cloth pack) are built in
+# models/bedroom_blinds.py from the opening faces; these rows are the IFC
+# index (stable GlobalId) and the actuator/window link. Product and colour
+# from Petr, 2026-12-04 (P-t917u).
+coverings:
+  - id: BL-OP08-H
+    Name: "Žaluzie OP08 box"
+    Description: "Z90 head cassette and guide rails on south window OP08 (WIN-OP08), linked to motor C61-B. Anthracite as the window frames."
+    PredefinedType: USERDEFINED
+    ObjectType: BlindHead
+    ContainedInStructure: SP-1.12
+    Origin: [4.65, 2.9]
+    Elevation: 2.45
+    RefDirection: [1, 0]
+    Width: 2.15
+    Depth: 0.14
+    Height: 0.18
+    PropertySets:
+      - Name: Pset_YamlIfc
+        Properties:
+          PositionOnly: true
+      - Name: Pset_BlueprintsBlind
+        Properties:
+          Actuator: C61-B
+          Window: WIN-OP08
+          Opening: OP08
+          Role: head
+          Product: Z90
+  - id: BL-OP08
+    Name: "Žaluzie OP08"
+    Description: "Z90 exterior venetian slat pack on south window OP08. One panel with a 90 mm Z-slat material; scales from the head; 0 % up, 100 % down."
+    PredefinedType: USERDEFINED
+    ObjectType: BlindCloth
+    ContainedInStructure: SP-1.12
+    Origin: [4.65, 2.9]
+    Elevation: 0.0
+    RefDirection: [1, 0]
+    Width: 2.15
+    Depth: 0.05
+    Height: 2.45
+    PropertySets:
+      - Name: Pset_YamlIfc
+        Properties:
+          PositionOnly: true
+      - Name: Pset_BlueprintsBlind
+        Properties:
+          Actuator: C61-B
+          Window: WIN-OP08
+          Opening: OP08
+          Role: cloth
+          Product: Z90
+          ClosedHeight: 2.45

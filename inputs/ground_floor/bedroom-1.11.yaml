@@ -542,11 +542,12 @@ actuators:
           DeviceCode: B
           CableSpec: "CYKY 4x1.5"
           CableLength: 16
-# Exterior Z90 blinds (docs/design/blinds.md). PositionOnly: the viewer
+# Exterior Z90 blinds for OP01/OP02/OP05 (docs/design/blinds.md). PositionOnly:
 # solids (head cassette, guide rails, cloth pack) are built in
-# models/bedroom_blinds.py from the opening faces; these rows are the IFC
-# index (stable GlobalId) and the actuator/window link. Product and colour
-# from Petr, 2026-12-04 (P-t917u).
+# models/bedroom_blinds.py and ship in ground_floor.blind.glb; these rows are
+# the IFC index (stable GlobalId) and the actuator/window link. Product and
+# colour from Petr, 2026-12-04 (P-t917u). The other five facade blinds live in
+# the per-room electrical YAMLs (1.12 / 1.13 / 1.14 / 1.15 / 1.23).
 coverings:
   - id: BL-OP01-H
     Name: "Žaluzie OP01 box"

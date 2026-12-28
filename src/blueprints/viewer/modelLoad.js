@@ -92,11 +92,15 @@ export function attachModelLoad(ctx) {
     layer.state = "loading";
     layer.promise = new GLTFLoader()
       .loadAsync(layer.url)
-      .then((gltf) => {
+      .then(async (gltf) => {
         if (!ctx.root) throw new Error("model not loaded");
         const holder = gltf.scene;
         // One draw per element and material, not per CAD face (mergePrimitives.js).
         mergeSiblingPrimitives(holder, { isPrimitive: gltfPrimitiveTest(gltf) });
+        // Yield so an in-flight camFly / switch-focus leave can keep stepping
+        // while several default-on layers (gridfinity + blinds) land.
+        await new Promise((r) => requestAnimationFrame(r));
+        if (!ctx.root) throw new Error("model not loaded");
         // Same parent and frame as the main model's scene.
         ctx.zScaleGroup.add(holder);
         holder.updateMatrixWorld(true);
@@ -135,6 +139,8 @@ export function attachModelLoad(ctx) {
         ctx.lazyRevision += 1;
         ctx.applyInspectorVisibility();
         ctx.refreshMaterials();
+        // Blind cloth may have arrived with this layer (docs/design/blinds.md).
+        if (id === "blind") ctx.blinds?.resync?.();
         updateBox();
         ctx.walk?.markColliderStale();
         ctx.realisticCtl?.stage.markDirty();
