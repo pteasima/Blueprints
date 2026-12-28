@@ -26,6 +26,32 @@ The builder extrudes every wall that has a thickness at yaml-ifc’s `DEFAULT_WA
 
 `open:` room 1.02’s drawing note of 5.05 m is `ROOM_CLEAR_M`. It is not an IfcSpace field. The current false ridge is 5075.77 mm ([obyvak.md](obyvak.md)), which is not 5.05 m. Nothing in the two files says whether 5.05 was a structural ridge, a rounded interior, or an earlier ceiling.
 
+## Wall-corner face gaps (closed in the builder)
+
+Bob’s silná-axis extraction left some perpendicular walls 50–125 mm short of
+each other (unconnected near-misses; detect-connections’ half-thickness
+tolerance never snapped them). Seven face gaps are closed on the footprints
+(examples: W-018/W-033 ~100 mm at the bedroom/hallway L, W-002/W-049 ~50 mm
+at the south-west exterior corner, W-016/W-059 ~100 mm at the entrance L).
+Pairwise near-misses already bridged by a third wall at a three-wall corner
+(W-007/W-066 via W-064, W-008/W-057 via W-009) are left alone. The YAML axes
+and rough room sizes stay put.
+`models/ground_floor/geometry_audit.py` finds the face gaps; `build` unions
+the missing strip into one footprint before extruding. Regression:
+`tests/test_geometry_audit.py`. Petr, 2026-12-28.
+
+## Door-to-wall see-through slivers (plastered jambs)
+
+Many hinged doors have a masonry void wider than the leaf (the frame zone:
+typically 50–100 mm each side; OP19 was 175 mm). Reverse interior doors have
+no separate frame solid — frames are flush and plastered
+([OpeningsSpec.md](../OpeningsSpec.md)). Without a fill, that zone is a
+see-through slit beside the leaf. The builder adds plastered masonry jamb
+(and head) fills in the void, leaving a 3 mm operational clearance around the
+leaf (`DOOR_CLEARANCE_MM`). Pocket and sectional leaves get the same treatment
+when the void is wider than the leaf. Rough opening and leaf sizes in the YAML
+are unchanged. Petr, 2026-12-28.
+
 ## Gaps that are decisions, not missing code
 
 | Item | What the files do | Source |

@@ -51,6 +51,7 @@ from .doors import (
     is_sectional,
 )
 from .furnishings import _furnishing_parts, soffit_solids
+from .geometry_audit import close_corner_rings, jamb_fill_boxes, wall_corner_gaps
 from .paint import _mm
 from .walls import (
     _axis,
@@ -114,8 +115,13 @@ def build(
         if opening["VoidsElement"] not in wall_by_id:
             raise ValueError(f"{opening['id']} voids unknown wall {opening['VoidsElement']}")
 
-    rings = footprints(doc)
-    omitted = [wall["id"] for wall in walls if wall["id"] not in rings]
+    rings_raw = footprints(doc)
+    omitted = [wall["id"] for wall in walls if wall["id"] not in rings_raw]
+    # Close Bob's near-miss corner face gaps (50–125 mm) on the footprint
+    # polygons before extruding. Rough axis lengths in the YAML stay put;
+    # only the missing corner strip is filled. docs/design/ground-floor.md.
+    corner_gaps = wall_corner_gaps(doc, rings_raw)
+    rings = close_corner_rings(rings_raw, doc, gaps=corner_gaps)
 
     for wall in walls:
         frame = _axis(wall)
@@ -140,6 +146,7 @@ def build(
         label = _wall_label(wall["id"])
         window_leaves = []
         door_leaves = []
+        jamb_fills = []
 
         for opening in by_wall.get(wall["id"], []):
             void = _void(opening)
@@ -193,6 +200,12 @@ def build(
                     leaf = _sectional_leaf(leaf, opens, y0, y1)
                 if leaf is not None:
                     door_leaves.append((leaf, filler))
+                    # Plastered frame zone: fill void−leaf so reverse doors
+                    # (no separate frame solid) leave no see-through slit.
+                    # docs/OpeningsSpec.md, Reverse interior doors.
+                    jamb_fills.extend(
+                        jamb_fill_boxes(along, width, sill, oheight, leaf, thickness)
+                    )
             elif opening["id"] in windows:
                 filler = windows[opening["id"]]
                 leaf = _leaf("window", along, width, sill, oheight, thickness, filler)
@@ -207,6 +220,12 @@ def build(
             placed.wall_id = wall["id"]
             placed.element_id = wall["id"]
             parts.append(placed)
+        for fill in jamb_fills:
+            for solid in _solids(fill):
+                placed = _place(solid, origin, angle, label)
+                placed.wall_id = wall["id"]
+                placed.element_id = wall["id"]
+                parts.append(placed)
         for sashes, filler in window_leaves:
             placed_panels = []
             for panel, solid in sashes:
@@ -296,7 +315,16 @@ def build(
             "prewall_parts": len(prewall_parts),
             "hood_shelf_parts": len(hood_parts),
             "pracovna_115": len(pracovna_parts),
+            "corner_gaps_closed": len(corner_gaps),
         },
+        "corner_gaps_closed": [
+            {
+                "a": row["a"],
+                "b": row["b"],
+                "gap_mm": round(row["gap_m"] * 1000.0, 1),
+            }
+            for row in corner_gaps
+        ],
         "footprints_omitted": omitted,
         "openings_cut": cut_ids,
         "openings_skipped": skipped,
