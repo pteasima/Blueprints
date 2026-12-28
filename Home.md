@@ -31,7 +31,9 @@ Home's state will point at IFC elements by `GlobalId`, at least for everything e
 
 This is a requirement. Nerd recommended it and Petr accepted it on 2026-11-11, when he asked for this split to be documented.
 
-Current behaviour, read from `vendor/yaml-ifc/yaml_ifc/ids.py` (there is no test in this repo that asserts it): a `GlobalId` is a UUID5 of `yaml-ifc:` plus the yaml-ifc element `id`, compressed to an IFC GUID, unless the document stores an explicit `GlobalId`. The house YAML files store none, so today's ids are a pure function of the YAML `id`. They are deterministic across regenerations for as long as those YAML ids stay unchanged. Renaming a YAML `id` would change the `GlobalId`. The scheme in [electrical/Naming.md](electrical/Naming.md) is only a proposal and is not accepted. Do not change a YAML `id` of an element Home might reference without preserving the `GlobalId`.
+Current behaviour, read from `vendor/yaml-ifc/yaml_ifc/ids.py`: a `GlobalId` is a UUID5 of `yaml-ifc:` plus the yaml-ifc element `id`, compressed to an IFC GUID, unless the document stores an explicit `GlobalId`. The house YAML files store none, so today's ids are a pure function of the YAML `id`. They are deterministic across regenerations for as long as those YAML ids stay unchanged. Renaming a YAML `id` would change the `GlobalId`. The scheme in [electrical/Naming.md](electrical/Naming.md) is only a proposal and is not accepted. Do not change a YAML `id` of an element Home might reference without preserving the `GlobalId`.
+
+Electrical field-device GlobalIds are locked by the checked-in snapshot `inputs/ground_floor/electrical_global_ids.json` and `tests/test_electrical_global_ids.py`. Removing or changing an existing id there breaks downstream consumers and needs an intentional refresh: `python -m blueprints.electrical_fixtures update`. Consistency findings (unresolved `Controls`, orphan lights, missing tags/rooms, duplicates): [electrical/Consistency.md](electrical/Consistency.md).
 
 ## What exists, and what does not
 
