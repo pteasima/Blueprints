@@ -2,6 +2,18 @@
  * Zoomable DIN-rail panel schematic viewer (docs/panels.html).
  * Pinch / wheel zoom + pan, tabbed panels, search by CableNumber / blueprintsId.
  */
+import {
+  applyPan,
+  applyPinch,
+  beginPinch,
+  centerBoxTransform,
+  fitTransform,
+  reanchorPan,
+  screenToWorld,
+  svgCssSize,
+  zoomAt,
+} from "./panels-transform.mjs?v=5543c07668";
+
 const viewport = document.getElementById("viewport");
 const canvas = document.getElementById("canvas");
 const tabsEl = document.getElementById("tabs");
@@ -26,16 +38,47 @@ function applyTransform() {
   canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
 }
 
+/**
+ * Force unitless width/height equal to the viewBox, so rendered CSS px match
+ * getBBox() user units. mm/cm attrs otherwise make the SVG layout larger than
+ * the coordinate space fit / jump / pinch use.
+ */
+function normalizeSvgCssSize(svg) {
+  const vb = svg.viewBox?.baseVal;
+  if (!vb || !(vb.width > 0) || !(vb.height > 0)) return { width: 0, height: 0 };
+  // Drop unitful attrs (e.g. width="1502mm") that would desync CSS px from
+  // viewBox / getBBox; keep 1 user unit = 1 CSS px for the transform stack.
+  svg.setAttribute("width", String(vb.width));
+  svg.setAttribute("height", String(vb.height));
+  return { width: vb.width, height: vb.height };
+}
+
+function contentSize() {
+  if (!svgEl) return { width: 1, height: 1 };
+  const vb = svgEl.viewBox.baseVal;
+  return svgCssSize({
+    widthAttr: svgEl.getAttribute("width"),
+    heightAttr: svgEl.getAttribute("height"),
+    viewBoxWidth: vb.width,
+    viewBoxHeight: vb.height,
+  });
+}
+
 function fitSvg() {
   if (!svgEl) return;
-  const vb = svgEl.viewBox.baseVal;
   const rect = viewport.getBoundingClientRect();
-  const pad = 24;
-  const sx = (rect.width - pad * 2) / vb.width;
-  const sy = (rect.height - pad * 2) / vb.height;
-  scale = Math.max(0.02, Math.min(sx, sy));
-  tx = (rect.width - vb.width * scale) / 2;
-  ty = (rect.height - vb.height * scale) / 2;
+  const content = contentSize();
+  const next = fitTransform({
+    viewportW: rect.width,
+    viewportH: rect.height,
+    contentW: content.width,
+    contentH: content.height,
+    pad: 24,
+    minScale: 0.02,
+  });
+  scale = next.scale;
+  tx = next.tx;
+  ty = next.ty;
   applyTransform();
 }
 
@@ -58,12 +101,17 @@ function jumpTo(zoneId) {
   }
   const box = target.getBBox();
   const rect = viewport.getBoundingClientRect();
-  const pad = 40;
-  const sx = (rect.width - pad * 2) / Math.max(box.width, 1);
-  const sy = (rect.height - pad * 2) / Math.max(box.height, 1);
-  scale = Math.max(minScale, Math.min(maxScale, Math.min(sx, sy)));
-  tx = rect.width / 2 - (box.x + box.width / 2) * scale;
-  ty = rect.height / 2 - (box.y + box.height / 2) * scale;
+  const next = centerBoxTransform({
+    viewportW: rect.width,
+    viewportH: rect.height,
+    box,
+    pad: 40,
+    minScale,
+    maxScale,
+  });
+  scale = next.scale;
+  tx = next.tx;
+  ty = next.ty;
   applyTransform();
 }
 
@@ -87,7 +135,7 @@ function renderMeta(panel) {
     ${
       panel.placementOpen
         ? `<p class="note">open: 3D wall placement not modelled yet (CableRoutes.md).</p>`
-        : `<p><a href="./viewer/?m=ground_floor&amp;panel-schematics=1#${escapeHtml(panel.id)}">Open in 3D viewer</a></p>`
+        : `<p><a href="./viewer/?m=ground_floor&amp;panel-schematics=1&amp;panel=${escapeHtml(panel.id)}#${escapeHtml(panel.id)}">Open in 3D viewer</a></p>`
     }
     ${panel.provisionalSize ? `<p class="note">${escapeHtml(panel.sizeNote || "Enclosure size is provisional.")}</p>` : ""}
   `;
@@ -116,6 +164,7 @@ async function loadPanel(id) {
   canvas.innerHTML = text;
   svgEl = canvas.querySelector("svg");
   if (svgEl) {
+    normalizeSvgCssSize(svgEl);
     // Soft glow filter for search hits
     let defs = svgEl.querySelector("defs");
     if (!defs) {
@@ -166,9 +215,18 @@ function applySearch(raw) {
       try {
         const box = hit.getBBox();
         const rect = viewport.getBoundingClientRect();
-        scale = Math.min(maxScale, Math.max(scale, 1.2));
-        tx = rect.width / 2 - (box.x + box.width / 2) * scale;
-        ty = rect.height / 2 - (box.y + box.height / 2) * scale;
+        const next = centerBoxTransform({
+          viewportW: rect.width,
+          viewportH: rect.height,
+          box,
+          pad: 40,
+          minScale,
+          maxScale,
+          preferScale: Math.max(scale, 1.2),
+        });
+        scale = next.scale;
+        tx = next.tx;
+        ty = next.ty;
         applyTransform();
       } catch {
         /* empty bbox */
@@ -190,13 +248,13 @@ function buildTabs() {
   }
 }
 
-// Pan / zoom
+// Pan / zoom — all pointer math is viewport-local CSS px.
+/** @type {Map<number, { x: number, y: number }>} */
 let pointers = new Map();
 let panX = 0;
 let panY = 0;
-let pinchStartDist = 0;
-let pinchStartScale = 1;
-let pinchMid = { x: 0, y: 0 };
+/** @type {{ startDist: number, startScale: number, startWorld: { x: number, y: number } } | null} */
+let pinch = null;
 
 function pointerPos(e) {
   const rect = viewport.getBoundingClientRect();
@@ -205,16 +263,17 @@ function pointerPos(e) {
 
 viewport.addEventListener("pointerdown", (e) => {
   viewport.setPointerCapture(e.pointerId);
-  pointers.set(e.pointerId, pointerPos(e));
+  const pos = pointerPos(e);
+  pointers.set(e.pointerId, pos);
   viewport.classList.add("is-panning");
   if (pointers.size === 1) {
-    panX = e.clientX - tx;
-    panY = e.clientY - ty;
+    const anchor = reanchorPan(pos, { tx, ty });
+    panX = anchor.panX;
+    panY = anchor.panY;
+    pinch = null;
   } else if (pointers.size === 2) {
     const pts = [...pointers.values()];
-    pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    pinchStartScale = scale;
-    pinchMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    pinch = beginPinch(pts[0], pts[1], { tx, ty, scale });
   }
 });
 
@@ -222,28 +281,36 @@ viewport.addEventListener("pointermove", (e) => {
   if (!pointers.has(e.pointerId)) return;
   pointers.set(e.pointerId, pointerPos(e));
   if (pointers.size === 1) {
-    tx = e.clientX - panX;
-    ty = e.clientY - panY;
+    const pos = pointers.get(e.pointerId);
+    const next = applyPan(pos, { panX, panY });
+    tx = next.tx;
+    ty = next.ty;
     applyTransform();
-  } else if (pointers.size === 2) {
+  } else if (pointers.size === 2 && pinch) {
     const pts = [...pointers.values()];
-    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    if (pinchStartDist > 0) {
-      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-      const next = Math.min(maxScale, Math.max(minScale, pinchStartScale * (dist / pinchStartDist)));
-      const worldX = (pinchMid.x - tx) / scale;
-      const worldY = (pinchMid.y - ty) / scale;
-      scale = next;
-      tx = mid.x - worldX * scale;
-      ty = mid.y - worldY * scale;
-      applyTransform();
-    }
+    const next = applyPinch(pinch, pts[0], pts[1], { minScale, maxScale });
+    scale = next.scale;
+    tx = next.tx;
+    ty = next.ty;
+    applyTransform();
   }
 });
 
 function endPointer(e) {
   pointers.delete(e.pointerId);
-  if (!pointers.size) viewport.classList.remove("is-panning");
+  if (!pointers.size) {
+    viewport.classList.remove("is-panning");
+    pinch = null;
+    return;
+  }
+  // Dropping from 2 → 1: re-anchor so the remaining finger never teleports.
+  if (pointers.size === 1) {
+    const remaining = [...pointers.values()][0];
+    const anchor = reanchorPan(remaining, { tx, ty });
+    panX = anchor.panX;
+    panY = anchor.panY;
+    pinch = null;
+  }
 }
 viewport.addEventListener("pointerup", endPointer);
 viewport.addEventListener("pointercancel", endPointer);
@@ -253,16 +320,21 @@ viewport.addEventListener(
   (e) => {
     e.preventDefault();
     const pos = pointerPos(e);
-    const worldX = (pos.x - tx) / scale;
-    const worldY = (pos.y - ty) / scale;
     const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
-    scale = Math.min(maxScale, Math.max(minScale, scale * factor));
-    tx = pos.x - worldX * scale;
-    ty = pos.y - worldY * scale;
+    const nextScale = Math.min(maxScale, Math.max(minScale, scale * factor));
+    const next = zoomAt({ tx, ty, scale }, pos, nextScale);
+    scale = next.scale;
+    tx = next.tx;
+    ty = next.ty;
     applyTransform();
   },
   { passive: false },
 );
+
+// iOS Safari page-zoom gestures must not fight the viewport pinch handler.
+for (const type of ["gesturestart", "gesturechange", "gestureend"]) {
+  viewport.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+}
 
 document.getElementById("jumps").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-jump]");
@@ -298,6 +370,7 @@ window.__panelsApp = {
   panels: () => panels,
   activeId: () => activeId,
   scale: () => scale,
+  transform: () => ({ scale, tx, ty }),
   search: (q) => {
     searchEl.value = q;
     applySearch(q);
@@ -305,4 +378,16 @@ window.__panelsApp = {
   },
   jump: (z) => jumpTo(z),
   load: (id) => loadPanel(id),
+};
+
+// Re-export helpers for smoke / Playwright assertions.
+window.__panelsTransform = {
+  screenToWorld,
+  beginPinch,
+  applyPinch,
+  reanchorPan,
+  applyPan,
+  fitTransform,
+  centerBoxTransform,
+  svgCssSize,
 };
