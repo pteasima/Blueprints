@@ -21,37 +21,37 @@ summary:
   pwmChannels: 43
   espCount: 3
   pwmAmps: 6
-  dinModulesUsed: 158
-  dinModulesCapacity: 240
+  dinModulesUsed: 159
+  dinModulesCapacity: 210
   enclosure:
-    widthMm: 914
-    heightMm: 804
+    widthMm: 600
+    heightMm: 1084
     depthMm: 300
-    interiorWidthMm: 864
-    interiorHeightMm: 724
+    interiorWidthMm: 550
+    interiorHeightMm: 1004
     depthCheck:
       enclosureDepthMm: 300
       requiredMm: 189.5
       ok: true
-      seriesNote: Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep
+      seriesNote: Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class
       mountingPlateMm: 2
       dinRailMm: 7.5
       deepestComponentMm: 150
       deepestComponentLabel: Mean Well TDR-960-24
       frontDoorClearanceMm: 30
-    seriesNote: Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep
+    seriesNote: Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class
   sizeNote: >-
-    Provisional DIN enclosure 914×804×300 mm (Provisional Schrack Technik wall-mount steel
-    enclosure, 300 mm deep); 3D board box Width/Height/Depth synced (replaces legacy 550×900×120 mm
-    guess)
+    Provisional DIN enclosure 600×1084×300 mm (Provisional Schrack Technik wall-mount steel
+    enclosure, 600 × 800 × 300 mm class); 3D board box Width/Height/Depth synced (replaces legacy
+    550×900×120 mm guess)
   assumedBoardMm:
     width: 550
     height: 900
     depth: 120
   boardSynced: true
 rail:
-  capacityModules: 48
-  widthMm: 864
+  capacityModules: 30
+  widthMm: 550
   pitchMm: 140
   profileMm: 35
   moduleMm: 18
@@ -64,8 +64,8 @@ placement:
     - -1
     - 0
   boardId: RS-2
-  widthM: 0.914
-  heightM: 0.804
+  widthM: 0.6
+  heightM: 1.084
   depthM: 0.3
   provisionalSize: true
   boardSynced: true
@@ -75,7 +75,7 @@ zones:
     heightMm: 140
     rails:
       - id: upper-R1
-        capacityModules: 48
+        capacityModules: 30
         usedMm: 440
         items:
           - id: POE1
@@ -104,11 +104,11 @@ zones:
             groupId: null
   electronics:
     label: Electronics · ESP / PWM / TB
-    heightMm: 420
+    heightMm: 700
     rails:
       - id: elec-R1
-        capacityModules: 48
-        usedMm: 809.2
+        capacityModules: 30
+        usedMm: 330
         items:
           - id: ESP1
             kind: esp32_p4
@@ -152,33 +152,37 @@ zones:
             widthMm: 8
             label: ESP1-gap2
             groupId: ESP1
+      - id: elec-R2
+        capacityModules: 30
+        usedMm: 479.2
+        items:
           - id: ESP1-TB
             kind: tb_bank
-            xMm: 330
+            xMm: 0
             widthMm: 369.2
             label: TB×71
             groupId: ESP1
           - id: ESP1-sep
             kind: gap
-            xMm: 699.2
+            xMm: 369.2
             widthMm: 12
             label: ESP1-sep
             groupId: null
           - id: ESP2
             kind: esp32_p4
-            xMm: 711.2
+            xMm: 381.2
             widthMm: 90
             label: ESP2
             groupId: ESP2
           - id: ESP2-gap1
             kind: gap
-            xMm: 801.2
+            xMm: 471.2
             widthMm: 8
             label: ESP2-gap1
             groupId: ESP2
-      - id: elec-R2
-        capacityModules: 48
-        usedMm: 828.4
+      - id: elec-R3
+        capacityModules: 30
+        usedMm: 232
         items:
           - id: ESP2-PWM1
             kind: pwm_8ch
@@ -210,73 +214,77 @@ zones:
             widthMm: 8
             label: ESP2-gap2
             groupId: ESP2
+      - id: elec-R4
+        capacityModules: 30
+        usedMm: 484.4
+        items:
           - id: ESP2-TB
             kind: tb_bank
-            xMm: 232
+            xMm: 0
             widthMm: 374.4
             label: TB×72
             groupId: ESP2
           - id: ESP2-sep
             kind: gap
-            xMm: 606.4
+            xMm: 374.4
             widthMm: 12
             label: ESP2-sep
             groupId: null
           - id: ESP3
             kind: esp32_p4
-            xMm: 618.4
+            xMm: 386.4
             widthMm: 90
             label: ESP3
             groupId: ESP3
           - id: ESP3-gap1
             kind: gap
-            xMm: 708.4
+            xMm: 476.4
             widthMm: 8
             label: ESP3-gap1
             groupId: ESP3
+      - id: elec-R5
+        capacityModules: 30
+        usedMm: 452.4
+        items:
           - id: ESP3-PWM1
             kind: pwm_8ch
-            xMm: 716.4
+            xMm: 0
             widthMm: 108
             label: ESP3-PWM1
             groupId: ESP3
           - id: ESP3-PWM1-gap
             kind: gap
-            xMm: 824.4
+            xMm: 108
             widthMm: 4
             label: ESP3-PWM1-gap
             groupId: ESP3
-      - id: elec-R3
-        capacityModules: 48
-        usedMm: 340.4
-        items:
           - id: ESP3-PWM2
             kind: pwm_4ch
-            xMm: 0
+            xMm: 112
             widthMm: 72
             label: ESP3-PWM2
             groupId: ESP3
           - id: ESP3-PWM2-gap
             kind: gap
-            xMm: 72
+            xMm: 184
             widthMm: 4
             label: ESP3-PWM2-gap
             groupId: ESP3
           - id: ESP3-gap2
             kind: gap
-            xMm: 76
+            xMm: 188
             widthMm: 8
             label: ESP3-gap2
             groupId: ESP3
           - id: ESP3-TB
             kind: tb_bank
-            xMm: 84
+            xMm: 196
             widthMm: 244.4
             label: TB×47
             groupId: ESP3
           - id: ESP3-sep
             kind: gap
-            xMm: 328.4
+            xMm: 440.4
             widthMm: 12
             label: ESP3-sep
             groupId: null
@@ -289,7 +297,7 @@ zones:
     heightMm: 140
     rails:
       - id: mains-R1
-        capacityModules: 48
+        capacityModules: 30
         usedMm: 396
         items:
           - id: INLET

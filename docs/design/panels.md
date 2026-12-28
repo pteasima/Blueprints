@@ -35,16 +35,17 @@ D4184 `OUT−`. Field UTP and rack ETH enter from the top.
 
 **GPIO remap:** Home’s provisional map used GPIOs that are not on the
 ESP32-P4-ETH 2×20 Pico-compatible header (and onboard audio 9–13 / 53). The
-generator remaps every signal onto a real header pin and overflows full boards
-onto `P3-ESP3` / `P3-ESP4`. Every change is listed under the SVG and in
-`panel-3.yaml`.
+generator remaps every signal onto a real header pin, keeps `GPIO7/8/24/25`
+for **inputs only**, balances the 20 `D4184` PWM channels across three ESPs on
+glitch-free pins, and lists every change under the SVG and in `panel-3.yaml`.
 
 **Hybrid terminations (Petr 2026-12-28, revised):** **No WAGO.** Top =
 Phoenix Contact **PTFIX** red (+24 V) and black (−24 V) busbars (24 ports
 each). Light `+24 V` CYKY cores land on the red PTFIX only (never through
 D4184). `Warm−` / `Cool−` go from top entry **directly** to each D4184
 `OUT−`. Field UTP lands on ESP screw terminals. Rack Cat6A → Flex Mini
-**Port 1 (PoE IN)**. Bottom = 230 V mains only (`ABB DS201` + inlet).
+**Port 1 (PoE IN)**; **P2–P4 → ESPs**. Bottom = 230 V mains only (`ABB DS201`
++ inlet). Enclosure outer width **600 mm** (Schrack 600 × 800 × 300 class).
 
 **ESP orientation:** Waveshare datasheet is 78 × 21 mm (Pico-compatible
 header). The schematic seats it vertically (21 × 78 face) in a compact
@@ -83,17 +84,24 @@ node src/blueprints/panels/panels-transform.test.mjs
 
 | Zone | Contents |
 | --- | --- |
-| **TOP · Upper** | PTFIX +24 V / −24 V busbars + UniFi Flex Mini + Mean Well NDR-240-24 / HDR-30-5 (packed across full width) |
-| **Electronics** | ESP32-P4 carriers + D4184 banks packed across the cabinet width (fewer taller rails) |
+| **TOP · Upper** | PTFIX +24 V / −24 V busbars + UniFi Flex Mini + Mean Well NDR-240-24 / HDR-30-5 (centered in 600 mm) |
+| **Electronics** | **3 stacked DIN-rail rows** — one centered `ESP32-P4-ETH` carrier per row (`P3-ESP1`…`P3-ESP3`); left-header `D4184`s on the **left**, right-header `D4184`s on the **right** |
 | **Barrier** | Explicit insulation strip between SELV and mains |
 | **BOTTOM · Mains** | 230 V inlet + ABB DS201 only |
+
+### Glitch-free GPIO rule (ESP32-P4-ETH)
+
+`GPIO7` / `GPIO8` (onboard I2C pull-ups to 3.3 V) and `GPIO24` / `GPIO25`
+(default USB-JTAG) are **inputs only** — never `D4184` PWM. All 20 PWM
+channels use the remaining header GPIOs (`GPIO2–6`, `14–23`, `26–27`,
+`32–33`, `46–48`, `54`; GPIO45 is not on the Waveshare header).
 
 ## Scale
 
 - 1M / 1TE = **18 mm**
 - TH35 DIN rail, row pitch **140 mm**
 - Component widths from `src/blueprints/panels/constants.mjs` (MCB 18, RCD 36, 24 V PSU 125, PWM 4ch 72 / 8ch 108, ESP32-P4 carrier 90, TB pitch 5.2)
-- Enclosure W × H is **computed** so the DIN hardware fits; pinout cards are drawn *outside* the box on the SVG so they do not inflate the physical size
+- Enclosure **outer width** is commercial Schrack sizing (`PANEL_ENCLOSURE_OUTER_WIDTH_MM`): Panel 1 **800 mm** (documented target; abstract packer may still grow until RS-1 is rebuilt), Panels 2–4 **fixed 600 mm**. Height is still computed from the DIN stack; pinout cards are drawn *outside* the box on the SVG
 
 ### Enclosure depth (commercial, provisional)
 
@@ -102,10 +110,10 @@ The old **120 mm** depth cannot fit Mean Well DIN-rail 24 V PSUs
 plate, DIN rail, door clearance and passive cooling. Depths are now taken from
 real market cabinet families (still provisional until Petr buys the boxes):
 
-| Panel | Depth | Series (provisional) |
-| --- | --- | --- |
-| 1 (RS-1) | **450 mm** | Schrack / Rittal-class tall cabinet (smart-home + needed mains footprint) |
-| 2, 3, 4 | **300 mm** | Schrack Technik wall-mount steel enclosure |
+| Panel | Outer W × H (class) | Depth | Series (provisional) |
+| --- | --- | --- | --- |
+| 1 (RS-1) | **800 mm** wide (target) | **450 mm** | Schrack / Rittal-class tall cabinet (smart-home + mains footprint) |
+| 2, 3, 4 | **600 × 800** mm class | **300 mm** | Schrack Technik wall-mount steel enclosure |
 
 Side-profile clearance check on every SVG (and in `panels.test.mjs`):
 
@@ -121,10 +129,9 @@ W-022 south face is at **y = 10.025**. The corridor's south spur line sits at
 deep RS-2 leaves about **250 mm** of remaining corridor — tight for passage;
 raise in review if Petr wants a shallower wall-mount or a different wall.
 
-The old board assumption in `ground_floor.cables.json` was **550 × 900 × 120 mm**.
-Generated layouts for panels 1 and 2 exceed that (see `manifest.json` →
-`sizeNote` / `provisionalSize`). Board `Width` / `Height` / `Depth` in
-`inputs/ground_floor/cable-routes.yaml` are synced to the computed millimetres
+Panels 2–4 are fixed at **600 mm** outer width; Panel 1 documents an **800 mm**
+tall-cabinet target. Board `Width` / `Height` / `Depth` in
+`inputs/ground_floor/cable-routes.yaml` are synced to the generator millimetres
 and marked provisional.
 
 ## Panel map
@@ -146,10 +153,10 @@ on 4-core cable (Warm + Cool PWM); 2-core rows are exterior / single channel.
 ## GPIO / pinout
 
 ESP32-P4 carriers use the Waveshare 2×20 header map in
-`hardware/catalogue.mjs` (Home GPIOs remapped onto real header pins). Each ESP
-is Ethernet-patched from Flex Mini ports `P2..Pn` (Port 1 is the PoE-powered
-uplink from RS-1 — the Flex Mini has no PoE out). Search in `panels.html` by
-`CableNumber` or fixture id (e.g. `C180`) highlights the TB, D4184 and ESP pin.
+`hardware/catalogue.mjs` (Home GPIOs remapped onto real header pins). Panel 3
+Flex Mini: **P1** = PoE-powered uplink from RS-1; **P2–P4 → ESPs** (no PoE
+out). Search in `panels.html` by `CableNumber` or fixture id (e.g. `C180`)
+highlights the D4184 and ESP pin.
 
 ## Viewer
 

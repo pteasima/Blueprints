@@ -162,7 +162,7 @@ function renderMeta(panel, traceHtml = "") {
       <dt>Sensors</dt><dd>${s.sensors ?? "—"}</dd>
       ${panel.hardwareMode ? `<dt>Mode</dt><dd>real hardware · viewBox zoom to 60×</dd>` : ""}
     </dl>
-    <div class="trace" id="trace">${traceHtml || "<p class=\"trace-hint\">Click a wire, pin, amp channel or WAGO terminal to trace the circuit.</p>"}</div>
+    <div class="trace" id="trace">${traceHtml || `<p class="trace-hint">Click a wire, pin, amp channel${panel.hardwareMode ? "" : " or terminal"} to trace the circuit.</p>`}</div>
     ${
       panel.placementOpen
         ? `<p class="note">open: 3D wall placement not modelled yet (CableRoutes.md).</p>`
@@ -207,6 +207,16 @@ async function loadPanel(id) {
         `<filter id="hit-glow"><feDropShadow dx="0" dy="0" stdDeviation="1.2" flood-color="#0f6e56"/></filter>`,
       );
     }
+  }
+  // Hide the WAGO-field jump on panels that have no field terminal zone
+  // (Panel 3 uses PTFIX + direct ESP screws — no WAGO).
+  const fieldBtn = document.querySelector('#jumps button[data-jump="field"]');
+  if (fieldBtn) {
+    const hasField =
+      Boolean(svgEl?.querySelector("#zone-field")) &&
+      panel?.checks?.noWago !== true &&
+      panel?.hardwareMode !== true;
+    fieldBtn.hidden = !hasField;
   }
   fitSvg();
   applySearch(searchEl.value || "");

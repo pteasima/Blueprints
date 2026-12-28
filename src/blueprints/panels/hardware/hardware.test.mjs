@@ -8,7 +8,14 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { HARDWARE, PREFERRED_FIELD_GPIOS } from "./catalogue.mjs";
+import {
+  HARDWARE,
+  INPUT_ONLY_GPIOS,
+  PREFERRED_FIELD_GPIOS,
+  PWM_SAFE_GPIOS,
+  gpioHeaderSide,
+} from "./catalogue.mjs";
+import { PANEL_ENCLOSURE_OUTER_WIDTH_MM } from "../constants.mjs";
 import { buildPanel3HardwareLayout } from "./panel3Layout.mjs";
 import { renderPanel3HardwareSvg } from "./hardwareSvg.mjs";
 
@@ -22,14 +29,21 @@ const svg = renderPanel3HardwareSvg(layout);
 
 assert.equal(layout.panel, 3);
 assert.equal(layout.hardwareMode, true);
-assert.ok(layout.placement.esps.length >= 2, "at least 2 ESP boards after remap");
+assert.equal(layout.placement.esps.length, 3, "3 stacked ESP rows");
 assert.equal(layout.summary.lights, 10, "10 CCT lights");
 assert.equal(layout.placement.pwms.length, 20, "20 individual D4184 modules");
 assert.equal(layout.placement.tbs.length, 0, "no WAGO terminal blocks");
 assert.equal(layout.checks.noWago, true);
+assert.equal(
+  layout.summary.enclosure.widthMm,
+  PANEL_ENCLOSURE_OUTER_WIDTH_MM[3],
+  "fixed 600 mm outer width",
+);
+assert.deepEqual(layout.checks.pwmOnInputOnlyGpios, []);
 
 // Remapped GPIOs are all on the Waveshare header
 const header = new Set(HARDWARE.esp32_p4_eth.headerGpios);
+const inputOnly = new Set(INPUT_ONLY_GPIOS);
 for (const [, set] of layout.remapped.usedByEsp) {
   for (const gpio of set) {
     assert.ok(header.has(gpio), `GPIO ${gpio} on header`);
@@ -37,6 +51,39 @@ for (const [, set] of layout.remapped.usedByEsp) {
   }
 }
 assert.deepEqual(layout.checks.gpioConflicts, []);
+
+// PWM channels never land on input-only GPIOs; each D4184 sits on its pin side
+for (const c of layout.circuits.filter((x) => x.kind === "pwm_drive")) {
+  assert.ok(PWM_SAFE_GPIOS.includes(c.gpio), `PWM GPIO ${c.gpio} glitch-free`);
+  assert.equal(inputOnly.has(c.gpio), false, `PWM must not use input-only GPIO ${c.gpio}`);
+  assert.ok(c.headerSide === "left" || c.headerSide === "right");
+}
+for (const pwm of layout.placement.pwms) {
+  const esp = layout.placement.esps.find((e) => e.id === pwm.drivenByEsp);
+  assert.ok(esp, `${pwm.id} has ESP`);
+  const side = pwm.headerSide || gpioHeaderSide(pwm.gpio);
+  if (side === "left") {
+    assert.ok(
+      pwm.x + pwm.w <= esp.x + 0.5,
+      `${pwm.id} left-pin D4184 must sit left of ${esp.id}`,
+    );
+    assert.equal(pwm.mirrored, true);
+  } else {
+    assert.ok(
+      pwm.x >= esp.x + esp.w - 0.5,
+      `${pwm.id} right-pin D4184 must sit right of ${esp.id}`,
+    );
+    assert.equal(Boolean(pwm.mirrored), false);
+  }
+}
+
+// Three vertically stacked ESP rows (increasing Y)
+{
+  const ys = layout.placement.esps.map((e) => e.y);
+  assert.equal(ys.length, 3);
+  assert.ok(ys[0] < ys[1] && ys[1] < ys[2], "ESP rows stacked top→bottom");
+  assert.ok(layout.placement.elecRowMeta?.length === 3);
+}
 
 // SVG hardware identity
 assert.equal(svg.includes("TB×"), false, "no TB× summary bar");
@@ -105,17 +152,41 @@ assert.deepEqual(HARDWARE.ndr_240_24.terminals.bottom, ["FG", "AC/N", "AC/L"]);
 assert.deepEqual(HARDWARE.ndr_240_24.terminals.top, ["-V", "-V", "+V", "+V"]);
 assert.ok(layout.summary.enclosure.depthCheck.ok, "depth clearance OK");
 
-// Right-side callout clearance: D4184 starts after ESP + right callout band
+// Callout clearance: banks leave room for left/right pin labels
 assert.ok(layout.placement.pinCalloutRightMm >= 50, "right pin callout band");
+assert.ok(layout.placement.pinCalloutMm >= 50, "left pin callout band");
 for (const esp of layout.placement.esps) {
-  const amps = layout.placement.pwms.filter((p) => p.drivenByEsp === esp.id);
-  if (!amps.length) continue;
-  const nearest = Math.min(...amps.map((a) => a.x - (esp.x + esp.w)));
-  assert.ok(
-    nearest >= layout.placement.pinCalloutRightMm - 0.5,
-    `${esp.id}->D4184 clearance ${nearest} mm (need right callout band)`,
+  const leftAmps = layout.placement.pwms.filter(
+    (p) => p.drivenByEsp === esp.id && p.headerSide === "left",
   );
+  const rightAmps = layout.placement.pwms.filter(
+    (p) => p.drivenByEsp === esp.id && p.headerSide !== "left",
+  );
+  if (rightAmps.length) {
+    const nearest = Math.min(...rightAmps.map((a) => a.x - (esp.x + esp.w)));
+    assert.ok(
+      nearest >= layout.placement.pinCalloutRightMm - 0.5,
+      `${esp.id}->right D4184 clearance ${nearest} mm`,
+    );
+  }
+  if (leftAmps.length) {
+    const nearest = Math.min(...leftAmps.map((a) => esp.x - (a.x + a.w)));
+    assert.ok(
+      nearest >= layout.placement.pinCalloutMm - 0.5,
+      `${esp.id}->left D4184 clearance ${nearest} mm`,
+    );
+  }
   assert.ok(esp.h / esp.w > 1.5, `${esp.id} carrier tall`);
+  // ESP roughly centered in the 600 mm rail
+  const mid =
+    (layout.summary.enclosure.widthMm -
+      layout.summary.enclosure.interiorWidthMm) /
+      2 +
+    layout.summary.enclosure.interiorWidthMm / 2;
+  assert.ok(
+    Math.abs(esp.x + esp.w / 2 - mid) < 80,
+    `${esp.id} centered on rail (x=${esp.x})`,
+  );
 }
 
 // Every D4184 has five terminals
@@ -159,10 +230,15 @@ for (const c of layout.circuits) {
   assert.ok(z.barrier.y < z.mains.y);
 }
 
-// Enclosure should use width (not leave 65% empty) — used rail near interior
+// 600 mm fixed width: upper PTFIX/PSU row uses most of the usable rail
 assert.ok(
-  layout.placement.usedRailMm / layout.placement.railWidthMm > 0.55,
+  layout.placement.usedRailMm / layout.placement.railWidthMm > 0.5,
   `rail utilization ${layout.placement.usedRailMm}/${layout.placement.railWidthMm}`,
+);
+assert.ok(
+  HARDWARE.usw_flex_mini.note.includes("P2–P4") ||
+    HARDWARE.usw_flex_mini.note.includes("P2-P4"),
+  "Flex Mini catalogue notes P2–P4 → ESPs",
 );
 
 console.log(

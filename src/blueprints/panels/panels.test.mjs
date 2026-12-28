@@ -13,6 +13,9 @@ import {
   MIN_ENCLOSURE_DEPTH_MM,
   MODULE_MM,
   PANEL_ENCLOSURE_DEPTH_MM,
+  PANEL_ENCLOSURE_OUTER_WIDTH_MM,
+  PANEL_ENCLOSURE_WIDTH_FIXED,
+  SIDE_MARGIN_MM,
 } from "./constants.mjs";
 import { fixturesByPanel, isCctLight, summarizeFixtures } from "./fixtures.mjs";
 import { buildPanelLayout, packAmps } from "./layout.mjs";
@@ -55,11 +58,27 @@ for (const panelNumber of [1, 2, 3, 4]) {
   assert.equal(layout.summary.pwmChannels, summary.pwmChannels);
 
   const { widthMm, heightMm, interiorWidthMm } = layout.summary.enclosure;
-  assert.equal(interiorWidthMm, layout.rail.capacityModules * MODULE_MM);
+  if (PANEL_ENCLOSURE_WIDTH_FIXED[panelNumber]) {
+    assert.equal(
+      widthMm,
+      PANEL_ENCLOSURE_OUTER_WIDTH_MM[panelNumber],
+      `panel ${panelNumber} fixed outer width`,
+    );
+    assert.equal(interiorWidthMm, widthMm - 2 * SIDE_MARGIN_MM);
+    assert.ok(
+      layout.rail.capacityModules * MODULE_MM <= interiorWidthMm + 1e-6,
+      `panel ${panelNumber} rail modules fit interior`,
+    );
+  } else {
+    assert.equal(interiorWidthMm, layout.rail.capacityModules * MODULE_MM);
+  }
   assert.ok(widthMm > interiorWidthMm, "outer width > interior");
   assert.ok(heightMm > 200, "enclosure has height");
   assert.ok(widthMm < 2000, "enclosure width sanity");
   assert.ok(heightMm < 2500, "enclosure height sanity");
+  // Documented commercial widths (Panel 1 target 800; 2–4 fixed 600)
+  assert.equal(PANEL_ENCLOSURE_OUTER_WIDTH_MM[1], 800);
+  assert.equal(PANEL_ENCLOSURE_OUTER_WIDTH_MM[2], 600);
 
   // Zone-prefixed rail ids (no duplicate id="R1" across zones).
   const railIds = [
