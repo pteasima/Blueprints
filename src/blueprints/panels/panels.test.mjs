@@ -76,9 +76,10 @@ for (const panelNumber of [1, 2, 3, 4]) {
   assert.ok(heightMm > 200, "enclosure has height");
   assert.ok(widthMm < 2000, "enclosure width sanity");
   assert.ok(heightMm < 2500, "enclosure height sanity");
-  // Documented commercial widths (Panel 1 target 800; 2–4 fixed 600)
+  // Documented commercial widths (all four panels fixed)
   assert.equal(PANEL_ENCLOSURE_OUTER_WIDTH_MM[1], 800);
   assert.equal(PANEL_ENCLOSURE_OUTER_WIDTH_MM[2], 600);
+  assert.equal(PANEL_ENCLOSURE_WIDTH_FIXED[1], true);
 
   // Zone-prefixed rail ids (no duplicate id="R1" across zones).
   const railIds = [
@@ -127,18 +128,20 @@ for (const panelNumber of [1, 2, 3, 4]) {
   }
 
   // Generated artifacts stay in sync when present.
-  // Panel 3 uses the real-hardware generator (different mm) — checked in hardware.test.mjs.
+  // Hardware-mode panels use a different mm stack — checked in hardware.test.mjs.
   const yamlPath = join(root, `docs/panels/panel-${panelNumber}.yaml`);
   const svgPath = join(root, `docs/panels/panel-${panelNumber}.svg`);
   const yamlText = readFileSync(yamlPath, "utf8");
   const svgText = readFileSync(svgPath, "utf8");
   assert.match(yamlText, /provisional: true/);
   assert.match(yamlText, new RegExp(`panel: ${panelNumber}`));
-  if (panelNumber === 3 && /hardwareMode:\s*true/.test(yamlText)) {
+  if (/hardwareMode:\s*true/.test(yamlText)) {
     assert.match(svgText, /data-hardware="1"/);
     assert.match(svgText, /PTFIX/);
+    assert.match(svgText, /Z-SD230-BS/);
     assert.doesNotMatch(svgText, /wago-slice/);
     assert.doesNotMatch(svgText, /TB×/);
+    assert.doesNotMatch(svgText, /WAGO 2002/);
   } else {
     assert.match(svgText, new RegExp(`${widthMm} mm outer width`));
   }

@@ -7,9 +7,9 @@
 import { WIRE_COLORS } from "./catalogue.mjs";
 
 /**
- * @param {ReturnType<import('./panel3Layout.mjs').buildPanel3HardwareLayout>} layout
+ * @param {ReturnType<import('./hardwareLayout.mjs').buildHardwareLayout>} layout
  */
-export function renderPanel3HardwareSvg(layout) {
+export function renderHardwareSvg(layout) {
   const p = layout.placement;
   const W = p.enclosure.widthMm;
   const H = p.enclosure.heightMm;
@@ -18,6 +18,7 @@ export function renderPanel3HardwareSvg(layout) {
   const remapH = 70 + layout.remapped.changes.length * 10;
   const svgW = W + pad * 2 + legendW;
   const svgH = H + pad * 2 + 140 + remapH;
+  const panelNo = layout.panel;
 
   const ox = pad;
   const oy = pad + 46;
@@ -26,9 +27,11 @@ export function renderPanel3HardwareSvg(layout) {
   const parts = [];
   parts.push(`<?xml version="1.0" encoding="UTF-8"?>`);
   parts.push(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" data-panel="3" data-hardware="1" data-provisional="true">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" data-panel="${panelNo}" data-hardware="1" data-provisional="true">`,
   );
-  parts.push(`<title>Rozvadec 3 - real-hardware pin-level schematic</title>`);
+  parts.push(
+    `<title>Rozvadec ${panelNo} - real-hardware pin-level schematic</title>`,
+  );
   parts.push(`<desc>${esc(layout.banner)}</desc>`);
   parts.push(`<defs>
     <pattern id="louver" width="4" height="6" patternUnits="userSpaceOnUse">
@@ -68,7 +71,7 @@ export function renderPanel3HardwareSvg(layout) {
   );
 
   parts.push(
-    `<text class="title" x="${ox}" y="${oy - 30}">${esc(layout.meta.name)} | Panel 3 | real hardware</text>`,
+    `<text class="title" x="${ox}" y="${oy - 30}">${esc(layout.meta.name)} | Panel ${panelNo} | real hardware</text>`,
   );
   parts.push(
     `<text class="sub" x="${ox}" y="${oy - 16}">${esc(layout.meta.room)} | ${layout.sizingWatts24V} W @ 24 V | Flex Mini | ${layout.summary.pwmAmps}x D4184 | PTFIX | ESP32-P4-ETH</text>`,
@@ -116,6 +119,11 @@ export function renderPanel3HardwareSvg(layout) {
   return roundSvgNumbers(parts.join("\n"));
 }
 
+/** @deprecated Use renderHardwareSvg */
+export function renderPanel3HardwareSvg(layout) {
+  return renderHardwareSvg(layout);
+}
+
 function drawZones(parts, p) {
   for (const [id, z] of Object.entries(p.zones)) {
     parts.push(`<g id="zone-${id}" data-zone="${id}">`);
@@ -145,11 +153,14 @@ function drawZones(parts, p) {
 function drawZoneLabels(parts, p) {
   // Past the densest left vertical wire channel (~x 20-90)
   const zoneLabelX = 110;
+  const nEsp = (p.esps || []).length;
   const shortZone = {
     upper: "TOP | PTFIX + Flex Mini + PSUs",
-    electronics: "Electronics | 3x ESP + L/R D4184",
+    electronics: `Electronics | ${nEsp}x ESP + L/R D4184`,
     barrier: "SELV / mains barrier",
-    mains: "BOTTOM | Mains 230 V",
+    mains: (p.relays || []).length
+      ? "BOTTOM | 230 V + relays + socket"
+      : "BOTTOM | 230 V + socket",
   };
   parts.push(`<g id="zone-labels">`);
   for (const [id, z] of Object.entries(p.zones)) {
@@ -169,13 +180,32 @@ function drawZoneLabels(parts, p) {
 function drawUpper(parts, p, layout) {
   parts.push(`<g id="zone-upper-content">`);
 
-  // PTFIX red (+24V)
-  drawPtfix(parts, p.ptfixRed, "#C62828", "#fff", "ckt-24v-dist");
-  // PTFIX black (-24V)
-  drawPtfix(parts, p.ptfixBlk, "#212121", "#fff", "ckt-24v-dist");
+  for (const b of p.ptfixReds || [p.ptfixRed]) {
+    drawPtfix(parts, b, "#C62828", "#fff", "ckt-24v-dist");
+  }
+  for (const b of p.ptfixBlks || [p.ptfixBlk]) {
+    drawPtfix(parts, b, "#212121", "#fff", "ckt-24v-dist");
+  }
 
+  for (const u of p.unifis || [p.unifi]) {
+    drawFlexMini(parts, u, layout);
+  }
+
+  for (const n of p.ndrs || [p.ndr]) {
+    drawNdr(parts, n);
+  }
+
+  drawHdr(parts, p.hdr);
+
+  parts.push(
+    `<text class="micro" x="30" y="${p.zones.upper.y + 12}">CYKY +24V cores -> red PTFIX | Warm-/Cool- -> D4184 OUT- | UTP -> ESP screws | ETH -> Flex Mini P1</text>`,
+  );
+  parts.push(`</g>`);
+}
+
+function drawFlexMini(parts, u, layout) {
   // Flex Mini — all text inside 107.2 mm box, light-on-dark
-  const u = p.unifi;
+
   parts.push(
     `<g class="searchable hit" id="${u.id}" data-kind="poe_switch" data-search="unifi flex mini usw-flex-mini">`,
   );
@@ -191,22 +221,37 @@ function drawUpper(parts, p, layout) {
   parts.push(
     `<text class="micro" x="${u.x + u.w / 2}" y="${u.y + 28}" text-anchor="middle" style="fill:#94a3b8">${u.w} x ${u.h} x ${u.d} mm</text>`,
   );
-  parts.push(
-    `<text class="micro" x="${u.x + u.w / 2}" y="${u.y + 36}" text-anchor="middle" style="fill:#94a3b8">5x GbE | PoE IN P1 | no PoE out</text>`,
-  );
   const portPitch = (u.w - 20) / 4;
+  const flexIndex = u.index || 1;
   const roles = Array.from({ length: 5 }, (_, i) => {
-    if (i === 0) return "P1 PoE IN";
-    const esp = layout.placement.esps[i - 1];
+    if (flexIndex === 1 && i === 0) return "P1 PoE IN";
+    if (flexIndex > 1 && i === 0) return "P1 daisy";
+    const esp = (layout.placement.esps || []).find(
+      (e) => (e.flexIndex || 1) === flexIndex && (e.ethFlexPort || e.ethPort) === i + 1,
+    );
     return esp ? `P${i + 1} ESP${esp.index}` : `P${i + 1} spare`;
   });
+  const powerNote =
+    u.power === "usb-c"
+      ? "5x GbE | USB-C 5V from HDR | no PoE out"
+      : "5x GbE | PoE IN P1 | no PoE out";
+  parts.push(
+    `<text class="micro" x="${u.x + u.w / 2}" y="${u.y + 36}" text-anchor="middle" style="fill:#94a3b8">${powerNote}</text>`,
+  );
   for (let i = 0; i < 5; i++) {
     const px = u.x + 10 + i * portPitch;
     const py = u.y + u.h - 14;
+    const esp = (layout.placement.esps || []).find(
+      (e) => (e.flexIndex || 1) === flexIndex && (e.ethFlexPort || e.ethPort) === i + 1,
+    );
     const fill =
-      i === 0 ? "#ea580c" : i <= layout.placement.esps.length ? "#15803d" : "#475569";
+      flexIndex === 1 && i === 0 ? "#ea580c" : esp || (flexIndex > 1 && i === 0) ? "#15803d" : "#475569";
+    const portKey =
+      flexIndex === 1 && !(layout.placement.unifis || []).length > 1
+        ? `unifi-P${i + 1}`
+        : `unifi${flexIndex}-P${i + 1}`;
     parts.push(
-      `<g class="hit" data-port="unifi-P${i + 1}" data-search="${esc(roles[i])}" data-circuit="${i === 0 ? "ckt-eth-uplink" : i <= layout.placement.esps.length ? `ckt-eth-${layout.placement.esps[i - 1].id}` : ""}">`,
+      `<g class="hit" data-port="${flexIndex === 1 ? `unifi-P${i + 1}` : portKey}" data-search="${esc(roles[i])}" data-circuit="${flexIndex === 1 && i === 0 ? "ckt-eth-uplink" : esp ? `ckt-eth-${esp.id}` : ""}">`,
     );
     parts.push(
       `<rect x="${px - 5.5}" y="${py}" width="11" height="8" fill="${fill}" stroke="#a5d6a7" stroke-width="0.3" rx="0.5"/>`,
@@ -217,11 +262,13 @@ function drawUpper(parts, p, layout) {
     parts.push(`</g>`);
   }
   parts.push(`</g>`);
+}
 
-  // NDR-240-24 — text fitted inside 63 mm width
-  const n = p.ndr;
+function drawNdr(parts, n) {
+  const modelShort = (n.model || "Mean Well NDR-240-24").replace("Mean Well ", "");
+  const tiny = modelShort.includes("480") ? "24V 20A 480W" : "24V 10A 240W";
   parts.push(
-    `<g class="searchable hit" id="${n.id}" data-kind="psu_24v" data-search="mean well ndr-240-24" data-circuit="ckt-24v-dist">`,
+    `<g class="searchable hit" id="${n.id}" data-kind="psu_24v" data-search="mean well ${esc(modelShort.toLowerCase())}" data-circuit="ckt-24v-dist">`,
   );
   parts.push(
     `<rect class="mod" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" fill="#eceff1" rx="1.5"/>`,
@@ -233,10 +280,10 @@ function drawUpper(parts, p, layout) {
     `<rect x="${n.x + n.w - 10}" y="${n.y + 22}" width="7" height="${n.h - 44}" fill="url(#louver)"/>`,
   );
   parts.push(
-    `<text class="label" x="${n.x + n.w / 2}" y="${n.y + 12}" text-anchor="middle">NDR-240-24</text>`,
+    `<text class="label" x="${n.x + n.w / 2}" y="${n.y + 12}" text-anchor="middle">${esc(modelShort)}</text>`,
   );
   parts.push(
-    `<text class="tiny" x="${n.x + n.w / 2}" y="${n.y + 21}" text-anchor="middle">24V 10A 240W</text>`,
+    `<text class="tiny" x="${n.x + n.w / 2}" y="${n.y + 21}" text-anchor="middle">${tiny}</text>`,
   );
   parts.push(
     `<text class="micro" x="${n.x + n.w / 2}" y="${n.y + 29}" text-anchor="middle">${n.w}x${n.h}x${n.d}</text>`,
@@ -244,7 +291,7 @@ function drawUpper(parts, p, layout) {
   for (const [i, name] of ["-V", "-V", "+V", "+V"].entries()) {
     parts.push(
       screwTerminal(
-        n.x + 10 + i * 12,
+        n.x + 10 + i * Math.min(12, (n.w - 20) / 3),
         n.y + 42,
         name,
         name.startsWith("+") ? "#C62828" : "#212121",
@@ -267,9 +314,9 @@ function drawUpper(parts, p, layout) {
     );
   }
   parts.push(`</g>`);
+}
 
-  // HDR-30-5 — text fitted inside 35 mm width
-  const h = p.hdr;
+function drawHdr(parts, h) {
   parts.push(
     `<g class="searchable hit" id="${h.id}" data-kind="psu_5v" data-search="mean well hdr-30-5" data-circuit="ckt-5v-dist">`,
   );
@@ -289,11 +336,6 @@ function drawUpper(parts, p, layout) {
   parts.push(screwTerminal(h.x + 24, h.y + 42, "-V", "#424242"));
   parts.push(screwTerminal(h.x + 10, h.y + h.h - 14, "L", "#8B4513"));
   parts.push(screwTerminal(h.x + 24, h.y + h.h - 14, "N", "#1E5AA8"));
-  parts.push(`</g>`);
-
-  parts.push(
-    `<text class="micro" x="30" y="${p.zones.upper.y + 12}">CYKY +24V cores -> red PTFIX | Warm-/Cool- -> D4184 OUT- | UTP -> ESP screws | ETH -> Flex Mini P1</text>`,
-  );
   parts.push(`</g>`);
 }
 
@@ -423,7 +465,13 @@ function drawEspCarrier(parts, esp, layout) {
       const anchor = side === "left" ? "end" : "start";
       const stagger = (i % 2) * 1.0;
       // Used pins: full human label; unused: short — stays in callout band
-      const text = used || circ ? full : `p${pin.pin} ${asciiName(pin.name)}`;
+      const text = used || circ
+        ? layout.panel === 3
+          ? full
+          : circ
+            ? `G${circ.gpio} ${circ.kind === "pwm_drive" ? (circ.color === "warm" ? "W" : "C") : circ.kind === "blind_coil" ? circ.coil : shortRoom(circ.roomName)}`
+            : full
+        : `p${pin.pin} ${asciiName(pin.name)}`;
       parts.push(
         `<text class="callout" x="${calloutX}" y="${py + 0.7 + stagger}" text-anchor="${anchor}">${esc(text)}</text>`,
       );
@@ -441,6 +489,9 @@ function pinCalloutFull(circ) {
   if (circ.kind === "pwm_drive") {
     const color = circ.color === "warm" ? "Warm" : "Cool";
     return `GPIO${circ.gpio} -> ${circ.pwmModule} TRIG ${shortRoom(circ.roomName)} ${color}`;
+  }
+  if (circ.kind === "blind_coil") {
+    return `GPIO${circ.gpio} ${circ.coil} ${shortRoom(circ.roomName)}`;
   }
   if (circ.kind === "switch") {
     return `GPIO${circ.gpio} <- UTP ${shortRoom(circ.roomName)} ${circ.signal || circ.role}`;
@@ -462,7 +513,12 @@ function shortRoom(room) {
 
 function drawD4184(parts, pwm, layout) {
   const circ = pwm.channels[0] || pwm.circuit;
-  const colorLabel = pwm.color === "warm" ? "Warm" : "Cool";
+  const colorLabel =
+    pwm.kind === "blind_coil" || pwm.coil
+      ? pwm.coil || (pwm.color === "dir" ? "DIR" : "MOVE")
+      : pwm.color === "warm"
+        ? "Warm"
+        : "Cool";
   const search = [
     pwm.id,
     "d4184",
@@ -472,7 +528,7 @@ function drawD4184(parts, pwm, layout) {
   ]
     .filter(Boolean)
     .join(" ");
-  const warm = pwm.color === "warm";
+  const warm = pwm.color === "warm" || pwm.color === "move";
   const mirrored = Boolean(pwm.mirrored);
   parts.push(
     `<g class="searchable hit" id="${esc(pwm.id)}" data-kind="d4184" data-search="${esc(search)}" data-amp="${esc(pwm.id)}" data-circuit="${esc(circ?.id || "")}" data-side="${esc(pwm.headerSide || "")}">`,
@@ -549,6 +605,9 @@ function drawD4184(parts, pwm, layout) {
 
 function drawMains(parts, p) {
   parts.push(`<g id="zone-mains-content">`);
+  parts.push(
+    `<rect class="rail" x="25" y="${p.rcbo.y + p.rcbo.h / 2 - 9}" width="${p.railWidthMm}" height="18" rx="1"/>`,
+  );
   const r = p.rcbo;
   parts.push(
     `<g class="searchable hit" id="${r.id}" data-kind="rcd_2p" data-search="abb ds201 rcbo" data-circuit="ckt-mains-24">`,
@@ -587,6 +646,80 @@ function drawMains(parts, p) {
   parts.push(screwTerminal(inn.x + 27, inn.y + 28, "N", "#1E5AA8"));
   parts.push(screwTerminal(inn.x + 44, inn.y + 28, "PE", "url(#pe-stripe)"));
   parts.push(`</g>`);
+
+  const sock = p.socket;
+  if (sock) {
+    parts.push(
+      `<g class="searchable hit" id="${sock.id}" data-kind="service_socket" data-search="eaton z-sd230-bs 266876 socket" data-circuit="ckt-mains-socket">`,
+    );
+    parts.push(
+      `<rect class="mod" x="${sock.x}" y="${sock.y}" width="${sock.w}" height="${sock.h}" fill="#fff3e0" rx="1"/>`,
+    );
+    parts.push(
+      `<circle cx="${sock.x + sock.w / 2}" cy="${sock.y + sock.h / 2 + 4}" r="12" fill="#ffe0b2" stroke="#e65100" stroke-width="0.6"/>`,
+    );
+    parts.push(
+      `<circle cx="${sock.x + sock.w / 2}" cy="${sock.y + sock.h / 2 + 1}" r="1.4" fill="#5d4037"/>`,
+    );
+    parts.push(
+      `<text class="label" x="${sock.x + sock.w / 2}" y="${sock.y + 10}" text-anchor="middle">Z-SD230-BS</text>`,
+    );
+    parts.push(
+      `<text class="micro" x="${sock.x + sock.w / 2}" y="${sock.y + sock.h - 4}" text-anchor="middle">230V 16A Type E</text>`,
+    );
+    parts.push(`</g>`);
+  }
+
+  if (p.wago221) {
+    const w = p.wago221;
+    parts.push(
+      `<g class="searchable hit" id="${w.id}" data-kind="wago_221" data-search="wago 221-415 lever" data-circuit="ckt-mains-24">`,
+    );
+    parts.push(
+      `<rect class="mod" x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" fill="#e8f5e9" rx="1"/>`,
+    );
+    parts.push(
+      `<text class="label" x="${w.x + w.w / 2}" y="${w.y + 12}" text-anchor="middle">WAGO 221</text>`,
+    );
+    parts.push(
+      `<text class="micro" x="${w.x + w.w / 2}" y="${w.y + 22}" text-anchor="middle">221-415 L/N/PE</text>`,
+    );
+    parts.push(
+      `<text class="micro" x="${w.x + w.w / 2}" y="${w.y + 32}" text-anchor="middle">PSU isolate</text>`,
+    );
+    parts.push(`</g>`);
+  }
+
+  const relays = p.relays || [];
+  if (relays.length) {
+    const x0 = relays[0].x;
+    const x1 = relays[relays.length - 1].x + relays[relays.length - 1].w;
+    parts.push(
+      `<text class="micro" x="${(x0 + x1) / 2}" y="${relays[0].y + relays[0].h + 8}" text-anchor="middle">MOVE+DIR | NC=DN / NO=UP</text>`,
+    );
+  }
+  for (let i = 0; i < relays.length; i += 2) {
+    const move = relays[i];
+    const dir = relays[i + 1] || move;
+    const x0 = move.x;
+    const x1 = dir.x + dir.w;
+    parts.push(
+      `<text class="micro" x="${(x0 + x1) / 2}" y="${move.y - 3}" text-anchor="middle">${esc(move.blindId)}</text>`,
+    );
+  }
+  for (const rel of relays) {
+    parts.push(
+      `<g class="searchable hit" id="${esc(rel.id)}" data-kind="blind_relay" data-search="${esc(rel.label)} plc-rsc ${esc(rel.blindId)}" data-circuit="">`,
+    );
+    parts.push(
+      `<rect class="mod" x="${rel.x}" y="${rel.y}" width="${rel.w}" height="${rel.h}" fill="${rel.role === "MOVE" ? "#ede7f6" : "#e0f2f1"}" rx="0.6"/>`,
+    );
+    parts.push(
+      `<text class="micro" x="${rel.x + rel.w / 2}" y="${rel.y + 14}" text-anchor="middle">${rel.role === "MOVE" ? "M" : "D"}</text>`,
+    );
+    parts.push(`</g>`);
+  }
+
   parts.push(`</g>`);
 }
 
@@ -637,20 +770,42 @@ function drawWires(parts, p, layout) {
   }
 
   route("eth-uplink-entry", "unifi-P1", "ETH", "ckt-eth-uplink", "eth");
+  if ((p.unifis || []).length > 1) {
+    route("unifi-P5", "unifi2-P1", "ETH", "ckt-eth-uplink", "eth");
+  }
   for (const esp of p.esps) {
     const ethId = `ckt-eth-${esp.id}`;
+    const flex = esp.flexIndex || 1;
+    const port = esp.ethFlexPort || esp.ethPort;
     const ethTrace = `UniFi Flex Mini (Port ${esp.ethPort}) -> Cat6 patch -> ESP32-P4 #${esp.index} (${esp.id}) RJ45`;
     traceById.set(ethId, ethTrace);
-    route(`unifi-P${esp.ethPort}`, `${esp.id}-rj45`, "ETH", ethId, "eth");
+    const fromKey =
+      flex === 1 ? `unifi-P${port}` : `unifi${flex}-P${port}`;
+    route(fromKey, `${esp.id}-rj45`, "ETH", ethId, "eth");
   }
 
   route("mains-L", "rcbo-in-L", "L", "ckt-mains-24");
   route("mains-N", "rcbo-in-N", "N", "ckt-mains-24");
-  route("rcbo-out-L", "ndr-L", "L", "ckt-mains-24");
-  route("rcbo-out-N", "ndr-N", "N", "ckt-mains-24");
-  route("mains-PE", "ndr-PE", "PE", "ckt-mains-24");
+  if (p.wago221) {
+    route("rcbo-out-L", "wago221-L", "L", "ckt-mains-24");
+    route("rcbo-out-N", "wago221-N", "N", "ckt-mains-24");
+    route("mains-PE", "wago221-PE", "PE", "ckt-mains-24");
+    (p.ndrs || [p.ndr]).forEach((n, idx) => {
+      const tag = idx === 0 ? "ndr" : `ndr${idx + 1}`;
+      route("wago221-L", `${tag}-L`, "L", "ckt-mains-24");
+      route("wago221-N", `${tag}-N`, "N", "ckt-mains-24");
+      route("wago221-PE", `${tag}-PE`, "PE", "ckt-mains-24");
+    });
+  } else {
+    route("rcbo-out-L", "ndr-L", "L", "ckt-mains-24");
+    route("rcbo-out-N", "ndr-N", "N", "ckt-mains-24");
+    route("mains-PE", "ndr-PE", "PE", "ckt-mains-24");
+  }
   route("rcbo-out-L", "hdr-L", "L", "ckt-mains-5");
   route("rcbo-out-N", "hdr-N", "N", "ckt-mains-5");
+  route("rcbo-out-L", "socket-L", "L", "ckt-mains-socket");
+  route("rcbo-out-N", "socket-N", "N", "ckt-mains-socket");
+  route("mains-PE", "socket-PE", "PE", "ckt-mains-socket");
 
   // NDR -> PTFIX feeds
   route("ndr-+V", "ptfix-p-feed", "V24", "ckt-24v-dist");
@@ -696,7 +851,7 @@ function drawWires(parts, p, layout) {
 
   for (const c of layout.circuits) {
     if (!c.ports) continue;
-    if (c.kind === "pwm_drive") {
+    if (c.kind === "pwm_drive" || c.kind === "blind_coil") {
       route(c.ports.esp, c.ports.ampIn, c.wireClass, c.id);
       if (c.ports.ampGnd) {
         route(`${c.esp32}-gnd`, c.ports.ampGnd, "G5", c.id);
@@ -704,6 +859,9 @@ function drawWires(parts, p, layout) {
       // Direct Warm-/Cool- from top entry to OUT-
       if (c.ports.lightReturn) {
         route(c.ports.lightReturn, c.ports.ampOut, c.outClass, c.id);
+      }
+      if (c.kind === "blind_coil" && c.ports.relay) {
+        route(c.ports.ampOut, c.ports.relay, "V24", c.id);
       }
     } else if (c.directToEsp && c.ports.esp && c.ports.ceiling) {
       route(c.ports.esp, c.ports.ceiling, c.wireClass, c.id, "utp");
@@ -723,12 +881,21 @@ function drawLegend(parts, layout, x, y0) {
   const items = [
     ["Waveshare ESP32-P4-ETH", "78 x 21 mm (drawn 21 x 78)"],
     ["Compact DIN P4 carrier", "42 x 92 x 18 mm"],
-    ["Mean Well NDR-240-24", "63 x 125.2 x 113.5 mm"],
+    layout.placement.psuKey === "ndr_480_24"
+      ? ["Mean Well NDR-480-24", "85.5 x 125.2 x 128.5 mm"]
+      : ["Mean Well NDR-240-24", "63 x 125.2 x 113.5 mm"],
     ["Mean Well HDR-30-5", "35 x 90 x 54.5 mm"],
     ["D4184 / AOD4184 1-ch", "PCB 34 x 17 | holder 24 x 48"],
     ["UniFi Flex Mini", "107.2 x 70.2 x 21.2 mm"],
     ["PTFIX +24V / -24V pair", "72.5 x 45.7 mm | 24 ports"],
     ["ABB DS201 B16 A30", "35 x 85 x 69 mm"],
+    ["Eaton Z-SD230-BS", "44 x 75 x 65 mm | 2.5 modules"],
+    ...(layout.placement.relays || []).length
+      ? [["PLC-RSC-24DC/21", "6.2 x 80 x 94 mm | MOVE+DIR"]]
+      : [],
+    ...(layout.placement.wago221
+      ? [["WAGO 221-415 DIN carrier", "PSU isolate | not field TB"]]
+      : []),
   ];
   for (const [a, b] of items) {
     parts.push(`<text class="legend" x="0" y="${y}">${esc(a)}</text>`);
@@ -753,7 +920,7 @@ function drawLegend(parts, layout, x, y0) {
   }
   y += 8;
   parts.push(
-    `<text class="title" x="0" y="${y}" style="font-size:14px">Panel 3 summary</text>`,
+    `<text class="title" x="0" y="${y}" style="font-size:14px">Panel ${layout.panel} summary</text>`,
   );
   y += 14;
   const s = layout.summary;
