@@ -12,7 +12,7 @@ import {
   screenToWorld,
   svgCssSize,
   zoomAt,
-} from "./panels-transform.mjs";
+} from "./panels-transform.mjs?v=5543c07668";
 
 const viewport = document.getElementById("viewport");
 const canvas = document.getElementById("canvas");

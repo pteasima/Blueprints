@@ -148,3 +148,118 @@ def test_ensure_viewer_shell_without_build(tmp_path, monkeypatch):
     monkeypatch.setattr(ph, "PREVIEW_SITE_DIR", tmp_path)
     monkeypatch.setattr(ph, "REPO_ROOT", tmp_path)
     assert ph.ensure_viewer_shell() is False
+
+
+def test_stamp_hub_static_pages_cache_busts_css_and_js(tmp_path, monkeypatch):
+    """Hub pages must ship ?v= digests so Safari cannot keep a stale CSS/JS."""
+    import blueprints.preview_hub as ph
+
+    site = tmp_path / "docs"
+    site.mkdir()
+    monkeypatch.setattr(ph, "PREVIEW_SITE_DIR", site)
+
+    (site / "switch-lab.css").write_text(".blinds{border-radius:50%}", encoding="utf-8")
+    (site / "switch-lab-machine.js").write_text("export const n = 1;\n", encoding="utf-8")
+    (site / "switch-lab-app.js").write_text(
+        'import { n } from "./switch-lab-machine.js";\nexport default n;\n',
+        encoding="utf-8",
+    )
+    (site / "switch-lab.html").write_text(
+        '<link rel="stylesheet" href="./switch-lab.css"/>\n'
+        '<script type="module" src="./switch-lab-app.js"></script>\n',
+        encoding="utf-8",
+    )
+    (site / "panels.css").write_text(".stage{}", encoding="utf-8")
+    (site / "panels-transform.mjs").write_text("export const k = 1;\n", encoding="utf-8")
+    (site / "panels-app.js").write_text(
+        'import { k } from "./panels-transform.mjs";\nexport default k;\n',
+        encoding="utf-8",
+    )
+    (site / "panels.html").write_text(
+        '<link rel="stylesheet" href="./panels.css"/>\n'
+        '<script type="module" src="./panels-app.js"></script>\n',
+        encoding="utf-8",
+    )
+
+    stamped = ph.stamp_hub_static_pages()
+    assert {p.name for p in stamped} == {"switch-lab.html", "panels.html"}
+
+    switch_html = (site / "switch-lab.html").read_text(encoding="utf-8")
+    assert 'href="./switch-lab.css?v=' in switch_html
+    assert 'src="./switch-lab-app.js?v=' in switch_html
+    app = (site / "switch-lab-app.js").read_text(encoding="utf-8")
+    assert 'from "./switch-lab-machine.js?v=' in app
+
+    panels_html = (site / "panels.html").read_text(encoding="utf-8")
+    assert 'href="./panels.css?v=' in panels_html
+    assert 'src="./panels-app.js?v=' in panels_html
+    panels_app = (site / "panels-app.js").read_text(encoding="utf-8")
+    assert 'from "./panels-transform.mjs?v=' in panels_app
+
+    css_stamp = switch_html.split("switch-lab.css?v=")[1].split('"')[0]
+    assert len(css_stamp) == ph._ASSET_DIGEST_LEN
+
+    # Idempotent: re-stamp keeps the same digests.
+    ph.stamp_hub_static_pages()
+    assert (site / "switch-lab.html").read_text(encoding="utf-8") == switch_html
+    assert (site / "switch-lab-app.js").read_text(encoding="utf-8") == app
+    assert (site / "panels-app.js").read_text(encoding="utf-8") == panels_app
+
+    # A CSS edit must change the HTML stylesheet query (Safari cache bust).
+    (site / "switch-lab.css").write_text(
+        ".window-stage{display:block}", encoding="utf-8"
+    )
+    ph.stamp_hub_static_pages()
+    switch_html2 = (site / "switch-lab.html").read_text(encoding="utf-8")
+    assert 'href="./switch-lab.css?v=' in switch_html2
+    css_stamp2 = switch_html2.split("switch-lab.css?v=")[1].split('"')[0]
+    assert css_stamp2 != css_stamp
+
+    # A dependency edit must change the importer's import ?v= and the script src.
+    old_script = switch_html2.split("switch-lab-app.js?v=")[1].split('"')[0]
+    (site / "switch-lab-machine.js").write_text("export const n = 2;\n", encoding="utf-8")
+    ph.stamp_hub_static_pages()
+    switch_html3 = (site / "switch-lab.html").read_text(encoding="utf-8")
+    app3 = (site / "switch-lab-app.js").read_text(encoding="utf-8")
+    assert 'from "./switch-lab-machine.js?v=' in app3
+    assert app3 != app
+    new_script = switch_html3.split("switch-lab-app.js?v=")[1].split('"')[0]
+    assert new_script != old_script
+
+
+def test_stamp_js_source_skips_comments_and_strings_stamps_side_effect(tmp_path, monkeypatch):
+    """Import rewriter must ignore lookalikes in comments/strings; stamp side-effects."""
+    import blueprints.preview_hub as ph
+
+    site = tmp_path / "docs"
+    site.mkdir()
+    monkeypatch.setattr(ph, "PREVIEW_SITE_DIR", site)
+    (site / "dep.js").write_text("export {};\n", encoding="utf-8")
+    (site / "side.js").write_text("console.log(1);\n", encoding="utf-8")
+    (site / "extra.mjs").write_text("export const x = 1;\n", encoding="utf-8")
+
+    source = "\n".join(
+        [
+            '// import { n } from "./dep.js";',
+            "/* import { n } from \"./dep.js\"; */",
+            "const s = 'import { n } from \"./dep.js\";';",
+            'const t = `import { n } from "./dep.js";`;',
+            'import "./side.js";',
+            'import { x } from "./extra.mjs";',
+            'import { n } from "./dep.js";',
+            "",
+        ]
+    )
+    updated, targets = ph._stamp_js_source(source, site)
+    assert '// import { n } from "./dep.js";' in updated
+    assert '/* import { n } from "./dep.js"; */' in updated
+    assert "const s = 'import { n } from \"./dep.js\";';" in updated
+    assert 'const t = `import { n } from "./dep.js";`;' in updated
+    assert 'import "./side.js?v=' in updated
+    assert 'from "./extra.mjs?v=' in updated
+    assert 'from "./dep.js?v=' in updated
+    assert {p.name for p in targets} == {"side.js", "extra.mjs", "dep.js"}
+
+    # Idempotent on already-stamped source.
+    again, _ = ph._stamp_js_source(updated, site)
+    assert again == updated
