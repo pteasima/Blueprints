@@ -32,7 +32,8 @@ let scale = 1;
 let tx = 0;
 let ty = 0;
 let minScale = 0.05;
-let maxScale = 8;
+/** Near-infinite crisp vector zoom — enough to read a single 5.2 mm WAGO slice. */
+let maxScale = 40;
 
 function applyTransform() {
   canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
@@ -91,6 +92,7 @@ function jumpTo(zoneId) {
   const map = {
     upper: "zone-upper",
     electronics: "zone-electronics",
+    field: "zone-field",
     mains: "zone-mains",
     detail: "zone-electronics-detail",
   };
@@ -115,7 +117,7 @@ function jumpTo(zoneId) {
   applyTransform();
 }
 
-function renderMeta(panel) {
+function renderMeta(panel, traceHtml = "") {
   const e = panel.enclosureMm || {};
   const s = panel.summary || {};
   metaEl.innerHTML = `
@@ -131,7 +133,9 @@ function renderMeta(panel) {
       <dt>Switches</dt><dd>${s.switches ?? "—"}</dd>
       <dt>Blinds</dt><dd>${s.blinds ?? "—"}</dd>
       <dt>Sensors</dt><dd>${s.sensors ?? "—"}</dd>
+      ${panel.hardwareMode ? `<dt>Mode</dt><dd>real hardware · zoom to 40×</dd>` : ""}
     </dl>
+    <div class="trace" id="trace">${traceHtml || "<p class=\"trace-hint\">Click a wire, pin, amp channel or WAGO terminal to trace the circuit.</p>"}</div>
     ${
       panel.placementOpen
         ? `<p class="note">open: 3D wall placement not modelled yet (CableRoutes.md).</p>`
@@ -180,7 +184,58 @@ async function loadPanel(id) {
   }
   fitSvg();
   applySearch(searchEl.value || "");
+  bindCircuitTrace(svgEl, panel);
   history.replaceState(null, "", `#${id}`);
+}
+
+/**
+ * Click/tap any wire, pin, amp channel or WAGO terminal → highlight the net
+ * and show a human-readable trace in the side panel.
+ * @param {SVGElement | null} svg
+ * @param {object} panel
+ */
+function bindCircuitTrace(svg, panel) {
+  if (!svg) return;
+  svg.addEventListener("click", (e) => {
+    const hit = e.target.closest?.("[data-circuit]");
+    if (!hit) return;
+    const circuitId = hit.getAttribute("data-circuit");
+    if (!circuitId) return;
+    e.stopPropagation();
+    highlightCircuit(svg, circuitId);
+    const traceNode = svg.querySelector(`[data-circuit="${CSS.escape(circuitId)}"][data-trace]`);
+    const label =
+      hit.getAttribute("data-search") ||
+      traceNode?.getAttribute("data-trace") ||
+      circuitId;
+    // Prefer a wire/path title or nearby text for the human sentence
+    const human = findCircuitTraceText(svg, circuitId) || label;
+    renderMeta(panel, `<h3>Circuit trace</h3><p>${escapeHtml(human)}</p><p class="trace-id">${escapeHtml(circuitId)}</p>`);
+  });
+}
+
+function findCircuitTraceText(svg, circuitId) {
+  const nodes = svg.querySelectorAll(`[data-circuit="${CSS.escape(circuitId)}"]`);
+  let best = "";
+  for (const n of nodes) {
+    const trace = n.getAttribute("data-trace") || "";
+    if (trace.length > best.length) best = trace;
+    const search = n.getAttribute("data-search") || "";
+    if (search.length > best.length) best = search;
+    const t = n.querySelector?.("text.wago-label, text.callout");
+    if (t?.textContent && t.textContent.length > best.length) best = t.textContent;
+  }
+  return best;
+}
+
+function highlightCircuit(svg, circuitId) {
+  const nodes = svg.querySelectorAll(".searchable, [data-circuit], .wire, .hit, [data-search]");
+  for (const n of nodes) {
+    const cid = n.getAttribute("data-circuit") || "";
+    const match = cid === circuitId || (circuitId && (n.getAttribute("data-search") || "").includes(circuitId));
+    n.classList.toggle("is-hit", Boolean(match && circuitId));
+    n.classList.toggle("is-dim", Boolean(circuitId) && !match);
+  }
 }
 
 function applySearch(raw) {

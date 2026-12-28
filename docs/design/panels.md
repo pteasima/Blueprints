@@ -10,17 +10,51 @@ PWM amp, ESP32 pinout and terminal block.
 final. Generated artifacts are badged `PROVISIONAL — wiring & pinout subject to
 final spec`.
 
+## Panel 3 real-hardware mode (2026-12-28)
+
+Panel 3 (`RS-3`) is drawn from `docs/panels/inputs/panel-3-wiring.json` (Home
+export) with **verified market parts** at true millimetre scale — not abstract
+coloured rectangles. `panels.html` allows **vector zoom to 40×** so a single
+5.2 mm WAGO slice or ESP screw terminal stays crisp. Labels are never truncated
+with `…`; full cable / room / fixture / conductor text hangs as rotated vector
+type under each WAGO slice (one column per 5.2 mm).
+
+### Hardware bill of materials (sources)
+
+| Part | Model | Size (mm) | Source |
+| --- | --- | --- | --- |
+| ESP32-P4 + ETH | Waveshare ESP32-P4-ETH | board 78 × 21 | [wiki](https://www.waveshare.com/wiki/ESP32-P4-ETH), [pinout](https://chiptron.eu/pinouts/waveshare-esp32-p4-eth-pinout/) |
+| DIN carrier | CZH-LABS / OONO D-1414T | 90 × 72.5 × 17.4 | [sargineer drawing](https://sargineer.com/p/ada-5096-pico-terminal), [CZH-LABS](https://czh-labs.com/products/din-rail-mount-screw-terminal-block-breakout-module-for-raspberry-pi-pico) |
+| 24 V PSU | Mean Well NDR-240-24 | 63 × 125.2 × 113.5 | [NDR-240-SPEC](https://www.meanwell.com/Upload/PDF/NDR-240/NDR-240-SPEC.pdf) |
+| 5 V PSU | Mean Well HDR-30-5 | 35 × 90 × 54.5 | [HDR-30-SPEC](https://www.meanwell.com/Upload/PDF/HDR-30/HDR-30-SPEC.PDF) |
+| 8-ch PWM amp | HSF08P-P opto MOSFET | 80 × 90 × 50 | [Plexishop](https://plexishop.it/en/mosfet-boards/6921-8ch-power-module-opto-isolated-mosfet-hsf08p-p-in-pnp-out-pnp.html) |
+| PoE switch | UniFi Switch Lite 8 PoE | 163.7 × 99.6 × 31.7 | [datasheet](https://dl.ui.com/ds/usw-lite-8-poe.pdf) |
+| RCBO | ABB DS201 B16 A30 | 35 × 85 × 69 | [ABB DS201](https://library.e.abb.com/public/ee672d02f9644080bc5a5aa802532118/9AKK107492A1718_Tech%20Datasheet_DS201_rev2.pdf) |
+| Field TB | WAGO 2002-1201 | 5.2 × 48.5 × 39.5 | [WAGO](https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2002-1201) |
+
+**GPIO remap:** Home’s provisional map used GPIOs that are not on the
+ESP32-P4-ETH 2×20 Pico-compatible header (and onboard audio 9–13 / 53). The
+generator remaps every signal onto a real header pin and overflows full boards
+onto `P3-ESP3` / `P3-ESP4`. Every change is listed under the SVG and in
+`panel-3.yaml`.
+
+**Carrier fit note:** ESP32-P4-ETH (78 mm) is longer than a Pico (51 mm) and
+overhangs the D-1414T socket toward the RJ45 / USB-C end — provisional until a
+P4-specific DIN carrier is selected.
+
 ## Files
 
 | Path | Role |
 | --- | --- |
-| `scripts/generate_panels.mjs` | Reads IFC fixtures + cable boards; writes YAML/SVG/manifest |
+| `scripts/generate_panels.mjs` | Reads IFC fixtures + cable boards (+ Panel 3 wiring JSON); writes YAML/SVG/manifest |
 | `src/blueprints/panels/` | Layout math, SVG renderer, unit tests |
+| `src/blueprints/panels/hardware/` | Panel 3 real-hardware catalogue, layout, SVG, tests |
+| `docs/panels/inputs/panel-3-wiring.json` | Home provisional wiring export for Panel 3 |
 | `docs/panels/panel-{1..4}.yaml` | Generated panel specs (do not hand-edit) |
 | `docs/panels/panel-{1..4}.svg` | True-scale SVG (1 user unit = 1 mm) |
 | `docs/panels/manifest.json` | Hub + 3D viewer placement metadata |
-| `docs/panels.html` | Zoomable 2D viewer (pinch / wheel / search) |
-| `docs/panels-app.js` | Viewer UI: tabs, search, pointer pan / pinch |
+| `docs/panels.html` | Zoomable 2D viewer (pinch / wheel / search / circuit trace) |
+| `docs/panels-app.js` | Viewer UI: tabs, search, pointer pan / pinch, maxScale 40 |
 | `docs/panels-transform.mjs` | Pure pan / zoom math (pinch focal lock); unit-tested |
 | `src/blueprints/viewer/panelSchematics.js` | Enclosure box + textured plane on RS-1 / RS-2 |
 

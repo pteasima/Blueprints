@@ -1,0 +1,234 @@
+/**
+ * Verified DIN-rail / panel hardware catalogue for real-scale schematics.
+ * Every dimension and pin layout cites a public datasheet / wiki URL.
+ * See docs/design/panels.md § Hardware bill of materials.
+ */
+
+/** @typedef {{ w: number, h: number, d: number }} Mm3 */
+
+/**
+ * @type {const}
+ */
+export const HARDWARE = {
+  esp32_p4_eth: {
+    id: "waveshare-esp32-p4-eth",
+    model: "Waveshare ESP32-P4-ETH",
+    label: "ESP32-P4-ETH",
+    /** Board outline (mm) — Waveshare wiki / user manual. */
+    boardMm: /** @type {Mm3} */ ({ w: 78, h: 21, d: 12 }),
+    /** Programmable GPIOs on the 2×20 Pico-compatible header (27 total). */
+    headerGpios: [
+      54, 19, 18, 17, 16, 15, 14, 6, 5, 4, 3, 2, 8, 7, 24, 25, 48, 47, 46, 33, 32,
+      27, 26, 23, 22, 21, 20,
+    ],
+    /**
+     * Physical pin map for the 2×20 header (Pico footprint).
+     * Left column = pins 1–20, right column = pins 21–40 (board top → bottom
+     * with USB-C / RJ45 toward the “top” of the drawing).
+     * Source: https://chiptron.eu/pinouts/waveshare-esp32-p4-eth-pinout/
+     * and https://www.waveshare.com/wiki/ESP32-P4-ETH
+     */
+    headerPins: {
+      left: [
+        { pin: 1, name: "GPIO54", gpio: 54 },
+        { pin: 2, name: "GPIO19", gpio: 19 },
+        { pin: 3, name: "GND", gpio: null },
+        { pin: 4, name: "GPIO18", gpio: 18 },
+        { pin: 5, name: "GPIO17", gpio: 17 },
+        { pin: 6, name: "GPIO16", gpio: 16 },
+        { pin: 7, name: "GPIO15", gpio: 15 },
+        { pin: 8, name: "GND", gpio: null },
+        { pin: 9, name: "GPIO14", gpio: 14 },
+        { pin: 10, name: "GPIO6", gpio: 6 },
+        { pin: 11, name: "GPIO5", gpio: 5 },
+        { pin: 12, name: "GPIO4", gpio: 4 },
+        { pin: 13, name: "GND", gpio: null },
+        { pin: 14, name: "GPIO3", gpio: 3 },
+        { pin: 15, name: "GPIO2", gpio: 2 },
+        { pin: 16, name: "GPIO8/SCL", gpio: 8, note: "I2C SCL · shared codec pull-up" },
+        { pin: 17, name: "GPIO7/SDA", gpio: 7, note: "I2C SDA · shared codec pull-up" },
+        { pin: 18, name: "GND", gpio: null },
+        { pin: 19, name: "GPIO24", gpio: 24, note: "USB Serial/JTAG D−" },
+        { pin: 20, name: "GPIO25", gpio: 25, note: "USB Serial/JTAG D+" },
+      ],
+      right: [
+        { pin: 21, name: "GPIO48", gpio: 48 },
+        { pin: 22, name: "GPIO47", gpio: 47 },
+        { pin: 23, name: "GND", gpio: null },
+        { pin: 24, name: "GPIO46", gpio: 46 },
+        { pin: 25, name: "GPIO33", gpio: 33 },
+        { pin: 26, name: "GPIO32", gpio: 32 },
+        { pin: 27, name: "GPIO27", gpio: 27 },
+        { pin: 28, name: "GND", gpio: null },
+        { pin: 29, name: "GPIO26", gpio: 26 },
+        { pin: 30, name: "RUN", gpio: null, note: "CHIP_PU reset" },
+        { pin: 31, name: "GPIO23", gpio: 23 },
+        { pin: 32, name: "GPIO22", gpio: 22 },
+        { pin: 33, name: "GND", gpio: null },
+        { pin: 34, name: "GPIO21", gpio: 21 },
+        { pin: 35, name: "GPIO20", gpio: 20 },
+        { pin: 36, name: "3V3", gpio: null },
+        { pin: 37, name: "3V3_EN", gpio: null },
+        { pin: 38, name: "GND", gpio: null },
+        { pin: 39, name: "VSYS", gpio: null, note: "5 V system" },
+        { pin: 40, name: "VBUS", gpio: null, note: "5 V from USB-C" },
+      ],
+    },
+    /** Onboard audio codec occupies these GPIOs — not on the header. */
+    onboardReserved: [9, 10, 11, 12, 13, 53],
+    sources: [
+      "https://www.waveshare.com/wiki/ESP32-P4-ETH",
+      "https://chiptron.eu/pinouts/waveshare-esp32-p4-eth-pinout/",
+      "https://www.cnx-software.com/2025/08/20/waveshare-esp32-p4-eth-development-board-supports-ethernet-and-poe/",
+    ],
+  },
+
+  pico_din_carrier: {
+    id: "czh-labs-d-1414t",
+    model: "CZH-LABS / OONO D-1414T",
+    label: "DIN Pico screw-terminal carrier",
+    /** PCB + DIN carrier envelope (mm). Source: sargineer measured drawing. */
+    mm: /** @type {Mm3} */ ({ w: 90, h: 72.5, d: 17.4 }),
+    terminalPitchMm: 5.0,
+    mountHolesMm: { spacing: { x: 84, y: 66.5 } },
+    note:
+      "Pico 2×20 screw-terminal breakout on DINKLE DIN carrier. ESP32-P4-ETH (78 mm) is longer than a Pico (51 mm) and overhangs the socket toward the RJ45/USB-C end — documented provisional fit until a P4-specific DIN carrier is selected.",
+    sources: [
+      "https://sargineer.com/p/ada-5096-pico-terminal",
+      "https://czh-labs.com/products/din-rail-mount-screw-terminal-block-breakout-module-for-raspberry-pi-pico",
+    ],
+  },
+
+  ndr_240_24: {
+    id: "meanwell-ndr-240-24",
+    model: "Mean Well NDR-240-24",
+    label: "24 V / 10 A / 240 W",
+    /** W × H × D mm from Mean Well NDR-240-SPEC. */
+    mm: /** @type {Mm3} */ ({ w: 63, h: 125.2, d: 113.5 }),
+    modules: 3.5,
+    terminals: {
+      bottom: ["L", "N", "PE"],
+      top: ["+V", "+V", "-V", "-V"],
+    },
+    features: ["V ADJ", "DC OK LED"],
+    sources: ["https://www.meanwell.com/Upload/PDF/NDR-240/NDR-240-SPEC.pdf"],
+  },
+
+  hdr_30_5: {
+    id: "meanwell-hdr-30-5",
+    model: "Mean Well HDR-30-5",
+    label: "5 V / 3 A / 15 W",
+    /** W × H × D mm from Mean Well HDR-30-SPEC. */
+    mm: /** @type {Mm3} */ ({ w: 35, h: 90, d: 54.5 }),
+    modules: 2,
+    terminals: {
+      /** Front view pin assignment from datasheet. */
+      pins: [
+        { no: 1, name: "AC/L" },
+        { no: 2, name: "AC/N" },
+        { no: 3, name: "+V" },
+        { no: 4, name: "-V" },
+      ],
+    },
+    features: ["V Adj"],
+    sources: ["https://www.meanwell.com/Upload/PDF/HDR-30/HDR-30-SPEC.PDF"],
+  },
+
+  pwm_8ch: {
+    id: "hsf08p-p",
+    model: "HSF08P-P",
+    label: "8-ch opto MOSFET PWM amp",
+    /** Module envelope mm (DIN plastic carrier). */
+    mm: /** @type {Mm3} */ ({ w: 80, h: 90, d: 50 }),
+    modules: 5,
+    channels: 8,
+    maxAmpsPerChannel: 3,
+    voltage: "12/24 V DC",
+    terminals: {
+      inputs: ["COM", "IN1", "IN2", "IN3", "IN4", "IN5", "IN6", "IN7", "IN8"],
+      power: ["24V+", "24V-"],
+      outputs: ["CH1-", "CH2-", "CH3-", "CH4-", "CH5-", "CH6-", "CH7-", "CH8-", "V+"],
+    },
+    note: "Opto-isolated PNP MOSFET power module, DIN-rail plastic support, screw terminals 5.08 mm. ESP 3.3 V PWM drives opto inputs (COM = GND).",
+    sources: [
+      "https://plexishop.it/en/mosfet-boards/6921-8ch-power-module-opto-isolated-mosfet-hsf08p-p-in-pnp-out-pnp.html",
+    ],
+  },
+
+  usw_lite_8_poe: {
+    id: "unifi-usw-lite-8-poe",
+    model: "UniFi Switch Lite 8 PoE (USW-Lite-8-PoE)",
+    label: "UniFi Lite 8 PoE",
+    /** Ubiquiti datasheet order: 99.6 × 163.7 × 31.7 mm. Drawn as W×H on panel face. */
+    mm: /** @type {Mm3} */ ({ w: 163.7, h: 99.6, d: 31.7 }),
+    ports: 8,
+    poePorts: 4,
+    poeBudgetW: 52,
+    note: "Not a DIN device — seated on the upper equipment shelf / DIN shelf plate.",
+    sources: [
+      "https://dl.ui.com/ds/usw-lite-8-poe.pdf",
+      "https://techspecs.ui.com/unifi/switching/usw-lite-8-poe",
+    ],
+  },
+
+  abb_ds201_b16_a30: {
+    id: "abb-ds201-b16-a30",
+    model: "ABB DS201 B16 A30",
+    label: "RCBO 1P+N B16 30 mA",
+    /** H × D × W mm from ABB datasheet → drawn W×H = 35 × 85. */
+    mm: /** @type {Mm3} */ ({ w: 35, h: 85, d: 69 }),
+    modules: 2,
+    sources: [
+      "https://library.e.abb.com/public/ee672d02f9644080bc5a5aa802532118/9AKK107492A1718_Tech%20Datasheet_DS201_rev2.pdf",
+    ],
+  },
+
+  wago_2002: {
+    id: "wago-2002-1201",
+    model: "WAGO 2002-1201",
+    label: "WAGO 2002 push-in 2.5 mm²",
+    /** Width × height × depth mm. */
+    mm: /** @type {Mm3} */ ({ w: 5.2, h: 48.5, d: 39.5 }),
+    pitchMm: 5.2,
+    sources: [
+      "https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2002-1201",
+      "https://wago.priintcloud.com/datasheets/2002-1201/en",
+    ],
+  },
+
+  cable_duct: {
+    id: "slotted-duct-25",
+    model: "Slotted wiring duct 25×40",
+    label: "Cable duct",
+    mm: /** @type {Mm3} */ ({ w: 25, h: 40, d: 40 }),
+    sources: ["IEC / DIN rail panel practice — 25 mm slotted duct between rails"],
+  },
+};
+
+/**
+ * Wire colour legend (CSS hex) for the real-hardware schematic.
+ * @type {Record<string, { color: string, label: string }>}
+ */
+export const WIRE_COLORS = {
+  L: { color: "#8B4513", label: "230 V L (brown)" },
+  N: { color: "#1E5AA8", label: "230 V N (blue)" },
+  PE: { color: "#2E7D32", label: "PE (green/yellow)" },
+  V24: { color: "#C62828", label: "+24 V (red)" },
+  G24: { color: "#212121", label: "0 V / GND 24 V (black)" },
+  V5: { color: "#EF6C00", label: "+5 V (orange)" },
+  G5: { color: "#424242", label: "GND 5 V (dark gray)" },
+  PWM_W: { color: "#F9A825", label: "Warm PWM (amber)" },
+  PWM_C: { color: "#00ACC1", label: "Cool PWM (cyan)" },
+  OUT_W: { color: "#FF8F00", label: "Dimmed W− (deep amber)" },
+  OUT_C: { color: "#1565C0", label: "Dimmed C− (deep blue)" },
+  SW: { color: "#43A047", label: "Wall switch (green)" },
+  CONTACT: { color: "#8E24AA", label: "Door/window contact (purple)" },
+  MMWAVE: { color: "#00897B", label: "mmWave UART (teal)" },
+  ETH: { color: "#455A64", label: "Ethernet patch (slate)" },
+};
+
+/** Preferred field GPIOs on ESP32-P4-ETH (exclude USB D± when possible). */
+export const PREFERRED_FIELD_GPIOS = [
+  2, 3, 4, 5, 6, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 32, 33, 46, 47,
+  48, 54, 7, 8, 24, 25,
+];
