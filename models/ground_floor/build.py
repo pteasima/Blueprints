@@ -51,7 +51,12 @@ from .doors import (
     is_sectional,
 )
 from .furnishings import _furnishing_parts, soffit_solids
-from .geometry_audit import close_corner_rings, jamb_fill_boxes, wall_corner_gaps
+from .geometry_audit import (
+    close_corner_rings,
+    corner_stub_rings,
+    jamb_fill_boxes,
+    wall_corner_gaps,
+)
 from .paint import _mm
 from .walls import (
     _axis,
@@ -134,14 +139,21 @@ def build(
         height_m = _height_m(wall)
         length, thickness, height = _mm(length_m), _mm(thick_m), _mm(height_m)
         ux, uy = (ex - sx) / length_m, (ey - sy) / length_m
-        ring = rings.get(wall["id"])
-        if ring is None:
+        raw_ring = rings_raw.get(wall["id"])
+        stubs = []
+        if raw_ring is None:
             if not filled:
                 raise ValueError(f"{wall['id']} has a thickness but yaml_ifc.footprints omitted it")
             body = Box(length, thickness, height, align=(Align.MIN, Align.CENTER, Align.MIN))
         else:
-            body = _extrude_plan(_local_ring_mm(ring, sx, sy, ux, uy), height)
-        uncut_mm3 += float(body.volume)
+            body = _extrude_plan(_local_ring_mm(raw_ring, sx, sy, ux, uy), height)
+            # Corner stubs join after the opening cuts so no cutter pad
+            # bites them.
+            stubs = [
+                _extrude_plan(_local_ring_mm(stub, sx, sy, ux, uy), height)
+                for stub in corner_stub_rings(raw_ring, rings[wall["id"]])
+            ]
+        uncut_mm3 += float(body.volume) + sum(float(stub.volume) for stub in stubs)
         y0, y1 = _span_y(body, thickness)
         label = _wall_label(wall["id"])
         window_leaves = []
@@ -212,6 +224,8 @@ def build(
                 if leaf is not None:
                     window_leaves.append((_window_sashes(leaf, filler, y1), filler))
 
+        for stub in stubs:
+            body = body.fuse(stub).clean()
         cut_mm3 += float(body.volume)
         angle = math.degrees(math.atan2(ey - sy, ex - sx))
         origin = (_mm(sx), _mm(sy), _mm(_base_z_m(wall, storey_z)))

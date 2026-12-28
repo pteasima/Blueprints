@@ -390,6 +390,35 @@ def close_corner_rings(
     return out
 
 
+def corner_stub_rings(raw: list, closed: list) -> list[list[tuple[float, float]]]:
+    """Plan rings (metres) of the corner strip ``closed`` adds to ``raw``.
+
+    The builder cuts openings on the raw footprint and fuses these afterwards,
+    so an opening cutter's pad never bites a corner stub.
+    """
+    import shapely.geometry as sg
+
+    raw_poly = sg.Polygon([(float(p[0]), float(p[1])) for p in raw])
+    closed_poly = sg.Polygon([(float(p[0]), float(p[1])) for p in closed])
+    if not raw_poly.is_valid:
+        raw_poly = raw_poly.buffer(0)
+    if not closed_poly.is_valid:
+        closed_poly = closed_poly.buffer(0)
+    extra = closed_poly.difference(raw_poly)
+    if extra.is_empty:
+        return []
+    pieces = list(extra.geoms) if hasattr(extra, "geoms") else [extra]
+    out = []
+    for piece in pieces:
+        if piece.geom_type != "Polygon" or piece.area < 1e-8:
+            continue
+        coords = list(piece.exterior.coords)
+        if coords[0] == coords[-1]:
+            coords = coords[:-1]
+        out.append([(float(x), float(y)) for x, y in coords])
+    return out
+
+
 def jamb_fill_boxes(
     along: float,
     width: float,
