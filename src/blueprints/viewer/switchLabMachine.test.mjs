@@ -638,4 +638,100 @@ function harness(timing = {}) {
   h.release("up", 170);
 }
 
+// —— MUST-FIX: brightness opposite-button steal must stop ramp ——
+// Hold Up past long-press (ramp_up) → press Down (steal) → release Up (swallowed)
+// → short-release Down → brightMotion must not stay ramp_up and keep climbing.
+{
+  const h = harness({
+    multiDownWindowMs: 500,
+    longPressMs: 300,
+    downUpComboMs: 100,
+    brightnessRampMs: 2000,
+    fadeUpMs: 10,
+  });
+  h.press("up", 0);
+  h.advance(20);
+  h.release("up", 30);
+  h.press("down", 40);
+  h.release("down", 60);
+  h.press("down", 80);
+  h.release("down", 100);
+  assert.equal(h.snap().mode, "brightness");
+
+  h.press("up", 200);
+  h.advance(200 + 300);
+  assert.equal(h.snap().brightMotion, "ramp_up");
+  const duringRamp = h.snap().brightnessPct;
+
+  // Opposite button steals — must clear ramp immediately.
+  h.press("down", 600);
+  assert.equal(h.snap().brightMotion, "idle", "steal must clear brightMotion");
+  const afterSteal = h.snap().brightnessPct;
+  assert.ok(afterSteal >= duringRamp);
+
+  // Orphaned Up release swallowed — must not restart motion.
+  h.release("up", 620);
+  assert.equal(h.snap().brightMotion, "idle");
+  assert.equal(h.snap().mode, "brightness");
+
+  // Short Down applies −10% and must leave motion idle (not resume ramp_up).
+  h.release("down", 640);
+  assert.equal(h.snap().brightMotion, "idle");
+  assert.ok(Math.abs(h.snap().brightnessPct - (afterSteal - 10)) < 0.5);
+  h.advance(640 + 400);
+  assert.equal(h.snap().brightMotion, "idle");
+  assert.ok(
+    Math.abs(h.snap().brightnessPct - (afterSteal - 10)) < 0.5,
+    "brightness must not keep climbing after steal + short Down",
+  );
+}
+
+// —— Down while already off (manual): no new flash; 2× Down still enters brightness ——
+{
+  const h = harness({
+    multiDownWindowMs: 500,
+    longPressMs: 500,
+    downUpComboMs: 200,
+  });
+  // autonomous off → first Down → manual + flash
+  h.press("down", 0);
+  assert.equal(h.snap().roomMode, "manual");
+  assert.equal(h.snap().flash, true);
+  h.release("down", 40);
+  // Expire flash + multi-down window so the next Down is a fresh single tap.
+  h.advance(40 + Math.max(
+    DEFAULT_TIMING.flashPulseMs * DEFAULT_TIMING.flashCount * 2,
+    500,
+  ) + 20);
+  assert.equal(h.snap().flash, false);
+  assert.equal(h.snap().roomMode, "manual");
+  assert.equal(h.snap().scene, "off");
+  assert.equal(h.snap().mode, "light");
+
+  // Down while already manual off — no flash restart.
+  const flashesBefore = h.events.filter((e) => e.kind === "flash").length;
+  const t0 = 40 + Math.max(
+    DEFAULT_TIMING.flashPulseMs * DEFAULT_TIMING.flashCount * 2,
+    500,
+  ) + 20;
+  h.press("down", t0);
+  assert.equal(h.snap().roomMode, "manual");
+  assert.equal(h.snap().flash, false, "already-manual-off Down must not flash");
+  assert.equal(
+    h.events.filter((e) => e.kind === "flash").length,
+    flashesBefore,
+  );
+  h.release("down", t0 + 20);
+
+  // Let that single-tap window expire, then a fresh 2× enters brightness.
+  h.advance(t0 + 20 + 500 + 10);
+  assert.equal(h.snap().mode, "light");
+  const t1 = t0 + 20 + 500 + 20;
+  h.press("down", t1);
+  h.release("down", t1 + 20);
+  h.press("down", t1 + 40);
+  h.release("down", t1 + 60);
+  assert.equal(h.snap().mode, "brightness", "2× Down from manual off enters brightness");
+}
+
 console.log("switchLabMachine.test.mjs ok");
