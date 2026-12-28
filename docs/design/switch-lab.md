@@ -39,7 +39,7 @@ Where possible, react on pressdown (do not wait for release). The TASK short-Up 
 - Short Down → lights **OFF** (slow fade starts on pressdown) and the room is in **manual** override.
 - If lights are already `OFF` and the room is still **autonomous**, short Down switches to **lights off (manual)** and plays a **relative flash** so the change is perceptible in the dark.
 - If Up arrives within the Down→Up combo window, **cancel** the off fade, restore the prior scene, **relative flash**, and enter **Blinds mode**.
-- Long-press Down → **Reset room**: clear manual exceptions / return the room to **autonomous** mode (playground shows Manual override vs Autonomous). Detail of which exceptions clear: `open:` (Petr will explain later).
+- Long-press Down → **Reset room**: clear manual exceptions / return the room to **autonomous** mode with a **double** relative flash (playground shows Manual override vs Autonomous). Detail of which exceptions clear: `open:` (Petr will explain later).
 - **Double Down** within the multi-tap window → enter **Brightness mode** (relative flash; restores the scene the first Down had started to turn off).
 - **Triple Down** → still **reserved** (playground pulses a badge only).
 
@@ -53,11 +53,16 @@ Every mode / confirmation flash is relative to the **current** light level:
 | Ambient / Task / mid | Brighten ~+20% above current (clamped at 100%), then return |
 | Full (100%) | Brief dip (~−18%), then return to 100% (so feedback stays visible) |
 
-Used for: blinds enter/exit, brightness enter/exit, and autonomous-off → manual-off.
+**Pulse count:**
+
+| Event | Pulses |
+| --- | --- |
+| Autonomous-off → manual-off, blinds enter/exit, brightness enter/exit | **Single** relative flash (1 pulse) |
+| Long-press Down → room reset to autonomous | **Double** relative flash (2 pulses) — distinct from normal confirmations |
 
 ## Blinds mode
 
-Entered by Down then quickly Up (relative flash). The room preview zooms the window into a blinds bubble. Car-window gestures:
+Entered by Down then quickly Up (relative flash). The room preview highlights a clean rectangular window (badge + live %) — no zoomed bubble. Car-window gestures:
 
 | Gesture | Effect |
 | --- | --- |

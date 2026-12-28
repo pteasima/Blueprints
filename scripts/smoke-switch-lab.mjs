@@ -130,7 +130,34 @@ try {
     document.getElementById("room").classList.contains("blinds-focus"),
   );
   if (!focused) throw new Error("expected .blinds-focus on room while in blinds mode");
+  const bubbleGone = await page.evaluate(() => {
+    const win = document.querySelector(".room-window");
+    if (!win) return false;
+    const cs = getComputedStyle(win);
+    const radius = parseFloat(cs.borderRadius) || 0;
+    const box = win.getBoundingClientRect();
+    const switchBox = document.querySelector(".switch-body")?.getBoundingClientRect();
+    const overlapsSwitch =
+      switchBox &&
+      !(
+        box.bottom <= switchBox.top ||
+        switchBox.bottom <= box.top ||
+        box.right <= switchBox.left ||
+        switchBox.right <= box.left
+      );
+    // Hard rectangle, never overlapping the rocker.
+    return radius === 0 && !overlapsSwitch && box.width / box.height > 1.4;
+  });
+  if (!bubbleGone) {
+    throw new Error("blinds window must be a non-overlapping rectangle (no bubble)");
+  }
+  const badgeVisible = await page.evaluate(() => {
+    const badge = document.getElementById("window-badge");
+    return badge && getComputedStyle(badge).display !== "none";
+  });
+  if (!badgeVisible) throw new Error("expected blinds window badge while in blinds mode");
   await shot(page, "switch-lab-blinds-moving");
+  await shot(page, "switch-lab-blinds-rect-window");
 
   // Exit blinds via Down→Up
   await page.evaluate(() => {

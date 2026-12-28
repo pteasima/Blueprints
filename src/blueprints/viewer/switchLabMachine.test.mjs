@@ -187,7 +187,7 @@ function harness(timing = {}) {
   assert.equal(h.snap().scene, "off");
 }
 
-// —— Long-press Down → room reset ——
+// —— Long-press Down → room reset (double relative flash) ——
 {
   const h = harness({ longPressMs: 500 });
   h.press("up", 0);
@@ -198,10 +198,23 @@ function harness(timing = {}) {
   assert.equal(h.snap().roomMode, "autonomous");
   assert.equal(h.snap().scene, "off");
   assert.ok(h.snap().badgePulse?.id === "room_reset");
-  h.release("down", 700);
+  assert.equal(h.snap().flash, true, "room reset must flash");
+  assert.equal(
+    h.snap().flashPulseCount,
+    DEFAULT_TIMING.roomResetFlashCount,
+    "room reset must be a double flash",
+  );
+  const resetFlash = h.events.filter((e) => e.kind === "flash").at(-1);
+  assert.equal(resetFlash?.count, 2);
+  // Still flashing after one full pulse period → second pulse
+  h.advance(100 + 500 + DEFAULT_TIMING.flashPulseMs * 2 + 10);
+  assert.equal(h.snap().flash, true, "second pulse of double flash still active");
+  h.release("down", 100 + 500 + DEFAULT_TIMING.flashPulseMs * 4 + 50);
+  h.advance(100 + 500 + DEFAULT_TIMING.flashPulseMs * DEFAULT_TIMING.roomResetFlashCount * 2 + 50);
+  assert.equal(h.snap().flash, false);
 }
 
-// —— Down while already off (autonomous) → manual + relative flash ——
+// —— Down while already off (autonomous) → manual + single relative flash ——
 {
   const h = harness({ longPressMs: 500 });
   assert.equal(h.snap().roomMode, "autonomous");
@@ -210,13 +223,17 @@ function harness(timing = {}) {
   assert.equal(h.snap().roomMode, "manual");
   assert.equal(h.snap().flash, true);
   assert.equal(h.snap().flashDip, false);
+  assert.equal(h.snap().flashPulseCount, 1, "normal confirmation is a single flash");
+  const flashEv = h.events.filter((e) => e.kind === "flash").at(-1);
+  assert.equal(flashEv?.count, 1);
   // Relative flash from off must brighten above 0.
   h.advance(DEFAULT_TIMING.flashPulseMs);
   assert.ok(h.snap().warm > 5, "off→manual flash should brighten");
   assert.ok(h.snap().badgePulse?.id === "off_manual");
   h.release("down", 200);
-  // Flash ends → back near 0
-  h.advance(200 + DEFAULT_TIMING.flashPulseMs * DEFAULT_TIMING.flashCount * 2);
+  // Single flash ends after one pulse period*2; must not still be flashing after that.
+  h.advance(200 + DEFAULT_TIMING.flashPulseMs * 2 + 5);
+  assert.equal(h.snap().flash, false, "single flash must end after one pulse");
   assert.ok(h.snap().warm < 1);
   assert.equal(h.snap().roomMode, "manual");
 }
@@ -273,10 +290,48 @@ function harness(timing = {}) {
   assert.equal(h.snap().mode, "blinds");
   assert.equal(h.snap().scene, "task", "prior scene restored");
   assert.equal(h.snap().flash, true);
+  assert.equal(h.snap().flashPulseCount, 1, "blinds enter is a single flash");
   h.release("up", 220);
   assert.equal(h.snap().mode, "blinds");
   // Swallow: must not have started auto_up from the combo Up.
   assert.equal(h.snap().blindMotion, "idle");
+}
+
+// —— Blinds exit + brightness enter/exit are single flashes (not double) ——
+{
+  const h = harness({ downUpComboMs: 450, multiDownWindowMs: 400, longPressMs: 500 });
+  h.press("down", 0);
+  h.release("down", 20);
+  h.press("up", 40);
+  h.release("up", 60);
+  assert.equal(h.snap().mode, "blinds");
+  assert.equal(h.snap().flashPulseCount, 1);
+  // Exit blinds via combo
+  h.advance(200);
+  h.press("down", 200);
+  h.release("down", 220);
+  h.press("up", 240);
+  h.release("up", 260);
+  assert.equal(h.snap().mode, "light");
+  assert.equal(h.snap().flashPulseCount, 1, "blinds exit is a single flash");
+  const blindsExitFlash = h.events.filter((e) => e.kind === "flash").at(-1);
+  assert.equal(blindsExitFlash?.count, 1);
+
+  h.advance(500);
+  h.press("down", 500);
+  h.release("down", 520);
+  h.press("down", 540);
+  h.release("down", 560);
+  assert.equal(h.snap().mode, "brightness");
+  assert.equal(h.snap().flashPulseCount, 1, "brightness enter is a single flash");
+
+  h.advance(800);
+  h.press("down", 800);
+  h.release("down", 820);
+  h.press("down", 840);
+  h.release("down", 860);
+  assert.equal(h.snap().mode, "light");
+  assert.equal(h.snap().flashPulseCount, 1, "brightness exit is a single flash");
 }
 
 // —— Blinds: short up auto-opens; short up while moving stops ——
