@@ -20,7 +20,9 @@ import {
   MIN_ENCLOSURE_DEPTH_MM,
   MODULE_MM,
   PANEL_ENCLOSURE_DEPTH_MM,
+  PANEL_ENCLOSURE_OUTER_WIDTH_MM,
   PANEL_ENCLOSURE_SERIES,
+  PANEL_ENCLOSURE_WIDTH_FIXED,
   PANEL_META,
   PROVISIONAL_BANNER,
   RAIL_CAPACITY_CANDIDATES,
@@ -599,12 +601,17 @@ export function buildPanelLayout({ panelNumber, fixtures, board }) {
 
   const upperMm = upperItems.reduce((s, it) => s + it.widthMm, 0);
   const mainsMm = mainsItems.reduce((s, it) => s + it.widthMm, 0);
-  const railCapacity = chooseRailCapacity(
-    totalElectronicsMm,
-    finalGroups.length,
-    upperMm,
-    mainsMm,
-  );
+  const fixedOuter = PANEL_ENCLOSURE_WIDTH_FIXED[panelNumber]
+    ? PANEL_ENCLOSURE_OUTER_WIDTH_MM[panelNumber]
+    : null;
+  const railCapacity = fixedOuter
+    ? Math.floor((fixedOuter - 2 * SIDE_MARGIN_MM) / MODULE_MM)
+    : chooseRailCapacity(
+        totalElectronicsMm,
+        finalGroups.length,
+        upperMm,
+        mainsMm,
+      );
   const electronicsRails = packRails(
     electronicsItems.filter((it) => it.kind !== "gap" || it.widthMm > 0),
     railCapacity,
@@ -617,9 +624,9 @@ export function buildPanelLayout({ panelNumber, fixtures, board }) {
   );
   const mainsRails = packRails(mainsItems, railCapacity, "mains");
 
-  const railWidthMm = railCapacity * MODULE_MM;
-  const interiorWidthMm = railWidthMm;
-  const exteriorWidthMm = interiorWidthMm + 2 * SIDE_MARGIN_MM;
+  const exteriorWidthMm = fixedOuter ?? railCapacity * MODULE_MM + 2 * SIDE_MARGIN_MM;
+  const interiorWidthMm = exteriorWidthMm - 2 * SIDE_MARGIN_MM;
+  const railWidthMm = interiorWidthMm;
 
   const upperRailCount = upperRails.length;
   const electronicsRailCount = electronicsRails.length;

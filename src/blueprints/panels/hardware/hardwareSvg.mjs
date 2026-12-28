@@ -128,6 +128,7 @@ function drawZones(parts, p) {
   }
   const ductYs = [
     p.zones.upper.y + p.zones.upper.heightMm,
+    ...((p.elecRowMeta || []).slice(0, -1).map((r) => r.y + r.heightMm)),
     p.zones.electronics.y + p.zones.electronics.heightMm,
   ];
   ductYs.forEach((ductY, i) => {
@@ -146,7 +147,7 @@ function drawZoneLabels(parts, p) {
   const zoneLabelX = 110;
   const shortZone = {
     upper: "TOP | PTFIX + Flex Mini + PSUs",
-    electronics: "Electronics | ESP32-P4 + D4184",
+    electronics: "Electronics | 3x ESP + L/R D4184",
     barrier: "SELV / mains barrier",
     mains: "BOTTOM | Mains 230 V",
   };
@@ -472,8 +473,9 @@ function drawD4184(parts, pwm, layout) {
     .filter(Boolean)
     .join(" ");
   const warm = pwm.color === "warm";
+  const mirrored = Boolean(pwm.mirrored);
   parts.push(
-    `<g class="searchable hit" id="${esc(pwm.id)}" data-kind="d4184" data-search="${esc(search)}" data-amp="${esc(pwm.id)}" data-circuit="${esc(circ?.id || "")}">`,
+    `<g class="searchable hit" id="${esc(pwm.id)}" data-kind="d4184" data-search="${esc(search)}" data-amp="${esc(pwm.id)}" data-circuit="${esc(circ?.id || "")}" data-side="${esc(pwm.headerSide || "")}">`,
   );
   parts.push(
     `<rect class="mod" x="${pwm.x}" y="${pwm.y}" width="${pwm.w}" height="${pwm.h}" fill="${warm ? "#fff8e1" : "#e3f2fd"}" rx="1"/>`,
@@ -491,7 +493,7 @@ function drawD4184(parts, pwm, layout) {
     `<text class="micro" x="${pwm.x + pwm.w / 2}" y="${pwm.y - 2.5}" text-anchor="middle" fill="#334155">D4184</text>`,
   );
 
-  // Five pads: 24V+/- top, PWM mid-left, GND low-left, OUT- mid-right
+  // Five pads: 24V+/- top; PWM/GND on ESP-facing side; OUT- on the field side.
   const term = (key, x, y, fill, circuitId) => {
     parts.push(
       `<g class="hit" data-port="${esc(pwm.id)}-${esc(key)}" data-circuit="${esc(circuitId || circ?.id || "")}" data-search="${esc(`${pwm.id} ${key} ${search}`)}">`,
@@ -499,20 +501,18 @@ function drawD4184(parts, pwm, layout) {
     parts.push(`<circle class="screw" cx="${x}" cy="${y}" r="1.35" fill="${fill}"/>`);
     parts.push(`</g>`);
   };
-  const sxL = pwm.x + 4;
-  const sxOut = pwm.x + pwm.w - 4;
+  const sxPwm = mirrored ? pwm.x + pwm.w - 4 : pwm.x + 4;
+  const sxOut = mirrored ? pwm.x + 4 : pwm.x + pwm.w - 4;
   const sy24 = pcbY + 5;
   const syP = pcbY + 13;
   const syOut = pcbY + 22;
   const syG = pcbY + 31;
   term("24V+", pwm.x + pwm.w / 2 - 5, sy24, "#ef4444", "ckt-24v-dist");
   term("24V-", pwm.x + pwm.w / 2 + 5, sy24, "#94a3b8", "ckt-24v-dist");
-  term("PWM", sxL, syP, warm ? "#F9A825" : "#00ACC1");
-  term("GND", sxL, syG, "#cbd5e1");
+  term("PWM", sxPwm, syP, warm ? "#F9A825" : "#00ACC1");
+  term("GND", sxPwm, syG, "#cbd5e1");
   term("OUT-", sxOut, syOut, warm ? "#FF8F00" : "#38bdf8");
 
-  // Distinct columns (24 mm wide): +/− top; PWM above left pad; GND below left pad;
-  // OUT- stacked on the right pad. No shared x-span between PWM and OUT.
   parts.push(
     `<text class="micro" x="${pwm.x + pwm.w / 2 - 5}" y="${sy24 - 2.8}" text-anchor="middle" style="fill:#fca5a5">+</text>`,
   );
@@ -520,10 +520,10 @@ function drawD4184(parts, pwm, layout) {
     `<text class="micro" x="${pwm.x + pwm.w / 2 + 5}" y="${sy24 - 2.8}" text-anchor="middle" style="fill:#e2e8f0">-</text>`,
   );
   parts.push(
-    `<text class="micro" x="${sxL}" y="${syP - 2.6}" text-anchor="middle" style="fill:#f1f5f9">PWM</text>`,
+    `<text class="micro" x="${sxPwm}" y="${syP - 2.6}" text-anchor="middle" style="fill:#f1f5f9">PWM</text>`,
   );
   parts.push(
-    `<text class="micro" x="${sxL}" y="${syG + 4.2}" text-anchor="middle" style="fill:#f1f5f9">GND</text>`,
+    `<text class="micro" x="${sxPwm}" y="${syG + 4.2}" text-anchor="middle" style="fill:#f1f5f9">GND</text>`,
   );
   const outChars = ["O", "U", "T", "-"];
   outChars.forEach((ch, i) => {

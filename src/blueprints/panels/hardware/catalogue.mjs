@@ -103,7 +103,7 @@ export const HARDWARE = {
     mm: /** @type {Mm3} */ ({ w: 42, h: 92, d: 18 }),
     terminalPitchMm: 4.0,
     note:
-      "Provisional compact DIN carrier: ~42 × 92 mm envelope with screw terminals on left/right long sides. Seats Waveshare ESP32-P4-ETH (78 × 21 mm datasheet) with long axis vertical. UTP field conductors land directly on these screws (no WAGO).",
+      "Provisional compact DIN carrier: ~42 × 92 mm envelope with screw terminals on left/right long sides. Seats Waveshare ESP32-P4-ETH (78 × 21 mm datasheet) with long axis vertical. UTP field conductors land directly on these screws.",
     sources: [
       "https://www.waveshare.com/wiki/ESP32-P4-ETH",
       "https://czh-labs.com/products/din-rail-mount-screw-terminal-block-breakout-module-for-raspberry-pi-pico",
@@ -236,11 +236,11 @@ export const HARDWARE = {
     ports: 5,
     /**
      * Port 1 is PoE-*powered* (802.3af input) — no PoE output on any port.
-     * Panel 3: P1 = Cat6A uplink from RS-1; P2/P3 = ESP patches; P4/P5 spare.
+     * Panel 3: P1 = Cat6A uplink from RS-1; P2–P4 → ESPs; P5 spare.
      */
     poeInPort: 1,
     poeOutput: false,
-    note: "5-port GbE. PoE-powered on Port 1 only; no PoE out. Not a DIN device — upper shelf / DIN shelf plate. Rack UTP enters from the top into Port 1.",
+    note: "5-port GbE. PoE-powered on Port 1 only; no PoE out. Not a DIN device — upper shelf / DIN shelf plate. Rack UTP enters from the top into Port 1. Panel 3: P2–P4 → ESPs.",
     sources: [
       "https://dl.ui.com/ds/usw-flex-mini.pdf",
       "https://techspecs.ui.com/unifi/switching/usw-flex-mini",
@@ -304,8 +304,31 @@ export const WIRE_COLORS = {
   UTP: { color: "#6A1B9A", label: "Field UTP to ceiling (violet)" },
 };
 
-/** Preferred field GPIOs on ESP32-P4-ETH (exclude USB D± when possible). */
-export const PREFERRED_FIELD_GPIOS = [
+/**
+ * GPIOs that MUST stay inputs only on ESP32-P4-ETH (never D4184 PWM):
+ * GPIO7/8 = onboard I2C pull-ups to 3.3 V; GPIO24/25 = default USB-JTAG.
+ */
+export const INPUT_ONLY_GPIOS = [7, 8, 24, 25];
+
+/**
+ * Glitch-free header GPIOs safe for D4184 PWM outputs.
+ * (GPIO45 is not on the Waveshare 2×20 header — omitted.)
+ */
+export const PWM_SAFE_GPIOS = [
   2, 3, 4, 5, 6, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 32, 33, 46, 47,
-  48, 54, 7, 8, 24, 25,
+  48, 54,
 ];
+
+/** Preferred field GPIOs: PWM-safe first, then input-only (inputs / contacts). */
+export const PREFERRED_FIELD_GPIOS = [...PWM_SAFE_GPIOS, ...INPUT_ONLY_GPIOS];
+
+/** Header column for a GPIO (`left` = pins 1–20, `right` = pins 21–40). */
+export function gpioHeaderSide(gpio) {
+  for (const p of HARDWARE.esp32_p4_eth.headerPins.left) {
+    if (p.gpio === gpio) return "left";
+  }
+  for (const p of HARDWARE.esp32_p4_eth.headerPins.right) {
+    if (p.gpio === gpio) return "right";
+  }
+  return null;
+}

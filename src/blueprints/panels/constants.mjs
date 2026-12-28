@@ -62,11 +62,32 @@ export const PANEL_ENCLOSURE_DEPTH_MM = {
   4: 300,
 };
 
+/**
+ * Commercial Schrack outer width (mm).
+ * Panel 1 (RS-1): documented 800 mm tall-cabinet target (abstract packer still
+ * sizes to the DIN load until RS-1 is rebuilt into that box).
+ * Panels 2–4: fixed 600 mm wall-mount (e.g. Schrack 600 × 800 × 300).
+ */
+export const PANEL_ENCLOSURE_OUTER_WIDTH_MM = {
+  1: 800,
+  2: 600,
+  3: 600,
+  4: 600,
+};
+
+/** When true, the generator emits exactly PANEL_ENCLOSURE_OUTER_WIDTH_MM. */
+export const PANEL_ENCLOSURE_WIDTH_FIXED = {
+  1: false,
+  2: true,
+  3: true,
+  4: true,
+};
+
 export const PANEL_ENCLOSURE_SERIES = {
-  1: "Provisional Schrack/Rittal-class tall cabinet, 450 mm deep (mains + smart-home footprint)",
-  2: "Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep",
-  3: "Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep",
-  4: "Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep",
+  1: "Provisional Schrack/Rittal-class tall cabinet, 800 mm wide × 450 mm deep (mains + smart-home footprint)",
+  2: "Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class",
+  3: "Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class",
+  4: "Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class",
 };
 
 /**

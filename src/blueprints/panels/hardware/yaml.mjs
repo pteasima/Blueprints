@@ -20,16 +20,19 @@ export function hardwareLayoutToYamlObject(layout) {
       interiorHeight: p.enclosure.interiorHeightMm,
     },
     depthCheck: p.enclosure.depthCheck,
+    // Omit unused catalogue rows (no WAGO placement on Panel 3).
     catalogue: Object.fromEntries(
-      Object.entries(layout.catalogue).map(([k, v]) => [
-        k,
-        {
-          model: v.model,
-          mm: v.mm || v.boardMm,
-          sources: v.sources,
-          note: v.note || null,
-        },
-      ]),
+      Object.entries(layout.catalogue)
+        .filter(([k]) => k !== "wago_2002")
+        .map(([k, v]) => [
+          k,
+          {
+            model: v.model,
+            mm: v.mm || v.boardMm,
+            sources: v.sources,
+            note: v.note || null,
+          },
+        ]),
     ),
     gpioRemap: {
       changeCount: layout.remapped.changes.length,
@@ -74,7 +77,6 @@ export function hardwareLayoutToYamlObject(layout) {
       })),
     })),
     terminations: {
-      lightWagoTop: false,
       noWago: true,
       ptfixPlus24V: true,
       ptfixMinus24V: true,
@@ -84,7 +86,6 @@ export function hardwareLayoutToYamlObject(layout) {
       rackEthToFlexMiniPort1: true,
       mainsBottomOnly: true,
     },
-    wagoTerminals: [],
     ptfix: {
       plus: p.ptfixRed
         ? {
