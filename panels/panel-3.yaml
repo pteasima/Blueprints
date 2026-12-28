@@ -26,10 +26,23 @@ summary:
   enclosure:
     widthMm: 1022
     heightMm: 524
-    depthMm: 120
+    depthMm: 300
     interiorWidthMm: 972
     interiorHeightMm: 444
-  sizeNote: Provisional DIN enclosure 1022×524×120 mm (no wall board yet; legacy guess was 550×900 mm)
+    depthCheck:
+      enclosureDepthMm: 300
+      requiredMm: 189.5
+      ok: true
+      seriesNote: Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep
+      mountingPlateMm: 2
+      dinRailMm: 7.5
+      deepestComponentMm: 150
+      deepestComponentLabel: Mean Well TDR-960-24
+      frontDoorClearanceMm: 30
+    seriesNote: Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep
+  sizeNote: >-
+    Provisional DIN enclosure 1022×524×300 mm (Provisional Schrack Technik wall-mount steel
+    enclosure, 300 mm deep; no wall board yet; legacy guess was 550×900 mm)
   assumedBoardMm:
     width: 550
     height: 900
@@ -48,7 +61,7 @@ placement:
   boardId: null
   widthM: 1.022
   heightM: 0.524
-  depthM: 0.12
+  depthM: 0.3
   provisionalSize: true
   boardSynced: false
   open: Wall coordinates not modelled yet (CableRoutes.md).

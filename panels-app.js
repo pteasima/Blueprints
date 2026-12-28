@@ -87,7 +87,7 @@ function renderMeta(panel) {
     ${
       panel.placementOpen
         ? `<p class="note">open: 3D wall placement not modelled yet (CableRoutes.md).</p>`
-        : `<p><a href="./viewer/?m=ground_floor&amp;panel-schematics=1#${escapeHtml(panel.id)}">Open in 3D viewer</a></p>`
+        : `<p><a href="./viewer/?m=ground_floor&amp;panel-schematics=1&amp;panel=${escapeHtml(panel.id)}#${escapeHtml(panel.id)}">Open in 3D viewer</a></p>`
     }
     ${panel.provisionalSize ? `<p class="note">${escapeHtml(panel.sizeNote || "Enclosure size is provisional.")}</p>` : ""}
   `;
