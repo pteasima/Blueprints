@@ -134,6 +134,35 @@ a { color: var(--accent); }
   border-radius: 4px;
   background: linear-gradient(180deg, #1a2838, #243040);
   overflow: hidden;
+  transform-origin: 50% 30%;
+  transition:
+    left 180ms ease,
+    right 180ms ease,
+    top 180ms ease,
+    height 180ms ease,
+    border-radius 180ms ease,
+    box-shadow 180ms ease;
+}
+
+/* Zoomed blinds bubble — enlarges the window while controlling blinds. */
+.room.blinds-focus .room-window {
+  left: 6%;
+  right: 6%;
+  top: 8%;
+  height: 72%;
+  border-radius: 18px;
+  border-color: color-mix(in srgb, var(--cool) 55%, #4a4036);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--cool) 35%, transparent),
+    0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.room.blinds-focus .room-meta .chip:not(:has(#meta-blind)) {
+  opacity: 0.45;
+}
+
+.room.brightness-focus .room-glow {
+  filter: saturate(1.15);
 }
 
 .blinds {
@@ -141,7 +170,7 @@ a { color: var(--accent); }
   left: 0;
   right: 0;
   top: 0;
-  height: calc(100% * (1 - var(--blind, 0.5)));
+  height: calc((1 - var(--blind, 0.5)) * 100%);
   background:
     repeating-linear-gradient(
       180deg,
@@ -149,7 +178,7 @@ a { color: var(--accent); }
       #3a4046 7px 8px
     );
   box-shadow: inset 0 -2px 0 #1a1d20;
-  transition: height 40ms linear;
+  /* No CSS transition — position is driven every frame by the machine. */
 }
 
 .blinds::after {
@@ -232,6 +261,7 @@ a { color: var(--accent); }
 .mode-pill.manual { color: var(--accent); border-color: var(--accent-dim); }
 .mode-pill.autonomous { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
 .mode-pill.blinds { color: var(--cool); border-color: color-mix(in srgb, var(--cool) 40%, var(--line)); }
+.mode-pill.brightness { color: var(--warm); border-color: color-mix(in srgb, var(--warm) 40%, var(--line)); }
 
 /* —— Rocker switch —— */
 .switch-wrap {

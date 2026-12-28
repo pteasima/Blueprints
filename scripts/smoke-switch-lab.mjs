@@ -109,7 +109,51 @@ try {
   });
   snap = await page.evaluate(() => window.__switchLab.snapshot());
   if (snap.mode !== "blinds") throw new Error(`expected blinds mode, got ${snap.mode}`);
-  await shot(page, "switch-lab-blinds");
+
+  // Blinds must actually move (clock-pinning regression)
+  const beforeH = await page.evaluate(() => document.getElementById("blinds").offsetHeight);
+  const beforePos = snap.blindPos;
+  await page.evaluate(() => {
+    window.__switchLab.press("up");
+    window.__switchLab.release("up");
+  });
+  await page.waitForTimeout(500);
+  snap = await page.evaluate(() => window.__switchLab.snapshot());
+  const midH = await page.evaluate(() => document.getElementById("blinds").offsetHeight);
+  if (!(snap.blindPos > beforePos + 5)) {
+    throw new Error(`blinds pos did not advance (${beforePos} → ${snap.blindPos})`);
+  }
+  if (!(midH < beforeH - 2)) {
+    throw new Error(`blinds DOM height did not shrink (${beforeH} → ${midH})`);
+  }
+  const focused = await page.evaluate(() =>
+    document.getElementById("room").classList.contains("blinds-focus"),
+  );
+  if (!focused) throw new Error("expected .blinds-focus on room while in blinds mode");
+  await shot(page, "switch-lab-blinds-moving");
+
+  // Exit blinds via Down→Up
+  await page.evaluate(() => {
+    window.__switchLab.press("down");
+    window.__switchLab.release("down");
+    window.__switchLab.press("up");
+    window.__switchLab.release("up");
+  });
+  snap = await page.evaluate(() => window.__switchLab.snapshot());
+  if (snap.mode !== "light") throw new Error(`expected light after blinds exit, got ${snap.mode}`);
+
+  // Double Down → brightness
+  await page.evaluate(() => {
+    window.__switchLab.press("down");
+    window.__switchLab.release("down");
+    window.__switchLab.press("down");
+    window.__switchLab.release("down");
+  });
+  snap = await page.evaluate(() => window.__switchLab.snapshot());
+  if (snap.mode !== "brightness") {
+    throw new Error(`expected brightness mode, got ${snap.mode}`);
+  }
+  await shot(page, "switch-lab-brightness");
 
   await context.close();
   console.log("smoke-switch-lab.mjs ok");

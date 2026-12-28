@@ -32,10 +32,10 @@
           <span class="chip">Blinds <b id="meta-blind">50%</b></span>
         </div>
       </div>
-      <div class="idle-bar" id="idle-bar" title="Blinds inactivity"><span id="idle-fill"></span></div>
+      <div class="idle-bar" id="idle-bar" title="Mode inactivity"><span id="idle-fill"></span></div>
       <div class="mode-row">
         <span id="mode-pill" class="mode-pill">Lights</span>
-        <span id="room-pill" class="mode-pill autonomous">Autonomous (reset)</span>
+        <span id="room-pill" class="mode-pill autonomous">Autonomous</span>
       </div>
 
       <div class="switch-wrap">
@@ -48,7 +48,7 @@
         </div>
         <p class="hint">
           Pointer or keys <b>↑/W</b> and <b>↓/S</b>.
-          Hold for long-press. Down→Up enters blinds.
+          Hold for long-press. Down→Up enters blinds. 2× Down enters brightness.
         </p>
       </div>
 
@@ -71,7 +71,7 @@
             <span class="val" data-timing-val="multiDownWindowMs"></span>
           </div>
           <div class="slider-row">
-            <label for="t-idle">Blinds inactivity</label>
+            <label for="t-idle">Mode inactivity (blinds / brightness)</label>
             <input id="t-idle" type="range" data-timing="blindsInactivityMs"/>
             <span class="val" data-timing-val="blindsInactivityMs"></span>
           </div>
@@ -104,8 +104,8 @@
         <span><b>release</b> short tap</span>
         <span><b>hold</b> past long-press</span>
         <span><b>combo</b> Down then Up</span>
-        <span><b>timeout</b> blinds idle</span>
-        <span><b>multi</b> 2×/3× Down reserved</span>
+        <span><b>timeout</b> blinds / brightness idle</span>
+        <span><b>multi</b> 2× Down brightness · 3× reserved</span>
       </div>
       <p class="hint" style="max-width:none;text-align:left;margin-top:0.75rem">
         Spec playground for Petr’s 2026-12-28 light switch grammar.

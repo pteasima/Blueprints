@@ -13,6 +13,7 @@ const upHalf = $("#half-up");
 const downHalf = $("#half-down");
 const rocker = $("#rocker");
 const holdRing = $("#hold-ring");
+const roomEl = $("#room");
 const roomGlow = $("#room-glow");
 const blindsEl = $("#blinds");
 const idleBar = $("#idle-bar");
@@ -27,6 +28,7 @@ const metaScene = $("#meta-scene");
 const diagram = $("#diagram");
 const logEl = $("#log");
 const settings = $("#settings");
+const hintEl = $(".hint");
 
 /** @type {ReturnType<typeof createSwitchLabMachine>} */
 let machine;
@@ -63,8 +65,10 @@ function ensureRaf() {
       s.fading ||
       s.flash ||
       s.blindMotion !== "idle" ||
+      s.brightMotion !== "idle" ||
       s.holdProgress != null ||
-      (s.mode === "blinds" && s.blindsIdleRemainingMs != null)
+      (s.mode === "blinds" && s.blindsIdleRemainingMs != null) ||
+      (s.mode === "brightness" && s.brightnessIdleRemainingMs != null)
     ) {
       raf = requestAnimationFrame(loop);
     }
@@ -82,32 +86,47 @@ function paintSnapshot(s) {
   const coolPct = Math.round(s.cool);
   roomGlow.style.setProperty("--warm-pct", String(warmPct));
   roomGlow.style.setProperty("--cool-pct", String(coolPct));
-  roomGlow.style.opacity = s.flash && s.flashPhase === 0 ? "0.25" : "1";
+  // Relative flash drives channel levels; keep glow fully visible.
+  roomGlow.style.opacity = "1";
 
   blindsEl.style.setProperty("--blind", String(s.blindPos / 100));
 
   metaWarm.textContent = `${warmPct}%`;
   metaCool.textContent = `${coolPct}%`;
-  metaBright.textContent = `${Math.round(s.brightness)}%`;
+  metaBright.textContent = `${Math.round(s.brightnessPct ?? s.brightness)}%`;
   metaBlind.textContent = `${Math.round(s.blindPos)}% ${s.blindMotion !== "idle" ? s.blindMotion : ""}`;
-  metaScene.textContent = s.scene.toUpperCase();
+  metaScene.textContent =
+    s.mode === "brightness"
+      ? `DIM ${Math.round(s.brightnessPct)}%`
+      : s.scene.toUpperCase();
+
+  roomEl.classList.toggle("blinds-focus", s.mode === "blinds");
+  roomEl.classList.toggle("brightness-focus", s.mode === "brightness");
 
   if (s.mode === "blinds") {
     modePill.textContent = "Blinds";
     modePill.className = "mode-pill blinds";
+  } else if (s.mode === "brightness") {
+    modePill.textContent = `Brightness ${Math.round(s.brightnessPct)}%`;
+    modePill.className = "mode-pill brightness";
   } else {
     modePill.textContent = "Lights";
     modePill.className = "mode-pill";
   }
   roomPill.textContent =
-    s.roomMode === "autonomous" ? "Autonomous (reset)" : "Manual override";
+    s.roomMode === "autonomous" ? "Autonomous" : "Manual override";
   roomPill.className =
     "mode-pill " + (s.roomMode === "autonomous" ? "autonomous" : "manual");
 
-  if (s.mode === "blinds" && s.blindsIdleRemainingMs != null) {
+  const idleMs =
+    s.mode === "blinds"
+      ? s.blindsIdleRemainingMs
+      : s.mode === "brightness"
+        ? s.brightnessIdleRemainingMs
+        : null;
+  if (idleMs != null) {
     idleBar.classList.add("active");
-    const pct =
-      ((s.blindsIdleTotalMs - s.blindsIdleRemainingMs) / s.blindsIdleTotalMs) * 100;
+    const pct = ((s.blindsIdleTotalMs - idleMs) / s.blindsIdleTotalMs) * 100;
     idleFill.style.setProperty("--idle", `${Math.min(100, Math.max(0, pct))}%`);
   } else {
     idleBar.classList.remove("active");
@@ -173,28 +192,37 @@ function renderDiagram(s) {
   const lightY = 36;
   const badgeY = 36 + 70;
   const blindY = badgeY + 70;
+  const brightY = blindY + 70;
   const light = g.lightStates;
   const badges = g.lightBadges;
   const blinds = g.blindStates;
+  const brightness = g.brightnessStates || [];
 
-  const cols = Math.max(light.length, badges.length, blinds.length, 1);
+  const cols = Math.max(light.length, badges.length, blinds.length, brightness.length, 1);
   const width = PAD * 2 + cols * (NODE_W + GAP_X) - GAP_X;
-  const height = blindY + NODE_H + PAD + 8;
+  const height = brightY + NODE_H + PAD + 8;
 
   /** @type {Map<string, { x: number, y: number }>} */
   const pos = new Map();
   light.forEach((n, i) => pos.set(n.id, { x: PAD + i * (NODE_W + GAP_X), y: lightY }));
   badges.forEach((n, i) => pos.set(n.id, { x: PAD + i * (NODE_W + GAP_X), y: badgeY }));
   blinds.forEach((n, i) => pos.set(n.id, { x: PAD + i * (NODE_W + GAP_X), y: blindY }));
+  brightness.forEach((n, i) => pos.set(n.id, { x: PAD + i * (NODE_W + GAP_X), y: brightY }));
 
   const currentIds = new Set();
-  if (s.mode === "light") currentIds.add(s.scene);
-  else {
+  if (s.mode === "light") {
+    currentIds.add(s.scene);
+    if (s.roomMode === "manual" && s.scene === "off") currentIds.add("off_manual");
+  } else if (s.mode === "blinds") {
     currentIds.add("blinds_idle");
     if (s.blindMotion === "auto_up") currentIds.add("auto_up");
     if (s.blindMotion === "auto_down") currentIds.add("auto_down");
     if (s.blindMotion === "jog_up") currentIds.add("jog_up");
     if (s.blindMotion === "jog_down") currentIds.add("jog_down");
+  } else if (s.mode === "brightness") {
+    currentIds.add("brightness");
+    if (s.brightMotion === "ramp_up") currentIds.add("bright_up");
+    if (s.brightMotion === "ramp_down") currentIds.add("bright_down");
   }
   if (s.badgePulse && performance.now() - s.badgePulse.at < 1200) {
     currentIds.add(s.badgePulse.id);
@@ -207,9 +235,7 @@ function renderDiagram(s) {
   diagram.setAttribute("viewBox", `0 0 ${width} ${height}`);
   diagram.replaceChildren();
 
-  diagram.append(
-    el("defs", {}, null),
-  );
+  diagram.append(el("defs", {}, null));
   const defs = diagram.querySelector("defs");
   const marker = el("marker", {
     id: "arrow",
@@ -224,10 +250,10 @@ function renderDiagram(s) {
   defs.append(marker);
 
   diagram.append(el("text", { x: PAD, y: 18, class: "bp-sw-lane" }, "LIGHTING"));
-  diagram.append(el("text", { x: PAD, y: badgeY - 12, class: "bp-sw-lane" }, "RESERVED / RESET"));
+  diagram.append(el("text", { x: PAD, y: badgeY - 12, class: "bp-sw-lane" }, "RESET / OFF MANUAL / 3×"));
   diagram.append(el("text", { x: PAD, y: blindY - 12, class: "bp-sw-lane" }, "BLINDS MODE"));
+  diagram.append(el("text", { x: PAD, y: brightY - 12, class: "bp-sw-lane" }, "BRIGHTNESS MODE"));
 
-  // Edges (simplified: connect known pairs that exist in pos)
   const edgePairs = [
     ["off", "ambient"],
     ["ambient", "task"],
@@ -236,10 +262,13 @@ function renderDiagram(s) {
     ["task", "ambient"],
     ["off", "full"],
     ["ambient", "full"],
+    ["off", "off_manual"],
     ["blinds_idle", "auto_up"],
     ["blinds_idle", "auto_down"],
     ["blinds_idle", "jog_up"],
     ["blinds_idle", "jog_down"],
+    ["brightness", "bright_up"],
+    ["brightness", "bright_down"],
   ];
   for (const [from, to] of edgePairs) {
     const a = pos.get(from);
@@ -249,16 +278,18 @@ function renderDiagram(s) {
     const y1 = a.y + NODE_H / 2;
     const x2 = b.x + NODE_W / 2;
     const y2 = b.y + NODE_H / 2;
-    const hot =
-      edgeHot && activeEdge.from === from && activeEdge.to === to;
-    // Also highlight wildcard transitions targeting these nodes
+    const hot = edgeHot && activeEdge.from === from && activeEdge.to === to;
     const hot2 =
       edgeHot &&
       (activeEdge.to === to || activeEdge.to === from) &&
       (activeEdge.from === "*" ||
         activeEdge.from === from ||
         activeEdge.to === to);
-    const cls = "bp-sw-edge" + (hot || (hot2 && from === "blinds_idle") ? " active" : "");
+    const cls =
+      "bp-sw-edge" +
+      (hot || (hot2 && (from === "blinds_idle" || from === "brightness"))
+        ? " active"
+        : "");
     const path = el("path", {
       class: cls,
       d: `M ${x1} ${y1} Q ${(x1 + x2) / 2} ${(y1 + y2) / 2 - 12} ${x2} ${y2}`,
@@ -266,7 +297,6 @@ function renderDiagram(s) {
     diagram.append(path);
   }
 
-  // Wildcard annotation when last transition used *
   if (edgeHot && activeEdge) {
     diagram.append(
       el(
@@ -281,7 +311,8 @@ function renderDiagram(s) {
     const p = pos.get(n.id);
     if (!p) return;
     const cur = currentIds.has(n.id);
-    const pulse = isBadge && s.badgePulse?.id === n.id && performance.now() - s.badgePulse.at < 1200;
+    const pulse =
+      isBadge && s.badgePulse?.id === n.id && performance.now() - s.badgePulse.at < 1200;
     const rect = el("rect", {
       x: p.x,
       y: p.y,
@@ -303,6 +334,7 @@ function renderDiagram(s) {
   light.forEach((n) => drawNode(n));
   badges.forEach((n) => drawNode(n, true));
   blinds.forEach((n) => drawNode(n));
+  brightness.forEach((n) => drawNode(n));
 }
 
 function bindPointer(half, side) {
@@ -439,7 +471,6 @@ function bindSettings() {
   });
 
   $("#btn-clear-log")?.addEventListener("click", () => {
-    // Re-create machine keeping timing
     const timing = machine.getTiming();
     boot(timing);
   });
@@ -462,6 +493,12 @@ bindPointer(upHalf, "up");
 bindPointer(downHalf, "down");
 bindKeyboard();
 bindSettings();
+
+if (hintEl) {
+  hintEl.innerHTML =
+    "Pointer or keys <b>↑/W</b> and <b>↓/S</b>. Hold for long-press. " +
+    "Down→Up enters blinds. 2× Down enters brightness.";
+}
 
 // Expose for Playwright smoke
 window.__switchLab = {
