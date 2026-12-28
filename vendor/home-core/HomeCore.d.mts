@@ -12,6 +12,8 @@ export const PROFILE: Readonly<{ full: 0; lamp: 1 }>;
 
 export const ACTION_NAMES: readonly string[];
 
+export const DEFAULT_CT: Readonly<{ minMireds: number; maxMireds: number }>;
+
 export interface HomeCoreAction {
   kind: number;
   name: string;
@@ -48,12 +50,28 @@ export interface HomeCoreFsm {
   destroy(): void;
 }
 
+export interface HomeCoreSyncState {
+  light?: {
+    on: boolean;
+    level_pct: number;
+    warm_pct: number;
+    cool_pct: number;
+  };
+  blind?: {
+    motion: number;
+    pos_pct: number;
+    estimated?: boolean;
+  };
+}
+
 export interface HomeCoreNode {
   ptr: number;
   alive: boolean;
   handle(input: string | number, now_ms: number): HomeCoreHandleResult & { output: HomeCoreOutput };
   output(): HomeCoreOutput;
   nextDeadline(): number | null;
+  dimActive(): boolean;
+  sync(state: HomeCoreSyncState, now_ms?: number): HomeCoreOutput;
   peekOutbox(): {
     seq: number;
     key: number;
@@ -72,12 +90,18 @@ export interface HomeCoreGraph {
   transitions: object[];
 }
 
+export interface HomeCoreCtRange {
+  minMireds: number;
+  maxMireds: number;
+}
+
 export interface HomeCore {
   memory: WebAssembly.Memory;
   exports: WebAssembly.Exports;
   INPUT: typeof INPUT;
   PROFILE: typeof PROFILE;
   ACTION_NAMES: typeof ACTION_NAMES;
+  DEFAULT_CT: typeof DEFAULT_CT;
   reset(): void;
   createFsm(opts?: {
     profile?: string;
@@ -96,6 +120,19 @@ export interface HomeCore {
     now_ms?: number;
   }): HomeCoreNode;
   graph(profileName?: string | null): HomeCoreGraph;
+  channelsFromMatter(
+    s: { onOff: boolean; level: number; mireds: number },
+    range?: HomeCoreCtRange,
+  ): { warm: number; cool: number };
+  matterFromChannels(
+    ch: { warm: number; cool: number },
+    range?: HomeCoreCtRange,
+  ): { onOff: boolean; level: number; mireds: number };
+  midMireds(range?: HomeCoreCtRange): number;
+  blindInterlockStep(
+    dead_time_ms: number,
+    commands: ReadonlyArray<{ t_ms: number; cmd: 0 | 1 | 2 }>,
+  ): Array<{ t_ms: number; up: boolean; down: boolean; ok: boolean }>;
   imports: WebAssembly.ModuleImportDescriptor[];
   module: WebAssembly.Module;
 }
