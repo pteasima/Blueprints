@@ -16,8 +16,8 @@ import {
   gpioHeaderSide,
 } from "./catalogue.mjs";
 import { PANEL_ENCLOSURE_OUTER_WIDTH_MM } from "../constants.mjs";
-import { buildPanel3HardwareLayout } from "./panel3Layout.mjs";
-import { renderPanel3HardwareSvg } from "./hardwareSvg.mjs";
+import { buildHardwareLayout, buildPanel3HardwareLayout } from "./hardwareLayout.mjs";
+import { renderHardwareSvg, renderPanel3HardwareSvg } from "./hardwareSvg.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const wiring = JSON.parse(
@@ -241,9 +241,75 @@ assert.ok(
   "Flex Mini catalogue notes P2–P4 → ESPs",
 );
 
+assert.equal(layout.summary.enclosure.heightMm, 780.2, "Panel 3 approved height");
+assert.ok(layout.placement.socket, "Panel 3 service socket");
+assert.equal(layout.placement.socket.w, 44);
+assert.ok(svg.includes("Z-SD230-BS"), "socket drawn");
+assert.equal((layout.placement.relays || []).length, 0, "Panel 3 has no blinds");
+
 console.log(
   `panel-3 hardware ok · ${layout.placement.esps.length} ESP · ` +
     `${layout.placement.pwms.length} D4184 · PTFIX · ` +
     `${layout.remapped.changes.length} GPIO remaps · ` +
     `${layout.summary.enclosure.widthMm}x${layout.summary.enclosure.heightMm} mm`,
 );
+
+const expected = {
+  1: { width: 800, blinds: 2, relays: 4, psu: "NDR-480-24", flex: 2, wago221: true },
+  2: { width: 600, blinds: 5, relays: 10, psu: "NDR-480-24", flex: 2, wago221: true },
+  3: { width: 600, blinds: 0, relays: 0, psu: "NDR-240-24", flex: 1, wago221: false },
+  4: { width: 600, blinds: 1, relays: 2, psu: "NDR-240-24", flex: 1, wago221: false },
+};
+
+for (const panelNumber of [1, 2, 3, 4]) {
+  const w = JSON.parse(
+    readFileSync(
+      join(root, `docs/panels/inputs/panel-${panelNumber}-wiring.json`),
+      "utf8",
+    ),
+  );
+  const L = buildHardwareLayout(panelNumber, w);
+  const S = renderHardwareSvg(L);
+  const exp = expected[panelNumber];
+  assert.equal(L.panel, panelNumber);
+  assert.equal(L.hardwareMode, true);
+  assert.equal(L.summary.enclosure.widthMm, exp.width);
+  assert.equal(L.summary.enclosure.widthMm, PANEL_ENCLOSURE_OUTER_WIDTH_MM[panelNumber]);
+  assert.equal(L.summary.blinds, exp.blinds);
+  assert.equal((L.placement.relays || []).length, exp.relays);
+  assert.equal((L.placement.unifis || []).length, exp.flex);
+  assert.equal(Boolean(L.placement.wago221), exp.wago221);
+  assert.ok(L.placement.socket, `panel ${panelNumber} socket`);
+  assert.equal(L.placement.tbs.length, 0);
+  assert.equal(L.checks.noWago, true);
+  assert.deepEqual(L.checks.gpioConflicts, []);
+  assert.deepEqual(L.checks.pwmOnInputOnlyGpios, []);
+  assert.ok(L.summary.enclosure.depthCheck.ok);
+  assert.equal(S.includes("WAGO 2002"), false);
+  assert.equal(S.includes("wago-slice"), false);
+  assert.ok(S.includes("Z-SD230-BS"));
+  assert.ok(S.includes(exp.psu));
+  assert.ok(S.includes(`data-panel="${panelNumber}"`));
+  assert.match(S, /^<\?xml version="1\.0"/);
+  const bad = /[→←↔−–—×·…□]/;
+  assert.equal(bad.test(S), false, `panel ${panelNumber} SVG ASCII labels`);
+  for (const c of L.circuits.filter(
+    (x) => x.kind === "pwm_drive" || x.kind === "blind_coil",
+  )) {
+    assert.ok(PWM_SAFE_GPIOS.includes(c.gpio), `P${panelNumber} out GPIO ${c.gpio}`);
+    assert.equal(INPUT_ONLY_GPIOS.includes(c.gpio), false);
+  }
+  if (exp.relays) {
+    assert.ok(S.includes("PLC-RSC") || S.includes("MOVE"));
+    assert.ok(S.includes("NC=DN / NO=UP"));
+  }
+  const z = L.placement.zones;
+  assert.ok(!z.field);
+  assert.ok(z.upper.y < z.electronics.y);
+  assert.ok(z.electronics.y < z.barrier.y);
+  assert.ok(z.barrier.heightMm === 24);
+  console.log(
+    `panel-${panelNumber} hardware ok · ${L.placement.esps.length} ESP · ` +
+      `${L.placement.pwms.length} D4184 · ${L.summary.enclosure.widthMm}x${L.summary.enclosure.heightMm} mm`,
+  );
+}

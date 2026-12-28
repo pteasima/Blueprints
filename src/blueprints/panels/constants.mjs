@@ -77,7 +77,7 @@ export const PANEL_ENCLOSURE_OUTER_WIDTH_MM = {
 
 /** When true, the generator emits exactly PANEL_ENCLOSURE_OUTER_WIDTH_MM. */
 export const PANEL_ENCLOSURE_WIDTH_FIXED = {
-  1: false,
+  1: true,
   2: true,
   3: true,
   4: true,
@@ -85,7 +85,7 @@ export const PANEL_ENCLOSURE_WIDTH_FIXED = {
 
 export const PANEL_ENCLOSURE_SERIES = {
   1: "Provisional Schrack/Rittal-class tall cabinet, 800 mm wide × 450 mm deep (mains + smart-home footprint)",
-  2: "Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class",
+  2: "Provisional Schrack Technik wall-mount steel enclosure, 600 mm wide × 300 mm deep (full-height wardrobe; height sized to DIN stack)",
   3: "Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class",
   4: "Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class",
 };

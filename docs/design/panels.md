@@ -10,6 +10,28 @@ PWM amp, ESP32 pinout and terminal block.
 final. Generated artifacts are badged `PROVISIONAL — wiring & pinout subject to
 final spec`.
 
+## Real-hardware mode — all four panels (2026-12-28)
+
+Panels 1–4 are drawn from `docs/panels/inputs/panel-{1..4}-wiring.json` with
+the same real-hardware style Petr approved on Panel 3 (PR #222): PTFIX buses,
+Flex Mini, Mean Well, Waveshare ESP32-P4-ETH, individual D4184s, 24 mm SELV
+barrier, bottom 230 V. **No WAGO 2002** field terminals on any panel.
+
+| Panel | Enclosure (provisional) | 24 V PSUs | Flex Mini | Blinds |
+| --- | --- | --- | --- | --- |
+| 1 RS-1 | **800 mm** wide × 450 mm deep tall cabinet | 5× NDR-480-24 (2400 W for 1833 W) | 2 (PoE + USB-C) | 2 → 4× PLC-RSC |
+| 2 RS-2 | **600 mm** × 300 mm wardrobe cabinet | 3× NDR-480-24 (1440 W for 911 W) | 2 | 5 → 10× PLC-RSC |
+| 3 RS-3 | **600 × 780.2 × 300 mm** (approved) | 1× NDR-240-24 | 1 | 0 |
+| 4 RS-4 | **600 mm** × 300 mm class | 1× NDR-240-24 | 1 | 1 → 2× PLC-RSC |
+
+Every panel has **1× Eaton Z-SD230-BS (266876)** DIN service socket on the
+bottom 230 V rail, fed from the ABB DS201. Mean Well 24 V / 5 V PSUs stay
+hardwired to that RCBO. Panels 1–2 fan AC through **WAGO 221-415** lever
+blocks in a DIN carrier so one dead PSU can be isolated.
+
+Blind actuators use two **PLC-RSC-24DC/21 (2966171)** relays (MOVE + DIR)
+with a hardware interlock: MOVE NO → DIR COM; DIR NC = Down, DIR NO = Up.
+
 ## Panel 3 real-hardware mode (2026-12-28)
 
 Panel 3 (`RS-3`) is drawn from `docs/panels/inputs/panel-3-wiring.json` (Home

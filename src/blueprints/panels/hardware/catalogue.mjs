@@ -110,6 +110,22 @@ export const HARDWARE = {
     ],
   },
 
+  ndr_480_24: {
+    id: "meanwell-ndr-480-24",
+    model: "Mean Well NDR-480-24",
+    label: "24 V / 20 A / 480 W",
+    /** W × H × D mm from Mean Well NDR-480-SPEC (85.5 × 125.2 × 128.5). */
+    mm: /** @type {Mm3} */ ({ w: 85.5, h: 125.2, d: 128.5 }),
+    modules: 4.75,
+    watts: 480,
+    terminals: {
+      bottom: ["FG", "AC/N", "AC/L"],
+      top: ["-V", "-V", "+V", "+V"],
+    },
+    features: ["V ADJ", "DC OK LED"],
+    sources: ["https://www.meanwell.com/Upload/PDF/NDR-480/NDR-480-SPEC.PDF"],
+  },
+
   ndr_240_24: {
     id: "meanwell-ndr-240-24",
     model: "Mean Well NDR-240-24",
@@ -263,12 +279,69 @@ export const HARDWARE = {
     id: "wago-2002-1201",
     model: "WAGO 2002-1201",
     label: "WAGO 2002 push-in 2.5 mm²",
-    /** Width × height × depth mm. */
+    /** Width × height × depth mm. Catalogue only — never placed on any panel. */
     mm: /** @type {Mm3} */ ({ w: 5.2, h: 48.5, d: 39.5 }),
     pitchMm: 5.2,
     sources: [
       "https://www.wago.com/global/rail-mount-terminal-blocks/2-conductor-through-terminal-block/p/2002-1201",
       "https://wago.priintcloud.com/datasheets/2002-1201/en",
+    ],
+  },
+
+  /**
+   * WAGO 221-415 5-conductor lever splice. Multi-PSU panels (1 & 2) park
+   * several of these in a DIN carrier so one dead Mean Well can be isolated
+   * without dropping the rest. This is AC distribution, not a WAGO 2002 field TB.
+   */
+  wago_221_415: {
+    id: "wago-221-415",
+    model: "WAGO 221-415",
+    label: "WAGO 221 lever 5-cond",
+    mm: /** @type {Mm3} */ ({ w: 18.8, h: 8.4, d: 14.5 }),
+    sources: [
+      "https://www.wago.com/global/installation-terminal-blocks-and-connectors/compact-splicing-connector/p/221-415",
+    ],
+  },
+  wago_221_din_carrier: {
+    id: "wago-221-din-carrier",
+    model: "DIN carrier for WAGO 221-415",
+    label: "WAGO 221 DIN carrier",
+    /** Provisional DIN holder envelope holding L / N / PE lever blocks. */
+    mm: /** @type {Mm3} */ ({ w: 54, h: 48, d: 36 }),
+    note: "Provisional DIN carrier for WAGO 221-415 lever blocks. RCBO load-side L/N/PE fan out here so each Mean Well PSU can be unplugged independently.",
+    sources: [
+      "https://www.wago.com/global/installation-terminal-blocks-and-connectors/compact-splicing-connector/p/221-415",
+    ],
+  },
+
+  eaton_z_sd230_bs: {
+    id: "eaton-z-sd230-bs",
+    model: "Eaton Z-SD230-BS (266876)",
+    label: "230 V service socket",
+    /**
+     * Front face drawn W × H. User / Czech Type E callout: 44 × 75 × 65 mm.
+     * Eaton SKU lists 44 × 65 × 75 (H/D swapped on some sheets); 2.5 modules.
+     */
+    mm: /** @type {Mm3} */ ({ w: 44, h: 75, d: 65 }),
+    modules: 2.5,
+    note: "DIN-rail 230 V / 16 A service socket, Czech Type E earth pin + shutters, IP20. Fed from the panel RCBO on the bottom 230 V rail.",
+    sources: [
+      "https://www.eaton.com/us/en-us/skuPage.266876.html",
+      "https://www.eaton.com/content/dam/eaton/products/electrical-circuit-protection/circuit-breakers/eaton-xpole-accessories-catalog-en-be-lr.pdf",
+    ],
+  },
+
+  plc_rsc_24dc_21: {
+    id: "phoenix-plc-rsc-24dc-21",
+    model: "Phoenix Contact PLC-RSC-24DC/21 (2966171)",
+    label: "PLC-RSC 24 V relay",
+    /** Front face W × H; depth 94 mm. 6 kV coil-to-contact isolation. */
+    mm: /** @type {Mm3} */ ({ w: 6.2, h: 80, d: 94 }),
+    coil: "24 V DC / 9 mA",
+    contacts: "1× SPDT 6 A / 250 V AC",
+    note: "Slim DIN relay. Two per Somfy blind: MOVE (power) + DIR (direction). MOVE NO feeds DIR COM; DIR NC = Down, DIR NO = Up — Up and Down cannot energize together.",
+    sources: [
+      "https://www.phoenixcontact.com/en-pc/products/relay-module-plc-rsc-24dc-21-2966171",
     ],
   },
 
