@@ -47,6 +47,96 @@ if (Array.isArray(committed) && committed.length) {
   assert.equal(byAct["C130-B"], "BL-OP35");
 }
 
+/** GLB node names that carry a blind covering id (`blind__BL-OP01__`, …). */
+function blindElementIdsFromGlb(buf) {
+  if (buf.readUInt32LE(0) !== 0x46546c67) {
+    const head = buf.subarray(0, 60).toString("utf8");
+    if (head.startsWith("version https://git-lfs")) return null;
+    throw new Error("not a GLB");
+  }
+  const len = buf.readUInt32LE(12);
+  if (buf.readUInt32LE(16) !== 0x4e4f534a) throw new Error("first GLB chunk is not JSON");
+  const gltf = JSON.parse(buf.subarray(20, 20 + len).toString("utf8"));
+  const ids = new Set();
+  for (const node of gltf.nodes || []) {
+    const name = String(node.name || "");
+    const m = /^blind__(BL-OP\d+(?:-H)?)__/.exec(name);
+    if (m) ids.add(m[1]);
+  }
+  return ids;
+}
+
+{
+  const mainPath = join(root, "docs/models/ground_floor.glb");
+  const layerPath = join(root, "docs/models/ground_floor.blind.glb");
+  let mainIds;
+  let layerIds;
+  try {
+    mainIds = blindElementIdsFromGlb(readFileSync(mainPath));
+    layerIds = blindElementIdsFromGlb(readFileSync(layerPath));
+  } catch {
+    mainIds = null;
+    layerIds = null;
+  }
+  if (mainIds && layerIds) {
+    assert.equal(mainIds.size, 0, `main GLB must not embed BL-OP* (got ${[...mainIds]})`);
+    const cloths = [...layerIds].filter((id) => !id.endsWith("-H"));
+    assert.equal(cloths.length, 8, `blind layer cloths: ${cloths.join(",")}`);
+    for (const id of [
+      "BL-OP01",
+      "BL-OP02",
+      "BL-OP05",
+      "BL-OP08",
+      "BL-OP13",
+      "BL-OP16",
+      "BL-OP21",
+      "BL-OP35",
+    ]) {
+      assert.ok(layerIds.has(id), `blind layer missing cloth ${id}`);
+      assert.ok(layerIds.has(`${id}-H`), `blind layer missing head ${id}-H`);
+    }
+  }
+}
+
+// resync() after meshes appear (lazy layer load): pivot attaches and scale applies.
+{
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 0.04, 2.45),
+    new THREE.MeshBasicMaterial(),
+  );
+  mesh.position.set(0, 1.225, 0);
+  const cadRoot = new THREE.Group();
+  cadRoot.rotation.x = -Math.PI / 2;
+  cadRoot.add(mesh);
+  const scene = new THREE.Scene();
+  scene.add(cadRoot);
+
+  /** @type {THREE.Object3D[]} */
+  let registry = [];
+  const blinds = createBlindControls(
+    [{ id: "BL-OP01", actuator: "C18-B", top: [0, 2.45, 0], closed_height_m: 2.45 }],
+    {
+      findMeshesById: (id) => (id === "BL-OP01" ? registry : []),
+      now: () => 0,
+      requestFrame: () => 1,
+      cancelFrame: () => {},
+    },
+  );
+
+  // Machine / start-up setCloth before the lazy GLB has registered meshes.
+  blinds.setCloth("BL-OP01", 50, 0);
+  scene.updateMatrixWorld(true);
+  assert.equal(mesh.parent, cadRoot, "no pivot until meshes exist");
+
+  registry = [mesh];
+  blinds.resync();
+  scene.updateMatrixWorld(true);
+  assert.ok(mesh.parent && mesh.parent !== cadRoot, "resync parents cloth under a pivot");
+  assert.ok(Math.abs(mesh.parent.scale.y - 0.5) < 1e-6, `resync applies 50% scale, got ${mesh.parent.scale.y}`);
+
+  blinds.destroy();
+}
+
 /**
  * CAD cloth: 1×2.45×0.04 along X/Z/Y in CAD; under Rx(−90°) that becomes
  * 1×0.04×2.45 in glTF (width × thickness × depth), with height on world Y
