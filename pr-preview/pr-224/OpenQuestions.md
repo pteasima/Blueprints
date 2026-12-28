@@ -93,7 +93,7 @@ From [electrical/Questions.md](electrical/Questions.md#all-rooms-except-111-2026
 4. Pergola Paths for C191–C194 are provisional (no pergola solid yet). Still no position: C200-V, C201-E, C164.
 5. 1.15 desk and bed drives have no cable rows. Do they need their own data outlets?
 6. Plan notes that are not fixtures yet (sockets at boards, EV-charging, “indukce 3”, hood power, garage-door sockets).
-7. Bedroom items still parked (C6, C11, north-band lights, west facade lamp, south-west outdoor socket).
+7. Bedroom items still parked: C11 (entry light), the two north-band LP170R lights, and the south-west outdoor socket. Cable 6 is now `C6-V` + `C6-2V` at the south-west corner. West facade lamp is `LAMP-X-W` (plan mark `5(012)` conflicts with pendant cable 12; plan legend E27+UTP vs 2-core mark — provisional 50 W 24 V OutdoorLamp on RS-2).
 8. **1.01** `Q133-S`: which cables feed the 1.01 lights?
 9. **1.01** `Q92-V`: button marked 1(092); Soupis 92 is the 1.14 blind.
 10. **1.01** `NC-1.01-A`: key symbols with no cable. Door locks, or remove?
@@ -114,7 +114,7 @@ From [electrical/Questions.md](electrical/Questions.md#all-rooms-except-111-2026
 23. **1.10** `C24-V`: Soupis single button vs plan outdoor 532-4U.
 24. **1.10** `C17-M`: where should the reed go on the OP03 pocket door?
 25. **1.12** `C34-S`: L strips at floor level under the bed, or something else?
-26. **1.12** `C141-S`: south-facade lamp; delete if it should stay parked.
+26. **1.12** `C141-S`: Bedroom south-facade lamp (former LAMP-X-S). Kept as C141-S; west facade is `LAMP-X-W` in 1.11.
 27. **1.15** `NC-1.15-S`: bed-outline strip with no cable number.
 28. **1.15** `NC-1.15-V`: unlabelled button by the desk; which cable, and is it on the desk?
 29. **1.15** `C83-M`: contacts with no door or window; furniture doors?
