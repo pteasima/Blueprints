@@ -27,7 +27,10 @@ const ACTION_NAMES = Object.freeze([
   "BLINDS_UP",
   "BLINDS_DOWN",
   "BLINDS_STOP",
+  "LIGHTS_LEVEL",
 ]);
+
+const DEFAULT_CT = Object.freeze({ minMireds: 154, maxMireds: 370 });
 
 function cstr(memory, ptr) {
   if (!ptr) return "";
@@ -77,11 +80,21 @@ export async function loadHomeCore(wasmBytes) {
     return p;
   }
 
+  const syncSize = exports.home_wasm_sync_sizeof() >>> 0;
+  const interlockSize = exports.home_wasm_blind_interlock_sizeof() >>> 0;
+
   // Module-level scratch (shared, single-threaded). Not allocated per node.
   const scratch = {
     actionBuf: allocOnce(actionSize * 8),
     peekBuf: allocOnce(outboxItemSize),
     deadlineBuf: allocOnce(4),
+    syncBuf: allocOnce(syncSize),
+    cctWarm: allocOnce(2),
+    cctCool: allocOnce(2),
+    cctOn: allocOnce(4),
+    cctLevel: allocOnce(1),
+    cctMireds: allocOnce(2),
+    interlockBuf: allocOnce(interlockSize),
   };
 
   /** @type {Set<{alive: boolean, destroy: () => void}>} */
@@ -91,6 +104,17 @@ export async function loadHomeCore(wasmBytes) {
     scratch.actionBuf = allocOnce(actionSize * 8);
     scratch.peekBuf = allocOnce(outboxItemSize);
     scratch.deadlineBuf = allocOnce(4);
+    scratch.syncBuf = allocOnce(syncSize);
+    scratch.cctWarm = allocOnce(2);
+    scratch.cctCool = allocOnce(2);
+    scratch.cctOn = allocOnce(4);
+    scratch.cctLevel = allocOnce(1);
+    scratch.cctMireds = allocOnce(2);
+    scratch.interlockBuf = allocOnce(interlockSize);
+  }
+
+  function view() {
+    return new DataView(memory.buffer);
   }
 
   function readActions(ptr, count) {
@@ -199,10 +223,39 @@ export async function loadHomeCore(wasmBytes) {
       },
       nextDeadline() {
         assertAlive(wrapper, "nextDeadline");
-        const fsm = exports.home_switch_node_fsm(nodePtr);
-        const has = exports.home_wasm_next_deadline(fsm, scratch.deadlineBuf);
+        const has = exports.home_wasm_node_next_deadline(
+          nodePtr,
+          scratch.deadlineBuf,
+        );
         if (!has) return null;
-        return new DataView(memory.buffer).getUint32(scratch.deadlineBuf, true);
+        return view().getUint32(scratch.deadlineBuf, true);
+      },
+      dimActive() {
+        assertAlive(wrapper, "dimActive");
+        return !!exports.home_wasm_node_dim_active(nodePtr);
+      },
+      /**
+       * Adopt external light/blind state without outbox echo.
+       * @param {{ light?: { on: boolean, level_pct: number, warm_pct: number, cool_pct: number }, blind?: { motion: number, pos_pct: number, estimated?: boolean } }} state
+       */
+      sync(state, now_ms = 0) {
+        assertAlive(wrapper, "sync");
+        const light = state?.light;
+        const blind = state?.blind;
+        exports.home_wasm_sync_write(
+          scratch.syncBuf,
+          light ? 1 : 0,
+          light?.on ? 1 : 0,
+          (light?.level_pct ?? 0) & 0xff,
+          (light?.warm_pct ?? 0) & 0xff,
+          (light?.cool_pct ?? 0) & 0xff,
+          blind ? 1 : 0,
+          (blind?.motion ?? 0) | 0,
+          (blind?.pos_pct ?? 0) & 0xff,
+          blind?.estimated ? 1 : 0,
+        );
+        exports.home_switch_node_sync(nodePtr, scratch.syncBuf, now_ms >>> 0);
+        return readOutput(exports.home_switch_node_output(nodePtr));
       },
       peekOutbox() {
         assertAlive(wrapper, "peekOutbox");
@@ -229,6 +282,74 @@ export async function loadHomeCore(wasmBytes) {
     };
     liveWrappers.add(wrapper);
     return wrapper;
+  }
+
+  function channelsFromMatter(s, range = DEFAULT_CT) {
+    exports.home_wasm_cct_channels_from_matter(
+      s.onOff ? 1 : 0,
+      s.level & 0xff,
+      s.mireds & 0xffff,
+      range.minMireds & 0xffff,
+      range.maxMireds & 0xffff,
+      scratch.cctWarm,
+      scratch.cctCool,
+    );
+    const dv = view();
+    return {
+      warm: dv.getUint16(scratch.cctWarm, true) / 10,
+      cool: dv.getUint16(scratch.cctCool, true) / 10,
+    };
+  }
+
+  function matterFromChannels(ch, range = DEFAULT_CT) {
+    exports.home_wasm_cct_matter_from_channels(
+      Math.round(ch.warm * 10) & 0xffff,
+      Math.round(ch.cool * 10) & 0xffff,
+      range.minMireds & 0xffff,
+      range.maxMireds & 0xffff,
+      scratch.cctOn,
+      scratch.cctLevel,
+      scratch.cctMireds,
+    );
+    const dv = view();
+    return {
+      onOff: dv.getInt32(scratch.cctOn, true) !== 0,
+      level: dv.getUint8(scratch.cctLevel),
+      mireds: dv.getUint16(scratch.cctMireds, true),
+    };
+  }
+
+  function midMireds(range = DEFAULT_CT) {
+    return exports.home_wasm_cct_mid_mireds(
+      range.minMireds & 0xffff,
+      range.maxMireds & 0xffff,
+    );
+  }
+
+  /**
+   * Drive the blind motor interlock; returns physical UP/DOWN outputs.
+   * @param {0|1|2} cmd STOP|UP|DOWN
+   */
+  function blindInterlockStep(dead_time_ms, commands) {
+    exports.home_wasm_blind_interlock_init(
+      scratch.interlockBuf,
+      dead_time_ms >>> 0,
+      0,
+    );
+    const out = [];
+    for (const step of commands) {
+      const t = step.t_ms >>> 0;
+      const cmd = step.cmd | 0;
+      exports.home_blind_interlock_request(scratch.interlockBuf, cmd, t);
+      exports.home_blind_interlock_tick(scratch.interlockBuf, t);
+      out.push({
+        t_ms: t,
+        up: !!exports.home_wasm_blind_interlock_up(scratch.interlockBuf),
+        down: !!exports.home_wasm_blind_interlock_down(scratch.interlockBuf),
+        ok: !!exports.home_wasm_blind_interlock_invariant_ok(scratch.interlockBuf),
+      });
+    }
+    return out;
   }
 
   function createFsm(opts = {}) {
@@ -322,10 +443,15 @@ export async function loadHomeCore(wasmBytes) {
     INPUT,
     PROFILE,
     ACTION_NAMES,
+    DEFAULT_CT,
     reset,
     createFsm,
     createNode,
     graph,
+    channelsFromMatter,
+    matterFromChannels,
+    midMireds,
+    blindInterlockStep,
     /** Module imports section must be empty (asserted by tests). */
     imports: WebAssembly.Module.imports(result.module),
     module: result.module,

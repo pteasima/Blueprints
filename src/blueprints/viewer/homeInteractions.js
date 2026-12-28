@@ -415,7 +415,34 @@ export function attachHomeInteractions(ctx) {
     const book = ctx.switchRuntime?.deliveryBook;
     if (book && !book.canApplyRemote(device.globalId)) return;
     if (device.deviceType === "ColorTemperatureLight") {
-      setLightLook(element, lightLook(device));
+      const look = lightLook(device);
+      setLightLook(element, look);
+      // Keep multi-way FSM peers aligned with Home without outbox echo.
+      const runtime = ctx.switchRuntime;
+      if (runtime?.syncDeviceOwners && runtime.core?.channelsFromMatter) {
+        const st = device.state || {};
+        const level = Number.isFinite(st.levelControl?.currentLevel)
+          ? st.levelControl.currentLevel
+          : look.on
+            ? 254
+            : 0;
+        const mireds = Number.isFinite(st.colorControl?.colorTemperatureMireds)
+          ? st.colorControl.colorTemperatureMireds
+          : runtime.core.midMireds();
+        const ch = runtime.core.channelsFromMatter({
+          onOff: look.on,
+          level,
+          mireds,
+        });
+        runtime.syncDeviceOwners(device.globalId, {
+          light: {
+            on: look.on,
+            level_pct: Math.round(look.level * 100),
+            warm_pct: Math.round(ch.warm),
+            cool_pct: Math.round(ch.cool),
+          },
+        });
+      }
       return;
     }
     if (device.deviceType === "WindowCovering") {
@@ -427,6 +454,9 @@ export function attachHomeInteractions(ctx) {
       ctx.blinds?.setActuator?.(element.id, pct, 0);
       ctx.blinds?.setActuator?.(device.globalId, pct, 0);
       ctx.viewDirty = true;
+      ctx.switchRuntime?.syncDeviceOwners?.(device.globalId, {
+        blind: { motion: 0, pos_pct: pct, estimated: false },
+      });
     }
   }
 

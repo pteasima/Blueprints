@@ -9,6 +9,7 @@
  */
 import { loadHomeCore } from "../../../vendor/home-core/HomeCore.mjs";
 import bindingsJson from "../../../vendor/home-core/SwitchBindings.json" with { type: "json" };
+import { lightOnHex } from "./homeLive.js";
 import { createDeliveryBook } from "./outboxDrain.js";
 
 /** @typedef {"up" | "down"} RockerPosition */
@@ -58,6 +59,54 @@ export function targetsOf(globalId, rocker, bindings = bindingsJson) {
 }
 
 /**
+ * Stable signature for a rocker's light+blind target set (multi-way peers).
+ * @param {{ lights?: string[], blinds?: string[] }} targets
+ */
+export function targetsSignature(targets) {
+  const lights = (targets?.lights || []).slice().sort();
+  const blinds = (targets?.blinds || []).slice().sort();
+  if (!lights.length && !blinds.length) return "";
+  return `${lights.join(",")}|${blinds.join(",")}`;
+}
+
+/**
+ * Invert SwitchBindings into multi-way peer groups: rockers that share the
+ * same light and blind GlobalId sets. Sync uses this so a tap on one rocker
+ * updates sibling FSM outputs without enqueueing outbox echoes.
+ * @param {Record<string, any>} [bindings]
+ * @returns {Map<string, string[]>} rockerKey → peer rockerKeys (excluding self)
+ */
+export function peerKeysByRocker(bindings = bindingsJson) {
+  /** @type {Map<string, string[]>} */
+  const groups = new Map();
+  for (const [globalId, row] of Object.entries(bindings || {})) {
+    for (const rocker of Object.keys(row?.rockers || {})) {
+      const sig = targetsSignature(targetsOf(globalId, rocker, bindings));
+      if (!sig) continue;
+      const key = nodeKey(globalId, rocker);
+      let list = groups.get(sig);
+      if (!list) {
+        list = [];
+        groups.set(sig, list);
+      }
+      list.push(key);
+    }
+  }
+  /** @type {Map<string, string[]>} */
+  const peers = new Map();
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    for (const key of list) {
+      peers.set(
+        key,
+        list.filter((other) => other !== key),
+      );
+    }
+  }
+  return peers;
+}
+
+/**
  * Map a press target to a wasm INPUT name.
  * @param {RockerPosition} position
  * @param {"press" | "release"} edge
@@ -65,6 +114,29 @@ export function targetsOf(globalId, rocker, bindings = bindingsJson) {
 export function inputName(position, edge) {
   const side = position === "down" ? "DOWN" : "UP";
   return edge === "release" ? `${side}_RELEASE` : `${side}_PRESS`;
+}
+
+/**
+ * Build the wasm sync payload from a node output (light + blind fields).
+ * @param {object | null | undefined} output
+ * @returns {{ light: object, blind: object }}
+ */
+export function syncStateFromOutput(output) {
+  return {
+    light: {
+      on: Boolean(output?.light_on),
+      level_pct: Number(output?.level_pct) || 0,
+      warm_pct: Number(output?.warm_pct) || 0,
+      cool_pct: Number(output?.cool_pct) || 0,
+    },
+    blind: {
+      motion: Number(output?.blind_motion) || 0,
+      pos_pct: Number.isFinite(Number(output?.blind_pos_pct))
+        ? Number(output.blind_pos_pct)
+        : 50,
+      estimated: Boolean(output?.blind_pos_estimated),
+    },
+  };
 }
 
 /**
@@ -87,6 +159,9 @@ export async function createSwitchRuntime(opts) {
   /** @type {Map<string, { node: any, globalId: string, rocker: string, profile: string, recent: object[], lastTransitionAt: number, heldSince: number | null, heldPosition: RockerPosition | null }>} */
   const nodes = new Map();
   const deliveryBook = createDeliveryBook();
+  const peerMap = peerKeysByRocker(bindings);
+  /** Prevent sync→onChange→sync loops if a listener presses another rocker. */
+  let syncingPeers = false;
   /** @type {ReturnType<typeof setTimeout> | null} */
   let tickTimer = null;
   let destroyed = false;
@@ -211,15 +286,16 @@ export async function createSwitchRuntime(opts) {
   function applyLightEffects(entry, result) {
     if (!opts.applyLights) return;
     const names = new Set((result.actions || []).map((a) => a.name));
-    if (!names.has("LIGHTS_ON") && !names.has("LIGHTS_OFF")) return;
-    const on = names.has("LIGHTS_ON") || result.output?.light_on === true;
+    // ON/OFF toggle and provisional A7 dim steps (LIGHTS_LEVEL) all refresh looks.
+    if (!names.has("LIGHTS_ON") && !names.has("LIGHTS_OFF") && !names.has("LIGHTS_LEVEL")) {
+      return;
+    }
     if (names.has("LIGHTS_OFF")) {
       opts.applyLights(targetsOf(entry.globalId, entry.rocker, bindings).lights, false, result.output);
       return;
     }
-    if (names.has("LIGHTS_ON")) {
-      opts.applyLights(targetsOf(entry.globalId, entry.rocker, bindings).lights, true, result.output);
-    }
+    const on = names.has("LIGHTS_ON") || names.has("LIGHTS_LEVEL") || result.output?.light_on === true;
+    opts.applyLights(targetsOf(entry.globalId, entry.rocker, bindings).lights, on, result.output);
   }
 
   function applyBlindEffects(entry, result) {
@@ -233,12 +309,78 @@ export async function createSwitchRuntime(opts) {
     opts.applyBlinds(blinds, pos, motion, output);
   }
 
+  /**
+   * Push this rocker's light/blind output into multi-way siblings via wasm
+   * `node.sync` (no outbox harvest — sync must not echo commands).
+   * @param {string} sourceKey
+   * @param {object} entry
+   * @param {number} at
+   */
+  function syncPeersFrom(sourceKey, entry, at = nowFn()) {
+    if (syncingPeers) return;
+    const peers = peerMap.get(sourceKey);
+    if (!peers?.length) return;
+    const output = entry.node.output();
+    const state = syncStateFromOutput(output);
+    syncingPeers = true;
+    try {
+      for (const peerKey of peers) {
+        const sep = peerKey.indexOf("\0");
+        if (sep < 0) continue;
+        const peerGid = peerKey.slice(0, sep);
+        const peerRocker = peerKey.slice(sep + 1);
+        const peer = ensureEntry(peerGid, peerRocker, at);
+        peer.node.sync(state, at);
+        // Sync cancels an in-progress A7 dim and updates output only — refresh
+        // the inspector snapshot, never harvestOutbox / re-apply lights.
+        opts.onChange?.(peerKey, snapshotOf(peer));
+      }
+    } finally {
+      syncingPeers = false;
+    }
+  }
+
+  /**
+   * Adopt external light/blind state on every rocker that owns `globalId`
+   * (live WS path). Sync is outbox-silent, so no feedback loop into Home.
+   * @param {string} deviceGlobalId
+   * @param {{ light?: object, blind?: object }} state
+   * @param {number} [at]
+   */
+  function syncDeviceOwners(deviceGlobalId, state, at = nowFn()) {
+    if (!deviceGlobalId || !state) return;
+    if (syncingPeers) return;
+    syncingPeers = true;
+    try {
+      for (const [gid, row] of Object.entries(bindings || {})) {
+        for (const rocker of Object.keys(row?.rockers || {})) {
+          const targets = targetsOf(gid, rocker, bindings);
+          const ownsLight = state.light && targets.lights.includes(deviceGlobalId);
+          const ownsBlind = state.blind && targets.blinds.includes(deviceGlobalId);
+          if (!ownsLight && !ownsBlind) continue;
+          const entry = ensureEntry(gid, rocker, at);
+          const payload = {};
+          if (ownsLight) payload.light = state.light;
+          if (ownsBlind) payload.blind = state.blind;
+          entry.node.sync(payload, at);
+          opts.onChange?.(nodeKey(gid, rocker), snapshotOf(entry));
+        }
+      }
+    } finally {
+      syncingPeers = false;
+    }
+  }
+
   function applyHandle(key, entry, result) {
     rememberState(entry, result);
     recordActions(entry, result);
     applyLightEffects(entry, result);
     applyBlindEffects(entry, result);
     harvestOutbox(entry);
+    // Multi-way: siblings adopt this output without echoing outbox posts.
+    // Always sync when peers exist — covers ON/OFF, A7 LEVEL ticks, and
+    // blind travel ticks that update pos without a named action.
+    if (peerMap.has(key)) syncPeersFrom(key, entry, nowFn());
     opts.onChange?.(key, snapshotOf(entry));
     scheduleTick();
     return result;
@@ -320,6 +462,7 @@ export async function createSwitchRuntime(opts) {
     core,
     bindings,
     deliveryBook,
+    peerMap,
     bindingOf: (gid) => bindingOf(gid, bindings),
     profileOf: (gid, rocker) => profileOf(gid, rocker, bindings),
     targetsOf: (gid, rocker) => targetsOf(gid, rocker, bindings),
@@ -330,6 +473,8 @@ export async function createSwitchRuntime(opts) {
     tickDue,
     snapshot,
     harvestOutbox,
+    syncPeersFrom,
+    syncDeviceOwners,
     graph: (profile) => core.graph(profile),
     nodeKey,
     destroy,
@@ -369,15 +514,17 @@ export async function mountSwitchMachine(ctx) {
       const level = on ? Math.min(1, Math.max(0, (output?.level_pct ?? 100) / 100)) : 0;
       const warm = (output?.warm_pct ?? 100) / 100;
       const cool = (output?.cool_pct ?? 100) / 100;
-      // Both CCT channels at 100 % → bright white (~6500 K bias when cool wins).
+      // CCT mix → kelvin; channel ratio holds while A7 dims absolute PWM.
       const kelvin = on ? Math.round(2700 + 3800 * (cool / Math.max(warm + cool, 1e-6))) : null;
       const look = on
-        ? { on: true, level: level || 1, color: ctx.OFFLINE_LIGHT?.color ?? 0xfff4e5, kelvin }
+        ? { on: true, level: level > 0 ? level : 1, color: ctx.OFFLINE_LIGHT?.color ?? 0xfff4e5, kelvin }
         : { on: false, level: 0, color: 0x4a4a4a };
-      if (on && warm >= 0.99 && cool >= 0.99) {
-        // Spec: both channels 100 % — use a clear full-on white glow.
+      if (on && level >= 0.99 && warm >= 0.99 && cool >= 0.99) {
+        // Spec: both channels 100 % at full level — clear full-on white glow.
         look.color = 0xf5f7ff;
         look.level = 1;
+      } else if (on && kelvin != null) {
+        look.color = lightOnHex(kelvin);
       }
       for (const gid of lightIds) {
         const el = ctx.ifcIndex.elements[gid];
