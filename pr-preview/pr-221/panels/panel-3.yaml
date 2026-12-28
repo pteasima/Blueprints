@@ -555,7 +555,7 @@ esps:
     ethPort: 2
     gpioCount: 27
     xMm: 115
-    yMm: 225.2
+    yMm: 229.2
     carrierMm:
       w: 42
       h: 92
@@ -568,7 +568,7 @@ esps:
     ethPort: 3
     gpioCount: 27
     xMm: 465
-    yMm: 225.2
+    yMm: 229.2
     carrierMm:
       w: 42
       h: 92
@@ -581,7 +581,7 @@ esps:
     ethPort: 4
     gpioCount: 4
     xMm: 731
-    yMm: 225.2
+    yMm: 229.2
     carrierMm:
       w: 42
       h: 92
@@ -601,7 +601,7 @@ pwmAmps:
     gpio: 16
     drivenByEsp: P3-ESP1
     xMm: 221
-    yMm: 216.2
+    yMm: 233.2
     holderMm:
       w: 24
       h: 48
@@ -630,7 +630,7 @@ pwmAmps:
     gpio: 17
     drivenByEsp: P3-ESP1
     xMm: 221
-    yMm: 278.2
+    yMm: 295.2
     holderMm:
       w: 24
       h: 48
@@ -659,7 +659,7 @@ pwmAmps:
     gpio: 18
     drivenByEsp: P3-ESP1
     xMm: 249
-    yMm: 216.2
+    yMm: 233.2
     holderMm:
       w: 24
       h: 48
@@ -688,7 +688,7 @@ pwmAmps:
     gpio: 19
     drivenByEsp: P3-ESP1
     xMm: 249
-    yMm: 278.2
+    yMm: 295.2
     holderMm:
       w: 24
       h: 48
@@ -717,7 +717,7 @@ pwmAmps:
     gpio: 20
     drivenByEsp: P3-ESP1
     xMm: 277
-    yMm: 216.2
+    yMm: 233.2
     holderMm:
       w: 24
       h: 48
@@ -746,7 +746,7 @@ pwmAmps:
     gpio: 21
     drivenByEsp: P3-ESP1
     xMm: 277
-    yMm: 278.2
+    yMm: 295.2
     holderMm:
       w: 24
       h: 48
@@ -775,7 +775,7 @@ pwmAmps:
     gpio: 22
     drivenByEsp: P3-ESP1
     xMm: 305
-    yMm: 216.2
+    yMm: 233.2
     holderMm:
       w: 24
       h: 48
@@ -804,7 +804,7 @@ pwmAmps:
     gpio: 23
     drivenByEsp: P3-ESP1
     xMm: 305
-    yMm: 278.2
+    yMm: 295.2
     holderMm:
       w: 24
       h: 48
@@ -833,7 +833,7 @@ pwmAmps:
     gpio: 47
     drivenByEsp: P3-ESP1
     xMm: 333
-    yMm: 216.2
+    yMm: 233.2
     holderMm:
       w: 24
       h: 48
@@ -862,7 +862,7 @@ pwmAmps:
     gpio: 48
     drivenByEsp: P3-ESP1
     xMm: 333
-    yMm: 278.2
+    yMm: 295.2
     holderMm:
       w: 24
       h: 48
@@ -891,7 +891,7 @@ pwmAmps:
     gpio: 14
     drivenByEsp: P3-ESP1
     xMm: 361
-    yMm: 216.2
+    yMm: 233.2
     holderMm:
       w: 24
       h: 48
@@ -920,7 +920,7 @@ pwmAmps:
     gpio: 54
     drivenByEsp: P3-ESP1
     xMm: 361
-    yMm: 278.2
+    yMm: 295.2
     holderMm:
       w: 24
       h: 48
@@ -949,7 +949,7 @@ pwmAmps:
     gpio: 8
     drivenByEsp: P3-ESP2
     xMm: 571
-    yMm: 216.2
+    yMm: 233.2
     holderMm:
       w: 24
       h: 48
@@ -978,7 +978,7 @@ pwmAmps:
     gpio: 16
     drivenByEsp: P3-ESP2
     xMm: 571
-    yMm: 278.2
+    yMm: 295.2
     holderMm:
       w: 24
       h: 48
@@ -1007,7 +1007,7 @@ pwmAmps:
     gpio: 46
     drivenByEsp: P3-ESP2
     xMm: 599
-    yMm: 216.2
+    yMm: 233.2
     holderMm:
       w: 24
       h: 48
@@ -1036,7 +1036,7 @@ pwmAmps:
     gpio: 47
     drivenByEsp: P3-ESP2
     xMm: 599
-    yMm: 278.2
+    yMm: 295.2
     holderMm:
       w: 24
       h: 48
@@ -1065,7 +1065,7 @@ pwmAmps:
     gpio: 24
     drivenByEsp: P3-ESP2
     xMm: 627
-    yMm: 216.2
+    yMm: 233.2
     holderMm:
       w: 24
       h: 48
@@ -1094,7 +1094,7 @@ pwmAmps:
     gpio: 25
     drivenByEsp: P3-ESP2
     xMm: 627
-    yMm: 278.2
+    yMm: 295.2
     holderMm:
       w: 24
       h: 48
@@ -1123,7 +1123,7 @@ pwmAmps:
     gpio: 2
     drivenByEsp: P3-ESP3
     xMm: 837
-    yMm: 216.2
+    yMm: 233.2
     holderMm:
       w: 24
       h: 48
@@ -1152,7 +1152,7 @@ pwmAmps:
     gpio: 3
     drivenByEsp: P3-ESP3
     xMm: 837
-    yMm: 278.2
+    yMm: 295.2
     holderMm:
       w: 24
       h: 48
