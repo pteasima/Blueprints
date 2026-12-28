@@ -46,6 +46,8 @@ export function attachModelLoad(ctx) {
    */
   function registerMesh(obj) {
     if (!obj.isMesh) return;
+    // DIN-rail schematic planes / enclosure boxes (panelSchematics.js).
+    if (obj.userData?.bpPanelSchematic) return;
     const ident = identityOf(obj);
     if (ident.element) ident.element = ctx.idForNodeKey.get(ident.element) || ident.element;
     obj.userData.bpPart = ident.part;

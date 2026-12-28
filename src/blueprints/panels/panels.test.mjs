@@ -9,7 +9,11 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { MODULE_MM } from "./constants.mjs";
+import {
+  MIN_ENCLOSURE_DEPTH_MM,
+  MODULE_MM,
+  PANEL_ENCLOSURE_DEPTH_MM,
+} from "./constants.mjs";
 import { fixturesByPanel, isCctLight, summarizeFixtures } from "./fixtures.mjs";
 import { buildPanelLayout, packAmps } from "./layout.mjs";
 import { renderPanelSvg } from "./svg.mjs";
@@ -83,7 +87,19 @@ for (const panelNumber of [1, 2, 3, 4]) {
   assert.match(svg, /PROVISIONAL/);
   assert.match(svg, new RegExp(`${widthMm} mm outer width`));
   assert.match(svg, new RegExp(`${heightMm} mm outer height`));
+  // Chromium rejects version="1" as an <img> source — keep the XML 1.0 decl.
+  assert.match(svg, /^<\?xml version="1\.0"/);
+  assert.doesNotMatch(svg, /version="1"/);
   assert.doesNotMatch(svg, /\d+\.\d{3,}/, `panel ${panelNumber} SVG has no >2 d.p. floats`);
+  // Depth clearance: enclosure must fit Mean Well DIN PSU stack.
+  const depthMm = layout.summary.enclosure.depthMm;
+  const depthCheck = layout.summary.enclosure.depthCheck;
+  assert.equal(depthMm, PANEL_ENCLOSURE_DEPTH_MM[panelNumber]);
+  assert.ok(depthCheck.ok, `panel ${panelNumber} depth ${depthMm} ≥ ${MIN_ENCLOSURE_DEPTH_MM}`);
+  assert.ok(depthMm >= MIN_ENCLOSURE_DEPTH_MM);
+  assert.match(svg, /id="depth-profile"/);
+  assert.match(svg, /Side profile/);
+  assert.match(svg, new RegExp(`${depthMm} mm ≥`));
   // Unique rail element ids in the SVG.
   for (const id of railIds) {
     const re = new RegExp(`id="${id}"`, "g");

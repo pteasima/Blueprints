@@ -9,6 +9,7 @@
  */
 import * as THREE from "three";
 import { KIND_COLORS, nearestSegment } from "./cableEdits.js";
+import { houseFrameOf } from "./viewerBoot.js";
 
 const RADIUS = { main: 0.018, tail: 0.011, selected: 0.024 };
 const HANDLE_RADIUS = 0.028;
@@ -84,8 +85,8 @@ export function createCableLayer(ctx) {
 
   function syncFrame() {
     const root = ctx.getRoot();
-    if (!root) return false;
-    const frame = root.children.length === 1 ? root.children[0] : root;
+    const frame = houseFrameOf(root);
+    if (!frame) return false;
     frame.updateWorldMatrix(true, false);
     house.matrix.copy(frame.matrixWorld);
     house.matrixWorldNeedsUpdate = true;

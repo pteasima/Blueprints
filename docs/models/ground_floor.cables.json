@@ -7,7 +7,7 @@
    "Name": "Rozvaděč 1",
    "Panel": 1,
    "Room": 1.04,
-   "Description": "Panel 1, north face of W-024, in 1.04 Technická místnost. Size PROVISIONAL from scripts/generate_panels.mjs (DIN true-scale). Origin centred on the solid wall west of OP23 (clear x 15.625–17.550): ~452 mm clearance to the west corner and to door OP23.",
+   "Description": "Panel 1, north face of W-024, in 1.04 Technická místnost. Size PROVISIONAL from scripts/generate_panels.mjs (DIN true-scale). Depth 450 mm: provisional Schrack/Rittal-class tall cabinet (Mean Well DIN 24 V PSUs need ≥ ~190 mm; 120 mm was impossible). Origin centred on the solid wall west of OP23 (clear x 15.625–17.550): ~452 mm clearance to the west corner and to door OP23.",
    "Origin": [
     16.077,
     11.475
@@ -18,7 +18,7 @@
     0
    ],
    "Width": 1.022,
-   "Depth": 0.12,
+   "Depth": 0.45,
    "Height": 0.804
   },
   {
@@ -26,7 +26,7 @@
    "Name": "Rozvaděč 2",
    "Panel": 2,
    "Room": 1.05,
-   "Description": "Panel 2, south face of W-022, the west end of corridor 1.05 by the bedroom door. Size PROVISIONAL from scripts/generate_panels.mjs (DIN true-scale). Origin set so the 914 mm box sits fully on W-022 (axis x 5.6875–14.2875) with ~100 mm clearance from the west corner / W-033 and clear of OP11.",
+   "Description": "Panel 2, south face of W-022, the west end of corridor 1.05 by the bedroom door. Size PROVISIONAL from scripts/generate_panels.mjs (DIN true-scale). Depth 300 mm: provisional Schrack Technik wall-mount steel enclosure. Corridor clear width face-to-face ≈ 550 mm (W-022 south at y 10.025 to y 9.475 spur line); remaining after the cabinet ≈ 250 mm — tight, flag for Petr. Origin set so the 914 mm box sits fully on W-022 (axis x 5.6875–14.2875) with ~100 mm clearance from the west corner / W-033 and clear of OP11.",
    "Origin": [
     6.702,
     10.025
@@ -37,7 +37,7 @@
     0
    ],
    "Width": 0.914,
-   "Depth": 0.12,
+   "Depth": 0.3,
    "Height": 0.804
   }
  ],

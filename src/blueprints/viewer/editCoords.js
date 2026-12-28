@@ -3,6 +3,7 @@
  * Structural split from editMode.js; behavior is unchanged.
  */
 import * as THREE from "three";
+import { houseFrameOf } from "./viewerBoot.js";
 
 /**
  * @param {() => import("three").Object3D | null} getRoot
@@ -10,9 +11,7 @@ import * as THREE from "three";
 export function createEditCoords(getRoot) {
   /** The glTF node whose frame is the house frame (Z up, metres). */
   function houseFrame() {
-    const root = getRoot();
-    if (!root) return null;
-    return root.children.length === 1 ? root.children[0] : root;
+    return houseFrameOf(getRoot());
   }
 
   function houseToWorld(p) {
