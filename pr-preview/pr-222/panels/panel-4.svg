@@ -1,0 +1,578 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1394" width="1080" height="1394" data-panel="4" data-provisional="true">
+<title>Rozvaděč 4 — DIN-rail schematic</title>
+<desc>PROVISIONAL — wiring &amp; pinout subject to final spec</desc>
+<style>
+    .title { font: 700 22px "IBM Plex Sans", "Segoe UI", sans-serif; fill: #1c1c1e; }
+    .sub { font: 12px "IBM Plex Sans", "Segoe UI", sans-serif; fill: #5c5c60; }
+    .banner { font: 700 11px "IBM Plex Sans", "Segoe UI", sans-serif; fill: #922b21; }
+    .dim { font: 10px "IBM Plex Mono", ui-monospace, monospace; fill: #2c3e50; }
+    .label { font: 700 9px "IBM Plex Sans", "Segoe UI", sans-serif; fill: #1c1c1e; }
+    .tiny { font: 7px "IBM Plex Mono", ui-monospace, monospace; fill: #2c3e50; }
+    .zone { font: 700 11px "IBM Plex Sans", "Segoe UI", sans-serif; fill: #1c1c1e; }
+    .legend { font: 11px "IBM Plex Sans", "Segoe UI", sans-serif; fill: #1c1c1e; }
+    .box { fill: #fbfaf7; stroke: #1c1c1e; stroke-width: 2; }
+    .rail { fill: #bdc3c7; stroke: #7f8c8d; stroke-width: 0.6; }
+    .mod { stroke: #1c1c1e; stroke-width: 0.7; }
+    .barrier { fill: #f5b7b1; stroke: #922b21; stroke-width: 1; stroke-dasharray: 4 2; }
+    .wire { fill: none; stroke-width: 0.8; opacity: 0.85; }
+    .searchable { }
+  </style>
+<text class="title" x="80" y="104">Rozvaděč 4 · Panel 4</text>
+<text class="sub" x="80" y="122">east wing (plan ~x 34.7 / y 5.4) · placement open</text>
+<text class="banner" x="80" y="136">PROVISIONAL — wiring &amp; pinout subject to final spec</text>
+<g id="enclosure" data-width-mm="600" data-height-mm="664">
+<rect class="box" x="80" y="140" width="600" height="664" rx="4"/>
+<g class="dims"><line x1="80" y1="822" x2="680" y2="822" stroke="#2c3e50" stroke-width="0.8"/><line x1="80" y1="818" x2="80" y2="826" stroke="#2c3e50" stroke-width="0.8"/><line x1="680" y1="818" x2="680" y2="826" stroke="#2c3e50" stroke-width="0.8"/><text class="dim" x="380" y="834" text-anchor="middle">600 mm outer width</text></g>
+<g class="dims"><line x1="105" y1="844" x2="655" y2="844" stroke="#2c3e50" stroke-width="0.8"/><line x1="105" y1="840" x2="105" y2="848" stroke="#2c3e50" stroke-width="0.8"/><line x1="655" y1="840" x2="655" y2="848" stroke="#2c3e50" stroke-width="0.8"/><text class="dim" x="380" y="856" text-anchor="middle">550 mm interior · 30M · 550 mm rails</text></g>
+<g class="dims"><line x1="62" y1="140" x2="62" y2="804" stroke="#2c3e50" stroke-width="0.8"/><line x1="58" y1="140" x2="66" y2="140" stroke="#2c3e50" stroke-width="0.8"/><line x1="58" y1="804" x2="66" y2="804" stroke="#2c3e50" stroke-width="0.8"/><text class="dim" x="54" y="472" text-anchor="middle" transform="rotate(-90 54 472)">664 mm outer height</text></g>
+<g class="dims"><line x1="40" y1="180" x2="40" y2="764" stroke="#2c3e50" stroke-width="0.8"/><line x1="36" y1="180" x2="44" y2="180" stroke="#2c3e50" stroke-width="0.8"/><line x1="36" y1="764" x2="44" y2="764" stroke="#2c3e50" stroke-width="0.8"/><text class="dim" x="32" y="472" text-anchor="middle" transform="rotate(-90 32 472)">584 mm interior</text></g>
+<g id="scale-bar" aria-label="100 mm scale">
+<line x1="560" y1="859" x2="660" y2="859" stroke="#1c1c1e" stroke-width="2"/>
+<line x1="560" y1="855" x2="560" y2="863" stroke="#1c1c1e" stroke-width="2"/>
+<line x1="660" y1="855" x2="660" y2="863" stroke="#1c1c1e" stroke-width="2"/>
+<text class="dim" x="610" y="873" text-anchor="middle">100 mm</text>
+</g>
+<g id="zone-upper" data-zone="upper" data-height-mm="140">
+<text class="zone" x="105" y="176">Upper · PoE + PSUs · 140 mm · 1 rail</text>
+<g id="upper-R1" data-rail="upper-R1" data-modules="30">
+<rect class="rail" x="105" y="200" width="550" height="18" rx="1"/>
+<text class="tiny" x="651" y="198" text-anchor="end">30M · 550 mm · used 315 mm</text>
+<g class="searchable" id="POE1" data-kind="poe_switch" data-group="" data-search="POE1">
+<rect class="mod" x="105" y="195" width="120" height="28" fill="#2980b9" rx="1.5"/>
+<text class="label" x="165" y="207" text-anchor="middle">PoE 2P</text>
+</g>
+<g class="searchable" id="PSU24-1" data-kind="psu_24v" data-group="" data-search="PSU24-1">
+<rect class="mod" x="225" y="192" width="125" height="34" fill="#f1c40f" rx="1.5"/>
+<text class="label" x="287.5" y="204" text-anchor="middle">24 V</text>
+</g>
+<g class="searchable" id="PSU5-1" data-kind="psu_5v" data-group="" data-search="PSU5-1">
+<rect class="mod" x="350" y="192" width="70" height="34" fill="#f39c12" rx="1.5"/>
+<text class="label" x="385" y="204" text-anchor="middle">5 V</text>
+</g>
+</g>
+</g>
+<g id="zone-electronics" data-zone="electronics" data-height-mm="280">
+<text class="zone" x="105" y="316">Electronics · ESP / PWM / TB · 280 mm · 2 rails</text>
+<g id="elec-R1" data-rail="elec-R1" data-modules="30">
+<rect class="rail" x="105" y="340" width="550" height="18" rx="1"/>
+<text class="tiny" x="651" y="338" text-anchor="end">30M · 550 mm · used 370 mm</text>
+<g class="searchable" id="ESP1" data-kind="esp32_p4" data-group="ESP1" data-search="ESP1 TB-C113-S C113-S C113 113 TB-C115-S C115-S C115 115 TB-C121-S C121-S C121 121 TB-C123-S C123-S C123 123 TB-C154-S C154-S C154 154 TB-C156-S C156-S C156 156 TB-C157-S C157-S C157 157 TB-C159-S C159-S C159 159 TB-C110-V C110-V C110 110 TB-C116-V-2 C116-V-2 C116 116 TB-C117-V-2 C117-V-2 C117 117 TB-C122-V-1 C122-V-1 C122 122 TB-C151-2V C151-2V C151 151 TB-C110-M C110-M TB-C116-M C116-M TB-C124-R C124-R C124 124">
+<rect class="mod" x="105" y="332" width="90" height="34" fill="#1abc9c" rx="1.5"/>
+<text class="label" x="150" y="344" text-anchor="middle">ESP1</text>
+</g>
+<g class="searchable" id="ESP1-PWM1" data-kind="pwm_8ch" data-group="ESP1" data-search="ESP1-PWM1 ESP1 C113-S C113 C115-S C115 C121-S C121 C123-S C123">
+<rect class="mod" x="203" y="332" width="108" height="34" fill="#d35400" rx="1.5"/>
+<text class="label" x="257" y="344" text-anchor="middle">ESP1-PWM1</text>
+<text class="tiny" x="257" y="354" text-anchor="middle">8 ch</text>
+<text class="tiny" x="257" y="362" text-anchor="middle">C113 C115 C121 C123</text>
+</g>
+<g class="searchable" id="ESP1-PWM2" data-kind="pwm_4ch" data-group="ESP1" data-search="ESP1-PWM2 ESP1 C154-S C154 C156-S C156 C157-S C157">
+<rect class="mod" x="315" y="332" width="72" height="34" fill="#e67e22" rx="1.5"/>
+<text class="label" x="351" y="344" text-anchor="middle">ESP1-PWM2</text>
+<text class="tiny" x="351" y="354" text-anchor="middle">4 ch</text>
+<text class="tiny" x="351" y="362" text-anchor="middle">C154 C156 C157</text>
+</g>
+<g class="searchable" id="ESP1-PWM3" data-kind="pwm_4ch" data-group="ESP1" data-search="ESP1-PWM3 ESP1 C159-S C159">
+<rect class="mod" x="391" y="332" width="72" height="34" fill="#e67e22" rx="1.5"/>
+<text class="label" x="427" y="344" text-anchor="middle">ESP1-PWM3</text>
+<text class="tiny" x="427" y="354" text-anchor="middle">1 ch</text>
+<text class="tiny" x="427" y="362" text-anchor="middle">C159</text>
+</g>
+</g>
+<g id="elec-R2" data-rail="elec-R2" data-modules="30">
+<rect class="rail" x="105" y="480" width="550" height="18" rx="1"/>
+<text class="tiny" x="651" y="478" text-anchor="end">30M · 550 mm · used 525 mm</text>
+<g class="searchable" id="ESP1-TB" data-kind="tb_bank" data-group="ESP1" data-search="ESP1-TB ESP1 TB-C113-S C113-S C113 113 TB-C115-S C115-S C115 115 TB-C121-S C121-S C121 121 TB-C123-S C123-S C123 123 TB-C154-S C154-S C154 154 TB-C156-S C156-S C156 156 TB-C157-S C157-S C157 157 TB-C159-S C159-S C159 159 TB-C110-V C110-V C110 110 TB-C116-V-2 C116-V-2 C116 116 TB-C117-V-2 C117-V-2 C117 117 TB-C122-V-1 C122-V-1 C122 122 TB-C151-2V C151-2V C151 151 TB-C110-M C110-M TB-C116-M C116-M TB-C124-R C124-R C124 124">
+<rect class="mod" x="105" y="472" width="265.2" height="34" fill="#ecf0f1" rx="1.5"/>
+<text class="label" x="237.6" y="484" text-anchor="middle">TB×51</text>
+<g class="searchable" data-search="TB-C113-S C113-S C113 C113">
+<rect x="106" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="116.4" y="497" text-anchor="middle">C113</text>
+</g>
+<g class="searchable" data-search="TB-C115-S C115-S C115 C115">
+<rect x="126.8" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="137.2" y="497" text-anchor="middle">C115</text>
+</g>
+<g class="searchable" data-search="TB-C121-S C121-S C121 C121">
+<rect x="147.6" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="158" y="497" text-anchor="middle">C121</text>
+</g>
+<g class="searchable" data-search="TB-C123-S C123-S C123 C123">
+<rect x="168.4" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="178.8" y="497" text-anchor="middle">C123</text>
+</g>
+<g class="searchable" data-search="TB-C154-S C154-S C154 C154">
+<rect x="189.2" y="488" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="194.4" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C156-S C156-S C156 C156">
+<rect x="199.6" y="488" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="204.8" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C157-S C157-S C157 C157">
+<rect x="210" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="220.4" y="497" text-anchor="middle">C157</text>
+</g>
+<g class="searchable" data-search="TB-C159-S C159-S C159 C159">
+<rect x="230.8" y="488" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="236" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C110-V C110-V C110 C110">
+<rect x="241.2" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="249" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C116-V-2 C116-V-2 C116 C116">
+<rect x="256.8" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="264.6" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C117-V-2 C117-V-2 C117 C117">
+<rect x="272.4" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="280.2" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C122-V-1 C122-V-1 C122 C122">
+<rect x="288" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="295.8" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C151-2V C151-2V C151 C151">
+<rect x="303.6" y="488" width="26" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="316.6" y="497" text-anchor="middle">C151</text>
+</g>
+<g class="searchable" data-search="TB-C110-M C110-M C110 C110">
+<rect x="329.6" y="488" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="334.8" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C116-M C116-M C116 C116">
+<rect x="340" y="488" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="345.2" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C124-R C124-R C124 C124">
+<rect x="350.4" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="360.8" y="497" text-anchor="middle">C124</text>
+</g>
+</g>
+<g class="searchable" id="ESP2" data-kind="esp32_p4" data-group="ESP2" data-search="ESP2 TB-C116-V-1 C116-V-1 C116 116 TB-C117-V-1 C117-V-1 C117 117 TB-C118-V C118-V C118 118 TB-C122-V-2 C122-V-2 C122 122 TB-C153-V C153-V C153 153 TB-C110-R C110-R C110 110 TB-C122-M C122-M TB-C153-R C153-R">
+<rect class="mod" x="382.2" y="472" width="90" height="34" fill="#1abc9c" rx="1.5"/>
+<text class="label" x="427.2" y="484" text-anchor="middle">ESP2</text>
+</g>
+<g class="searchable" id="ESP2-TB" data-kind="tb_bank" data-group="ESP2" data-search="ESP2-TB ESP2 TB-C116-V-1 C116-V-1 C116 116 TB-C117-V-1 C117-V-1 C117 117 TB-C118-V C118-V C118 118 TB-C122-V-2 C122-V-2 C122 122 TB-C153-V C153-V C153 153 TB-C110-R C110-R C110 110 TB-C122-M C122-M TB-C153-R C153-R">
+<rect class="mod" x="488.2" y="472" width="130" height="34" fill="#ecf0f1" rx="1.5"/>
+<text class="label" x="553.2" y="484" text-anchor="middle">TB×25</text>
+<g class="searchable" data-search="TB-C116-V-1 C116-V-1 C116 C116">
+<rect x="489.2" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="497" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C117-V-1 C117-V-1 C117 C117">
+<rect x="504.8" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="512.6" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C118-V C118-V C118 C118">
+<rect x="520.4" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="528.2" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C122-V-2 C122-V-2 C122 C122">
+<rect x="536" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="543.8" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C153-V C153-V C153 C153">
+<rect x="551.6" y="488" width="15.6" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="559.4" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C110-R C110-R C110 C110">
+<rect x="567.2" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="577.6" y="497" text-anchor="middle">C110</text>
+</g>
+<g class="searchable" data-search="TB-C122-M C122-M C122 C122">
+<rect x="588" y="488" width="10.4" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="593.2" y="497" text-anchor="middle">C1…</text>
+</g>
+<g class="searchable" data-search="TB-C153-R C153-R C153 C153">
+<rect x="598.4" y="488" width="20.8" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.4"/>
+<text class="tiny" x="608.8" y="497" text-anchor="middle">C153</text>
+</g>
+</g>
+</g>
+</g>
+<g id="zone-barrier" data-zone="barrier" class="searchable">
+<rect class="barrier" x="105" y="600" width="550" height="24"/>
+<text class="zone" x="111" y="616">Insulation barrier (mains ↔ SELV) · 24 mm</text>
+</g>
+<g id="zone-mains" data-zone="mains" data-height-mm="140">
+<text class="zone" x="105" y="620">Mains · 230 V · 140 mm · 1 rail</text>
+<g id="mains-R1" data-rail="mains-R1" data-modules="30">
+<rect class="rail" x="105" y="644" width="550" height="18" rx="1"/>
+<text class="tiny" x="651" y="642" text-anchor="end">30M · 550 mm · used 270 mm</text>
+<g class="searchable" id="INLET" data-kind="mains_inlet" data-group="" data-search="INLET">
+<rect class="mod" x="105" y="636" width="54" height="34" fill="#e74c3c" rx="1.5"/>
+<text class="label" x="132" y="648" text-anchor="middle">L/N/PE in</text>
+</g>
+<g class="searchable" id="RCD1" data-kind="rcd_2p" data-group="" data-search="RCD1">
+<rect class="mod" x="159" y="636" width="36" height="34" fill="#8e44ad" rx="1.5"/>
+<text class="label" x="177" y="648" text-anchor="middle">RCD</text>
+</g>
+<g class="searchable" id="MCB1" data-kind="mcb_1p" data-group="" data-search="MCB1">
+<rect class="mod" x="195" y="636" width="18" height="34" fill="#c0392b" rx="1.5"/>
+<text class="label" x="204" y="648" text-anchor="middle">MCB…</text>
+</g>
+<g class="searchable" id="MCB2" data-kind="mcb_1p" data-group="" data-search="MCB2">
+<rect class="mod" x="213" y="636" width="18" height="34" fill="#c0392b" rx="1.5"/>
+<text class="label" x="222" y="648" text-anchor="middle">MCB…</text>
+</g>
+<g class="searchable" id="PE1" data-kind="pe_bus" data-group="" data-search="PE1">
+<rect class="mod" x="231" y="636" width="72" height="34" fill="#27ae60" rx="1.5"/>
+<text class="label" x="267" y="648" text-anchor="middle">PE</text>
+</g>
+<g class="searchable" id="N1" data-kind="n_bus" data-group="" data-search="N1">
+<rect class="mod" x="303" y="636" width="72" height="34" fill="#95a5a6" rx="1.5"/>
+<text class="label" x="339" y="648" text-anchor="middle">N</text>
+</g>
+</g>
+</g>
+</g>
+<g id="zone-electronics-detail" data-zone="electronics-detail" data-height-mm="300">
+<text class="zone" x="80" y="870">Wiring detail · ESP pinouts, PWM map, terminal blocks</text>
+<g class="searchable" id="detail-ESP1" data-search="ESP1 P1 C113-S C115-S C121-S C123-S C154-S C156-S C157-S C159-S C113-S C115-S C121-S C123-S C154-S C156-S C157-S C159-S C110-V C116-V-2 C117-V-2 C122-V-1 C151-2V C110-M C116-M C124-R">
+<rect x="80" y="874" width="600" height="144" fill="#f4fbf9" stroke="#1abc9c" stroke-width="1" rx="3"/>
+<text class="label" x="88" y="888">ESP1 · Ethernet P1 · 13 PWM ch · 3 amp(s) · 16 TB</text>
+<rect x="88" y="892" width="5" height="4" fill="#e67e22" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO1 PWM_W C113-S C113" x="95" y="896">GPIO1 PWM_W C113-S</text>
+<rect x="88" y="897.5" width="5" height="4" fill="#3498db" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO2 PWM_C C113-S C113" x="95" y="901.5">GPIO2 PWM_C C113-S</text>
+<rect x="88" y="903" width="5" height="4" fill="#e67e22" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO3 PWM_W C115-S C115" x="95" y="907">GPIO3 PWM_W C115-S</text>
+<rect x="88" y="908.5" width="5" height="4" fill="#3498db" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO4 PWM_C C115-S C115" x="95" y="912.5">GPIO4 PWM_C C115-S</text>
+<rect x="88" y="914" width="5" height="4" fill="#e67e22" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO5 PWM_W C121-S C121" x="95" y="918">GPIO5 PWM_W C121-S</text>
+<rect x="88" y="919.5" width="5" height="4" fill="#3498db" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO6 PWM_C C121-S C121" x="95" y="923.5">GPIO6 PWM_C C121-S</text>
+<rect x="88" y="925" width="5" height="4" fill="#e67e22" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO7 PWM_W C123-S C123" x="95" y="929">GPIO7 PWM_W C123-S</text>
+<rect x="88" y="930.5" width="5" height="4" fill="#3498db" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO8 PWM_C C123-S C123" x="95" y="934.5">GPIO8 PWM_C C123-S</text>
+<rect x="88" y="936" width="5" height="4" fill="#9b59b6" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO9 PWM C154-S C154" x="95" y="940">GPIO9 PWM C154-S</text>
+<rect x="88" y="941.5" width="5" height="4" fill="#9b59b6" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO10 PWM C156-S C156" x="95" y="945.5">GPIO10 PWM C156-S</text>
+<rect x="88" y="947" width="5" height="4" fill="#e67e22" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO11 PWM_W C157-S C157" x="95" y="951">GPIO11 PWM_W C157-S</text>
+<rect x="88" y="952.5" width="5" height="4" fill="#3498db" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO12 PWM_C C157-S C157" x="95" y="956.5">GPIO12 PWM_C C157-S</text>
+<rect x="88" y="958" width="5" height="4" fill="#9b59b6" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO13 PWM C159-S C159" x="95" y="962">GPIO13 PWM C159-S</text>
+<rect x="88" y="963.5" width="5" height="4" fill="#27ae60" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO17 SW_UP C110-V C110" x="95" y="967.5">GPIO17 SW_UP C110-V</text>
+<rect x="214" y="892" width="5" height="4" fill="#1abc9c" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO18 SW_DN C110-V C110" x="221" y="896">GPIO18 SW_DN C110-V</text>
+<rect x="214" y="897.5" width="5" height="4" fill="#27ae60" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO19 SW_UP C116-V-2 C116" x="221" y="901.5">GPIO19 SW_UP C116-V-2</text>
+<rect x="214" y="903" width="5" height="4" fill="#1abc9c" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO20 SW_DN C116-V-2 C116" x="221" y="907">GPIO20 SW_DN C116-V-2</text>
+<rect x="214" y="908.5" width="5" height="4" fill="#27ae60" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO21 SW_UP C117-V-2 C117" x="221" y="912.5">GPIO21 SW_UP C117-V-2</text>
+<rect x="214" y="914" width="5" height="4" fill="#1abc9c" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO22 SW_DN C117-V-2 C117" x="221" y="918">GPIO22 SW_DN C117-V-2</text>
+<rect x="214" y="919.5" width="5" height="4" fill="#27ae60" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO23 SW_UP C122-V-1 C122" x="221" y="923.5">GPIO23 SW_UP C122-V-1</text>
+<rect x="214" y="925" width="5" height="4" fill="#1abc9c" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO24 SW_DN C122-V-1 C122" x="221" y="929">GPIO24 SW_DN C122-V-1</text>
+<rect x="214" y="930.5" width="5" height="4" fill="#27ae60" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO25 SW_UP C151-2V C151" x="221" y="934.5">GPIO25 SW_UP C151-2V</text>
+<rect x="214" y="936" width="5" height="4" fill="#1abc9c" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO26 SW_DN C151-2V C151" x="221" y="940">GPIO26 SW_DN C151-2V</text>
+<rect x="214" y="941.5" width="5" height="4" fill="#27ae60" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO27 SW_UP C151-2V C151" x="221" y="945.5">GPIO27 SW_UP C151-2V</text>
+<rect x="214" y="947" width="5" height="4" fill="#1abc9c" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO28 SW_DN C151-2V C151" x="221" y="951">GPIO28 SW_DN C151-2V</text>
+<rect x="214" y="952.5" width="5" height="4" fill="#e74c3c" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO29 DOOR C110-M C110" x="221" y="956.5">GPIO29 DOOR C110-M</text>
+<rect x="214" y="958" width="5" height="4" fill="#e74c3c" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO30 DOOR C116-M C116" x="221" y="962">GPIO30 DOOR C116-M</text>
+<rect x="214" y="963.5" width="5" height="4" fill="#8e44ad" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO31 MMWAVE C124-R C124" x="221" y="967.5">GPIO31 MMWAVE C124-R</text>
+<g class="searchable" data-search="ESP1-PWM1 C113-S C113 C113-S C113 C115-S C115 C115-S C115 C121-S C121 C121-S C121 C123-S C123 C123-S C123">
+<rect x="348" y="896" width="98.67" height="114" fill="#d35400" opacity="0.2" stroke="#d35400" rx="2"/>
+<text class="tiny" x="352" y="906">ESP1-PWM1</text>
+<text class="tiny" x="352" y="916">IN0 GPIO1 PWM_W C113</text>
+<text class="tiny" x="352" y="922">IN1 GPIO2 PWM_C C113</text>
+<text class="tiny" x="352" y="928">IN2 GPIO3 PWM_W C115</text>
+<text class="tiny" x="352" y="934">IN3 GPIO4 PWM_C C115</text>
+<text class="tiny" x="352" y="940">IN4 GPIO5 PWM_W C121</text>
+<text class="tiny" x="352" y="946">IN5 GPIO6 PWM_C C121</text>
+<text class="tiny" x="352" y="952">IN6 GPIO7 PWM_W C123</text>
+<text class="tiny" x="352" y="958">IN7 GPIO8 PWM_C C123</text>
+</g>
+<g class="searchable" data-search="ESP1-PWM2 C154-S C154 C156-S C156 C157-S C157 C157-S C157">
+<rect x="450.67" y="896" width="98.67" height="114" fill="#e67e22" opacity="0.2" stroke="#d35400" rx="2"/>
+<text class="tiny" x="454.67" y="906">ESP1-PWM2</text>
+<text class="tiny" x="454.67" y="916">IN0 GPIO9 PWM C154</text>
+<text class="tiny" x="454.67" y="922">IN1 GPIO10 PWM C156</text>
+<text class="tiny" x="454.67" y="928">IN2 GPIO11 PWM_W C157</text>
+<text class="tiny" x="454.67" y="934">IN3 GPIO12 PWM_C C157</text>
+</g>
+<g class="searchable" data-search="ESP1-PWM3 C159-S C159">
+<rect x="553.33" y="896" width="98.67" height="114" fill="#e67e22" opacity="0.2" stroke="#d35400" rx="2"/>
+<text class="tiny" x="557.33" y="906">ESP1-PWM3</text>
+<text class="tiny" x="557.33" y="916">IN0 GPIO13 PWM C159</text>
+</g>
+<g class="searchable" data-search="TB-C113-S C113-S C113 C113">
+<rect x="88" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="106" y="1012" text-anchor="middle">C113</text>
+</g>
+<g class="searchable" data-search="TB-C115-S C115-S C115 C115">
+<rect x="126" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="144" y="1012" text-anchor="middle">C115</text>
+</g>
+<g class="searchable" data-search="TB-C121-S C121-S C121 C121">
+<rect x="164" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="182" y="1012" text-anchor="middle">C121</text>
+</g>
+<g class="searchable" data-search="TB-C123-S C123-S C123 C123">
+<rect x="202" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="220" y="1012" text-anchor="middle">C123</text>
+</g>
+<g class="searchable" data-search="TB-C154-S C154-S C154 C154">
+<rect x="240" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="258" y="1012" text-anchor="middle">C154</text>
+</g>
+<g class="searchable" data-search="TB-C156-S C156-S C156 C156">
+<rect x="278" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="296" y="1012" text-anchor="middle">C156</text>
+</g>
+<g class="searchable" data-search="TB-C157-S C157-S C157 C157">
+<rect x="316" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="334" y="1012" text-anchor="middle">C157</text>
+</g>
+<g class="searchable" data-search="TB-C159-S C159-S C159 C159">
+<rect x="354" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="372" y="1012" text-anchor="middle">C159</text>
+</g>
+<g class="searchable" data-search="TB-C110-V C110-V C110 C110">
+<rect x="392" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="410" y="1012" text-anchor="middle">C110</text>
+</g>
+<g class="searchable" data-search="TB-C116-V-2 C116-V-2 C116 C116">
+<rect x="430" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="448" y="1012" text-anchor="middle">C116</text>
+</g>
+<g class="searchable" data-search="TB-C117-V-2 C117-V-2 C117 C117">
+<rect x="468" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="486" y="1012" text-anchor="middle">C117</text>
+</g>
+<g class="searchable" data-search="TB-C122-V-1 C122-V-1 C122 C122">
+<rect x="506" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="524" y="1012" text-anchor="middle">C122</text>
+</g>
+<g class="searchable" data-search="TB-C151-2V C151-2V C151 C151">
+<rect x="544" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="562" y="1012" text-anchor="middle">C151</text>
+</g>
+<g class="searchable" data-search="TB-C110-M C110-M C110 C110">
+<rect x="582" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="600" y="1012" text-anchor="middle">C110</text>
+</g>
+<g class="searchable" data-search="TB-C116-M C116-M C116 C116">
+<rect x="620" y="1002" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="638" y="1012" text-anchor="middle">C116</text>
+</g>
+<path class="wire searchable" id="w-C113-S-PWM_W" data-search="w-C113-S-PWM_W C113-S C113 PWM_W ESP1.GPIO1 ESP1-PWM1.IN0" d="M 590 892 h 70" stroke="#e67e22"/>
+<text class="tiny" x="592" y="891" fill="#e67e22">PWM_W C113-S</text>
+<path class="wire searchable" id="w-C113-S-PWM_W-out" data-search="w-C113-S-PWM_W-out C113-S C113 PWM_W ESP1-PWM1.OUT0 TB-C113-S" d="M 590 897 h 70" stroke="#e67e22"/>
+<text class="tiny" x="592" y="896" fill="#e67e22">PWM_W C113-S</text>
+<path class="wire searchable" id="w-C113-S-PWM_C" data-search="w-C113-S-PWM_C C113-S C113 PWM_C ESP1.GPIO2 ESP1-PWM1.IN1" d="M 590 902 h 70" stroke="#3498db"/>
+<text class="tiny" x="592" y="901" fill="#3498db">PWM_C C113-S</text>
+<path class="wire searchable" id="w-C113-S-PWM_C-out" data-search="w-C113-S-PWM_C-out C113-S C113 PWM_C ESP1-PWM1.OUT1 TB-C113-S" d="M 590 907 h 70" stroke="#3498db"/>
+<text class="tiny" x="592" y="906" fill="#3498db">PWM_C C113-S</text>
+<path class="wire searchable" id="w-C115-S-PWM_W" data-search="w-C115-S-PWM_W C115-S C115 PWM_W ESP1.GPIO3 ESP1-PWM1.IN2" d="M 590 912 h 70" stroke="#e67e22"/>
+<text class="tiny" x="592" y="911" fill="#e67e22">PWM_W C115-S</text>
+<path class="wire searchable" id="w-C115-S-PWM_W-out" data-search="w-C115-S-PWM_W-out C115-S C115 PWM_W ESP1-PWM1.OUT2 TB-C115-S" d="M 590 917 h 70" stroke="#e67e22"/>
+<text class="tiny" x="592" y="916" fill="#e67e22">PWM_W C115-S</text>
+<path class="wire searchable" id="w-C115-S-PWM_C" data-search="w-C115-S-PWM_C C115-S C115 PWM_C ESP1.GPIO4 ESP1-PWM1.IN3" d="M 590 922 h 70" stroke="#3498db"/>
+<text class="tiny" x="592" y="921" fill="#3498db">PWM_C C115-S</text>
+<path class="wire searchable" id="w-C115-S-PWM_C-out" data-search="w-C115-S-PWM_C-out C115-S C115 PWM_C ESP1-PWM1.OUT3 TB-C115-S" d="M 590 927 h 70" stroke="#3498db"/>
+<text class="tiny" x="592" y="926" fill="#3498db">PWM_C C115-S</text>
+<path class="wire searchable" id="w-C121-S-PWM_W" data-search="w-C121-S-PWM_W C121-S C121 PWM_W ESP1.GPIO5 ESP1-PWM1.IN4" d="M 590 932 h 70" stroke="#e67e22"/>
+<text class="tiny" x="592" y="931" fill="#e67e22">PWM_W C121-S</text>
+<path class="wire searchable" id="w-C121-S-PWM_W-out" data-search="w-C121-S-PWM_W-out C121-S C121 PWM_W ESP1-PWM1.OUT4 TB-C121-S" d="M 590 937 h 70" stroke="#e67e22"/>
+<text class="tiny" x="592" y="936" fill="#e67e22">PWM_W C121-S</text>
+<path class="wire searchable" id="w-C121-S-PWM_C" data-search="w-C121-S-PWM_C C121-S C121 PWM_C ESP1.GPIO6 ESP1-PWM1.IN5" d="M 590 942 h 70" stroke="#3498db"/>
+<text class="tiny" x="592" y="941" fill="#3498db">PWM_C C121-S</text>
+<path class="wire searchable" id="w-C121-S-PWM_C-out" data-search="w-C121-S-PWM_C-out C121-S C121 PWM_C ESP1-PWM1.OUT5 TB-C121-S" d="M 590 947 h 70" stroke="#3498db"/>
+<text class="tiny" x="592" y="946" fill="#3498db">PWM_C C121-S</text>
+</g>
+<g class="searchable" id="detail-ESP2" data-search="ESP2 P2 C116-V-1 C117-V-1 C118-V C122-V-2 C153-V C110-R C122-M C153-R">
+<rect x="80" y="1024" width="600" height="144" fill="#f4fbf9" stroke="#1abc9c" stroke-width="1" rx="3"/>
+<text class="label" x="88" y="1038">ESP2 · Ethernet P2 · 0 PWM ch · 0 amp(s) · 8 TB</text>
+<rect x="88" y="1042" width="5" height="4" fill="#27ae60" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO17 SW_UP C116-V-1 C116" x="95" y="1046">GPIO17 SW_UP C116-V-1</text>
+<rect x="88" y="1047.5" width="5" height="4" fill="#1abc9c" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO18 SW_DN C116-V-1 C116" x="95" y="1051.5">GPIO18 SW_DN C116-V-1</text>
+<rect x="88" y="1053" width="5" height="4" fill="#27ae60" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO19 SW_UP C117-V-1 C117" x="95" y="1057">GPIO19 SW_UP C117-V-1</text>
+<rect x="88" y="1058.5" width="5" height="4" fill="#1abc9c" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO20 SW_DN C117-V-1 C117" x="95" y="1062.5">GPIO20 SW_DN C117-V-1</text>
+<rect x="88" y="1064" width="5" height="4" fill="#27ae60" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO21 SW_UP C118-V C118" x="95" y="1068">GPIO21 SW_UP C118-V</text>
+<rect x="88" y="1069.5" width="5" height="4" fill="#1abc9c" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO22 SW_DN C118-V C118" x="95" y="1073.5">GPIO22 SW_DN C118-V</text>
+<rect x="88" y="1075" width="5" height="4" fill="#27ae60" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO23 SW_UP C122-V-2 C122" x="95" y="1079">GPIO23 SW_UP C122-V-2</text>
+<rect x="88" y="1080.5" width="5" height="4" fill="#1abc9c" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO24 SW_DN C122-V-2 C122" x="95" y="1084.5">GPIO24 SW_DN C122-V-2</text>
+<rect x="88" y="1086" width="5" height="4" fill="#27ae60" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO25 SW_UP C153-V C153" x="95" y="1090">GPIO25 SW_UP C153-V</text>
+<rect x="88" y="1091.5" width="5" height="4" fill="#1abc9c" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO26 SW_DN C153-V C153" x="95" y="1095.5">GPIO26 SW_DN C153-V</text>
+<rect x="88" y="1097" width="5" height="4" fill="#8e44ad" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO27 MMWAVE C110-R C110" x="95" y="1101">GPIO27 MMWAVE C110-R</text>
+<rect x="88" y="1102.5" width="5" height="4" fill="#e74c3c" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO28 DOOR C122-M C122" x="95" y="1106.5">GPIO28 DOOR C122-M</text>
+<rect x="88" y="1108" width="5" height="4" fill="#8e44ad" rx="0.5"/>
+<text class="tiny searchable" data-search="GPIO29 MMWAVE C153-R C153" x="95" y="1112">GPIO29 MMWAVE C153-R</text>
+<g class="searchable" data-search="TB-C116-V-1 C116-V-1 C116 C116">
+<rect x="88" y="1152" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="106" y="1162" text-anchor="middle">C116</text>
+</g>
+<g class="searchable" data-search="TB-C117-V-1 C117-V-1 C117 C117">
+<rect x="126" y="1152" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="144" y="1162" text-anchor="middle">C117</text>
+</g>
+<g class="searchable" data-search="TB-C118-V C118-V C118 C118">
+<rect x="164" y="1152" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="182" y="1162" text-anchor="middle">C118</text>
+</g>
+<g class="searchable" data-search="TB-C122-V-2 C122-V-2 C122 C122">
+<rect x="202" y="1152" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="220" y="1162" text-anchor="middle">C122</text>
+</g>
+<g class="searchable" data-search="TB-C153-V C153-V C153 C153">
+<rect x="240" y="1152" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="258" y="1162" text-anchor="middle">C153</text>
+</g>
+<g class="searchable" data-search="TB-C110-R C110-R C110 C110">
+<rect x="278" y="1152" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="296" y="1162" text-anchor="middle">C110</text>
+</g>
+<g class="searchable" data-search="TB-C122-M C122-M C122 C122">
+<rect x="316" y="1152" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="334" y="1162" text-anchor="middle">C122</text>
+</g>
+<g class="searchable" data-search="TB-C153-R C153-R C153 C153">
+<rect x="354" y="1152" width="36" height="14" fill="#fff" stroke="#7f8c8d" stroke-width="0.5" rx="1"/>
+<text class="tiny" x="372" y="1162" text-anchor="middle">C153</text>
+</g>
+</g>
+</g>
+<g id="wires-eth" opacity="0.7">
+<path class="wire searchable" data-search="ESP1 P1 ETH" d="M 109 188 h 60" stroke="#2980b9" stroke-dasharray="2 2"/>
+<path class="wire searchable" data-search="ESP2 P2 ETH" d="M 109 193 h 60" stroke="#2980b9" stroke-dasharray="2 2"/>
+</g>
+<g id="legend" transform="translate(716, 140)">
+<text class="title" x="0" y="0" style="font-size:16px">Legend</text>
+<rect x="0" y="22" width="18" height="12" fill="#1abc9c" stroke="#1c1c1e" stroke-width="0.5"/>
+<text class="legend" x="26" y="32">ESP32-P4 carrier</text>
+<rect x="0" y="40" width="18" height="12" fill="#d35400" stroke="#1c1c1e" stroke-width="0.5"/>
+<text class="legend" x="26" y="50">PWM amp 8 ch</text>
+<rect x="0" y="58" width="18" height="12" fill="#e67e22" stroke="#1c1c1e" stroke-width="0.5"/>
+<text class="legend" x="26" y="68">PWM amp 4 ch</text>
+<rect x="0" y="76" width="18" height="12" fill="#ecf0f1" stroke="#1c1c1e" stroke-width="0.5"/>
+<text class="legend" x="26" y="86">Terminal blocks</text>
+<rect x="0" y="94" width="18" height="12" fill="#f1c40f" stroke="#1c1c1e" stroke-width="0.5"/>
+<text class="legend" x="26" y="104">24 V PSU</text>
+<rect x="0" y="112" width="18" height="12" fill="#2980b9" stroke="#1c1c1e" stroke-width="0.5"/>
+<text class="legend" x="26" y="122">UniFi PoE switch</text>
+<rect x="0" y="130" width="18" height="12" fill="#8e44ad" stroke="#1c1c1e" stroke-width="0.5"/>
+<text class="legend" x="26" y="140">RCD / MCB / bus</text>
+<text class="title" x="0" y="158" style="font-size:16px">Signal colours</text>
+<rect x="0" y="176" width="18" height="10" fill="#e67e22" rx="2"/>
+<text class="legend" x="26" y="185">PWM_W</text>
+<rect x="0" y="192" width="18" height="10" fill="#3498db" rx="2"/>
+<text class="legend" x="26" y="201">PWM_C</text>
+<rect x="0" y="208" width="18" height="10" fill="#9b59b6" rx="2"/>
+<text class="legend" x="26" y="217">PWM</text>
+<rect x="0" y="224" width="18" height="10" fill="#27ae60" rx="2"/>
+<text class="legend" x="26" y="233">SW_UP</text>
+<rect x="0" y="240" width="18" height="10" fill="#1abc9c" rx="2"/>
+<text class="legend" x="26" y="249">SW_DN</text>
+<rect x="0" y="256" width="18" height="10" fill="#16a085" rx="2"/>
+<text class="legend" x="26" y="265">BLIND_UP</text>
+<rect x="0" y="272" width="18" height="10" fill="#2ecc71" rx="2"/>
+<text class="legend" x="26" y="281">BLIND_DN</text>
+<rect x="0" y="288" width="18" height="10" fill="#e74c3c" rx="2"/>
+<text class="legend" x="26" y="297">DOOR</text>
+<rect x="0" y="304" width="18" height="10" fill="#8e44ad" rx="2"/>
+<text class="legend" x="26" y="313">MMWAVE</text>
+<rect x="0" y="320" width="18" height="10" fill="#2980b9" rx="2"/>
+<text class="legend" x="26" y="329">ETH</text>
+<rect x="0" y="336" width="18" height="10" fill="#f1c40f" rx="2"/>
+<text class="legend" x="26" y="345">V24</text>
+<rect x="0" y="352" width="18" height="10" fill="#f39c12" rx="2"/>
+<text class="legend" x="26" y="361">V5</text>
+<rect x="0" y="368" width="18" height="10" fill="#27ae60" rx="2"/>
+<text class="legend" x="26" y="377">PE</text>
+<rect x="0" y="384" width="18" height="10" fill="#95a5a6" rx="2"/>
+<text class="legend" x="26" y="393">N</text>
+<rect x="0" y="400" width="18" height="10" fill="#c0392b" rx="2"/>
+<text class="legend" x="26" y="409">L</text>
+<text class="title" x="0" y="430" style="font-size:16px">Panel summary</text>
+<text class="legend" x="0" y="448"><tspan font-weight="700">Fixtures</tspan></text>
+<text class="sub" x="0" y="460" style="font-size:10px">26</text>
+<text class="legend" x="0" y="476"><tspan font-weight="700">Lights</tspan></text>
+<text class="sub" x="0" y="488" style="font-size:10px">8</text>
+<text class="legend" x="0" y="504"><tspan font-weight="700">Switches</tspan></text>
+<text class="sub" x="0" y="516" style="font-size:10px">10</text>
+<text class="legend" x="0" y="532"><tspan font-weight="700">Blinds</tspan></text>
+<text class="sub" x="0" y="544" style="font-size:10px">0</text>
+<text class="legend" x="0" y="560"><tspan font-weight="700">Sensors</tspan></text>
+<text class="sub" x="0" y="572" style="font-size:10px">6</text>
+<text class="legend" x="0" y="588"><tspan font-weight="700">PWM channels</tspan></text>
+<text class="sub" x="0" y="600" style="font-size:10px">13</text>
+<text class="legend" x="0" y="616"><tspan font-weight="700">ESP32 boards</tspan></text>
+<text class="sub" x="0" y="628" style="font-size:10px">2</text>
+<text class="legend" x="0" y="644"><tspan font-weight="700">PWM amps</tspan></text>
+<text class="sub" x="0" y="656" style="font-size:10px">3</text>
+<text class="legend" x="0" y="672"><tspan font-weight="700">DIN modules</tspan></text>
+<text class="sub" x="0" y="684" style="font-size:10px">84 / 120</text>
+<text class="legend" x="0" y="700"><tspan font-weight="700">Enclosure</tspan></text>
+<text class="sub" x="0" y="712" style="font-size:10px">600 × 664 × 300 mm</text>
+<text class="legend" x="0" y="728"><tspan font-weight="700">Assumed box</tspan></text>
+<text class="sub" x="0" y="740" style="font-size:10px">550 × 900 mm</text>
+<text class="legend" x="0" y="756"><tspan font-weight="700">Size check</tspan></text>
+<text class="sub" x="0" y="768" style="font-size:10px">Provisional DIN enclosure 600×664×300 mm (Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class; no wall board yet; legacy guess was 550×900 mm)</text>
+</g>
+<g id="search-index" display="none">
+<text data-id="C110-M" data-cable="C110" data-code="M">C110-M C110</text>
+<text data-id="C110-R" data-cable="C110" data-code="R">C110-R C110</text>
+<text data-id="C110-V" data-cable="C110" data-code="V">C110-V C110</text>
+<text data-id="C113-S" data-cable="C113" data-code="S">C113-S C113</text>
+<text data-id="C115-S" data-cable="C115" data-code="S">C115-S C115</text>
+<text data-id="C116-M" data-cable="C116" data-code="M">C116-M C116</text>
+<text data-id="C116-V-1" data-cable="C116" data-code="V">C116-V-1 C116</text>
+<text data-id="C116-V-2" data-cable="C116" data-code="V">C116-V-2 C116</text>
+<text data-id="C117-V-1" data-cable="C117" data-code="V">C117-V-1 C117</text>
+<text data-id="C117-V-2" data-cable="C117" data-code="V">C117-V-2 C117</text>
+<text data-id="C118-V" data-cable="C118" data-code="V">C118-V C118</text>
+<text data-id="C121-S" data-cable="C121" data-code="S">C121-S C121</text>
+<text data-id="C122-M" data-cable="C122" data-code="M">C122-M C122</text>
+<text data-id="C122-V-1" data-cable="C122" data-code="V">C122-V-1 C122</text>
+<text data-id="C122-V-2" data-cable="C122" data-code="V">C122-V-2 C122</text>
+<text data-id="C123-S" data-cable="C123" data-code="S">C123-S C123</text>
+<text data-id="C124-R" data-cable="C124" data-code="R">C124-R C124</text>
+<text data-id="C151-2V" data-cable="C151" data-code="2V">C151-2V C151</text>
+<text data-id="C153-R" data-cable="C153" data-code="R">C153-R C153</text>
+<text data-id="C153-V" data-cable="C153" data-code="V">C153-V C153</text>
+<text data-id="C154-S" data-cable="C154" data-code="S">C154-S C154</text>
+<text data-id="C156-S" data-cable="C156" data-code="S">C156-S C156</text>
+<text data-id="C157-S" data-cable="C157" data-code="S">C157-S C157</text>
+<text data-id="C158-A" data-cable="C158" data-code="A">C158-A C158</text>
+<text data-id="C159-S" data-cable="C159" data-code="S">C159-S C159</text>
+<text data-id="C164-cisticka" data-cable="C164" data-code="cisticka">C164-cisticka C164</text>
+</g>
+<g id="depth-profile" data-depth-mm="300" data-ok="true">
+<text class="zone" x="80" y="882">Side profile · depth clearance</text>
+<rect class="box" x="80" y="892" width="180" height="36" rx="3"/>
+<text class="dim" x="88" y="914">300 mm ≥ 189.5 mm required</text>
+<text class="tiny" x="80" y="944">plate 2 + DIN rail 7.5 + Mean Well TDR-960-24 150 + door 30</text>
+<text class="banner" x="80" y="962">OK — Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class</text>
+</g>
+</svg>

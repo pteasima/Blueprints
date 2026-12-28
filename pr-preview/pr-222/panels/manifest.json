@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "generatedBy": "scripts/generate_panels.mjs",
+  "provisional": true,
+  "banner": "PROVISIONAL — wiring & pinout subject to final spec",
+  "panels": [
+    {
+      "id": "panel-1",
+      "panel": 1,
+      "name": "Rozvaděč 1",
+      "room": "1.04 Technická místnost",
+      "boardId": "RS-1",
+      "wall": "W-024",
+      "wallFace": "north",
+      "placementOpen": false,
+      "hardwareMode": false,
+      "svg": "panels/panel-1.svg",
+      "yaml": "panels/panel-1.yaml",
+      "enclosureMm": {
+        "width": 1022,
+        "height": 804,
+        "depth": 450
+      },
+      "assumedBoardMm": {
+        "width": 550,
+        "height": 900,
+        "depth": 120
+      },
+      "provisionalSize": true,
+      "boardSynced": true,
+      "sizeNote": "Provisional DIN enclosure 1022×804×450 mm (Provisional Schrack/Rittal-class tall cabinet, 800 mm wide × 450 mm deep (mains + smart-home footprint)); 3D board box Width/Height/Depth synced (replaces legacy 550×900×120 mm guess)",
+      "placement": {
+        "origin": [
+          16.077,
+          11.475
+        ],
+        "elevation": 1.2,
+        "refDirection": [
+          1,
+          0
+        ],
+        "boardId": "RS-1",
+        "widthM": 1.022,
+        "heightM": 0.804,
+        "depthM": 0.45,
+        "provisionalSize": true,
+        "boardSynced": true
+      },
+      "summary": {
+        "fixtures": 87,
+        "lights": 32,
+        "switches": 18,
+        "blinds": 2,
+        "sensors": 21,
+        "pwmChannels": 62,
+        "espCount": 4,
+        "pwmAmps": 9,
+        "dinModulesUsed": 192,
+        "dinModulesCapacity": 270
+      },
+      "checks": {
+        "gpioConflicts": [],
+        "overlaps": [],
+        "overflows": [],
+        "allIndoorLightsWired": true
+      }
+    },
+    {
+      "id": "panel-2",
+      "panel": 2,
+      "name": "Rozvaděč 2",
+      "room": "1.05 Chodba",
+      "boardId": "RS-2",
+      "wall": "W-022",
+      "wallFace": "south",
+      "placementOpen": false,
+      "hardwareMode": false,
+      "svg": "panels/panel-2.svg",
+      "yaml": "panels/panel-2.yaml",
+      "enclosureMm": {
+        "width": 600,
+        "height": 1084,
+        "depth": 300
+      },
+      "assumedBoardMm": {
+        "width": 550,
+        "height": 900,
+        "depth": 120
+      },
+      "provisionalSize": true,
+      "boardSynced": true,
+      "sizeNote": "Provisional DIN enclosure 600×1084×300 mm (Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class); 3D board box Width/Height/Depth synced (replaces legacy 550×900×120 mm guess)",
+      "placement": {
+        "origin": [
+          6.702,
+          10.025
+        ],
+        "elevation": 1.2,
+        "refDirection": [
+          -1,
+          0
+        ],
+        "boardId": "RS-2",
+        "widthM": 0.6,
+        "heightM": 1.084,
+        "depthM": 0.3,
+        "provisionalSize": true,
+        "boardSynced": true
+      },
+      "summary": {
+        "fixtures": 60,
+        "lights": 23,
+        "switches": 13,
+        "blinds": 5,
+        "sensors": 17,
+        "pwmChannels": 43,
+        "espCount": 3,
+        "pwmAmps": 6,
+        "dinModulesUsed": 159,
+        "dinModulesCapacity": 210
+      },
+      "checks": {
+        "gpioConflicts": [],
+        "overlaps": [],
+        "overflows": [],
+        "allIndoorLightsWired": true
+      }
+    },
+    {
+      "id": "panel-3",
+      "panel": 3,
+      "name": "Rozvaděč 3",
+      "room": "east wing (plan ~x 34.8 / y 9.9)",
+      "boardId": null,
+      "wall": null,
+      "wallFace": null,
+      "placementOpen": true,
+      "hardwareMode": true,
+      "svg": "panels/panel-3.svg",
+      "yaml": "panels/panel-3.yaml",
+      "enclosureMm": {
+        "width": 600,
+        "height": 780.2,
+        "depth": 300
+      },
+      "assumedBoardMm": {
+        "width": 600,
+        "height": 780.2
+      },
+      "provisionalSize": true,
+      "boardSynced": false,
+      "sizeNote": "Panel 3 fixed 600 mm Schrack wall-mount (PTFIX / Flex Mini / Mean Well / Waveshare / D4184; provisional).",
+      "placement": {
+        "open": true,
+        "provisionalSize": true
+      },
+      "summary": {
+        "fixtures": 30,
+        "lights": 10,
+        "switches": 9,
+        "blinds": 0,
+        "sensors": 11,
+        "pwmChannels": 20,
+        "espCount": 3,
+        "pwmAmps": 20,
+        "dinModulesUsed": 22,
+        "dinModulesCapacity": 30
+      },
+      "checks": {
+        "gpioConflicts": [],
+        "overlaps": [],
+        "overflows": [],
+        "gpioRemapNotes": [
+          "PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 18) for C104-S pwm-warm",
+          "PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 19) for C104-S pwm-cool",
+          "PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 20) for C105-S pwm-warm",
+          "PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 21) for C105-S pwm-cool",
+          "PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 47) for C108-S pwm-warm",
+          "PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 48) for C108-S pwm-cool",
+          "PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 54) for C109-S pwm-cool",
+          "PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 6) for Q132-S pwm-warm",
+          "Home GPIO 2 already used on P3-ESP1; overflow to P3-ESP2 for C90-V sw-up",
+          "Home GPIO 3 already used on P3-ESP1; overflow to P3-ESP2 for C90-V sw-dn",
+          "Home GPIO 4 already used on P3-ESP1; overflow to P3-ESP2 for C91-V sw-up",
+          "Home GPIO 5 already used on P3-ESP1; overflow to P3-ESP2 for C91-V sw-dn"
+        ],
+        "allIndoorLightsWired": true,
+        "headerRemapCount": 52,
+        "hybridTerminations": true,
+        "noWago": true,
+        "pwmOnInputOnlyGpios": []
+      }
+    },
+    {
+      "id": "panel-4",
+      "panel": 4,
+      "name": "Rozvaděč 4",
+      "room": "east wing (plan ~x 34.7 / y 5.4)",
+      "boardId": null,
+      "wall": null,
+      "wallFace": null,
+      "placementOpen": true,
+      "hardwareMode": false,
+      "svg": "panels/panel-4.svg",
+      "yaml": "panels/panel-4.yaml",
+      "enclosureMm": {
+        "width": 600,
+        "height": 664,
+        "depth": 300
+      },
+      "assumedBoardMm": {
+        "width": 550,
+        "height": 900,
+        "depth": 120
+      },
+      "provisionalSize": true,
+      "boardSynced": false,
+      "sizeNote": "Provisional DIN enclosure 600×664×300 mm (Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class; no wall board yet; legacy guess was 550×900 mm)",
+      "placement": {
+        "origin": null,
+        "elevation": null,
+        "refDirection": null,
+        "boardId": null,
+        "widthM": 0.6,
+        "heightM": 0.664,
+        "depthM": 0.3,
+        "provisionalSize": true,
+        "boardSynced": false,
+        "open": "Wall coordinates not modelled yet (CableRoutes.md)."
+      },
+      "summary": {
+        "fixtures": 26,
+        "lights": 8,
+        "switches": 10,
+        "blinds": 0,
+        "sensors": 6,
+        "pwmChannels": 13,
+        "espCount": 2,
+        "pwmAmps": 3,
+        "dinModulesUsed": 84,
+        "dinModulesCapacity": 120
+      },
+      "checks": {
+        "gpioConflicts": [],
+        "overlaps": [],
+        "overflows": [],
+        "allIndoorLightsWired": true
+      }
+    }
+  ]
+}
