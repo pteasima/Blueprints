@@ -17,9 +17,9 @@ Petr's review of the pilot (PR 126, 2026-11-19): "They're not the exact correct 
 
 | Board | Where | State |
 | --- | --- | --- |
-| RS-1 (panel 1) | 1.04 Technická místnost, north face of W-024 | Position from FixturePlan.pdf; size and height guessed. |
-| RS-2 (panel 2) | Corridor 1.05, west end, south face of W-022 | Position from FixturePlan.pdf; size and height guessed. |
-| Panel 3, panel 4, irrigation board | East wing (plan squares at about x 34.8 / y 9.9, x 34.7 / y 5.4, x 26.0 / y 4.1) | Not modelled; positions to confirm before routing the east rooms. |
+| RS-1 (panel 1) | 1.04 Technická místnost, north face of W-024 | Origin `[16.077, 11.475]` centred on solid wall west of OP23 (~452 mm clear of corner & door). Size provisional from DIN generator — see [design/panels.md](../design/panels.md). |
+| RS-2 (panel 2) | Corridor 1.05, west end, south face of W-022 | Origin `[6.702, 10.025]` so the 914 mm box sits fully on W-022 (~100 mm clear of west corner / W-033). Size provisional from the generator. |
+| Panel 3, panel 4, irrigation board | East wing (plan squares at about x 34.8 / y 9.9, x 34.7 / y 5.4, x 26.0 / y 4.1) | 2D schematics generated; **open:** wall coordinates not modelled — confirm before east routing. |
 
 Open questions: [Questions.md](Questions.md#cable-routes-pilot-111-112) (board sizes, cable 9's way to the contact, cables 34, 100, 101 against Soupis, the 61/66 riser).
 
@@ -40,7 +40,7 @@ Open questions: [Questions.md](Questions.md#cable-routes-pilot-111-112) (board s
 - **Main route**: from the board (rozvaděč) to the box the cable terminates in, usually a switch box. A cable that ends in a sensor inside a box (C9-R, the mmWave in the C32-V-1 box) has `toBox`, so the box's move drags the end.
 - **Tail** (`tail: true`): from that box to another fixture on the same cable (C32 → the corridor button and the door contact, C33/C35 → the contacts). `lead: cable` marks a fixture's own lead or a short custom piece; it is drawn as a straight line or one jog, not routed in detail. A tail is thinner in the viewer.
 - **Chained** cable: 141 and 142 start at the C140 lamp (Soupis: "napojen na 140").
-- **Boards**: RS-1 (panel 1, north face of W-024 in 1.04) and RS-2 (panel 2, south face of W-022 at the west end of corridor 1.05). The positions come from the purple squares on FixturePlan.pdf (fitted to the house frame through the sockets). The size, 550 × 120 × 900 mm with the bottom at 1.20 m, is an assumption. Panels 3 and 4 and the planned irrigation board are not in the pilot.
+- **Boards**: RS-1 (panel 1, north face of W-024 in 1.04) and RS-2 (panel 2, south face of W-022 at the west end of corridor 1.05). The positions come from the purple squares on FixturePlan.pdf (fitted to the house frame through the sockets). Bottom elevation 1.20 m. Enclosure W×H×D is **provisional**, computed from the DIN-rail schematic generator so the ESP/PWM/TB load fits ([design/panels.md](../design/panels.md)); the old 550 × 120 × 900 mm assumption was too small for panels 1 and 2. Panels 3 and 4 have 2D schematics but no wall placement yet; the irrigation board is not in the pilot.
 - yaml-ifc has `cables` (IfcCableSegment) and `distributionBoards`, but a cable's From/To must be in the same document, and the boards and the room fixtures are in different files. The routes are therefore a viewer layer and not yet in the IFC.
 
 ## Routing rules

@@ -15,6 +15,7 @@ Read the file for the area before changing a model. Each fact names a source. `g
 | Wave-study layout and what it assumes | [acoustics.md](acoustics.md) |
 | Exterior Z90 blinds (all 8 ground-floor facade packs) | [blinds.md](blinds.md) |
 | Wall-switch playground grammar (Petr 2026-12-28) | [switch-lab.md](switch-lab.md) |
+| DIN-rail electrical panel schematics (Petr 2026-12-28) | [panels.md](panels.md) |
 | Surface materials for the realistic render (products, colours, assumptions) | [../materials/README.md](../materials/README.md) |
 
 ## Two plan frames
