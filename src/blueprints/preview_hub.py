@@ -19,13 +19,18 @@ DEFAULT_PAGES_URL = "https://pteasima.github.io/Blueprints/"
 # stylesheet after a deploy (new HTML + old CSS — e.g. the circular blinds bubble).
 _HTML_ASSET_RE = re.compile(
     r"""(?P<attr>(?:href|src)=)(?P<q>["'])"""
-    r"""(?P<path>\.{0,2}/[^"']+\.(?:css|js))(?:\?[^"']*)?(?P=q)""",
+    r"""(?P<path>\.{0,2}/[^"']+\.(?:css|m?js))(?:\?[^"']*)?(?P=q)""",
     re.IGNORECASE,
 )
-# Relative ES-module imports / dynamic import() / export-from inside those JS files.
-_JS_IMPORT_RE = re.compile(
-    r"""(?P<prefix>(?:import\s*\(|(?:import|export)\s+(?:[^"'()]*?\s+from\s+))"""
-    r""")(?P<q>["'])(?P<path>\.{0,2}/[^"']+\.js)(?:\?[^"']*)?(?P=q)"""
+# Relative module specifier after import / export / import( — applied only in
+# code (comments and string/template literals are skipped by the scanner).
+# ``.mjs`` as well as ``.js`` (panels-app → panels-transform.mjs).
+_JS_MODULE_SPEC_RE = re.compile(
+    r"""(?:"""
+    r"""import\s*\(\s*"""
+    r"""|(?:import|export)\s+(?:[^"'()`;]*?\s+from\s+)?"""
+    r""")"""
+    r"""(?P<q>["'])(?P<path>\.{0,2}/[^"']+\.m?js)(?:\?[^"']*)?(?P=q)"""
 )
 _ASSET_DIGEST_LEN = 10
 # Pages whose local CSS/JS need stamping. viewer/index.html is handled by
@@ -294,11 +299,127 @@ def _resolve_page_asset(page_dir: Path, ref: str) -> Path | None:
     return candidate if candidate.is_file() else None
 
 
+def _js_non_code_spans(source: str) -> list[tuple[int, int]]:
+    """Return ``[start, end)`` spans of comments and string/template literals.
+
+    Used to ignore import lookalikes inside ``//``, ``/*…*/``, ``'…'``, ``"…"``,
+    and `` `…` `` (whole templates, including ``${…}``).
+    """
+    spans: list[tuple[int, int]] = []
+    n = len(source)
+    i = 0
+    while i < n:
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < n else ""
+
+        if ch == "/" and nxt == "/":
+            end = source.find("\n", i + 2)
+            spans.append((i, n if end < 0 else end))
+            i = n if end < 0 else end
+            continue
+
+        if ch == "/" and nxt == "*":
+            end = source.find("*/", i + 2)
+            if end < 0:
+                spans.append((i, n))
+                break
+            spans.append((i, end + 2))
+            i = end + 2
+            continue
+
+        if ch in "'\"":
+            quote = ch
+            j = i + 1
+            while j < n:
+                c = source[j]
+                if c == "\\":
+                    j += 2
+                    continue
+                if c == quote or c == "\n":
+                    if c == quote:
+                        j += 1
+                    break
+                j += 1
+            spans.append((i, j))
+            i = j
+            continue
+
+        if ch == "`":
+            j = i + 1
+            depth = 0
+            while j < n:
+                c = source[j]
+                if c == "\\":
+                    j += 2
+                    continue
+                if c == "`" and depth == 0:
+                    j += 1
+                    break
+                if c == "$" and j + 1 < n and source[j + 1] == "{":
+                    depth += 1
+                    j += 2
+                    continue
+                if c == "{" and depth > 0:
+                    depth += 1
+                    j += 1
+                    continue
+                if c == "}" and depth > 0:
+                    depth -= 1
+                    j += 1
+                    continue
+                j += 1
+            spans.append((i, j))
+            i = j
+            continue
+
+        i += 1
+    return spans
+
+
+def _in_spans(index: int, spans: list[tuple[int, int]]) -> bool:
+    for start, end in spans:
+        if start <= index < end:
+            return True
+        if start > index:
+            return False
+    return False
+
+
+def _stamp_js_source(source: str, page_dir: Path) -> tuple[str, list[Path]]:
+    """Rewrite relative module specs in code; return text + resolved targets."""
+    non_code = _js_non_code_spans(source)
+    targets: list[Path] = []
+    pieces: list[str] = []
+    cursor = 0
+    for match in _JS_MODULE_SPEC_RE.finditer(source):
+        # Specifier quotes are string literals; the match is real code iff the
+        # ``import`` / ``export`` keyword itself sits outside non-code spans.
+        if _in_spans(match.start(), non_code):
+            continue
+        quote = match.group("q")
+        ref = match.group("path")
+        # Replace only the quoted specifier; leave import/from/import( alone.
+        spec_start, spec_end = match.start("q"), match.end()
+        pieces.append(source[cursor:spec_start])
+        target = _resolve_page_asset(page_dir, ref)
+        if target is None:
+            pieces.append(source[spec_start:spec_end])
+        else:
+            targets.append(target)
+            digest = _asset_digest(target)
+            pieces.append(f"{quote}{ref}?v={digest}{quote}")
+        cursor = spec_end
+    pieces.append(source[cursor:])
+    return "".join(pieces), targets
+
+
 def _stamp_js_module_imports(js_path: Path, seen: set[Path] | None = None) -> None:
     """Rewrite relative ``.js`` imports in ``js_path`` with ``?v=<hash of target>``.
 
     Walks the import graph so a dependency change busts every importer that
-    names it. Idempotent: existing ``?v=`` values are replaced.
+    names it. Skips comments and string/template literals. Covers ``import``,
+    ``export … from``, side-effect ``import "./x.js"``, and ``import()``.
+    Idempotent: existing ``?v=`` values are replaced.
     """
     if seen is None:
         seen = set()
@@ -307,20 +428,7 @@ def _stamp_js_module_imports(js_path: Path, seen: set[Path] | None = None) -> No
         return
     seen.add(js_path)
     text = js_path.read_text(encoding="utf-8")
-    page_dir = js_path.parent
-
-    targets: list[Path] = []
-
-    def repl(match: re.Match[str]) -> str:
-        ref = match.group("path")
-        target = _resolve_page_asset(page_dir, ref)
-        if target is None:
-            return match.group(0)
-        targets.append(target)
-        digest = _asset_digest(target)
-        return f'{match.group("prefix")}{match.group("q")}{ref}?v={digest}{match.group("q")}'
-
-    updated = _JS_IMPORT_RE.sub(repl, text)
+    updated, targets = _stamp_js_source(text, js_path.parent)
     if updated != text:
         js_path.write_text(updated, encoding="utf-8")
     for target in targets:
@@ -343,7 +451,7 @@ def stamp_page_assets(html_path: Path) -> bool:
     # covers a file whose import lines already name dependency digests.
     for match in _HTML_ASSET_RE.finditer(text):
         ref = match.group("path")
-        if not ref.endswith(".js"):
+        if not re.search(r"\.m?js$", ref, re.IGNORECASE):
             continue
         target = _resolve_page_asset(page_dir, ref)
         if target is not None:
