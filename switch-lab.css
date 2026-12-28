@@ -101,11 +101,88 @@ a { color: var(--accent); }
   color: var(--muted);
 }
 
-/* —— Room preview —— */
+/* —— Rectangular blinds window (own stage, above the switch) —— */
+.window-stage {
+  margin-bottom: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: #12100e;
+  padding: 0.55rem 0.65rem;
+}
+
+.room-window {
+  position: relative;
+  width: 100%;
+  height: 7.5rem;
+  border: 2px solid #4a4036;
+  border-radius: 0; /* hard rectangle — never a lens/bubble */
+  background: linear-gradient(180deg, #1a2838, #243040);
+  overflow: hidden;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+/* Thin mullion so it reads as a window frame, not a floating oval. */
+.room-window::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: color-mix(in srgb, #4a4036 80%, #1a2838);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.window-stage.blinds-focus .room-window {
+  border-color: color-mix(in srgb, var(--cool) 70%, #4a4036);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--cool) 45%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--cool) 18%, transparent);
+}
+
+.window-stage.blinds-focus .room-window::before {
+  background: color-mix(in srgb, var(--cool) 35%, #4a4036);
+}
+
+.room-window-badge {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.4rem;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.12rem 0.4rem;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cool);
+  background: rgba(8, 12, 18, 0.72);
+  border: 1px solid color-mix(in srgb, var(--cool) 45%, transparent);
+  pointer-events: none;
+}
+
+.window-stage.blinds-focus .room-window-badge {
+  display: inline-flex;
+}
+
+.room-window-badge .pct {
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* —— Room light preview (glow + meta; window lives above) —— */
 .room {
   position: relative;
-  height: 11rem;
-  border-radius: 12px;
+  height: 5.5rem;
+  border-radius: 8px;
   overflow: hidden;
   border: 1px solid var(--line);
   background: #0d0c0b;
@@ -122,43 +199,6 @@ a { color: var(--accent); }
       color-mix(in srgb, var(--cool) calc(var(--cool-pct, 0) * 1%), transparent),
       transparent 70%);
   transition: opacity 40ms linear;
-}
-
-.room-window {
-  position: absolute;
-  left: 12%;
-  right: 12%;
-  top: 14%;
-  height: 58%;
-  border: 2px solid #4a4036;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #1a2838, #243040);
-  overflow: hidden;
-  transform-origin: 50% 30%;
-  transition:
-    left 180ms ease,
-    right 180ms ease,
-    top 180ms ease,
-    height 180ms ease,
-    border-radius 180ms ease,
-    box-shadow 180ms ease;
-}
-
-/* Zoomed blinds bubble — enlarges the window while controlling blinds. */
-.room.blinds-focus .room-window {
-  left: 6%;
-  right: 6%;
-  top: 8%;
-  height: 72%;
-  border-radius: 18px;
-  border-color: color-mix(in srgb, var(--cool) 55%, #4a4036);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--cool) 35%, transparent),
-    0 12px 28px rgba(0, 0, 0, 0.45);
-}
-
-.room.blinds-focus .room-meta .chip:not(:has(#meta-blind)) {
-  opacity: 0.45;
 }
 
 .room.brightness-focus .room-glow {

@@ -19,11 +19,17 @@
   <div class="layout">
     <section class="panel" aria-label="Switch and room">
       <h2>Room</h2>
-      <div class="room" id="room">
-        <div class="room-glow" id="room-glow"></div>
-        <div class="room-window" aria-hidden="true">
+      <!-- Hard-rectangle window above the switch — never a zoomed circular bubble. -->
+      <div class="window-stage" id="window-stage" aria-hidden="true">
+        <div class="room-window" id="room-window">
+          <span class="room-window-badge" id="window-badge">
+            Blinds <span class="pct" id="window-blind-pct">50%</span>
+          </span>
           <div class="blinds" id="blinds"></div>
         </div>
+      </div>
+      <div class="room" id="room">
+        <div class="room-glow" id="room-glow"></div>
         <div class="room-meta">
           <span class="chip"><span class="dot warm"></span>Warm <b id="meta-warm">0%</b></span>
           <span class="chip"><span class="dot cool"></span>Cool <b id="meta-cool">0%</b></span>
@@ -49,6 +55,7 @@
         <p class="hint">
           Pointer or keys <b>↑/W</b> and <b>↓/S</b>.
           Hold for long-press. Down→Up enters blinds. 2× Down enters brightness.
+          Mode flashes are single; Down-hold room reset is a double flash.
         </p>
       </div>
 
@@ -106,6 +113,7 @@
         <span><b>combo</b> Down then Up</span>
         <span><b>timeout</b> blinds / brightness idle</span>
         <span><b>multi</b> 2× Down brightness · 3× reserved</span>
+        <span><b>flash</b> single pulse · room reset = double</span>
       </div>
       <p class="hint" style="max-width:none;text-align:left;margin-top:0.75rem">
         Spec playground for Petr’s 2026-12-28 light switch grammar.

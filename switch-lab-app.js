@@ -14,8 +14,10 @@ const downHalf = $("#half-down");
 const rocker = $("#rocker");
 const holdRing = $("#hold-ring");
 const roomEl = $("#room");
+const windowStage = $("#window-stage");
 const roomGlow = $("#room-glow");
 const blindsEl = $("#blinds");
+const windowBlindPct = $("#window-blind-pct");
 const idleBar = $("#idle-bar");
 const idleFill = $("#idle-fill");
 const modePill = $("#mode-pill");
@@ -91,15 +93,20 @@ function paintSnapshot(s) {
 
   blindsEl.style.setProperty("--blind", String(s.blindPos / 100));
 
+  const blindLabel = `${Math.round(s.blindPos)}%${
+    s.blindMotion !== "idle" ? ` ${s.blindMotion}` : ""
+  }`;
   metaWarm.textContent = `${warmPct}%`;
   metaCool.textContent = `${coolPct}%`;
   metaBright.textContent = `${Math.round(s.brightnessPct ?? s.brightness)}%`;
-  metaBlind.textContent = `${Math.round(s.blindPos)}% ${s.blindMotion !== "idle" ? s.blindMotion : ""}`;
+  metaBlind.textContent = blindLabel;
+  if (windowBlindPct) windowBlindPct.textContent = blindLabel;
   metaScene.textContent =
     s.mode === "brightness"
       ? `DIM ${Math.round(s.brightnessPct)}%`
       : s.scene.toUpperCase();
 
+  windowStage?.classList.toggle("blinds-focus", s.mode === "blinds");
   roomEl.classList.toggle("blinds-focus", s.mode === "blinds");
   roomEl.classList.toggle("brightness-focus", s.mode === "brightness");
 
@@ -497,7 +504,8 @@ bindSettings();
 if (hintEl) {
   hintEl.innerHTML =
     "Pointer or keys <b>↑/W</b> and <b>↓/S</b>. Hold for long-press. " +
-    "Down→Up enters blinds. 2× Down enters brightness.";
+    "Down→Up enters blinds. 2× Down enters brightness. " +
+    "Mode flashes are single; Down-hold room reset is a double flash.";
 }
 
 // Expose for Playwright smoke
