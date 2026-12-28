@@ -1,0 +1,2623 @@
+{
+  "panel": 4,
+  "deviceCount": 24,
+  "lightCount": 10,
+  "switchCount": 7,
+  "contactCount": 3,
+  "occupancyCount": 3,
+  "blindCount": 1,
+  "missingIfcPanelCount": 6,
+  "sizingWatts24V": 165.852,
+  "esp32": [
+    {
+      "id": "P4-ESP1",
+      "panel": 4,
+      "index": 1,
+      "usedGpio": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        26,
+        27,
+        32,
+        33,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        53,
+        54,
+        24,
+        25,
+        37,
+        38
+      ],
+      "freeGpio": [],
+      "deviceGlobalIds": [
+        "0UyLs9ZI9Ls8z6hiDuPuwO",
+        "1CPpzMizrQuxyIBgH59TrR",
+        "1q2hkN8z5Q4AZNx$iy7ekB",
+        "15FdUFyj9RRAVu2jvHHLCw",
+        "2e7P9FUHLOYASZ5P2NCrzp",
+        "0H4KWu4T1S7eITdHjS8eQx",
+        "18PQPW5qLRoAIw0Abl9BIZ",
+        "0gmUNVr$TNARt81KemA6H1",
+        "0E_xpvSDPQ$8Aamj0spuGo",
+        "1DckHGuynSyRKccQGy7m8E",
+        "3Rg6TI3lTUc8iOgkFM0h2C",
+        "2DO4CjtorSRBeYY3fqC71f",
+        "1xNNJJ6JjMRPuh7oHVO8au",
+        "10aPEBVwvLRgpbtnUJhqOD",
+        "3OtbvFgjPP6RNjfgAO_hdt",
+        "2aoqoLXXXKTfRdsA6Xypd7",
+        "1IuZJI$QrG1RYg2uPnO9sI",
+        "3xzkpZcsnOQPCvSWiDc4ab",
+        "2zq26g6zjRjv48dyf1uRUO",
+        "1gPe8TIdLVHeaNoCZGLeDQ",
+        "3y6KzTeTTIKgY7fqSx_y6G",
+        "2Kr56lsK1JpB3qRi6C58xc"
+      ],
+      "provisional": true
+    },
+    {
+      "id": "P4-ESP2",
+      "panel": 4,
+      "index": 2,
+      "usedGpio": [
+        2,
+        3,
+        4
+      ],
+      "freeGpio": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        26,
+        27,
+        32,
+        33,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        53,
+        54,
+        24,
+        25,
+        37,
+        38
+      ],
+      "deviceGlobalIds": [
+        "1v0HSs15bMDAxUEfYljaeq",
+        "3sjaasOZTNjxDYi6kahlIX"
+      ],
+      "provisional": true
+    },
+    {
+      "id": "P4-ESP3",
+      "panel": 4,
+      "index": 3,
+      "usedGpio": [],
+      "freeGpio": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        26,
+        27,
+        32,
+        33,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        53,
+        54,
+        24,
+        25,
+        37,
+        38
+      ],
+      "deviceGlobalIds": [],
+      "provisional": true
+    },
+    {
+      "id": "P4-ESP4",
+      "panel": 4,
+      "index": 4,
+      "usedGpio": [],
+      "freeGpio": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        26,
+        27,
+        32,
+        33,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        53,
+        54,
+        24,
+        25,
+        37,
+        38
+      ],
+      "deviceGlobalIds": [],
+      "provisional": true
+    }
+  ],
+  "pwmModules": [
+    {
+      "id": "P4-PWM1",
+      "panel": 4,
+      "index": 1,
+      "channelsUsed": 8,
+      "channelAmps": [
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.414,
+        0.414
+      ],
+      "totalAmps": 2.328,
+      "lightGlobalIds": [
+        "1CPpzMizrQuxyIBgH59TrR",
+        "1q2hkN8z5Q4AZNx$iy7ekB",
+        "2e7P9FUHLOYASZ5P2NCrzp",
+        "18PQPW5qLRoAIw0Abl9BIZ"
+      ],
+      "provisional": true
+    },
+    {
+      "id": "P4-PWM2",
+      "panel": 4,
+      "index": 2,
+      "channelsUsed": 8,
+      "channelAmps": [
+        0.25,
+        0.25,
+        1.042,
+        1.042,
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "totalAmps": 3.584,
+      "lightGlobalIds": [
+        "1DckHGuynSyRKccQGy7m8E",
+        "3OtbvFgjPP6RNjfgAO_hdt",
+        "2zq26g6zjRjv48dyf1uRUO",
+        "1gPe8TIdLVHeaNoCZGLeDQ"
+      ],
+      "provisional": true
+    },
+    {
+      "id": "P4-PWM3",
+      "panel": 4,
+      "index": 3,
+      "channelsUsed": 4,
+      "channelAmps": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "totalAmps": 1,
+      "lightGlobalIds": [
+        "3y6KzTeTTIKgY7fqSx_y6G",
+        "2Kr56lsK1JpB3qRi6C58xc"
+      ],
+      "provisional": true
+    }
+  ],
+  "terminalBlocks": [
+    {
+      "tbId": "P4-TB-110",
+      "cableNumber": 110,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "3V3"
+        },
+        {
+          "label": "GND"
+        },
+        {
+          "label": "SW_UP",
+          "signal": "rocker:up",
+          "esp32": "P4-ESP1",
+          "gpio": 45
+        },
+        {
+          "label": "SW_DN",
+          "signal": "rocker:down",
+          "esp32": "P4-ESP1",
+          "gpio": 46
+        },
+        {
+          "label": "COM"
+        },
+        {
+          "label": "NC",
+          "signal": "contact",
+          "esp32": "P4-ESP2",
+          "gpio": 2
+        },
+        {
+          "label": "5V"
+        },
+        {
+          "label": "UART_TX",
+          "signal": "mmwave-tx",
+          "esp32": "P4-ESP2",
+          "gpio": 3
+        },
+        {
+          "label": "UART_RX",
+          "signal": "mmwave-rx",
+          "esp32": "P4-ESP2",
+          "gpio": 4
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-111",
+      "cableNumber": 111,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "24V+"
+        },
+        {
+          "label": "24V+_2"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "esp32": "P4-ESP1",
+          "gpio": 47,
+          "pwmModule": "P4-PWM2",
+          "pwmChannel": 5
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "esp32": "P4-ESP1",
+          "gpio": 48,
+          "pwmModule": "P4-PWM2",
+          "pwmChannel": 6
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-112",
+      "cableNumber": 112,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "24V+"
+        },
+        {
+          "label": "24V+_2"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "esp32": "P4-ESP1",
+          "gpio": 53,
+          "pwmModule": "P4-PWM2",
+          "pwmChannel": 7
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "esp32": "P4-ESP1",
+          "gpio": 54,
+          "pwmModule": "P4-PWM2",
+          "pwmChannel": 8
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-113",
+      "cableNumber": 113,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "24V+"
+        },
+        {
+          "label": "24V+_2"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "esp32": "P4-ESP1",
+          "gpio": 24,
+          "pwmModule": "P4-PWM3",
+          "pwmChannel": 1
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "esp32": "P4-ESP1",
+          "gpio": 25,
+          "pwmModule": "P4-PWM3",
+          "pwmChannel": 2
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-114",
+      "cableNumber": 114,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "24V+"
+        },
+        {
+          "label": "24V+_2"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "esp32": "P4-ESP1",
+          "gpio": 37,
+          "pwmModule": "P4-PWM3",
+          "pwmChannel": 3
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "esp32": "P4-ESP1",
+          "gpio": 38,
+          "pwmModule": "P4-PWM3",
+          "pwmChannel": 4
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-115",
+      "cableNumber": 115,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "24V+"
+        },
+        {
+          "label": "24V+_2"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "esp32": "P4-ESP1",
+          "gpio": 19,
+          "pwmModule": "P4-PWM2",
+          "pwmChannel": 1
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "esp32": "P4-ESP1",
+          "gpio": 20,
+          "pwmModule": "P4-PWM2",
+          "pwmChannel": 2
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-116",
+      "cableNumber": 116,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "3V3"
+        },
+        {
+          "label": "GND"
+        },
+        {
+          "label": "SW_UP",
+          "signal": "rocker:up",
+          "esp32": "P4-ESP1",
+          "gpio": 21
+        },
+        {
+          "label": "SW_DN",
+          "signal": "rocker:down",
+          "esp32": "P4-ESP1",
+          "gpio": 22
+        },
+        {
+          "label": "COM"
+        },
+        {
+          "label": "NC",
+          "signal": "contact",
+          "esp32": "P4-ESP1",
+          "gpio": 42
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-117",
+      "cableNumber": 117,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "3V3"
+        },
+        {
+          "label": "GND"
+        },
+        {
+          "label": "SW_UP",
+          "signal": "rocker:up",
+          "esp32": "P4-ESP1",
+          "gpio": 23
+        },
+        {
+          "label": "SW_DN",
+          "signal": "rocker:down",
+          "esp32": "P4-ESP1",
+          "gpio": 26
+        },
+        {
+          "label": "SW_UP",
+          "signal": "rocker:up",
+          "esp32": "P4-ESP1",
+          "gpio": 27
+        },
+        {
+          "label": "SW_DN",
+          "signal": "rocker:down",
+          "esp32": "P4-ESP1",
+          "gpio": 32
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-118",
+      "cableNumber": 118,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "3V3"
+        },
+        {
+          "label": "GND"
+        },
+        {
+          "label": "SW_UP",
+          "signal": "rocker:up",
+          "esp32": "P4-ESP1",
+          "gpio": 2
+        },
+        {
+          "label": "SW_DN",
+          "signal": "rocker:down",
+          "esp32": "P4-ESP1",
+          "gpio": 3
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-120",
+      "cableNumber": 120,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "24V+"
+        },
+        {
+          "label": "24V+_2"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "esp32": "P4-ESP1",
+          "gpio": 4,
+          "pwmModule": "P4-PWM1",
+          "pwmChannel": 1
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "esp32": "P4-ESP1",
+          "gpio": 5,
+          "pwmModule": "P4-PWM1",
+          "pwmChannel": 2
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-121",
+      "cableNumber": 121,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "24V+"
+        },
+        {
+          "label": "24V+_2"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "esp32": "P4-ESP1",
+          "gpio": 6,
+          "pwmModule": "P4-PWM1",
+          "pwmChannel": 3
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "esp32": "P4-ESP1",
+          "gpio": 7,
+          "pwmModule": "P4-PWM1",
+          "pwmChannel": 4
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-122",
+      "cableNumber": 122,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "3V3"
+        },
+        {
+          "label": "GND"
+        },
+        {
+          "label": "SW_UP",
+          "signal": "rocker:up",
+          "esp32": "P4-ESP1",
+          "gpio": 8
+        },
+        {
+          "label": "SW_DN",
+          "signal": "rocker:down",
+          "esp32": "P4-ESP1",
+          "gpio": 9
+        },
+        {
+          "label": "COM"
+        },
+        {
+          "label": "NC",
+          "signal": "contact",
+          "esp32": "P4-ESP1",
+          "gpio": 16
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-123",
+      "cableNumber": 123,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "24V+"
+        },
+        {
+          "label": "24V+_2"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "esp32": "P4-ESP1",
+          "gpio": 10,
+          "pwmModule": "P4-PWM1",
+          "pwmChannel": 5
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "esp32": "P4-ESP1",
+          "gpio": 11,
+          "pwmModule": "P4-PWM1",
+          "pwmChannel": 6
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-124",
+      "cableNumber": 124,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "5V"
+        },
+        {
+          "label": "GND"
+        },
+        {
+          "label": "UART_TX",
+          "signal": "mmwave-tx",
+          "esp32": "P4-ESP1",
+          "gpio": 17
+        },
+        {
+          "label": "UART_RX",
+          "signal": "mmwave-rx",
+          "esp32": "P4-ESP1",
+          "gpio": 18
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-130",
+      "cableNumber": 130,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "L"
+        },
+        {
+          "label": "N"
+        },
+        {
+          "label": "UP",
+          "signal": "blind-up",
+          "esp32": "P4-ESP1",
+          "gpio": 12
+        },
+        {
+          "label": "DN",
+          "signal": "blind-dn",
+          "esp32": "P4-ESP1",
+          "gpio": 13
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-153",
+      "cableNumber": 153,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "3V3"
+        },
+        {
+          "label": "GND"
+        },
+        {
+          "label": "SW_UP",
+          "signal": "rocker:up",
+          "esp32": "P4-ESP1",
+          "gpio": 33
+        },
+        {
+          "label": "SW_DN",
+          "signal": "rocker:down",
+          "esp32": "P4-ESP1",
+          "gpio": 39
+        },
+        {
+          "label": "5V"
+        },
+        {
+          "label": "UART_TX",
+          "signal": "mmwave-tx",
+          "esp32": "P4-ESP1",
+          "gpio": 43
+        },
+        {
+          "label": "UART_RX",
+          "signal": "mmwave-rx",
+          "esp32": "P4-ESP1",
+          "gpio": 44
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-156",
+      "cableNumber": 156,
+      "cableMissing": false,
+      "conductors": [
+        {
+          "label": "24V+"
+        },
+        {
+          "label": "24V+_2"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "esp32": "P4-ESP1",
+          "gpio": 40,
+          "pwmModule": "P4-PWM2",
+          "pwmChannel": 3
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "esp32": "P4-ESP1",
+          "gpio": 41,
+          "pwmModule": "P4-PWM2",
+          "pwmChannel": 4
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P4-TB-X-Q125-S",
+      "cableNumber": null,
+      "cableMissing": true,
+      "conductors": [
+        {
+          "label": "24V+"
+        },
+        {
+          "label": "24V+_2"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "esp32": "P4-ESP1",
+          "gpio": 14,
+          "pwmModule": "P4-PWM1",
+          "pwmChannel": 7
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "esp32": "P4-ESP1",
+          "gpio": 15,
+          "pwmModule": "P4-PWM1",
+          "pwmChannel": 8
+        }
+      ],
+      "provisional": true
+    }
+  ],
+  "devices": [
+    {
+      "globalId": "1v0HSs15bMDAxUEfYljaeq",
+      "blueprintsId": "C110-M",
+      "deviceType": "ContactSensor",
+      "roomId": "SP-1.21",
+      "roomName": "1.21 Koupelna",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 110,
+      "objectType": "DoorContact",
+      "pins": [
+        {
+          "esp32": "P4-ESP2",
+          "gpio": 2,
+          "signal": "contact",
+          "role": "contact",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P4-TB-110",
+        "cableNumber": 110,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "3V3"
+          },
+          {
+            "label": "GND"
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "esp32": "P4-ESP1",
+            "gpio": 45
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "esp32": "P4-ESP1",
+            "gpio": 46
+          },
+          {
+            "label": "COM"
+          },
+          {
+            "label": "NC",
+            "signal": "contact",
+            "esp32": "P4-ESP2",
+            "gpio": 2
+          },
+          {
+            "label": "5V"
+          },
+          {
+            "label": "UART_TX",
+            "signal": "mmwave-tx",
+            "esp32": "P4-ESP2",
+            "gpio": 3
+          },
+          {
+            "label": "UART_RX",
+            "signal": "mmwave-rx",
+            "esp32": "P4-ESP2",
+            "gpio": 4
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "3sjaasOZTNjxDYi6kahlIX",
+      "blueprintsId": "C110-R",
+      "deviceType": "OccupancySensor",
+      "roomId": "SP-1.21",
+      "roomName": "1.21 Koupelna",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 110,
+      "objectType": "MmWavePresence",
+      "pins": [
+        {
+          "esp32": "P4-ESP2",
+          "gpio": 3,
+          "signal": "mmwave-tx",
+          "role": "mmwave-tx",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP2",
+          "gpio": 4,
+          "signal": "mmwave-rx",
+          "role": "mmwave-rx",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P4-TB-110",
+        "cableNumber": 110,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "3V3"
+          },
+          {
+            "label": "GND"
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "esp32": "P4-ESP1",
+            "gpio": 45
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "esp32": "P4-ESP1",
+            "gpio": 46
+          },
+          {
+            "label": "COM"
+          },
+          {
+            "label": "NC",
+            "signal": "contact",
+            "esp32": "P4-ESP2",
+            "gpio": 2
+          },
+          {
+            "label": "5V"
+          },
+          {
+            "label": "UART_TX",
+            "signal": "mmwave-tx",
+            "esp32": "P4-ESP2",
+            "gpio": 3
+          },
+          {
+            "label": "UART_RX",
+            "signal": "mmwave-rx",
+            "esp32": "P4-ESP2",
+            "gpio": 4
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "3xzkpZcsnOQPCvSWiDc4ab",
+      "blueprintsId": "C110-V",
+      "deviceType": "GenericSwitch",
+      "roomId": "SP-1.21",
+      "roomName": "1.21 Koupelna",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 110,
+      "objectType": "PushButton",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 45,
+          "signal": "rocker:up",
+          "role": "sw-up",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 46,
+          "signal": "rocker:down",
+          "role": "sw-dn",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P4-TB-110",
+        "cableNumber": 110,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "3V3"
+          },
+          {
+            "label": "GND"
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "esp32": "P4-ESP1",
+            "gpio": 45
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "esp32": "P4-ESP1",
+            "gpio": 46
+          },
+          {
+            "label": "COM"
+          },
+          {
+            "label": "NC",
+            "signal": "contact",
+            "esp32": "P4-ESP2",
+            "gpio": 2
+          },
+          {
+            "label": "5V"
+          },
+          {
+            "label": "UART_TX",
+            "signal": "mmwave-tx",
+            "esp32": "P4-ESP2",
+            "gpio": 3
+          },
+          {
+            "label": "UART_RX",
+            "signal": "mmwave-rx",
+            "esp32": "P4-ESP2",
+            "gpio": 4
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "2zq26g6zjRjv48dyf1uRUO",
+      "blueprintsId": "C111-S",
+      "deviceType": "ColorTemperatureLight",
+      "roomId": "SP-1.21",
+      "roomName": "1.21 Koupelna",
+      "ifcPanel": null,
+      "panel": 4,
+      "panelBasis": "room-majority-provisional",
+      "missingIfcPanel": true,
+      "cableNumber": 111,
+      "objectType": "Downlight",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 47,
+          "signal": "warm",
+          "role": "pwm-warm",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 48,
+          "signal": "cool",
+          "role": "pwm-cool",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "warm": {
+          "moduleId": "P4-PWM2",
+          "channel": 5,
+          "color": "warm",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        },
+        "cool": {
+          "moduleId": "P4-PWM2",
+          "channel": 6,
+          "color": "cool",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 12,
+      "sizingBasis": "provisional",
+      "terminalBlock": {
+        "tbId": "P4-TB-111",
+        "cableNumber": 111,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "24V+"
+          },
+          {
+            "label": "24V+_2"
+          },
+          {
+            "label": "W-",
+            "signal": "warm",
+            "esp32": "P4-ESP1",
+            "gpio": 47,
+            "pwmModule": "P4-PWM2",
+            "pwmChannel": 5
+          },
+          {
+            "label": "C-",
+            "signal": "cool",
+            "esp32": "P4-ESP1",
+            "gpio": 48,
+            "pwmModule": "P4-PWM2",
+            "pwmChannel": 6
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "1gPe8TIdLVHeaNoCZGLeDQ",
+      "blueprintsId": "C112-S",
+      "deviceType": "ColorTemperatureLight",
+      "roomId": "SP-1.21",
+      "roomName": "1.21 Koupelna",
+      "ifcPanel": null,
+      "panel": 4,
+      "panelBasis": "room-majority-provisional",
+      "missingIfcPanel": true,
+      "cableNumber": 112,
+      "objectType": "Downlight",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 53,
+          "signal": "warm",
+          "role": "pwm-warm",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 54,
+          "signal": "cool",
+          "role": "pwm-cool",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "warm": {
+          "moduleId": "P4-PWM2",
+          "channel": 7,
+          "color": "warm",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        },
+        "cool": {
+          "moduleId": "P4-PWM2",
+          "channel": 8,
+          "color": "cool",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 12,
+      "sizingBasis": "provisional",
+      "terminalBlock": {
+        "tbId": "P4-TB-112",
+        "cableNumber": 112,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "24V+"
+          },
+          {
+            "label": "24V+_2"
+          },
+          {
+            "label": "W-",
+            "signal": "warm",
+            "esp32": "P4-ESP1",
+            "gpio": 53,
+            "pwmModule": "P4-PWM2",
+            "pwmChannel": 7
+          },
+          {
+            "label": "C-",
+            "signal": "cool",
+            "esp32": "P4-ESP1",
+            "gpio": 54,
+            "pwmModule": "P4-PWM2",
+            "pwmChannel": 8
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "3y6KzTeTTIKgY7fqSx_y6G",
+      "blueprintsId": "C113-S",
+      "deviceType": "ColorTemperatureLight",
+      "roomId": "SP-1.21",
+      "roomName": "1.21 Koupelna",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 113,
+      "objectType": "Downlight",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 24,
+          "signal": "warm",
+          "role": "pwm-warm",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 25,
+          "signal": "cool",
+          "role": "pwm-cool",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "warm": {
+          "moduleId": "P4-PWM3",
+          "channel": 1,
+          "color": "warm",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        },
+        "cool": {
+          "moduleId": "P4-PWM3",
+          "channel": 2,
+          "color": "cool",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 12,
+      "sizingBasis": "provisional",
+      "terminalBlock": {
+        "tbId": "P4-TB-113",
+        "cableNumber": 113,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "24V+"
+          },
+          {
+            "label": "24V+_2"
+          },
+          {
+            "label": "W-",
+            "signal": "warm",
+            "esp32": "P4-ESP1",
+            "gpio": 24,
+            "pwmModule": "P4-PWM3",
+            "pwmChannel": 1
+          },
+          {
+            "label": "C-",
+            "signal": "cool",
+            "esp32": "P4-ESP1",
+            "gpio": 25,
+            "pwmModule": "P4-PWM3",
+            "pwmChannel": 2
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "2Kr56lsK1JpB3qRi6C58xc",
+      "blueprintsId": "C114-S",
+      "deviceType": "ColorTemperatureLight",
+      "roomId": "SP-1.21",
+      "roomName": "1.21 Koupelna",
+      "ifcPanel": null,
+      "panel": 4,
+      "panelBasis": "room-majority-provisional",
+      "missingIfcPanel": true,
+      "cableNumber": 114,
+      "objectType": "Downlight",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 37,
+          "signal": "warm",
+          "role": "pwm-warm",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 38,
+          "signal": "cool",
+          "role": "pwm-cool",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "warm": {
+          "moduleId": "P4-PWM3",
+          "channel": 3,
+          "color": "warm",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        },
+        "cool": {
+          "moduleId": "P4-PWM3",
+          "channel": 4,
+          "color": "cool",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 12,
+      "sizingBasis": "provisional",
+      "terminalBlock": {
+        "tbId": "P4-TB-114",
+        "cableNumber": 114,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "24V+"
+          },
+          {
+            "label": "24V+_2"
+          },
+          {
+            "label": "W-",
+            "signal": "warm",
+            "esp32": "P4-ESP1",
+            "gpio": 37,
+            "pwmModule": "P4-PWM3",
+            "pwmChannel": 3
+          },
+          {
+            "label": "C-",
+            "signal": "cool",
+            "esp32": "P4-ESP1",
+            "gpio": 38,
+            "pwmModule": "P4-PWM3",
+            "pwmChannel": 4
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "1DckHGuynSyRKccQGy7m8E",
+      "blueprintsId": "C115-S",
+      "deviceType": "ColorTemperatureLight",
+      "roomId": "SP-1.22",
+      "roomName": "1.22 Předsíň",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 115,
+      "objectType": "Downlight",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 19,
+          "signal": "warm",
+          "role": "pwm-warm",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 20,
+          "signal": "cool",
+          "role": "pwm-cool",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "warm": {
+          "moduleId": "P4-PWM2",
+          "channel": 1,
+          "color": "warm",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        },
+        "cool": {
+          "moduleId": "P4-PWM2",
+          "channel": 2,
+          "color": "cool",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 12,
+      "sizingBasis": "provisional",
+      "terminalBlock": {
+        "tbId": "P4-TB-115",
+        "cableNumber": 115,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "24V+"
+          },
+          {
+            "label": "24V+_2"
+          },
+          {
+            "label": "W-",
+            "signal": "warm",
+            "esp32": "P4-ESP1",
+            "gpio": 19,
+            "pwmModule": "P4-PWM2",
+            "pwmChannel": 1
+          },
+          {
+            "label": "C-",
+            "signal": "cool",
+            "esp32": "P4-ESP1",
+            "gpio": 20,
+            "pwmModule": "P4-PWM2",
+            "pwmChannel": 2
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "2aoqoLXXXKTfRdsA6Xypd7",
+      "blueprintsId": "C116-M",
+      "deviceType": "ContactSensor",
+      "roomId": "SP-1.22",
+      "roomName": "1.22 Předsíň",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 116,
+      "objectType": "DoorContact",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 42,
+          "signal": "contact",
+          "role": "contact",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P4-TB-116",
+        "cableNumber": 116,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "3V3"
+          },
+          {
+            "label": "GND"
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "esp32": "P4-ESP1",
+            "gpio": 21
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "esp32": "P4-ESP1",
+            "gpio": 22
+          },
+          {
+            "label": "COM"
+          },
+          {
+            "label": "NC",
+            "signal": "contact",
+            "esp32": "P4-ESP1",
+            "gpio": 42
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "3Rg6TI3lTUc8iOgkFM0h2C",
+      "blueprintsId": "C116-V-1",
+      "deviceType": "GenericSwitch",
+      "roomId": "SP-1.22",
+      "roomName": "1.22 Předsíň",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 116,
+      "objectType": "PushButton",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 21,
+          "signal": "rocker:up",
+          "role": "sw-up",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 22,
+          "signal": "rocker:down",
+          "role": "sw-dn",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P4-TB-116",
+        "cableNumber": 116,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "3V3"
+          },
+          {
+            "label": "GND"
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "esp32": "P4-ESP1",
+            "gpio": 21
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "esp32": "P4-ESP1",
+            "gpio": 22
+          },
+          {
+            "label": "COM"
+          },
+          {
+            "label": "NC",
+            "signal": "contact",
+            "esp32": "P4-ESP1",
+            "gpio": 42
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "2DO4CjtorSRBeYY3fqC71f",
+      "blueprintsId": "C117-V-1",
+      "deviceType": "GenericSwitch",
+      "roomId": "SP-1.22",
+      "roomName": "1.22 Předsíň",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 117,
+      "objectType": "PushButton",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 23,
+          "signal": "rocker:up",
+          "role": "sw-up",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 26,
+          "signal": "rocker:down",
+          "role": "sw-dn",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P4-TB-117",
+        "cableNumber": 117,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "3V3"
+          },
+          {
+            "label": "GND"
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "esp32": "P4-ESP1",
+            "gpio": 23
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "esp32": "P4-ESP1",
+            "gpio": 26
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "esp32": "P4-ESP1",
+            "gpio": 27
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "esp32": "P4-ESP1",
+            "gpio": 32
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "1xNNJJ6JjMRPuh7oHVO8au",
+      "blueprintsId": "C117-V-2",
+      "deviceType": "GenericSwitch",
+      "roomId": "SP-1.22",
+      "roomName": "1.22 Předsíň",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 117,
+      "objectType": "PushButton",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 27,
+          "signal": "rocker:up",
+          "role": "sw-up",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 32,
+          "signal": "rocker:down",
+          "role": "sw-dn",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P4-TB-117",
+        "cableNumber": 117,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "3V3"
+          },
+          {
+            "label": "GND"
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "esp32": "P4-ESP1",
+            "gpio": 23
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "esp32": "P4-ESP1",
+            "gpio": 26
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "esp32": "P4-ESP1",
+            "gpio": 27
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "esp32": "P4-ESP1",
+            "gpio": 32
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "0UyLs9ZI9Ls8z6hiDuPuwO",
+      "blueprintsId": "C118-V",
+      "deviceType": "GenericSwitch",
+      "roomId": "SP-1.23",
+      "roomName": "1.23 Pokoj s kuchyňským koutem",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 118,
+      "objectType": "PushButton",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 2,
+          "signal": "rocker:up",
+          "role": "sw-up",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 3,
+          "signal": "rocker:down",
+          "role": "sw-dn",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P4-TB-118",
+        "cableNumber": 118,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "3V3"
+          },
+          {
+            "label": "GND"
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "esp32": "P4-ESP1",
+            "gpio": 2
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "esp32": "P4-ESP1",
+            "gpio": 3
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "1CPpzMizrQuxyIBgH59TrR",
+      "blueprintsId": "C120-S",
+      "deviceType": "ColorTemperatureLight",
+      "roomId": "SP-1.23",
+      "roomName": "1.23 Pokoj s kuchyňským koutem",
+      "ifcPanel": null,
+      "panel": 4,
+      "panelBasis": "room-majority-provisional",
+      "missingIfcPanel": true,
+      "cableNumber": 120,
+      "objectType": "Downlight",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 4,
+          "signal": "warm",
+          "role": "pwm-warm",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 5,
+          "signal": "cool",
+          "role": "pwm-cool",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "warm": {
+          "moduleId": "P4-PWM1",
+          "channel": 1,
+          "color": "warm",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        },
+        "cool": {
+          "moduleId": "P4-PWM1",
+          "channel": 2,
+          "color": "cool",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 12,
+      "sizingBasis": "provisional",
+      "terminalBlock": {
+        "tbId": "P4-TB-120",
+        "cableNumber": 120,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "24V+"
+          },
+          {
+            "label": "24V+_2"
+          },
+          {
+            "label": "W-",
+            "signal": "warm",
+            "esp32": "P4-ESP1",
+            "gpio": 4,
+            "pwmModule": "P4-PWM1",
+            "pwmChannel": 1
+          },
+          {
+            "label": "C-",
+            "signal": "cool",
+            "esp32": "P4-ESP1",
+            "gpio": 5,
+            "pwmModule": "P4-PWM1",
+            "pwmChannel": 2
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "1q2hkN8z5Q4AZNx$iy7ekB",
+      "blueprintsId": "C121-S",
+      "deviceType": "ColorTemperatureLight",
+      "roomId": "SP-1.23",
+      "roomName": "1.23 Pokoj s kuchyňským koutem",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 121,
+      "objectType": "Downlight",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 6,
+          "signal": "warm",
+          "role": "pwm-warm",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 7,
+          "signal": "cool",
+          "role": "pwm-cool",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "warm": {
+          "moduleId": "P4-PWM1",
+          "channel": 3,
+          "color": "warm",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        },
+        "cool": {
+          "moduleId": "P4-PWM1",
+          "channel": 4,
+          "color": "cool",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 12,
+      "sizingBasis": "provisional",
+      "terminalBlock": {
+        "tbId": "P4-TB-121",
+        "cableNumber": 121,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "24V+"
+          },
+          {
+            "label": "24V+_2"
+          },
+          {
+            "label": "W-",
+            "signal": "warm",
+            "esp32": "P4-ESP1",
+            "gpio": 6,
+            "pwmModule": "P4-PWM1",
+            "pwmChannel": 3
+          },
+          {
+            "label": "C-",
+            "signal": "cool",
+            "esp32": "P4-ESP1",
+            "gpio": 7,
+            "pwmModule": "P4-PWM1",
+            "pwmChannel": 4
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "0gmUNVr$TNARt81KemA6H1",
+      "blueprintsId": "C122-M",
+      "deviceType": "ContactSensor",
+      "roomId": "SP-1.23",
+      "roomName": "1.23 Pokoj s kuchyňským koutem",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 122,
+      "objectType": "WindowContact",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 16,
+          "signal": "contact",
+          "role": "contact",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P4-TB-122",
+        "cableNumber": 122,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "3V3"
+          },
+          {
+            "label": "GND"
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "esp32": "P4-ESP1",
+            "gpio": 8
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "esp32": "P4-ESP1",
+            "gpio": 9
+          },
+          {
+            "label": "COM"
+          },
+          {
+            "label": "NC",
+            "signal": "contact",
+            "esp32": "P4-ESP1",
+            "gpio": 16
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "15FdUFyj9RRAVu2jvHHLCw",
+      "blueprintsId": "C122-V-1",
+      "deviceType": "GenericSwitch",
+      "roomId": "SP-1.23",
+      "roomName": "1.23 Pokoj s kuchyňským koutem",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 122,
+      "objectType": "PushButton",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 8,
+          "signal": "rocker:up",
+          "role": "sw-up",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 9,
+          "signal": "rocker:down",
+          "role": "sw-dn",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P4-TB-122",
+        "cableNumber": 122,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "3V3"
+          },
+          {
+            "label": "GND"
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "esp32": "P4-ESP1",
+            "gpio": 8
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "esp32": "P4-ESP1",
+            "gpio": 9
+          },
+          {
+            "label": "COM"
+          },
+          {
+            "label": "NC",
+            "signal": "contact",
+            "esp32": "P4-ESP1",
+            "gpio": 16
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "2e7P9FUHLOYASZ5P2NCrzp",
+      "blueprintsId": "C123-S",
+      "deviceType": "ColorTemperatureLight",
+      "roomId": "SP-1.23",
+      "roomName": "1.23 Pokoj s kuchyňským koutem",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 123,
+      "objectType": "Downlight",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 10,
+          "signal": "warm",
+          "role": "pwm-warm",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 11,
+          "signal": "cool",
+          "role": "pwm-cool",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "warm": {
+          "moduleId": "P4-PWM1",
+          "channel": 5,
+          "color": "warm",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        },
+        "cool": {
+          "moduleId": "P4-PWM1",
+          "channel": 6,
+          "color": "cool",
+          "sizingWatts": 6,
+          "sizingAmps": 0.25,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 12,
+      "sizingBasis": "provisional",
+      "terminalBlock": {
+        "tbId": "P4-TB-123",
+        "cableNumber": 123,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "24V+"
+          },
+          {
+            "label": "24V+_2"
+          },
+          {
+            "label": "W-",
+            "signal": "warm",
+            "esp32": "P4-ESP1",
+            "gpio": 10,
+            "pwmModule": "P4-PWM1",
+            "pwmChannel": 5
+          },
+          {
+            "label": "C-",
+            "signal": "cool",
+            "esp32": "P4-ESP1",
+            "gpio": 11,
+            "pwmModule": "P4-PWM1",
+            "pwmChannel": 6
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "0E_xpvSDPQ$8Aamj0spuGo",
+      "blueprintsId": "C124-R",
+      "deviceType": "OccupancySensor",
+      "roomId": "SP-1.23",
+      "roomName": "1.23 Pokoj s kuchyňským koutem",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 124,
+      "objectType": "MmWavePresence",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 17,
+          "signal": "mmwave-tx",
+          "role": "mmwave-tx",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 18,
+          "signal": "mmwave-rx",
+          "role": "mmwave-rx",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P4-TB-124",
+        "cableNumber": 124,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "5V"
+          },
+          {
+            "label": "GND"
+          },
+          {
+            "label": "UART_TX",
+            "signal": "mmwave-tx",
+            "esp32": "P4-ESP1",
+            "gpio": 17
+          },
+          {
+            "label": "UART_RX",
+            "signal": "mmwave-rx",
+            "esp32": "P4-ESP1",
+            "gpio": 18
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "0H4KWu4T1S7eITdHjS8eQx",
+      "blueprintsId": "C130-B",
+      "deviceType": "WindowCovering",
+      "roomId": "SP-1.23",
+      "roomName": "1.23 Pokoj s kuchyňským koutem",
+      "ifcPanel": null,
+      "panel": 4,
+      "panelBasis": "room-majority-provisional",
+      "missingIfcPanel": true,
+      "cableNumber": 130,
+      "objectType": "BlindActuator",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 12,
+          "signal": "blind-up",
+          "role": "blind-up",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 13,
+          "signal": "blind-dn",
+          "role": "blind-dn",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P4-TB-130",
+        "cableNumber": 130,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "L"
+          },
+          {
+            "label": "N"
+          },
+          {
+            "label": "UP",
+            "signal": "blind-up",
+            "esp32": "P4-ESP1",
+            "gpio": 12
+          },
+          {
+            "label": "DN",
+            "signal": "blind-dn",
+            "esp32": "P4-ESP1",
+            "gpio": 13
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "1IuZJI$QrG1RYg2uPnO9sI",
+      "blueprintsId": "C153-R",
+      "deviceType": "OccupancySensor",
+      "roomId": "SP-1.22",
+      "roomName": "1.22 Předsíň",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 153,
+      "objectType": "MmWavePresence",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 43,
+          "signal": "mmwave-tx",
+          "role": "mmwave-tx",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 44,
+          "signal": "mmwave-rx",
+          "role": "mmwave-rx",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P4-TB-153",
+        "cableNumber": 153,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "3V3"
+          },
+          {
+            "label": "GND"
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "esp32": "P4-ESP1",
+            "gpio": 33
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "esp32": "P4-ESP1",
+            "gpio": 39
+          },
+          {
+            "label": "5V"
+          },
+          {
+            "label": "UART_TX",
+            "signal": "mmwave-tx",
+            "esp32": "P4-ESP1",
+            "gpio": 43
+          },
+          {
+            "label": "UART_RX",
+            "signal": "mmwave-rx",
+            "esp32": "P4-ESP1",
+            "gpio": 44
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "10aPEBVwvLRgpbtnUJhqOD",
+      "blueprintsId": "C153-V",
+      "deviceType": "GenericSwitch",
+      "roomId": "SP-1.22",
+      "roomName": "1.22 Předsíň",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 153,
+      "objectType": "PushButton",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 33,
+          "signal": "rocker:up",
+          "role": "sw-up",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 39,
+          "signal": "rocker:down",
+          "role": "sw-dn",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P4-TB-153",
+        "cableNumber": 153,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "3V3"
+          },
+          {
+            "label": "GND"
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "esp32": "P4-ESP1",
+            "gpio": 33
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "esp32": "P4-ESP1",
+            "gpio": 39
+          },
+          {
+            "label": "5V"
+          },
+          {
+            "label": "UART_TX",
+            "signal": "mmwave-tx",
+            "esp32": "P4-ESP1",
+            "gpio": 43
+          },
+          {
+            "label": "UART_RX",
+            "signal": "mmwave-rx",
+            "esp32": "P4-ESP1",
+            "gpio": 44
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "3OtbvFgjPP6RNjfgAO_hdt",
+      "blueprintsId": "C156-S",
+      "deviceType": "ColorTemperatureLight",
+      "roomId": "SP-1.22",
+      "roomName": "1.22 Předsíň",
+      "ifcPanel": 4,
+      "panel": 4,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 156,
+      "objectType": "CeilingLight",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 40,
+          "signal": "warm",
+          "role": "pwm-warm",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 41,
+          "signal": "cool",
+          "role": "pwm-cool",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "warm": {
+          "moduleId": "P4-PWM2",
+          "channel": 3,
+          "color": "warm",
+          "sizingWatts": 25,
+          "sizingAmps": 1.042,
+          "provisional": true
+        },
+        "cool": {
+          "moduleId": "P4-PWM2",
+          "channel": 4,
+          "color": "cool",
+          "sizingWatts": 25,
+          "sizingAmps": 1.042,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 50,
+      "sizingBasis": "provisional",
+      "terminalBlock": {
+        "tbId": "P4-TB-156",
+        "cableNumber": 156,
+        "cableMissing": false,
+        "conductors": [
+          {
+            "label": "24V+"
+          },
+          {
+            "label": "24V+_2"
+          },
+          {
+            "label": "W-",
+            "signal": "warm",
+            "esp32": "P4-ESP1",
+            "gpio": 40,
+            "pwmModule": "P4-PWM2",
+            "pwmChannel": 3
+          },
+          {
+            "label": "C-",
+            "signal": "cool",
+            "esp32": "P4-ESP1",
+            "gpio": 41,
+            "pwmModule": "P4-PWM2",
+            "pwmChannel": 4
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "18PQPW5qLRoAIw0Abl9BIZ",
+      "blueprintsId": "Q125-S",
+      "deviceType": "ColorTemperatureLight",
+      "roomId": "SP-1.23",
+      "roomName": "1.23 Pokoj s kuchyňským koutem",
+      "ifcPanel": null,
+      "panel": 4,
+      "panelBasis": "room-majority-provisional",
+      "missingIfcPanel": true,
+      "cableNumber": null,
+      "objectType": "LedStrip",
+      "pins": [
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 14,
+          "signal": "warm",
+          "role": "pwm-warm",
+          "provisional": true
+        },
+        {
+          "esp32": "P4-ESP1",
+          "gpio": 15,
+          "signal": "cool",
+          "role": "pwm-cool",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "warm": {
+          "moduleId": "P4-PWM1",
+          "channel": 7,
+          "color": "warm",
+          "sizingWatts": 9.926,
+          "sizingAmps": 0.414,
+          "provisional": true
+        },
+        "cool": {
+          "moduleId": "P4-PWM1",
+          "channel": 8,
+          "color": "cool",
+          "sizingWatts": 9.926,
+          "sizingAmps": 0.414,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 19.852,
+      "sizingBasis": "provisional",
+      "terminalBlock": {
+        "tbId": "P4-TB-X-Q125-S",
+        "cableNumber": null,
+        "cableMissing": true,
+        "conductors": [
+          {
+            "label": "24V+"
+          },
+          {
+            "label": "24V+_2"
+          },
+          {
+            "label": "W-",
+            "signal": "warm",
+            "esp32": "P4-ESP1",
+            "gpio": 14,
+            "pwmModule": "P4-PWM1",
+            "pwmChannel": 7
+          },
+          {
+            "label": "C-",
+            "signal": "cool",
+            "esp32": "P4-ESP1",
+            "gpio": 15,
+            "pwmModule": "P4-PWM1",
+            "pwmChannel": 8
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    }
+  ],
+  "provisional": true
+}
