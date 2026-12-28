@@ -28,7 +28,7 @@
       },
       "provisionalSize": true,
       "boardSynced": true,
-      "sizeNote": "Provisional DIN enclosure 1022×804×450 mm (Provisional Schrack/Rittal-class tall cabinet, 450 mm deep (mains + smart-home footprint)); 3D board box Width/Height/Depth synced (replaces legacy 550×900×120 mm guess)",
+      "sizeNote": "Provisional DIN enclosure 1022×804×450 mm (Provisional Schrack/Rittal-class tall cabinet, 800 mm wide × 450 mm deep (mains + smart-home footprint)); 3D board box Width/Height/Depth synced (replaces legacy 550×900×120 mm guess)",
       "placement": {
         "origin": [
           16.077,
@@ -78,8 +78,8 @@
       "svg": "panels/panel-2.svg",
       "yaml": "panels/panel-2.yaml",
       "enclosureMm": {
-        "width": 914,
-        "height": 804,
+        "width": 600,
+        "height": 1084,
         "depth": 300
       },
       "assumedBoardMm": {
@@ -89,7 +89,7 @@
       },
       "provisionalSize": true,
       "boardSynced": true,
-      "sizeNote": "Provisional DIN enclosure 914×804×300 mm (Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep); 3D board box Width/Height/Depth synced (replaces legacy 550×900×120 mm guess)",
+      "sizeNote": "Provisional DIN enclosure 600×1084×300 mm (Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class); 3D board box Width/Height/Depth synced (replaces legacy 550×900×120 mm guess)",
       "placement": {
         "origin": [
           6.702,
@@ -101,8 +101,8 @@
           0
         ],
         "boardId": "RS-2",
-        "widthM": 0.914,
-        "heightM": 0.804,
+        "widthM": 0.6,
+        "heightM": 1.084,
         "depthM": 0.3,
         "provisionalSize": true,
         "boardSynced": true
@@ -116,8 +116,8 @@
         "pwmChannels": 43,
         "espCount": 3,
         "pwmAmps": 6,
-        "dinModulesUsed": 158,
-        "dinModulesCapacity": 240
+        "dinModulesUsed": 159,
+        "dinModulesCapacity": 210
       },
       "checks": {
         "gpioConflicts": [],
@@ -139,17 +139,17 @@
       "svg": "panels/panel-3.svg",
       "yaml": "panels/panel-3.yaml",
       "enclosureMm": {
-        "width": 914,
-        "height": 548.2,
+        "width": 600,
+        "height": 780.2,
         "depth": 300
       },
       "assumedBoardMm": {
-        "width": 914,
-        "height": 548.2
+        "width": 600,
+        "height": 780.2
       },
       "provisionalSize": true,
       "boardSynced": false,
-      "sizeNote": "Panel 3 sized for Mean Well / Waveshare / D4184 / Flex Mini / PTFIX (provisional).",
+      "sizeNote": "Panel 3 fixed 600 mm Schrack wall-mount (PTFIX / Flex Mini / Mean Well / Waveshare / D4184; provisional).",
       "placement": {
         "open": true,
         "provisionalSize": true
@@ -163,29 +163,32 @@
         "pwmChannels": 20,
         "espCount": 3,
         "pwmAmps": 20,
-        "dinModulesUsed": 45,
-        "dinModulesCapacity": 48
+        "dinModulesUsed": 22,
+        "dinModulesCapacity": 30
       },
       "checks": {
         "gpioConflicts": [],
         "overlaps": [],
         "overflows": [],
         "gpioRemapNotes": [
-          "Home GPIO 25 already used on P3-ESP1; overflow to P3-ESP2 for C165-R mmwave-tx",
-          "Home GPIO 14 already used on P3-ESP1; overflow to P3-ESP2 for C90-M-1 contact",
-          "Home GPIO 15 already used on P3-ESP1; overflow to P3-ESP2 for C90-M-2 contact",
+          "PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 18) for C104-S pwm-warm",
+          "PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 19) for C104-S pwm-cool",
+          "PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 20) for C105-S pwm-warm",
+          "PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 21) for C105-S pwm-cool",
+          "PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 47) for C108-S pwm-warm",
+          "PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 48) for C108-S pwm-cool",
+          "PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 54) for C109-S pwm-cool",
+          "PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 6) for Q132-S pwm-warm",
           "Home GPIO 2 already used on P3-ESP1; overflow to P3-ESP2 for C90-V sw-up",
           "Home GPIO 3 already used on P3-ESP1; overflow to P3-ESP2 for C90-V sw-dn",
           "Home GPIO 4 already used on P3-ESP1; overflow to P3-ESP2 for C91-V sw-up",
-          "Home GPIO 5 already used on P3-ESP1; overflow to P3-ESP2 for C91-V sw-dn",
-          "Home GPIO 6 already used on P3-ESP1; overflow to P3-ESP2 for Q132-S pwm-warm",
-          "Home GPIO 7 already used on P3-ESP1; overflow to P3-ESP2 for Q132-S pwm-cool",
-          "Home GPIO 8 already used on P3-ESP1; overflow to P3-ESP3 for Q133-S pwm-warm"
+          "Home GPIO 5 already used on P3-ESP1; overflow to P3-ESP2 for C91-V sw-dn"
         ],
         "allIndoorLightsWired": true,
-        "headerRemapCount": 41,
+        "headerRemapCount": 52,
         "hybridTerminations": true,
-        "noWago": true
+        "noWago": true,
+        "pwmOnInputOnlyGpios": []
       }
     },
     {
@@ -201,8 +204,8 @@
       "svg": "panels/panel-4.svg",
       "yaml": "panels/panel-4.yaml",
       "enclosureMm": {
-        "width": 1022,
-        "height": 524,
+        "width": 600,
+        "height": 664,
         "depth": 300
       },
       "assumedBoardMm": {
@@ -212,14 +215,14 @@
       },
       "provisionalSize": true,
       "boardSynced": false,
-      "sizeNote": "Provisional DIN enclosure 1022×524×300 mm (Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep; no wall board yet; legacy guess was 550×900 mm)",
+      "sizeNote": "Provisional DIN enclosure 600×664×300 mm (Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class; no wall board yet; legacy guess was 550×900 mm)",
       "placement": {
         "origin": null,
         "elevation": null,
         "refDirection": null,
         "boardId": null,
-        "widthM": 1.022,
-        "heightM": 0.524,
+        "widthM": 0.6,
+        "heightM": 0.664,
         "depthM": 0.3,
         "provisionalSize": true,
         "boardSynced": false,
@@ -234,8 +237,8 @@
         "pwmChannels": 13,
         "espCount": 2,
         "pwmAmps": 3,
-        "dinModulesUsed": 83,
-        "dinModulesCapacity": 162
+        "dinModulesUsed": 84,
+        "dinModulesCapacity": 120
       },
       "checks": {
         "gpioConflicts": [],

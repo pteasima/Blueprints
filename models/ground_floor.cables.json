@@ -26,7 +26,7 @@
    "Name": "Rozvaděč 2",
    "Panel": 2,
    "Room": 1.05,
-   "Description": "Panel 2, south face of W-022, the west end of corridor 1.05 by the bedroom door. Size PROVISIONAL from scripts/generate_panels.mjs (DIN true-scale). Depth 300 mm: provisional Schrack Technik wall-mount steel enclosure. Corridor clear width face-to-face ≈ 550 mm (W-022 south at y 10.025 to y 9.475 spur line); remaining after the cabinet ≈ 250 mm — tight, flag for Petr. Origin set so the 914 mm box sits fully on W-022 (axis x 5.6875–14.2875) with ~100 mm clearance from the west corner / W-033 and clear of OP11.",
+   "Description": "Panel 2, south face of W-022, the west end of corridor 1.05 by the bedroom door. Size PROVISIONAL from scripts/generate_panels.mjs (DIN true-scale). Outer width fixed at 600 mm (Schrack 600 × 800 × 300 class); abstract DIN packer is taller (~1084 mm) until RS-2 is rebuilt like Panel 3. Depth 300 mm: provisional Schrack Technik wall-mount steel enclosure. Corridor clear width face-to-face ≈ 550 mm (W-022 south at y 10.025 to y 9.475 spur line); remaining after the cabinet ≈ 250 mm — tight, flag for Petr. Origin set so the 600 mm box sits fully on W-022 (axis x 5.6875–14.2875) with ~100 mm clearance from the west corner / W-033 and clear of OP11.",
    "Origin": [
     6.702,
     10.025
@@ -36,9 +36,9 @@
     -1,
     0
    ],
-   "Width": 0.914,
+   "Width": 0.6,
    "Depth": 0.3,
-   "Height": 0.804
+   "Height": 1.084
   }
  ],
  "routes": [

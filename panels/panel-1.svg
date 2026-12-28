@@ -1301,7 +1301,7 @@
 <text class="legend" x="0" y="728"><tspan font-weight="700">Assumed box</tspan></text>
 <text class="sub" x="0" y="740" style="font-size:10px">550 × 900 mm</text>
 <text class="legend" x="0" y="756"><tspan font-weight="700">Size check</tspan></text>
-<text class="sub" x="0" y="768" style="font-size:10px">Provisional DIN enclosure 1022×804×450 mm (Provisional Schrack/Rittal-class tall cabinet, 450 mm deep (mains + smart-home footprint)); 3D board box Width/Height/Depth synced (replaces legacy 550×900×120 mm guess)</text>
+<text class="sub" x="0" y="768" style="font-size:10px">Provisional DIN enclosure 1022×804×450 mm (Provisional Schrack/Rittal-class tall cabinet, 800 mm wide × 450 mm deep (mains + smart-home footprint)); 3D board box Width/Height/Depth synced (replaces legacy 550×900×120 mm guess)</text>
 </g>
 <g id="search-index" display="none">
 <text data-id="C13-E" data-cable="C13" data-code="E">C13-E C13</text>
@@ -1397,6 +1397,6 @@
 <rect class="box" x="80" y="1032" width="270" height="36" rx="3"/>
 <text class="dim" x="88" y="1054">450 mm ≥ 189.5 mm required</text>
 <text class="tiny" x="80" y="1084">plate 2 + DIN rail 7.5 + Mean Well TDR-960-24 150 + door 30</text>
-<text class="banner" x="80" y="1102">OK — Provisional Schrack/Rittal-class tall cabinet, 450 mm deep (mains + smart-home footprint)</text>
+<text class="banner" x="80" y="1102">OK — Provisional Schrack/Rittal-class tall cabinet, 800 mm wide × 450 mm deep (mains + smart-home footprint)</text>
 </g>
 </svg>

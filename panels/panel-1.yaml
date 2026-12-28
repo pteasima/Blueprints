@@ -33,17 +33,21 @@ summary:
       enclosureDepthMm: 450
       requiredMm: 189.5
       ok: true
-      seriesNote: Provisional Schrack/Rittal-class tall cabinet, 450 mm deep (mains + smart-home footprint)
+      seriesNote: >-
+        Provisional Schrack/Rittal-class tall cabinet, 800 mm wide × 450 mm deep (mains + smart-home
+        footprint)
       mountingPlateMm: 2
       dinRailMm: 7.5
       deepestComponentMm: 150
       deepestComponentLabel: Mean Well TDR-960-24
       frontDoorClearanceMm: 30
-    seriesNote: Provisional Schrack/Rittal-class tall cabinet, 450 mm deep (mains + smart-home footprint)
+    seriesNote: >-
+      Provisional Schrack/Rittal-class tall cabinet, 800 mm wide × 450 mm deep (mains + smart-home
+      footprint)
   sizeNote: >-
-    Provisional DIN enclosure 1022×804×450 mm (Provisional Schrack/Rittal-class tall cabinet, 450 mm
-    deep (mains + smart-home footprint)); 3D board box Width/Height/Depth synced (replaces legacy
-    550×900×120 mm guess)
+    Provisional DIN enclosure 1022×804×450 mm (Provisional Schrack/Rittal-class tall cabinet, 800 mm
+    wide × 450 mm deep (mains + smart-home footprint)); 3D board box Width/Height/Depth synced
+    (replaces legacy 550×900×120 mm guess)
   assumedBoardMm:
     width: 550
     height: 900
