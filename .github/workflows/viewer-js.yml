@@ -141,4 +141,5 @@ jobs:
         run: |
           node scripts/generate_panels.mjs
           node src/blueprints/panels/panels.test.mjs
+          node src/blueprints/panels/panels-transform.test.mjs
           node scripts/smoke-panels.mjs
