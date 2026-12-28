@@ -1,0 +1,150 @@
+== Geometry ==
+rafter plate-mid->apex 3675 mm; false rafter 100/120, length 3766 mm, gap to rafter 303.8 mm
+plate stations along FR from top end: [516, 1756, 2931]; foot overhang 835 mm
+FR at wall face x=5350: underside z 2864, top z 3021 (ring beam z 2950-3200 per D.1.1.09; plate top 3300)
+FR at bearer face x=5270: underside z 2931
+C24 per EN 338; OSB/3 22 per EN 12369-1 (in-plane: fm 9.4, fv 6.8 MPa); gamma_M 1.3 timber, 1.2 panels
+
+== Lining dead load (kg/m2 of slope) ==
+  L   5.50  StoSilent Basic 2.5 + Finish 3.0 kg/m2 (S: Sto TDS)
+  L  14.00  NaturHeld 140, 100 mm (S: 140 kg/m3)
+  L  10.50  GKF/RF 12.5 x1 (S: Rigips katalog 2025, 10.5 kg/m2)
+  L   0.17  Jutafol N AL 170 (S: 170 g/m2)
+  L   2.02  battens 60/40 C24 (calc)
+  L   0.20  screws (guess)
+  L   1.82  wool on the foil, 147 mm (guess: 12.4 kg/m3)
+  L total on battens 34.2 kg/m2 = 0.336 kN/m2
+  R   5.50  StoSilent Basic 2.5 + Finish 3.0 kg/m2 (S: Sto TDS)
+  R  14.00  NaturHeld 140, 100 mm (S: 140 kg/m3)
+  R  21.00  GKF/RF 12.5 x2 (S: Rigips katalog 2025, 10.5 kg/m2)
+  R   0.17  Jutafol N AL 170 (S: 170 g/m2)
+  R   2.52  battens 60/40 C24 (calc)
+  R   0.20  screws (guess)
+  R   5.25  wool on the foil, 424 mm (guess: 12.4 kg/m3)
+  R total on battens 48.6 kg/m2 = 0.477 kN/m2
+false rafter self 5.04 kg/m; OSB plate 2.21 kg; left board 60/240 6.05 kg/m
+
+Snow: sk 1.5 kN/m2 (S: project D.1.2, zone III; open: snehovamapa.cz check), mu1(40) 0.533 (S: EN 1991-1-3 Tab 5.2) -> s 0.80 kN/m2 plan; drift cases (ii)/(iii) 0.5*mu1 on one slope run as asymmetric cases
+Wind: qp 0.57 kN/m2 (earlier hood study), cpe +0.533/-0.133 (EN 1991-1-4 Tab 7.4a, 40 deg, zones F-J averaged); project 0.85 checked as sensitivity
+Imposed: roof category H 0.75 kN/m2 (EN 1991-1-1 NA), not combined with snow; snow 0.80 governs. Hood service load 0.5 kN (guess).
+Roof build-up: 66.2 kg/m2 of slope incl. rafters (tiles 53.3 guess + battens, counter-battens, DHV, rafters; earlier roofload2.py)
+
+Total lining on the rafters incl. new timber and bay wool: left 42.9, right 60.2 kg/m2
+
+== Hood shelf shares (S: furnishings.md, posts Y 8560/8960, lever rule) ==
+  rafter idx 9 (Y 8076): 22.3%, rafter idx 10 (Y 8951): 77.1%, rafter idx 11 (Y 9826): 0.5%
+  rafter 3 from the kitchen gable = idx 10 share 0.77; rafter 4 = idx 9 share 0.22
+
+== Real rafters 100/160 C24, EN 1995 6.3.2 bending+compression, shear at foot ==
+  typical (no hood)  L: bending+compr 0.49, shear 0.23  [snow-lead +0.6W (kmod .9)]
+  typical (no hood)  R: bending+compr 0.54, shear 0.26  [snow-lead +0.6W (kmod .9)]
+     with project wind 0.85: L 0.52 R 0.57
+  rafter 3 (hood)    L: bending+compr 0.59, shear 0.25  [snow-lead +0.6W (kmod .9)]
+  rafter 3 (hood)    R: bending+compr 0.58, shear 0.26  [snow-lead +0.6W (kmod .9)]
+     with project wind 0.85: L 0.62 R 0.61
+  rafter 4 (hood)    L: bending+compr 0.52, shear 0.23  [snow-lead +0.6W (kmod .9)]
+  rafter 4 (hood)    R: bending+compr 0.55, shear 0.26  [snow-lead +0.6W (kmod .9)]
+     with project wind 0.85: L 0.55 R 0.58
+
+== Rafter deflection w_fin (L/250 = 14.7 mm, L/300 = 12.2) ==
+  typical   L SC1: w_fin 10.1 mm = L/362
+  typical   L SC2: w_fin 11.1 mm = L/332
+            SC2 ratio 0.75
+  typical   R SC1: w_fin 11.7 mm = L/314
+  typical   R SC2: w_fin 12.8 mm = L/287
+            SC2 ratio 0.87
+  rafter 3  L SC1: w_fin 12.6 mm = L/293
+  rafter 3  L SC2: w_fin 13.8 mm = L/266
+            SC2 ratio 0.94
+  rafter 3  R SC1: w_fin 12.9 mm = L/285
+  rafter 3  R SC2: w_fin 14.2 mm = L/259
+            SC2 ratio 0.97
+  rafter 4  L SC1: w_fin 10.8 mm = L/339
+  rafter 4  L SC2: w_fin 11.9 mm = L/310
+            SC2 ratio 0.81
+  rafter 4  R SC1: w_fin 12.0 mm = L/305
+  rafter 4  R SC2: w_fin 13.2 mm = L/278
+            SC2 ratio 0.90
+  characteristic (G+S, simple span) rafter bending stress 4.9 MPa vs Rigips fire condition 9 MPa
+
+== False rafter: load 0.467 N/mm vertical -> normal 0.358, along slope 0.300; lid edge 191 N at s 3267 ==
+  total along-slope force per FR (char.) 1253 N; ULS x1.35 1692 N
+  (a) plates only: reactions normal [423, 291, 781] N; M_max 174.1 Nm; ULS sigma 0.98 MPa -> 0.09; w_fin incl. spring 0.99 mm
+  (b) plates + foot seat: reactions normal [407, 451, 446, 190] N; M_max 47.6 Nm; ULS sigma 0.27 MPa -> 0.02; w_fin incl. spring 0.14 mm
+  FR own sag between supports is < 0.99 mm (incl. screw slip) -> span/1257
+  seat notch 40 mm vertical: h_ef 89, kv 1.00, tau 0.06 MPa
+
+== Plates (pair of OSB/3 22, 300 x 540) and SPAX 5x60 screw groups ==
+  Fv,Rk 1362 N, Fv,Rd (kmod 0.6) 629 N per screw
+  case (a), sway (M = H L/2): worst screw 235 N -> 0.37
+  case (a), cantilever (M = H L): worst screw 371 N -> 0.59
+  plate sigma_m 0.19, tau 0.120 MPa; lever 444 mm
+  Spacing (EN 1995 Tab 8.2, d=5 no predrill, timber): a1 >= 10d=50 (150 used), a2 >= 5d=25 (25), a4,t >= 7d=35 from FR underside / rafter underside (35/40 used), a4,c >= 5d=25 (FR top: 35)
+
+== Along-slope force paths ==
+  hang point sway stiffness 682 N/mm (x3 = 2046); top joint axial 6238 N/mm; seat contact ~rigid
+  (a) plates only: each hang point 418 N char.
+  (b) seat bearing: seat takes ~96% -> 1204 N along the FR (compression)
+  (c) tight top joint: share 75% -> 944 N; with 1 mm slack/shrinkage the share drops to 0%
+  seat (case b) ULS: vertical 1284 N, horizontal toward the wall 1132 N
+
+== Battens 60/40 C24 (S10 graded, kiln dried, planed), simple span 875 conservative ==
+  R batten 60/40 @ 400: sigma 1.18 MPa -> 0.11; w_fin 0.51 mm = L/1725
+  R batten 50/30 @ 400: sigma 2.52 MPa -> 0.23; w_fin 1.44 mm = L/606
+  L batten 60/40 @ 500: sigma 1.04 MPa -> 0.09; w_fin 0.45 mm = L/1962
+  L batten 50/30 @ 500: sigma 2.21 MPa -> 0.20; w_fin 1.27 mm = L/690
+  Knauf D611 table (D61.de 06/2016 p.31): batten >= 50x30, b <= 500, load class <= 0.50 kN/m2 -> support spacing a <= 800 mm; ours 875 -> outside the table
+  Rigips CZ 4.70.11 (pozarni katalog 3/2025 p.96): battens @ l 500, rafter spacing y <= 850 (60/40) / 750 (50/30), 1x RF 15, REI 30 DP3
+
+== Left side board 60/240 C24 KVH per rafter, SPAX 5x100 @ 250, 2 rows (30/240 rejected: a 30 mm edge cannot take the batten screws at a4 >= 15-25 mm each side, and Rigips 4.70.11 needs supporting members >= 40 mm wide) ==
+  normal 865 N, along slope 726 N per rafter; 24 screws -> 63 N each vs 866 N
+  board bending: continuous screw line, span between screws 250 -> negligible
+
+== Comparison: left full false rafters 100/120 hung like the right ==
+  left: batten back -> rafter underside 147 mm. A separate 100/120 false rafter would sit 27 mm below the rafter with plates bridging that gap: same timber volume plus ~6 plates and ~70 screws per rafter, and a second set of joints that can loosen. The 60/240 board is the same member screwed flush to the rafter side (no plates). Rafter utilisation is identical within 0.01. Keep the boards.
+
+== Thermal / dew point ==
+  Room face unchanged. Under-rafter wool: left 160 -> 147 mm, right 436.75 -> 423.75 mm (batten 40 replaces CD 27).
+  R lost by 13 mm wool = 0.33 m2K/W of ~10.2 (left): U 0.098 -> ~0.101; dew-point margin: foil sits 13 mm closer to the room, i.e. slightly warmer (better)
+
+== Utilisation summary ==
+| Rafter typical (no hood), left slope: bending + compression | 0.49 | OK | snow-lead +0.6W (kmod .9) |
+| Rafter typical (no hood), left slope: shear at foot | 0.23 | OK | guess: 40 mm birdsmouth |
+| Rafter typical (no hood), right slope: bending + compression | 0.54 | OK | snow-lead +0.6W (kmod .9) |
+| Rafter typical (no hood), right slope: shear at foot | 0.26 | OK | guess: 40 mm birdsmouth |
+| Rafter rafter 3 (hood), left slope: bending + compression | 0.59 | OK | snow-lead +0.6W (kmod .9) |
+| Rafter rafter 3 (hood), left slope: shear at foot | 0.25 | OK | guess: 40 mm birdsmouth |
+| Rafter rafter 3 (hood), right slope: bending + compression | 0.58 | OK | snow-lead +0.6W (kmod .9) |
+| Rafter rafter 3 (hood), right slope: shear at foot | 0.26 | OK | guess: 40 mm birdsmouth |
+| Rafter rafter 4 (hood), left slope: bending + compression | 0.52 | OK | snow-lead +0.6W (kmod .9) |
+| Rafter rafter 4 (hood), left slope: shear at foot | 0.23 | OK | guess: 40 mm birdsmouth |
+| Rafter rafter 4 (hood), right slope: bending + compression | 0.55 | OK | snow-lead +0.6W (kmod .9) |
+| Rafter rafter 4 (hood), right slope: shear at foot | 0.26 | OK | guess: 40 mm birdsmouth |
+| Rafter typical, left: w_fin / (L/250), SC1 | 0.69 | OK | 10.1 mm |
+| Rafter typical, right: w_fin / (L/250), SC1 | 0.79 | OK | 11.7 mm |
+| Rafter rafter 3, left: w_fin / (L/250), SC1 | 0.85 | OK | 12.6 mm |
+| Rafter rafter 3, right: w_fin / (L/250), SC1 | 0.88 | OK | 12.9 mm |
+| Rafter rafter 4, left: w_fin / (L/250), SC1 | 0.74 | OK | 10.8 mm |
+| Rafter rafter 4, right: w_fin / (L/250), SC1 | 0.82 | OK | 12.0 mm |
+| Rafter characteristic bending stress vs Rigips 4.70.11 fire condition 9 MPa | 0.55 | OK | simple span, G+S, no hood |
+| False rafter 100/120 bending, (a) plates only | 0.09 | OK | M_k 174 Nm |
+| False rafter 100/120 bending, (b) plates + foot seat | 0.02 | OK | M_k 48 Nm |
+| False rafter w_fin / (span/300) between plates | 0.24 | OK | incl. screw slip |
+| False rafter shear at the seat notch (EN 1995 6.5.2) | 0.03 | OK | kv 1.00, h_ef 89 |
+| Plate screw group (6 x SPAX 5x60 per plate end), case (a) sway (M = H L/2) | 0.37 | OK |  |
+| Plate screw group (6 x SPAX 5x60 per plate end), case (a) cantilever (M = H L) | 0.59 | OK |  |
+| OSB plate in-plane bending (sway) | 0.04 | OK |  |
+| OSB plate panel shear | 0.04 | OK |  |
+| OSB plate tension across the gap (normal load) | 0.02 | OK |  |
+| Top joint screws (pair of plates, 6 x SPAX 5x60 per end) for the full along-slope force | 0.22 | OK |  |
+| Left rafter extra bending from the tight top joint (alone) | 0.05 | OK | added to the rafter check is <0.02 |
+| Seat bearing on the bearer top (grain at 40 deg) | 0.05 | OK |  |
+| Plumb-cut bearing on the bearer face (grain at 50 deg) | 0.11 | OK |  |
+| Bearer anchors, 2 per bearer, vertical shear (guess: 0.8 kN recommended each) | 0.59 | OK | service vs recommended load |
+| Batten 60/40 @ 400 (right) bending | 0.11 | OK |  |
+| Batten 60/40 @ 400 (right) w_fin / (L/300) | 0.17 | OK | Knauf D61-E01: l/300 |
+| Batten screw SPAX 5x90 withdrawal (right), one per crossing | 0.11 | OK | Rigips 4.70.11: vrut min 5x90 |
+| Batten 60/40 @ 500 (left) bending | 0.09 | OK |  |
+| Batten 60/40 @ 500 (left) w_fin / (L/300) | 0.15 | OK | Knauf D61-E01: l/300 |
+| Batten screw SPAX 5x90 withdrawal (left), one per crossing | 0.09 | OK | Rigips 4.70.11: vrut min 5x90 |
+| Left board 60/240 screws (SPAX 5x100 @ 250, 2 rows) | 0.07 | OK |  |
