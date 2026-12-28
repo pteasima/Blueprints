@@ -102,17 +102,16 @@ def test_boxes_sit_in_the_bay_and_round_trip(tmp_path, bedroom_111_parts):
     records = device_records()
     boxed = {record["id"] for record in records if _boxed(record)}
     furniture = {item["id"] for item in load_document()["furniture"] if _boxed(item)}
-    # Exterior Z90 blinds (docs/design/blinds.md): head+guides share BlindHead
-    # ids; cloth is BlindCloth. Multiple solids may share one covering id.
-    from bedroom_blinds import blind_parts
-
+    # Exterior Z90 blinds (docs/design/blinds.md): IFC coverings stay in the
+    # bedroom YAML for GlobalIds; solids ship in the on-demand blind layer
+    # (build.py), not in bedroom_111.parts.
     blinds = {item["id"] for item in load_document().get("coverings") or []}
-    expected_blind_parts = blind_parts()
+    assert blinds == {"BL-OP01", "BL-OP01-H", "BL-OP02", "BL-OP02-H", "BL-OP05", "BL-OP05-H"}
     assert boxed.isdisjoint(_NO_BOX)
     strips = [part for part in placed if part.device_id in {"C3-S", "C7-S", "C8-S"}]
-    assert {part.device_id for part in placed} == boxed | furniture | blinds | {"C3-S", "C7-S", "C8-S"}
-    assert len([p for p in placed if p.device_id in blinds]) == len(expected_blind_parts)
-    assert len(placed) == len(boxed) + len(furniture) + len(expected_blind_parts) + len(strips)
+    assert {part.device_id for part in placed} == boxed | furniture | {"C3-S", "C7-S", "C8-S"}
+    assert not any(part.device_id in blinds for part in placed)
+    assert len(placed) == len(boxed) + len(furniture) + len(strips)
     assert "C9-R" not in {part.device_id for part in placed}
 
     faces = room_faces()

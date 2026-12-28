@@ -21,6 +21,7 @@ from bathroom_120 import (
 )
 from bedroom_111 import motions as bedroom_111_motions
 from bedroom_111 import parts as bedroom_111_parts
+from bedroom_blinds import blind_parts as exterior_blind_parts
 from pracovna_115 import motions as pracovna_115_motions
 from pracovna_115 import parts as pracovna_115_parts
 from electrical_rooms import parts as electrical_rooms_parts
@@ -28,7 +29,9 @@ from electrical_rooms import parts as electrical_rooms_parts
 from .constants import (
     DEFAULT_WALL_HEIGHT_M,
     EXPORT_KIND,
+    BLINDS_ON_DEMAND,
     GRIDFINITY_ON_DEMAND,
+    LABEL_BLIND,
     LABEL_DOOR,
     LABEL_GLAZING,
     MISSING_THICKNESS_M,
@@ -233,8 +236,12 @@ def build(
                     door_motions.append(motion)
 
     # On-demand viewer layers: label -> solids written to <model>.<label>.glb.
-    lazy_layers: dict[str, list] | None = {} if GRIDFINITY_ON_DEMAND else None
-    furnishing_parts = _furnishing_parts(furnishings, door_motions, lazy_layers)
+    lazy_layers: dict[str, list] = {}
+    if not (GRIDFINITY_ON_DEMAND or BLINDS_ON_DEMAND):
+        lazy_layers_arg: dict[str, list] | None = None
+    else:
+        lazy_layers_arg = lazy_layers
+    furnishing_parts = _furnishing_parts(furnishings, door_motions, lazy_layers_arg)
     parts.extend(furnishing_parts)
     bath_parts = bathroom_parts()
     parts.extend(bath_parts)
@@ -245,6 +252,13 @@ def build(
     bed_parts = bedroom_111_parts(electrical_path)
     parts.extend(bed_parts)
     blind_motions = bedroom_111_motions()
+    # Exterior Z90 packs (docs/design/blinds.md): on-demand by default so the
+    # main GLB stays under the triangle budget (Performance.md).
+    blind_solids = exterior_blind_parts()
+    if BLINDS_ON_DEMAND:
+        lazy_layers.setdefault(LABEL_BLIND, []).extend(blind_solids)
+    else:
+        parts.extend(blind_solids)
     room_device_parts = electrical_rooms_parts()
     parts.extend(room_device_parts)
     # Petr, 2026-11-20: "lets get the soffit modeled so I see how it works
@@ -309,6 +323,6 @@ def build(
         "windows": len(windows),
         "window_motions": window_motions,
         "blind_motions": blind_motions,
-        "lazy_layers": lazy_layers or {},
+        "lazy_layers": lazy_layers,
     }
     return assembly, meta

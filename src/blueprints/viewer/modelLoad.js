@@ -135,6 +135,8 @@ export function attachModelLoad(ctx) {
         ctx.lazyRevision += 1;
         ctx.applyInspectorVisibility();
         ctx.refreshMaterials();
+        // Blind cloth may have arrived with this layer (docs/design/blinds.md).
+        if (id === "blind") ctx.blinds?.resync?.();
         updateBox();
         ctx.walk?.markColliderStale();
         ctx.realisticCtl?.stage.markDirty();

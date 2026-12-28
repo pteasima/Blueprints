@@ -556,3 +556,56 @@ outlets:
         Properties:
           PositionOnly: true
           Wiring: skipped
+# Exterior Z90 blinds (docs/design/blinds.md). PositionOnly: the viewer
+# solids (head cassette, guide rails, cloth pack) are built in
+# models/bedroom_blinds.py from the opening faces; these rows are the IFC
+# index (stable GlobalId) and the actuator/window link. Product and colour
+# from Petr, 2026-12-04 (P-t917u).
+coverings:
+  - id: BL-OP21-H
+    Name: "Žaluzie OP21 box"
+    Description: "Z90 head cassette and guide rails on south window OP21 (WIN-OP21), linked to motor C95-B. Anthracite as the window frames."
+    PredefinedType: USERDEFINED
+    ObjectType: BlindHead
+    ContainedInStructure: SP-1.15
+    Origin: [13.965, 2.9]
+    Elevation: 2.45
+    RefDirection: [1, 0]
+    Width: 3.535
+    Depth: 0.14
+    Height: 0.18
+    PropertySets:
+      - Name: Pset_YamlIfc
+        Properties:
+          PositionOnly: true
+      - Name: Pset_BlueprintsBlind
+        Properties:
+          Actuator: C95-B
+          Window: WIN-OP21
+          Opening: OP21
+          Role: head
+          Product: Z90
+  - id: BL-OP21
+    Name: "Žaluzie OP21"
+    Description: "Z90 exterior venetian slat pack on south window OP21. One panel with a 90 mm Z-slat material; scales from the head; 0 % up, 100 % down."
+    PredefinedType: USERDEFINED
+    ObjectType: BlindCloth
+    ContainedInStructure: SP-1.15
+    Origin: [13.965, 2.9]
+    Elevation: 0.0
+    RefDirection: [1, 0]
+    Width: 3.535
+    Depth: 0.05
+    Height: 2.45
+    PropertySets:
+      - Name: Pset_YamlIfc
+        Properties:
+          PositionOnly: true
+      - Name: Pset_BlueprintsBlind
+        Properties:
+          Actuator: C95-B
+          Window: WIN-OP21
+          Opening: OP21
+          Role: cloth
+          Product: Z90
+          ClosedHeight: 2.45

@@ -35,11 +35,16 @@ try {
   committed = null;
 }
 if (Array.isArray(committed) && committed.length) {
-  assert.equal(committed.length, 3);
+  assert.equal(committed.length, 8);
   const byAct = Object.fromEntries(committed.map((r) => [r.actuator, r.id]));
   assert.equal(byAct["C18-B"], "BL-OP01");
   assert.equal(byAct["C16-B"], "BL-OP02");
   assert.equal(byAct["C46-B"], "BL-OP05");
+  assert.equal(byAct["C61-B"], "BL-OP08");
+  assert.equal(byAct["C66-B"], "BL-OP13");
+  assert.equal(byAct["C92-B"], "BL-OP16");
+  assert.equal(byAct["C95-B"], "BL-OP21");
+  assert.equal(byAct["C130-B"], "BL-OP35");
 }
 
 /**

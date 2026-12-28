@@ -25,6 +25,13 @@ export const BUDGETS = {
     nodes: 40, meshNodes: 40, draws: 40, faces: 18000, triangles: 57000,
     materials: 4, megabytes: 12, maxNodeTriangles: 5000, maxNodeFaces: 1200,
   },
+  // Exterior Z90 packs (docs/design/blinds.md): one cloth + head + two guides
+  // per window × 8 openings. Kept off the main GLB so the 55k triangle
+  // ceiling stays clear; limits leave headroom for a ninth opening.
+  "docs/models/ground_floor.blind.glb": {
+    nodes: 50, meshNodes: 50, draws: 50, faces: 400, triangles: 2000,
+    materials: 4, megabytes: 2, maxNodeTriangles: 200, maxNodeFaces: 50,
+  },
 };
 
 export function glbJson(buf) {
