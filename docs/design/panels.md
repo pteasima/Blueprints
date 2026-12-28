@@ -20,6 +20,8 @@ final spec`.
 | `docs/panels/panel-{1..4}.svg` | True-scale SVG (1 user unit = 1 mm) |
 | `docs/panels/manifest.json` | Hub + 3D viewer placement metadata |
 | `docs/panels.html` | Zoomable 2D viewer (pinch / wheel / search) |
+| `docs/panels-app.js` | Viewer UI: tabs, search, pointer pan / pinch |
+| `docs/panels-transform.mjs` | Pure pan / zoom math (pinch focal lock); unit-tested |
 | `src/blueprints/viewer/panelSchematics.js` | Enclosure box + textured plane on RS-1 / RS-2 |
 
 Regenerate after fixture or board changes:
@@ -27,6 +29,7 @@ Regenerate after fixture or board changes:
 ```bash
 node scripts/generate_panels.mjs
 node src/blueprints/panels/panels.test.mjs
+node src/blueprints/panels/panels-transform.test.mjs
 ```
 
 ## Vertical zoning
