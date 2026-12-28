@@ -10,8 +10,10 @@ import {
   createSwitchRuntime,
   inputName,
   nodeKey,
+  peerKeysByRocker,
   profileOf,
   targetsOf,
+  targetsSignature,
 } from "./switchMachine.js";
 import { laneStates, layoutGraph } from "./switchDiagram.js";
 import { switchFocusPose } from "./switchFocus.js";
@@ -24,8 +26,12 @@ const bindings = JSON.parse(
 );
 
 const C10 = "0rrGAra69KtRb32JPs4SoS";
+const C32 = "1idg7xoMbG6ejEWIf1oOJn";
 const C1 = "3quOjCxO1Oi8ChTQ0IXSaB";
 const C4 = "35qYqkTivTKQxSOKsdmWG4";
+/** Hall multi-way (not bedroom 1.11) — proves whole-house bindings wire up. */
+const C90 = Object.entries(bindings).find(([, row]) => row.blueprintsId === "C90-V")?.[0];
+const C91 = Object.entries(bindings).find(([, row]) => row.blueprintsId === "C91-V")?.[0];
 
 assert.equal(profileOf(C10, "rocker", bindings), "full");
 assert.equal(profileOf(C1, "rocker-1", bindings), "lamp");
@@ -37,6 +43,15 @@ assert.equal(bindingOf("missing", bindings), null);
 assert.equal(inputName("up", "press"), "UP_PRESS");
 assert.equal(inputName("down", "release"), "DOWN_RELEASE");
 assert.equal(nodeKey("a", "rocker"), "a\0rocker");
+assert.ok(Object.keys(bindings).length >= 40, "whole-house SwitchBindings pin");
+assert.ok(C90 && C91, "hall multi-way switches present in bindings");
+assert.equal(
+  targetsSignature(targetsOf(C10, "rocker", bindings)),
+  targetsSignature(targetsOf(C32, "rocker", bindings)),
+);
+const peers = peerKeysByRocker(bindings);
+assert.ok(peers.get(nodeKey(C10, "rocker"))?.includes(nodeKey(C32, "rocker")));
+assert.ok(peers.get(nodeKey(C90, "rocker"))?.includes(nodeKey(C91, "rocker")));
 
 const applied = [];
 const blindLog = [];
@@ -46,7 +61,12 @@ const runtime = await createSwitchRuntime({
   now: () => now,
   bindings,
   applyLights: (ids, on, output) => {
-    applied.push({ ids: ids.slice(), on, light_on: output?.light_on });
+    applied.push({
+      ids: ids.slice(),
+      on,
+      light_on: output?.light_on,
+      level_pct: output?.level_pct,
+    });
   },
   applyBlinds: (ids, pct, motion) => {
     blindLog.push({ ids: ids.slice(), pct, motion });
@@ -123,4 +143,98 @@ assert.ok(pose);
 assert.ok(pose.position.z > pose.center.z);
 
 runtime.destroy();
+
+// Fresh runtime for multi-way sync, whole-house hall, and A7 dimming.
+const syncApplied = [];
+now = 0;
+const syncRt = await createSwitchRuntime({
+  wasmBytes,
+  now: () => now,
+  bindings,
+  applyLights: (ids, on, output) => {
+    syncApplied.push({
+      ids: ids.slice(),
+      on,
+      level_pct: output?.level_pct,
+    });
+  },
+});
+
+// Multi-way: C10 up → on on C32; C10 down → off on C32; no sibling outbox.
+now = 10;
+syncRt.press(C10, "rocker", "up", now);
+now = 60;
+syncRt.release(C10, "rocker", "up", now);
+assert.equal(syncRt.snapshot(C10, "rocker").output.light_on, true);
+assert.equal(syncRt.snapshot(C32, "rocker").output.light_on, true, "sibling adopts on via sync");
+now = 100;
+syncRt.press(C10, "rocker", "down", now);
+now = 150;
+syncRt.release(C10, "rocker", "down", now);
+assert.equal(syncRt.snapshot(C10, "rocker").output.light_on, false);
+assert.equal(syncRt.snapshot(C32, "rocker").output.light_on, false, "sibling adopts off via sync");
+assert.equal(
+  syncRt.snapshot(C32, "rocker").outbox.filter((r) => r.status === "pending").length,
+  0,
+  "sync must not enqueue sibling outbox posts (no feedback loop)",
+);
+
+// Whole-house hall pair (not bedroom 1.11).
+now = 200;
+syncRt.press(C90, "rocker", "up", now);
+now = 250;
+syncRt.release(C90, "rocker", "up", now);
+assert.equal(syncRt.snapshot(C90, "rocker").output.light_on, true);
+assert.equal(syncRt.snapshot(C91, "rocker").output.light_on, true);
+assert.ok(syncApplied.some((a) => a.on === true && a.ids.length >= 1));
+
+// Provisional A7: long-press up after on emits LIGHTS_LEVEL and refreshes looks.
+now = 300;
+syncRt.press(C10, "rocker", "up", now);
+now = 350;
+syncRt.release(C10, "rocker", "up", now); // on
+syncApplied.length = 0;
+now = 400;
+syncRt.press(C10, "rocker", "up", now);
+now = syncRt.ensure(C10, "rocker").node.nextDeadline();
+syncRt.tickDue(now); // enter dim
+let dimmed = false;
+for (let i = 0; i < 12; i++) {
+  const next = syncRt.ensure(C10, "rocker").node.nextDeadline();
+  if (next == null) break;
+  now = next;
+  syncRt.tickDue(now);
+  const lvl = syncRt.snapshot(C10, "rocker").output.level_pct;
+  if (lvl < 100) {
+    dimmed = true;
+    assert.ok(
+      syncApplied.some((a) => a.on === true && a.level_pct === lvl),
+      `LIGHTS_LEVEL ${lvl} must refresh light looks`,
+    );
+    assert.equal(
+      syncRt.snapshot(C32, "rocker").output.level_pct,
+      lvl,
+      "sibling tracks dim level",
+    );
+    break;
+  }
+}
+assert.ok(dimmed, "A7 dim ramp must lower level_pct");
+assert.equal(syncRt.ensure(C10, "rocker").node.dimActive(), true);
+now += 1;
+syncRt.release(C10, "rocker", "up", now);
+
+// Blind GlobalIds from bindings drive applyBlinds when present (bedroom three;
+// the five PR #210 cloths wire the same path once Home adds their actuators).
+const boundBlindIds = new Set();
+for (const row of Object.values(bindings)) {
+  for (const half of Object.values(row.rockers || {})) {
+    for (const id of half.blinds || []) boundBlindIds.add(id);
+  }
+}
+assert.ok(boundBlindIds.has("25PHXKIb1TK9y4DRLd7PFd"));
+assert.ok(boundBlindIds.has("2tkbIonljPzfvcJ8qYLMnx"));
+assert.ok(boundBlindIds.has("0LUNTD8kPLG9jKqSMA4LXj"));
+
+syncRt.destroy();
 console.log("switchMachine.test.mjs: ok");
