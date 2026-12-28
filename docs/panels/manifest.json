@@ -13,6 +13,7 @@
       "wall": "W-024",
       "wallFace": "north",
       "placementOpen": false,
+      "hardwareMode": false,
       "svg": "panels/panel-1.svg",
       "yaml": "panels/panel-1.yaml",
       "enclosureMm": {
@@ -73,6 +74,7 @@
       "wall": "W-022",
       "wallFace": "south",
       "placementOpen": false,
+      "hardwareMode": false,
       "svg": "panels/panel-2.svg",
       "yaml": "panels/panel-2.yaml",
       "enclosureMm": {
@@ -133,50 +135,55 @@
       "wall": null,
       "wallFace": null,
       "placementOpen": true,
+      "hardwareMode": true,
       "svg": "panels/panel-3.svg",
       "yaml": "panels/panel-3.yaml",
       "enclosureMm": {
         "width": 1022,
-        "height": 524,
+        "height": 1317.7,
         "depth": 300
       },
       "assumedBoardMm": {
-        "width": 550,
-        "height": 900,
-        "depth": 120
+        "width": 1022,
+        "height": 1317.7
       },
       "provisionalSize": true,
       "boardSynced": false,
-      "sizeNote": "Provisional DIN enclosure 1022×524×300 mm (Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep; no wall board yet; legacy guess was 550×900 mm)",
+      "sizeNote": "Panel 3 enclosure sized for real Mean Well / Waveshare / HSF08P / UniFi footprints (provisional).",
       "placement": {
-        "origin": null,
-        "elevation": null,
-        "refDirection": null,
-        "boardId": null,
-        "widthM": 1.022,
-        "heightM": 0.524,
-        "depthM": 0.3,
-        "provisionalSize": true,
-        "boardSynced": false,
-        "open": "Wall coordinates not modelled yet (CableRoutes.md)."
+        "open": true,
+        "provisionalSize": true
       },
       "summary": {
-        "fixtures": 29,
-        "lights": 6,
-        "switches": 10,
+        "fixtures": 30,
+        "lights": 10,
+        "switches": 9,
         "blinds": 0,
-        "sensors": 10,
-        "pwmChannels": 11,
-        "espCount": 2,
-        "pwmAmps": 2,
-        "dinModulesUsed": 84,
-        "dinModulesCapacity": 162
+        "sensors": 11,
+        "pwmChannels": 20,
+        "espCount": 3,
+        "pwmAmps": 3,
+        "dinModulesUsed": 53,
+        "dinModulesCapacity": 54
       },
       "checks": {
         "gpioConflicts": [],
         "overlaps": [],
         "overflows": [],
-        "allIndoorLightsWired": true
+        "gpioRemapNotes": [
+          "Home GPIO 25 already used on P3-ESP1; overflow to P3-ESP2 for C165-R mmwave-tx",
+          "Home GPIO 14 already used on P3-ESP1; overflow to P3-ESP2 for C90-M-1 contact",
+          "Home GPIO 15 already used on P3-ESP1; overflow to P3-ESP2 for C90-M-2 contact",
+          "Home GPIO 2 already used on P3-ESP1; overflow to P3-ESP2 for C90-V sw-up",
+          "Home GPIO 3 already used on P3-ESP1; overflow to P3-ESP2 for C90-V sw-dn",
+          "Home GPIO 4 already used on P3-ESP1; overflow to P3-ESP2 for C91-V sw-up",
+          "Home GPIO 5 already used on P3-ESP1; overflow to P3-ESP2 for C91-V sw-dn",
+          "Home GPIO 6 already used on P3-ESP1; overflow to P3-ESP2 for Q132-S pwm-warm",
+          "Home GPIO 7 already used on P3-ESP1; overflow to P3-ESP2 for Q132-S pwm-cool",
+          "Home GPIO 8 already used on P3-ESP1; overflow to P3-ESP3 for Q133-S pwm-warm"
+        ],
+        "allIndoorLightsWired": true,
+        "headerRemapCount": 41
       }
     },
     {
@@ -188,6 +195,7 @@
       "wall": null,
       "wallFace": null,
       "placementOpen": true,
+      "hardwareMode": false,
       "svg": "panels/panel-4.svg",
       "yaml": "panels/panel-4.yaml",
       "enclosureMm": {

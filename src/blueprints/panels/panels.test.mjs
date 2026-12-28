@@ -108,13 +108,20 @@ for (const panelNumber of [1, 2, 3, 4]) {
   }
 
   // Generated artifacts stay in sync when present.
+  // Panel 3 uses the real-hardware generator (different mm) — checked in hardware.test.mjs.
   const yamlPath = join(root, `docs/panels/panel-${panelNumber}.yaml`);
   const svgPath = join(root, `docs/panels/panel-${panelNumber}.svg`);
   const yamlText = readFileSync(yamlPath, "utf8");
   const svgText = readFileSync(svgPath, "utf8");
   assert.match(yamlText, /provisional: true/);
   assert.match(yamlText, new RegExp(`panel: ${panelNumber}`));
-  assert.match(svgText, new RegExp(`${widthMm} mm outer width`));
+  if (panelNumber === 3 && /hardwareMode:\s*true/.test(yamlText)) {
+    assert.match(svgText, /data-hardware="1"/);
+    assert.match(svgText, /wago-slice/);
+    assert.doesNotMatch(svgText, /TB×/);
+  } else {
+    assert.match(svgText, new RegExp(`${widthMm} mm outer width`));
+  }
 }
 
 const manifest = JSON.parse(readFileSync(join(root, "docs/panels/manifest.json"), "utf8"));
