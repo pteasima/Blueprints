@@ -17,11 +17,11 @@ meta:
   placementOpen: true
 sizingWatts24V: 158
 enclosureMm:
-  width: 698
-  height: 1097.7
+  width: 914
+  height: 548.2
   depth: 300
-  interiorWidth: 648
-  interiorHeight: 1017.7
+  interiorWidth: 864
+  interiorHeight: 468.2
 depthCheck:
   enclosureDepthMm: 300
   mountingPlateMm: 2
@@ -81,17 +81,49 @@ catalogue:
   d4184:
     model: D4184 / AOD4184
     mm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
       d: 30
     sources:
       - https://protosupplies.com/product/high-power-dual-mosfet-switch-module/
       - https://mokxi.com/docs/parts/d4184module
       - https://www.schematik.io/parts/xy-mos-d4184-dual-mosfet-trigger-switch-module
     note: >-
-      Dual AOD4184A N-MOSFET low-side switch, 15 A continuous. ESP 3.3 V PWM → TRIG; 24 V from
-      NDR-240-24 on DC+/DC−; OUT− feeds the light Warm or Cool return via WAGO 2002. +24 V cores
-      land on WAGO and are jumper-combed to the 24 V bus.
+      Dual AOD4184A N-MOSFET low-side switch, 15 A continuous. ESP 3.3 V PWM -> TRIG; module 24 V
+      from PTFIX/NDR on DC+/DC-; OUT- takes the light Warm or Cool CYKY return directly. Light +24 V
+      cores land only on the red PTFIX bus.
+  ptfix_6_18:
+    model: PTFIX 6/18X2,5-NS35A
+    mm:
+      w: 56.5
+      h: 45.7
+      d: 30.9
+    sources:
+      - >-
+        https://www.phoenixcontact.com/en-pc/products/distribution-block-ptfix-6-18x25-ns35a-rd-3273246
+    note: null
+  ptfix_6x2_5:
+    model: PTFIX 6X2,5-NS35A
+    mm:
+      w: 16
+      h: 45.7
+      d: 30.9
+    sources:
+      - >-
+        https://www.phoenixcontact.com/en-pc/products/distribution-block-ptfix-6-18x25-ns35a-rd-3273246
+    note: null
+  ptfix_pair:
+    model: PTFIX 6/18 + PTFIX 6X2,5 (snapped)
+    mm:
+      w: 72.5
+      h: 45.7
+      d: 30.9
+    sources:
+      - >-
+        https://www.phoenixcontact.com/en-pc/products/distribution-block-ptfix-6-18x25-ns35a-rd-3273246
+    note: >-
+      PTFIX 6/18X2,5-NS35A (56.5 x 45.7) snapped to PTFIX 6X2,5-NS35A (16 x 45.7) = 72.5 x 45.7 mm,
+      24x 2.5 mm2 push-in + 1x 6 mm2 feed-in.
   usw_flex_mini:
     model: UniFi Flex Mini (USW-Flex-Mini)
     mm:
@@ -145,7 +177,7 @@ gpioRemap:
       to:
         esp: P3-ESP1
         gpio: 2
-      reason: Home GPIO 41 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 41 not on ESP32-P4-ETH 2x20 header
     - deviceId: C107-2V
       role: sw-dn
       from:
@@ -154,7 +186,7 @@ gpioRemap:
       to:
         esp: P3-ESP1
         gpio: 3
-      reason: Home GPIO 42 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 42 not on ESP32-P4-ETH 2x20 header
     - deviceId: C107-2V
       role: sw-up
       from:
@@ -163,7 +195,7 @@ gpioRemap:
       to:
         esp: P3-ESP1
         gpio: 4
-      reason: Home GPIO 43 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 43 not on ESP32-P4-ETH 2x20 header
     - deviceId: C107-2V
       role: sw-dn
       from:
@@ -172,7 +204,7 @@ gpioRemap:
       to:
         esp: P3-ESP1
         gpio: 5
-      reason: Home GPIO 44 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 44 not on ESP32-P4-ETH 2x20 header
     - deviceId: C107-V
       role: sw-up
       from:
@@ -181,7 +213,7 @@ gpioRemap:
       to:
         esp: P3-ESP1
         gpio: 6
-      reason: Home GPIO 45 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 45 not on ESP32-P4-ETH 2x20 header
     - deviceId: C109-S
       role: pwm-warm
       from:
@@ -190,7 +222,7 @@ gpioRemap:
       to:
         esp: P3-ESP1
         gpio: 14
-      reason: Home GPIO 53 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 53 not on ESP32-P4-ETH 2x20 header
     - deviceId: C126-R
       role: mmwave-tx
       from:
@@ -199,7 +231,7 @@ gpioRemap:
       to:
         esp: P3-ESP2
         gpio: 2
-      reason: Home GPIO 10 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 10 not on ESP32-P4-ETH 2x20 header
     - deviceId: C126-R
       role: mmwave-rx
       from:
@@ -208,7 +240,7 @@ gpioRemap:
       to:
         esp: P3-ESP2
         gpio: 3
-      reason: Home GPIO 11 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 11 not on ESP32-P4-ETH 2x20 header
     - deviceId: C128-2V
       role: sw-up
       from:
@@ -262,7 +294,7 @@ gpioRemap:
       to:
         esp: P3-ESP1
         gpio: 15
-      reason: Home GPIO 12 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 12 not on ESP32-P4-ETH 2x20 header
     - deviceId: C131-R
       role: mmwave-rx
       from:
@@ -271,7 +303,7 @@ gpioRemap:
       to:
         esp: P3-ESP1
         gpio: 26
-      reason: Home GPIO 13 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 13 not on ESP32-P4-ETH 2x20 header
     - deviceId: C132-R
       role: mmwave-tx
       from:
@@ -280,7 +312,7 @@ gpioRemap:
       to:
         esp: P3-ESP1
         gpio: 27
-      reason: Home GPIO 39 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 39 not on ESP32-P4-ETH 2x20 header
     - deviceId: C132-R
       role: mmwave-rx
       from:
@@ -289,7 +321,7 @@ gpioRemap:
       to:
         esp: P3-ESP1
         gpio: 7
-      reason: Home GPIO 40 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 40 not on ESP32-P4-ETH 2x20 header
     - deviceId: C132-V
       role: sw-up
       from:
@@ -316,7 +348,7 @@ gpioRemap:
       to:
         esp: P3-ESP2
         gpio: 16
-      reason: Home GPIO 9 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 9 not on ESP32-P4-ETH 2x20 header
     - deviceId: C165-R
       role: mmwave-tx
       from:
@@ -334,7 +366,7 @@ gpioRemap:
       to:
         esp: P3-ESP2
         gpio: 18
-      reason: Home GPIO 37 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 37 not on ESP32-P4-ETH 2x20 header
     - deviceId: C90-M-1
       role: contact
       from:
@@ -406,7 +438,7 @@ gpioRemap:
       to:
         esp: P3-ESP2
         gpio: 32
-      reason: Home GPIO 12 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 12 not on ESP32-P4-ETH 2x20 header
     - deviceId: C93-V
       role: sw-dn
       from:
@@ -415,7 +447,7 @@ gpioRemap:
       to:
         esp: P3-ESP2
         gpio: 33
-      reason: Home GPIO 13 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 13 not on ESP32-P4-ETH 2x20 header
     - deviceId: C94-S
       role: pwm-warm
       from:
@@ -487,7 +519,7 @@ gpioRemap:
       to:
         esp: P3-ESP3
         gpio: 3
-      reason: Home GPIO 9 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 9 not on ESP32-P4-ETH 2x20 header
     - deviceId: Q92-V
       role: sw-up
       from:
@@ -496,7 +528,7 @@ gpioRemap:
       to:
         esp: P3-ESP3
         gpio: 4
-      reason: Home GPIO 10 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 10 not on ESP32-P4-ETH 2x20 header
     - deviceId: Q92-V
       role: sw-dn
       from:
@@ -505,7 +537,7 @@ gpioRemap:
       to:
         esp: P3-ESP3
         gpio: 5
-      reason: Home GPIO 11 not on ESP32-P4-ETH 2×20 header
+      reason: Home GPIO 11 not on ESP32-P4-ETH 2x20 header
   overflowNotes:
     - Home GPIO 25 already used on P3-ESP1; overflow to P3-ESP2 for C165-R mmwave-tx
     - Home GPIO 14 already used on P3-ESP1; overflow to P3-ESP2 for C90-M-1 contact
@@ -522,8 +554,8 @@ esps:
   - id: P3-ESP1
     ethPort: 2
     gpioCount: 27
-    xMm: 97
-    yMm: 529.7
+    xMm: 115
+    yMm: 225.2
     carrierMm:
       w: 42
       h: 92
@@ -535,8 +567,8 @@ esps:
   - id: P3-ESP2
     ethPort: 3
     gpioCount: 27
-    xMm: 97
-    yMm: 647.7
+    xMm: 465
+    yMm: 225.2
     carrierMm:
       w: 42
       h: 92
@@ -548,8 +580,8 @@ esps:
   - id: P3-ESP3
     ethPort: 4
     gpioCount: 4
-    xMm: 97
-    yMm: 765.7
+    xMm: 731
+    yMm: 225.2
     carrierMm:
       w: 42
       h: 92
@@ -568,11 +600,11 @@ pwmAmps:
     deviceId: C103-S
     gpio: 16
     drivenByEsp: P3-ESP1
-    xMm: 151
-    yMm: 532.2
+    xMm: 221
+    yMm: 216.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: warm
@@ -582,12 +614,12 @@ pwmAmps:
         esp32: P3-ESP1
         gpio: 16
         headerPin: 6
-        tbId: P3-TB-103
-        label: ESP1 GPIO 16 → P3-D4184-01 Warm → 1.20 Koupelna (0.25 A)
+        tbId: null
+        label: ESP1 GPIO 16 -> P3-D4184-01 Warm -> 1.20 Koupelna (0.25 A)
         trace: >-
-          P3-ESP1 (header pin 6, GPIO 16) → P3-D4184-01 PWM/TRIG → OUT− (Warm) → P3-TB-103 (W-) →
-          C103-S · 1.20 Koupelna · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP1 (header pin 6, GPIO 16) -> P3-D4184-01 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry -> C103-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-02
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -597,11 +629,11 @@ pwmAmps:
     deviceId: C103-S
     gpio: 17
     drivenByEsp: P3-ESP1
-    xMm: 151
-    yMm: 577.2
+    xMm: 221
+    yMm: 278.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: cool
@@ -611,12 +643,12 @@ pwmAmps:
         esp32: P3-ESP1
         gpio: 17
         headerPin: 5
-        tbId: P3-TB-103
-        label: ESP1 GPIO 17 → P3-D4184-02 Cool → 1.20 Koupelna (0.25 A)
+        tbId: null
+        label: ESP1 GPIO 17 -> P3-D4184-02 Cool -> 1.20 Koupelna (0.25 A)
         trace: >-
-          P3-ESP1 (header pin 5, GPIO 17) → P3-D4184-02 PWM/TRIG → OUT− (Cool) → P3-TB-103 (C-) →
-          C103-S · 1.20 Koupelna · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP1 (header pin 5, GPIO 17) -> P3-D4184-02 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+          direct from top entry -> C103-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-03
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -626,11 +658,11 @@ pwmAmps:
     deviceId: C104-S
     gpio: 18
     drivenByEsp: P3-ESP1
-    xMm: 176
-    yMm: 532.2
+    xMm: 249
+    yMm: 216.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: warm
@@ -640,12 +672,12 @@ pwmAmps:
         esp32: P3-ESP1
         gpio: 18
         headerPin: 4
-        tbId: P3-TB-104
-        label: ESP1 GPIO 18 → P3-D4184-03 Warm → 1.20 Koupelna (0.25 A)
+        tbId: null
+        label: ESP1 GPIO 18 -> P3-D4184-03 Warm -> 1.20 Koupelna (0.25 A)
         trace: >-
-          P3-ESP1 (header pin 4, GPIO 18) → P3-D4184-03 PWM/TRIG → OUT− (Warm) → P3-TB-104 (W-) →
-          C104-S · 1.20 Koupelna · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP1 (header pin 4, GPIO 18) -> P3-D4184-03 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry -> C104-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-04
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -655,11 +687,11 @@ pwmAmps:
     deviceId: C104-S
     gpio: 19
     drivenByEsp: P3-ESP1
-    xMm: 176
-    yMm: 577.2
+    xMm: 249
+    yMm: 278.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: cool
@@ -669,12 +701,12 @@ pwmAmps:
         esp32: P3-ESP1
         gpio: 19
         headerPin: 2
-        tbId: P3-TB-104
-        label: ESP1 GPIO 19 → P3-D4184-04 Cool → 1.20 Koupelna (0.25 A)
+        tbId: null
+        label: ESP1 GPIO 19 -> P3-D4184-04 Cool -> 1.20 Koupelna (0.25 A)
         trace: >-
-          P3-ESP1 (header pin 2, GPIO 19) → P3-D4184-04 PWM/TRIG → OUT− (Cool) → P3-TB-104 (C-) →
-          C104-S · 1.20 Koupelna · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP1 (header pin 2, GPIO 19) -> P3-D4184-04 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+          direct from top entry -> C104-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-05
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -684,11 +716,11 @@ pwmAmps:
     deviceId: C105-S
     gpio: 20
     drivenByEsp: P3-ESP1
-    xMm: 201
-    yMm: 532.2
+    xMm: 277
+    yMm: 216.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: warm
@@ -698,12 +730,12 @@ pwmAmps:
         esp32: P3-ESP1
         gpio: 20
         headerPin: 35
-        tbId: P3-TB-105
-        label: ESP1 GPIO 20 → P3-D4184-05 Warm → 1.20 Koupelna (0.25 A)
+        tbId: null
+        label: ESP1 GPIO 20 -> P3-D4184-05 Warm -> 1.20 Koupelna (0.25 A)
         trace: >-
-          P3-ESP1 (header pin 35, GPIO 20) → P3-D4184-05 PWM/TRIG → OUT− (Warm) → P3-TB-105 (W-) →
-          C105-S · 1.20 Koupelna · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP1 (header pin 35, GPIO 20) -> P3-D4184-05 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry -> C105-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-06
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -713,11 +745,11 @@ pwmAmps:
     deviceId: C105-S
     gpio: 21
     drivenByEsp: P3-ESP1
-    xMm: 201
-    yMm: 577.2
+    xMm: 277
+    yMm: 278.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: cool
@@ -727,12 +759,12 @@ pwmAmps:
         esp32: P3-ESP1
         gpio: 21
         headerPin: 34
-        tbId: P3-TB-105
-        label: ESP1 GPIO 21 → P3-D4184-06 Cool → 1.20 Koupelna (0.25 A)
+        tbId: null
+        label: ESP1 GPIO 21 -> P3-D4184-06 Cool -> 1.20 Koupelna (0.25 A)
         trace: >-
-          P3-ESP1 (header pin 34, GPIO 21) → P3-D4184-06 PWM/TRIG → OUT− (Cool) → P3-TB-105 (C-) →
-          C105-S · 1.20 Koupelna · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP1 (header pin 34, GPIO 21) -> P3-D4184-06 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+          direct from top entry -> C105-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-07
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -742,11 +774,11 @@ pwmAmps:
     deviceId: C106-S
     gpio: 22
     drivenByEsp: P3-ESP1
-    xMm: 226
-    yMm: 532.2
+    xMm: 305
+    yMm: 216.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: warm
@@ -756,12 +788,12 @@ pwmAmps:
         esp32: P3-ESP1
         gpio: 22
         headerPin: 32
-        tbId: P3-TB-106
-        label: ESP1 GPIO 22 → P3-D4184-07 Warm → 1.20 Koupelna (0.25 A)
+        tbId: null
+        label: ESP1 GPIO 22 -> P3-D4184-07 Warm -> 1.20 Koupelna (0.25 A)
         trace: >-
-          P3-ESP1 (header pin 32, GPIO 22) → P3-D4184-07 PWM/TRIG → OUT− (Warm) → P3-TB-106 (W-) →
-          C106-S · 1.20 Koupelna · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP1 (header pin 32, GPIO 22) -> P3-D4184-07 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry -> C106-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-08
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -771,11 +803,11 @@ pwmAmps:
     deviceId: C106-S
     gpio: 23
     drivenByEsp: P3-ESP1
-    xMm: 226
-    yMm: 577.2
+    xMm: 305
+    yMm: 278.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: cool
@@ -785,12 +817,12 @@ pwmAmps:
         esp32: P3-ESP1
         gpio: 23
         headerPin: 31
-        tbId: P3-TB-106
-        label: ESP1 GPIO 23 → P3-D4184-08 Cool → 1.20 Koupelna (0.25 A)
+        tbId: null
+        label: ESP1 GPIO 23 -> P3-D4184-08 Cool -> 1.20 Koupelna (0.25 A)
         trace: >-
-          P3-ESP1 (header pin 31, GPIO 23) → P3-D4184-08 PWM/TRIG → OUT− (Cool) → P3-TB-106 (C-) →
-          C106-S · 1.20 Koupelna · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP1 (header pin 31, GPIO 23) -> P3-D4184-08 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+          direct from top entry -> C106-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-09
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -800,11 +832,11 @@ pwmAmps:
     deviceId: C108-S
     gpio: 47
     drivenByEsp: P3-ESP1
-    xMm: 251
-    yMm: 532.2
+    xMm: 333
+    yMm: 216.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: warm
@@ -814,12 +846,12 @@ pwmAmps:
         esp32: P3-ESP1
         gpio: 47
         headerPin: 22
-        tbId: P3-TB-108
-        label: ESP1 GPIO 47 → P3-D4184-09 Warm → 1.17 Chodba (0.25 A)
+        tbId: null
+        label: ESP1 GPIO 47 -> P3-D4184-09 Warm -> 1.17 Chodba (0.25 A)
         trace: >-
-          P3-ESP1 (header pin 22, GPIO 47) → P3-D4184-09 PWM/TRIG → OUT− (Warm) → P3-TB-108 (W-) →
-          C108-S · 1.17 Chodba · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP1 (header pin 22, GPIO 47) -> P3-D4184-09 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry -> C108-S | 1.17 Chodba | Warm | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-10
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -829,11 +861,11 @@ pwmAmps:
     deviceId: C108-S
     gpio: 48
     drivenByEsp: P3-ESP1
-    xMm: 251
-    yMm: 577.2
+    xMm: 333
+    yMm: 278.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: cool
@@ -843,12 +875,12 @@ pwmAmps:
         esp32: P3-ESP1
         gpio: 48
         headerPin: 21
-        tbId: P3-TB-108
-        label: ESP1 GPIO 48 → P3-D4184-10 Cool → 1.17 Chodba (0.25 A)
+        tbId: null
+        label: ESP1 GPIO 48 -> P3-D4184-10 Cool -> 1.17 Chodba (0.25 A)
         trace: >-
-          P3-ESP1 (header pin 21, GPIO 48) → P3-D4184-10 PWM/TRIG → OUT− (Cool) → P3-TB-108 (C-) →
-          C108-S · 1.17 Chodba · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP1 (header pin 21, GPIO 48) -> P3-D4184-10 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+          direct from top entry -> C108-S | 1.17 Chodba | Cool | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-11
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -858,11 +890,11 @@ pwmAmps:
     deviceId: C109-S
     gpio: 14
     drivenByEsp: P3-ESP1
-    xMm: 276
-    yMm: 532.2
+    xMm: 361
+    yMm: 216.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: warm
@@ -872,12 +904,12 @@ pwmAmps:
         esp32: P3-ESP1
         gpio: 14
         headerPin: 9
-        tbId: P3-TB-109
-        label: ESP1 GPIO 14 → P3-D4184-11 Warm → 1.17 Chodba (0.25 A)
+        tbId: null
+        label: ESP1 GPIO 14 -> P3-D4184-11 Warm -> 1.17 Chodba (0.25 A)
         trace: >-
-          P3-ESP1 (header pin 9, GPIO 14) → P3-D4184-11 PWM/TRIG → OUT− (Warm) → P3-TB-109 (W-) →
-          C109-S · 1.17 Chodba · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP1 (header pin 9, GPIO 14) -> P3-D4184-11 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry -> C109-S | 1.17 Chodba | Warm | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-12
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -887,11 +919,11 @@ pwmAmps:
     deviceId: C109-S
     gpio: 54
     drivenByEsp: P3-ESP1
-    xMm: 276
-    yMm: 577.2
+    xMm: 361
+    yMm: 278.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: cool
@@ -901,12 +933,12 @@ pwmAmps:
         esp32: P3-ESP1
         gpio: 54
         headerPin: 1
-        tbId: P3-TB-109
-        label: ESP1 GPIO 54 → P3-D4184-12 Cool → 1.17 Chodba (0.25 A)
+        tbId: null
+        label: ESP1 GPIO 54 -> P3-D4184-12 Cool -> 1.17 Chodba (0.25 A)
         trace: >-
-          P3-ESP1 (header pin 1, GPIO 54) → P3-D4184-12 PWM/TRIG → OUT− (Cool) → P3-TB-109 (C-) →
-          C109-S · 1.17 Chodba · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP1 (header pin 1, GPIO 54) -> P3-D4184-12 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+          direct from top entry -> C109-S | 1.17 Chodba | Cool | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-13
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -916,11 +948,11 @@ pwmAmps:
     deviceId: C15-S
     gpio: 8
     drivenByEsp: P3-ESP2
-    xMm: 151
-    yMm: 650.2
+    xMm: 571
+    yMm: 216.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: warm
@@ -930,12 +962,12 @@ pwmAmps:
         esp32: P3-ESP2
         gpio: 8
         headerPin: 16
-        tbId: P3-TB-015
-        label: ESP2 GPIO 8 → P3-D4184-13 Warm → 1.16 Garáž (1.042 A)
+        tbId: null
+        label: ESP2 GPIO 8 -> P3-D4184-13 Warm -> 1.16 Garáž (1.042 A)
         trace: >-
-          P3-ESP2 (header pin 16, GPIO 8) → P3-D4184-13 PWM/TRIG → OUT− (Warm) → P3-TB-015 (W-) →
-          C15-S · 1.16 Garáž · Warm · 1.042 A / 25 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP2 (header pin 16, GPIO 8) -> P3-D4184-13 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry -> C15-S | 1.16 Garáž | Warm | 1.042 A / 25 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-14
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -945,11 +977,11 @@ pwmAmps:
     deviceId: C15-S
     gpio: 16
     drivenByEsp: P3-ESP2
-    xMm: 151
-    yMm: 695.2
+    xMm: 571
+    yMm: 278.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: cool
@@ -959,12 +991,12 @@ pwmAmps:
         esp32: P3-ESP2
         gpio: 16
         headerPin: 6
-        tbId: P3-TB-015
-        label: ESP2 GPIO 16 → P3-D4184-14 Cool → 1.16 Garáž (1.042 A)
+        tbId: null
+        label: ESP2 GPIO 16 -> P3-D4184-14 Cool -> 1.16 Garáž (1.042 A)
         trace: >-
-          P3-ESP2 (header pin 6, GPIO 16) → P3-D4184-14 PWM/TRIG → OUT− (Cool) → P3-TB-015 (C-) →
-          C15-S · 1.16 Garáž · Cool · 1.042 A / 25 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP2 (header pin 6, GPIO 16) -> P3-D4184-14 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+          direct from top entry -> C15-S | 1.16 Garáž | Cool | 1.042 A / 25 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-15
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -974,11 +1006,11 @@ pwmAmps:
     deviceId: C94-S
     gpio: 46
     drivenByEsp: P3-ESP2
-    xMm: 176
-    yMm: 650.2
+    xMm: 599
+    yMm: 216.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: warm
@@ -988,12 +1020,12 @@ pwmAmps:
         esp32: P3-ESP2
         gpio: 46
         headerPin: 24
-        tbId: P3-TB-094
-        label: ESP2 GPIO 46 → P3-D4184-15 Warm → 1.19 WC (0.25 A)
+        tbId: null
+        label: ESP2 GPIO 46 -> P3-D4184-15 Warm -> 1.19 WC (0.25 A)
         trace: >-
-          P3-ESP2 (header pin 24, GPIO 46) → P3-D4184-15 PWM/TRIG → OUT− (Warm) → P3-TB-094 (W-) →
-          C94-S · 1.19 WC · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184 24V+/24V−;
-          +24 V bus at WAGO
+          P3-ESP2 (header pin 24, GPIO 46) -> P3-D4184-15 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry -> C94-S | 1.19 WC | Warm | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-16
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -1003,11 +1035,11 @@ pwmAmps:
     deviceId: C94-S
     gpio: 47
     drivenByEsp: P3-ESP2
-    xMm: 176
-    yMm: 695.2
+    xMm: 599
+    yMm: 278.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: cool
@@ -1017,12 +1049,12 @@ pwmAmps:
         esp32: P3-ESP2
         gpio: 47
         headerPin: 22
-        tbId: P3-TB-094
-        label: ESP2 GPIO 47 → P3-D4184-16 Cool → 1.19 WC (0.25 A)
+        tbId: null
+        label: ESP2 GPIO 47 -> P3-D4184-16 Cool -> 1.19 WC (0.25 A)
         trace: >-
-          P3-ESP2 (header pin 22, GPIO 47) → P3-D4184-16 PWM/TRIG → OUT− (Cool) → P3-TB-094 (C-) →
-          C94-S · 1.19 WC · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184 24V+/24V−;
-          +24 V bus at WAGO
+          P3-ESP2 (header pin 22, GPIO 47) -> P3-D4184-16 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+          direct from top entry -> C94-S | 1.19 WC | Cool | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-17
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -1032,11 +1064,11 @@ pwmAmps:
     deviceId: Q132-S
     gpio: 24
     drivenByEsp: P3-ESP2
-    xMm: 201
-    yMm: 650.2
+    xMm: 627
+    yMm: 216.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: warm
@@ -1046,12 +1078,12 @@ pwmAmps:
         esp32: P3-ESP2
         gpio: 24
         headerPin: 19
-        tbId: P3-TB-X-Q132-S
-        label: ESP2 GPIO 24 → P3-D4184-17 Warm → 1.01 Zádveří (0.25 A)
+        tbId: null
+        label: ESP2 GPIO 24 -> P3-D4184-17 Warm -> 1.01 Zádveří (0.25 A)
         trace: >-
-          P3-ESP2 (header pin 19, GPIO 24) → P3-D4184-17 PWM/TRIG → OUT− (Warm) → P3-TB-X-Q132-S
-          (W-) → Q132-S · 1.01 Zádveří · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 →
-          D4184 24V+/24V−; +24 V bus at WAGO
+          P3-ESP2 (header pin 19, GPIO 24) -> P3-D4184-17 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry -> Q132-S | 1.01 Zádveří | Warm | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-18
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -1061,11 +1093,11 @@ pwmAmps:
     deviceId: Q132-S
     gpio: 25
     drivenByEsp: P3-ESP2
-    xMm: 201
-    yMm: 695.2
+    xMm: 627
+    yMm: 278.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: cool
@@ -1075,12 +1107,12 @@ pwmAmps:
         esp32: P3-ESP2
         gpio: 25
         headerPin: 20
-        tbId: P3-TB-X-Q132-S
-        label: ESP2 GPIO 25 → P3-D4184-18 Cool → 1.01 Zádveří (0.25 A)
+        tbId: null
+        label: ESP2 GPIO 25 -> P3-D4184-18 Cool -> 1.01 Zádveří (0.25 A)
         trace: >-
-          P3-ESP2 (header pin 20, GPIO 25) → P3-D4184-18 PWM/TRIG → OUT− (Cool) → P3-TB-X-Q132-S
-          (C-) → Q132-S · 1.01 Zádveří · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 →
-          D4184 24V+/24V−; +24 V bus at WAGO
+          P3-ESP2 (header pin 20, GPIO 25) -> P3-D4184-18 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+          direct from top entry -> Q132-S | 1.01 Zádveří | Cool | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-19
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -1090,11 +1122,11 @@ pwmAmps:
     deviceId: Q133-S
     gpio: 2
     drivenByEsp: P3-ESP3
-    xMm: 151
-    yMm: 768.2
+    xMm: 837
+    yMm: 216.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: warm
@@ -1104,12 +1136,12 @@ pwmAmps:
         esp32: P3-ESP3
         gpio: 2
         headerPin: 15
-        tbId: P3-TB-X-Q133-S
-        label: ESP3 GPIO 2 → P3-D4184-19 Warm → 1.01 Zádveří (0.25 A)
+        tbId: null
+        label: ESP3 GPIO 2 -> P3-D4184-19 Warm -> 1.01 Zádveří (0.25 A)
         trace: >-
-          P3-ESP3 (header pin 15, GPIO 2) → P3-D4184-19 PWM/TRIG → OUT− (Warm) → P3-TB-X-Q133-S (W-)
-          → Q133-S · 1.01 Zádveří · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP3 (header pin 15, GPIO 2) -> P3-D4184-19 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry -> Q133-S | 1.01 Zádveří | Warm | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
   - id: P3-D4184-20
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -1119,11 +1151,11 @@ pwmAmps:
     deviceId: Q133-S
     gpio: 3
     drivenByEsp: P3-ESP3
-    xMm: 151
-    yMm: 813.2
+    xMm: 837
+    yMm: 278.2
     holderMm:
-      w: 22
-      h: 42
+      w: 24
+      h: 48
     channels:
       - ch: 1
         color: cool
@@ -1133,323 +1165,49 @@ pwmAmps:
         esp32: P3-ESP3
         gpio: 3
         headerPin: 14
-        tbId: P3-TB-X-Q133-S
-        label: ESP3 GPIO 3 → P3-D4184-20 Cool → 1.01 Zádveří (0.25 A)
+        tbId: null
+        label: ESP3 GPIO 3 -> P3-D4184-20 Cool -> 1.01 Zádveří (0.25 A)
         trace: >-
-          P3-ESP3 (header pin 14, GPIO 3) → P3-D4184-20 PWM/TRIG → OUT− (Cool) → P3-TB-X-Q133-S (C-)
-          → Q133-S · 1.01 Zádveří · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-          24V+/24V−; +24 V bus at WAGO
+          P3-ESP3 (header pin 14, GPIO 3) -> P3-D4184-20 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+          direct from top entry -> Q133-S | 1.01 Zádveří | Cool | 0.25 A / 6 W -> Module 24V from
+          PTFIX/NDR; light +24V cores on red PTFIX only
 terminations:
-  lightWagoTop: true
+  lightWagoTop: false
+  noWago: true
+  ptfixPlus24V: true
+  ptfixMinus24V: true
+  lightPlus24OnPtfix: true
+  warmCoolDirectToD4184: true
   fieldUtpDirectToEsp: true
   rackEthToFlexMiniPort1: true
   mainsBottomOnly: true
-wagoTerminals:
-  - tbId: P3-TB-015
-    cableNumber: 15
-    xMm: 33
-    yMm: 252
-    widthMm: 20.8
-    slices:
-      - index: 0
-        label: 24V+
-        role: +24 V
-        fullLabel: 'Cable #15 · 1.16 Garáž · C15-S CeilingLight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 1
-        label: 24V+_2
-        role: +24 V
-        fullLabel: 'Cable #15 · 1.16 Garáž · C15-S CeilingLight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 2
-        label: W-
-        role: Warm (−)
-        fullLabel: 'Cable #15 · 1.16 Garáž · C15-S CeilingLight · Warm (−) · 1.042 A'
-        busJumper: false
-        circuitId: ckt-36
-      - index: 3
-        label: C-
-        role: Cool (−)
-        fullLabel: 'Cable #15 · 1.16 Garáž · C15-S CeilingLight · Cool (−) · 1.042 A'
-        busJumper: false
-        circuitId: ckt-37
-  - tbId: P3-TB-094
-    cableNumber: 94
-    xMm: 63.8
-    yMm: 252
-    widthMm: 20.8
-    slices:
-      - index: 0
-        label: 24V+
-        role: +24 V
-        fullLabel: 'Cable #94 · 1.19 WC · C94-S Downlight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 1
-        label: 24V+_2
-        role: +24 V
-        fullLabel: 'Cable #94 · 1.19 WC · C94-S Downlight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 2
-        label: W-
-        role: Warm (−)
-        fullLabel: 'Cable #94 · 1.19 WC · C94-S Downlight · Warm (−) · 0.25 A'
-        busJumper: false
-        circuitId: ckt-49
-      - index: 3
-        label: C-
-        role: Cool (−)
-        fullLabel: 'Cable #94 · 1.19 WC · C94-S Downlight · Cool (−) · 0.25 A'
-        busJumper: false
-        circuitId: ckt-50
-  - tbId: P3-TB-103
-    cableNumber: 103
-    xMm: 94.6
-    yMm: 252
-    widthMm: 20.8
-    slices:
-      - index: 0
-        label: 24V+
-        role: +24 V
-        fullLabel: 'Cable #103 · 1.20 Koupelna · C103-S Downlight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 1
-        label: 24V+_2
-        role: +24 V
-        fullLabel: 'Cable #103 · 1.20 Koupelna · C103-S Downlight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 2
-        label: W-
-        role: Warm (−)
-        fullLabel: 'Cable #103 · 1.20 Koupelna · C103-S Downlight · Warm (−) · 0.25 A'
-        busJumper: false
-        circuitId: ckt-2
-      - index: 3
-        label: C-
-        role: Cool (−)
-        fullLabel: 'Cable #103 · 1.20 Koupelna · C103-S Downlight · Cool (−) · 0.25 A'
-        busJumper: false
-        circuitId: ckt-3
-  - tbId: P3-TB-104
-    cableNumber: 104
-    xMm: 125.39999999999999
-    yMm: 252
-    widthMm: 20.8
-    slices:
-      - index: 0
-        label: 24V+
-        role: +24 V
-        fullLabel: 'Cable #104 · 1.20 Koupelna · C104-S Downlight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 1
-        label: 24V+_2
-        role: +24 V
-        fullLabel: 'Cable #104 · 1.20 Koupelna · C104-S Downlight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 2
-        label: W-
-        role: Warm (−)
-        fullLabel: 'Cable #104 · 1.20 Koupelna · C104-S Downlight · Warm (−) · 0.25 A'
-        busJumper: false
-        circuitId: ckt-4
-      - index: 3
-        label: C-
-        role: Cool (−)
-        fullLabel: 'Cable #104 · 1.20 Koupelna · C104-S Downlight · Cool (−) · 0.25 A'
-        busJumper: false
-        circuitId: ckt-5
-  - tbId: P3-TB-105
-    cableNumber: 105
-    xMm: 156.2
-    yMm: 252
-    widthMm: 20.8
-    slices:
-      - index: 0
-        label: 24V+
-        role: +24 V
-        fullLabel: 'Cable #105 · 1.20 Koupelna · C105-S Downlight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 1
-        label: 24V+_2
-        role: +24 V
-        fullLabel: 'Cable #105 · 1.20 Koupelna · C105-S Downlight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 2
-        label: W-
-        role: Warm (−)
-        fullLabel: 'Cable #105 · 1.20 Koupelna · C105-S Downlight · Warm (−) · 0.25 A'
-        busJumper: false
-        circuitId: ckt-6
-      - index: 3
-        label: C-
-        role: Cool (−)
-        fullLabel: 'Cable #105 · 1.20 Koupelna · C105-S Downlight · Cool (−) · 0.25 A'
-        busJumper: false
-        circuitId: ckt-7
-  - tbId: P3-TB-106
-    cableNumber: 106
-    xMm: 187
-    yMm: 252
-    widthMm: 20.8
-    slices:
-      - index: 0
-        label: 24V+
-        role: +24 V
-        fullLabel: 'Cable #106 · 1.20 Koupelna · C106-S Downlight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 1
-        label: 24V+_2
-        role: +24 V
-        fullLabel: 'Cable #106 · 1.20 Koupelna · C106-S Downlight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 2
-        label: W-
-        role: Warm (−)
-        fullLabel: 'Cable #106 · 1.20 Koupelna · C106-S Downlight · Warm (−) · 0.25 A'
-        busJumper: false
-        circuitId: ckt-8
-      - index: 3
-        label: C-
-        role: Cool (−)
-        fullLabel: 'Cable #106 · 1.20 Koupelna · C106-S Downlight · Cool (−) · 0.25 A'
-        busJumper: false
-        circuitId: ckt-9
-  - tbId: P3-TB-108
-    cableNumber: 108
-    xMm: 217.8
-    yMm: 252
-    widthMm: 20.8
-    slices:
-      - index: 0
-        label: 24V+
-        role: +24 V
-        fullLabel: 'Cable #108 · 1.17 Chodba · C108-S Downlight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 1
-        label: 24V+_2
-        role: +24 V
-        fullLabel: 'Cable #108 · 1.17 Chodba · C108-S Downlight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 2
-        label: W-
-        role: Warm (−)
-        fullLabel: 'Cable #108 · 1.17 Chodba · C108-S Downlight · Warm (−) · 0.25 A'
-        busJumper: false
-        circuitId: ckt-17
-      - index: 3
-        label: C-
-        role: Cool (−)
-        fullLabel: 'Cable #108 · 1.17 Chodba · C108-S Downlight · Cool (−) · 0.25 A'
-        busJumper: false
-        circuitId: ckt-18
-  - tbId: P3-TB-109
-    cableNumber: 109
-    xMm: 248.60000000000002
-    yMm: 252
-    widthMm: 20.8
-    slices:
-      - index: 0
-        label: 24V+
-        role: +24 V
-        fullLabel: 'Cable #109 · 1.17 Chodba · C109-S Downlight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 1
-        label: 24V+_2
-        role: +24 V
-        fullLabel: 'Cable #109 · 1.17 Chodba · C109-S Downlight · +24 V'
-        busJumper: true
-        circuitId: null
-      - index: 2
-        label: W-
-        role: Warm (−)
-        fullLabel: 'Cable #109 · 1.17 Chodba · C109-S Downlight · Warm (−) · 0.25 A'
-        busJumper: false
-        circuitId: ckt-19
-      - index: 3
-        label: C-
-        role: Cool (−)
-        fullLabel: 'Cable #109 · 1.17 Chodba · C109-S Downlight · Cool (−) · 0.25 A'
-        busJumper: false
-        circuitId: ckt-20
-  - tbId: P3-TB-X-Q132-S
-    cableNumber: null
-    xMm: 279.40000000000003
-    yMm: 252
-    widthMm: 20.8
-    slices:
-      - index: 0
-        label: 24V+
-        role: +24 V
-        fullLabel: Cable (unnumbered) · 1.01 Zádveří · Q132-S Downlight · +24 V
-        busJumper: true
-        circuitId: null
-      - index: 1
-        label: 24V+_2
-        role: +24 V
-        fullLabel: Cable (unnumbered) · 1.01 Zádveří · Q132-S Downlight · +24 V
-        busJumper: true
-        circuitId: null
-      - index: 2
-        label: W-
-        role: Warm (−)
-        fullLabel: Cable (unnumbered) · 1.01 Zádveří · Q132-S Downlight · Warm (−) · 0.25 A
-        busJumper: false
-        circuitId: ckt-53
-      - index: 3
-        label: C-
-        role: Cool (−)
-        fullLabel: Cable (unnumbered) · 1.01 Zádveří · Q132-S Downlight · Cool (−) · 0.25 A
-        busJumper: false
-        circuitId: ckt-54
-  - tbId: P3-TB-X-Q133-S
-    cableNumber: null
-    xMm: 310.20000000000005
-    yMm: 252
-    widthMm: 20.8
-    slices:
-      - index: 0
-        label: 24V+
-        role: +24 V
-        fullLabel: Cable (unnumbered) · 1.01 Zádveří · Q133-S Downlight · +24 V
-        busJumper: true
-        circuitId: null
-      - index: 1
-        label: 24V+_2
-        role: +24 V
-        fullLabel: Cable (unnumbered) · 1.01 Zádveří · Q133-S Downlight · +24 V
-        busJumper: true
-        circuitId: null
-      - index: 2
-        label: W-
-        role: Warm (−)
-        fullLabel: Cable (unnumbered) · 1.01 Zádveří · Q133-S Downlight · Warm (−) · 0.25 A
-        busJumper: false
-        circuitId: ckt-55
-      - index: 3
-        label: C-
-        role: Cool (−)
-        fullLabel: Cable (unnumbered) · 1.01 Zádveří · Q133-S Downlight · Cool (−) · 0.25 A
-        busJumper: false
-        circuitId: ckt-56
+wagoTerminals: []
+ptfix:
+  plus:
+    id: P3-PTFIX-P24
+    model: PTFIX 6/18 + 6X2,5 NS35A RD
+    mm:
+      w: 72.5
+      h: 45.7
+      d: 30.9
+    xMm: 253.9
+    yMm: 93.75
+  minus:
+    id: P3-PTFIX-N24
+    model: PTFIX 6/18 + 6X2,5 NS35A BK
+    mm:
+      w: 72.5
+      h: 45.7
+      d: 30.9
+    xMm: 340.4
+    yMm: 93.75
 circuits:
   - id: ckt-1
     kind: contact
-    label: ESP1 GPIO 32 ← 1.20 Koupelna WindowContact
-    trace: WindowContact · 1.20 Koupelna → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1 GPIO 32
+    label: ESP1 GPIO 32 <- 1.20 Koupelna WindowContact
+    trace: >-
+      WindowContact | 1.20 Koupelna -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1 GPIO
+      32
     deviceId: C102-M
     wireClass: CONTACT
     ports:
@@ -1458,11 +1216,11 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-2
     kind: pwm_drive
-    label: ESP1 GPIO 16 → P3-D4184-01 Warm → 1.20 Koupelna (0.25 A)
+    label: ESP1 GPIO 16 -> P3-D4184-01 Warm -> 1.20 Koupelna (0.25 A)
     trace: >-
-      P3-ESP1 (header pin 6, GPIO 16) → P3-D4184-01 PWM/TRIG → OUT− (Warm) → P3-TB-103 (W-) → C103-S
-      · 1.20 Koupelna · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184 24V+/24V−; +24
-      V bus at WAGO
+      P3-ESP1 (header pin 6, GPIO 16) -> P3-D4184-01 PWM/TRIG -> OUT- (Warm) -> CYKY Warm- direct
+      from top entry -> C103-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: C103-S
     wireClass: PWM_W
     ports:
@@ -1470,14 +1228,15 @@ circuits:
       ampIn: P3-D4184-01-PWM
       ampGnd: P3-D4184-01-GND
       ampOut: P3-D4184-01-OUT-
-      tb: P3-TB-103-W-
+      lightReturn: light-C103-S-W-
+      tb: null
   - id: ckt-3
     kind: pwm_drive
-    label: ESP1 GPIO 17 → P3-D4184-02 Cool → 1.20 Koupelna (0.25 A)
+    label: ESP1 GPIO 17 -> P3-D4184-02 Cool -> 1.20 Koupelna (0.25 A)
     trace: >-
-      P3-ESP1 (header pin 5, GPIO 17) → P3-D4184-02 PWM/TRIG → OUT− (Cool) → P3-TB-103 (C-) → C103-S
-      · 1.20 Koupelna · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184 24V+/24V−; +24
-      V bus at WAGO
+      P3-ESP1 (header pin 5, GPIO 17) -> P3-D4184-02 PWM/TRIG -> OUT- (Cool) -> CYKY Cool- direct
+      from top entry -> C103-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: C103-S
     wireClass: PWM_C
     ports:
@@ -1485,14 +1244,15 @@ circuits:
       ampIn: P3-D4184-02-PWM
       ampGnd: P3-D4184-02-GND
       ampOut: P3-D4184-02-OUT-
-      tb: P3-TB-103-C-
+      lightReturn: light-C103-S-C-
+      tb: null
   - id: ckt-4
     kind: pwm_drive
-    label: ESP1 GPIO 18 → P3-D4184-03 Warm → 1.20 Koupelna (0.25 A)
+    label: ESP1 GPIO 18 -> P3-D4184-03 Warm -> 1.20 Koupelna (0.25 A)
     trace: >-
-      P3-ESP1 (header pin 4, GPIO 18) → P3-D4184-03 PWM/TRIG → OUT− (Warm) → P3-TB-104 (W-) → C104-S
-      · 1.20 Koupelna · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184 24V+/24V−; +24
-      V bus at WAGO
+      P3-ESP1 (header pin 4, GPIO 18) -> P3-D4184-03 PWM/TRIG -> OUT- (Warm) -> CYKY Warm- direct
+      from top entry -> C104-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: C104-S
     wireClass: PWM_W
     ports:
@@ -1500,14 +1260,15 @@ circuits:
       ampIn: P3-D4184-03-PWM
       ampGnd: P3-D4184-03-GND
       ampOut: P3-D4184-03-OUT-
-      tb: P3-TB-104-W-
+      lightReturn: light-C104-S-W-
+      tb: null
   - id: ckt-5
     kind: pwm_drive
-    label: ESP1 GPIO 19 → P3-D4184-04 Cool → 1.20 Koupelna (0.25 A)
+    label: ESP1 GPIO 19 -> P3-D4184-04 Cool -> 1.20 Koupelna (0.25 A)
     trace: >-
-      P3-ESP1 (header pin 2, GPIO 19) → P3-D4184-04 PWM/TRIG → OUT− (Cool) → P3-TB-104 (C-) → C104-S
-      · 1.20 Koupelna · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184 24V+/24V−; +24
-      V bus at WAGO
+      P3-ESP1 (header pin 2, GPIO 19) -> P3-D4184-04 PWM/TRIG -> OUT- (Cool) -> CYKY Cool- direct
+      from top entry -> C104-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: C104-S
     wireClass: PWM_C
     ports:
@@ -1515,14 +1276,15 @@ circuits:
       ampIn: P3-D4184-04-PWM
       ampGnd: P3-D4184-04-GND
       ampOut: P3-D4184-04-OUT-
-      tb: P3-TB-104-C-
+      lightReturn: light-C104-S-C-
+      tb: null
   - id: ckt-6
     kind: pwm_drive
-    label: ESP1 GPIO 20 → P3-D4184-05 Warm → 1.20 Koupelna (0.25 A)
+    label: ESP1 GPIO 20 -> P3-D4184-05 Warm -> 1.20 Koupelna (0.25 A)
     trace: >-
-      P3-ESP1 (header pin 35, GPIO 20) → P3-D4184-05 PWM/TRIG → OUT− (Warm) → P3-TB-105 (W-) →
-      C105-S · 1.20 Koupelna · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-      24V+/24V−; +24 V bus at WAGO
+      P3-ESP1 (header pin 35, GPIO 20) -> P3-D4184-05 PWM/TRIG -> OUT- (Warm) -> CYKY Warm- direct
+      from top entry -> C105-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: C105-S
     wireClass: PWM_W
     ports:
@@ -1530,14 +1292,15 @@ circuits:
       ampIn: P3-D4184-05-PWM
       ampGnd: P3-D4184-05-GND
       ampOut: P3-D4184-05-OUT-
-      tb: P3-TB-105-W-
+      lightReturn: light-C105-S-W-
+      tb: null
   - id: ckt-7
     kind: pwm_drive
-    label: ESP1 GPIO 21 → P3-D4184-06 Cool → 1.20 Koupelna (0.25 A)
+    label: ESP1 GPIO 21 -> P3-D4184-06 Cool -> 1.20 Koupelna (0.25 A)
     trace: >-
-      P3-ESP1 (header pin 34, GPIO 21) → P3-D4184-06 PWM/TRIG → OUT− (Cool) → P3-TB-105 (C-) →
-      C105-S · 1.20 Koupelna · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-      24V+/24V−; +24 V bus at WAGO
+      P3-ESP1 (header pin 34, GPIO 21) -> P3-D4184-06 PWM/TRIG -> OUT- (Cool) -> CYKY Cool- direct
+      from top entry -> C105-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: C105-S
     wireClass: PWM_C
     ports:
@@ -1545,14 +1308,15 @@ circuits:
       ampIn: P3-D4184-06-PWM
       ampGnd: P3-D4184-06-GND
       ampOut: P3-D4184-06-OUT-
-      tb: P3-TB-105-C-
+      lightReturn: light-C105-S-C-
+      tb: null
   - id: ckt-8
     kind: pwm_drive
-    label: ESP1 GPIO 22 → P3-D4184-07 Warm → 1.20 Koupelna (0.25 A)
+    label: ESP1 GPIO 22 -> P3-D4184-07 Warm -> 1.20 Koupelna (0.25 A)
     trace: >-
-      P3-ESP1 (header pin 32, GPIO 22) → P3-D4184-07 PWM/TRIG → OUT− (Warm) → P3-TB-106 (W-) →
-      C106-S · 1.20 Koupelna · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-      24V+/24V−; +24 V bus at WAGO
+      P3-ESP1 (header pin 32, GPIO 22) -> P3-D4184-07 PWM/TRIG -> OUT- (Warm) -> CYKY Warm- direct
+      from top entry -> C106-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: C106-S
     wireClass: PWM_W
     ports:
@@ -1560,14 +1324,15 @@ circuits:
       ampIn: P3-D4184-07-PWM
       ampGnd: P3-D4184-07-GND
       ampOut: P3-D4184-07-OUT-
-      tb: P3-TB-106-W-
+      lightReturn: light-C106-S-W-
+      tb: null
   - id: ckt-9
     kind: pwm_drive
-    label: ESP1 GPIO 23 → P3-D4184-08 Cool → 1.20 Koupelna (0.25 A)
+    label: ESP1 GPIO 23 -> P3-D4184-08 Cool -> 1.20 Koupelna (0.25 A)
     trace: >-
-      P3-ESP1 (header pin 31, GPIO 23) → P3-D4184-08 PWM/TRIG → OUT− (Cool) → P3-TB-106 (C-) →
-      C106-S · 1.20 Koupelna · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-      24V+/24V−; +24 V bus at WAGO
+      P3-ESP1 (header pin 31, GPIO 23) -> P3-D4184-08 PWM/TRIG -> OUT- (Cool) -> CYKY Cool- direct
+      from top entry -> C106-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: C106-S
     wireClass: PWM_C
     ports:
@@ -1575,13 +1340,14 @@ circuits:
       ampIn: P3-D4184-08-PWM
       ampGnd: P3-D4184-08-GND
       ampOut: P3-D4184-08-OUT-
-      tb: P3-TB-106-C-
+      lightReturn: light-C106-S-C-
+      tb: null
   - id: ckt-10
     kind: switch
-    label: ESP1 GPIO 2 ← 1.17 Chodba rocker-1-1:up
+    label: ESP1 GPIO 2 <- 1.17 Chodba rocker-1-1:up
     trace: >-
-      C107-2V · 1.17 Chodba · rocker-1-1:up → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1
-      screw terminal GPIO 2 (pin 15)
+      C107-2V | 1.17 Chodba | rocker-1-1:up -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP1 screw terminal GPIO 2 (pin 15)
     deviceId: C107-2V
     wireClass: SW
     ports:
@@ -1590,10 +1356,10 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-11
     kind: switch
-    label: ESP1 GPIO 3 ← 1.17 Chodba rocker-1-1:down
+    label: ESP1 GPIO 3 <- 1.17 Chodba rocker-1-1:down
     trace: >-
-      C107-2V · 1.17 Chodba · rocker-1-1:down → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1
-      screw terminal GPIO 3 (pin 14)
+      C107-2V | 1.17 Chodba | rocker-1-1:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP1 screw terminal GPIO 3 (pin 14)
     deviceId: C107-2V
     wireClass: SW
     ports:
@@ -1602,10 +1368,10 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-12
     kind: switch
-    label: ESP1 GPIO 4 ← 1.17 Chodba rocker-2-2:up
+    label: ESP1 GPIO 4 <- 1.17 Chodba rocker-2-2:up
     trace: >-
-      C107-2V · 1.17 Chodba · rocker-2-2:up → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1
-      screw terminal GPIO 4 (pin 12)
+      C107-2V | 1.17 Chodba | rocker-2-2:up -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP1 screw terminal GPIO 4 (pin 12)
     deviceId: C107-2V
     wireClass: SW
     ports:
@@ -1614,10 +1380,10 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-13
     kind: switch
-    label: ESP1 GPIO 5 ← 1.17 Chodba rocker-2-2:down
+    label: ESP1 GPIO 5 <- 1.17 Chodba rocker-2-2:down
     trace: >-
-      C107-2V · 1.17 Chodba · rocker-2-2:down → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1
-      screw terminal GPIO 5 (pin 11)
+      C107-2V | 1.17 Chodba | rocker-2-2:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP1 screw terminal GPIO 5 (pin 11)
     deviceId: C107-2V
     wireClass: SW
     ports:
@@ -1626,8 +1392,8 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-14
     kind: contact
-    label: ESP1 GPIO 24 ← 1.17 Chodba DoorContact
-    trace: DoorContact · 1.17 Chodba → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1 GPIO 24
+    label: ESP1 GPIO 24 <- 1.17 Chodba DoorContact
+    trace: DoorContact | 1.17 Chodba -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1 GPIO 24
     deviceId: C107-M
     wireClass: CONTACT
     ports:
@@ -1636,10 +1402,10 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-15
     kind: switch
-    label: ESP1 GPIO 6 ← 1.17 Chodba rocker:up
+    label: ESP1 GPIO 6 <- 1.17 Chodba rocker:up
     trace: >-
-      C107-V · 1.17 Chodba · rocker:up → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1 screw
-      terminal GPIO 6 (pin 10)
+      C107-V | 1.17 Chodba | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
+      screw terminal GPIO 6 (pin 10)
     deviceId: C107-V
     wireClass: SW
     ports:
@@ -1648,10 +1414,10 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-16
     kind: switch
-    label: ESP1 GPIO 46 ← 1.17 Chodba rocker:down
+    label: ESP1 GPIO 46 <- 1.17 Chodba rocker:down
     trace: >-
-      C107-V · 1.17 Chodba · rocker:down → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1 screw
-      terminal GPIO 46 (pin 24)
+      C107-V | 1.17 Chodba | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
+      screw terminal GPIO 46 (pin 24)
     deviceId: C107-V
     wireClass: SW
     ports:
@@ -1660,11 +1426,11 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-17
     kind: pwm_drive
-    label: ESP1 GPIO 47 → P3-D4184-09 Warm → 1.17 Chodba (0.25 A)
+    label: ESP1 GPIO 47 -> P3-D4184-09 Warm -> 1.17 Chodba (0.25 A)
     trace: >-
-      P3-ESP1 (header pin 22, GPIO 47) → P3-D4184-09 PWM/TRIG → OUT− (Warm) → P3-TB-108 (W-) →
-      C108-S · 1.17 Chodba · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-      24V+/24V−; +24 V bus at WAGO
+      P3-ESP1 (header pin 22, GPIO 47) -> P3-D4184-09 PWM/TRIG -> OUT- (Warm) -> CYKY Warm- direct
+      from top entry -> C108-S | 1.17 Chodba | Warm | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: C108-S
     wireClass: PWM_W
     ports:
@@ -1672,14 +1438,15 @@ circuits:
       ampIn: P3-D4184-09-PWM
       ampGnd: P3-D4184-09-GND
       ampOut: P3-D4184-09-OUT-
-      tb: P3-TB-108-W-
+      lightReturn: light-C108-S-W-
+      tb: null
   - id: ckt-18
     kind: pwm_drive
-    label: ESP1 GPIO 48 → P3-D4184-10 Cool → 1.17 Chodba (0.25 A)
+    label: ESP1 GPIO 48 -> P3-D4184-10 Cool -> 1.17 Chodba (0.25 A)
     trace: >-
-      P3-ESP1 (header pin 21, GPIO 48) → P3-D4184-10 PWM/TRIG → OUT− (Cool) → P3-TB-108 (C-) →
-      C108-S · 1.17 Chodba · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-      24V+/24V−; +24 V bus at WAGO
+      P3-ESP1 (header pin 21, GPIO 48) -> P3-D4184-10 PWM/TRIG -> OUT- (Cool) -> CYKY Cool- direct
+      from top entry -> C108-S | 1.17 Chodba | Cool | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: C108-S
     wireClass: PWM_C
     ports:
@@ -1687,14 +1454,15 @@ circuits:
       ampIn: P3-D4184-10-PWM
       ampGnd: P3-D4184-10-GND
       ampOut: P3-D4184-10-OUT-
-      tb: P3-TB-108-C-
+      lightReturn: light-C108-S-C-
+      tb: null
   - id: ckt-19
     kind: pwm_drive
-    label: ESP1 GPIO 14 → P3-D4184-11 Warm → 1.17 Chodba (0.25 A)
+    label: ESP1 GPIO 14 -> P3-D4184-11 Warm -> 1.17 Chodba (0.25 A)
     trace: >-
-      P3-ESP1 (header pin 9, GPIO 14) → P3-D4184-11 PWM/TRIG → OUT− (Warm) → P3-TB-109 (W-) → C109-S
-      · 1.17 Chodba · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184 24V+/24V−; +24 V
-      bus at WAGO
+      P3-ESP1 (header pin 9, GPIO 14) -> P3-D4184-11 PWM/TRIG -> OUT- (Warm) -> CYKY Warm- direct
+      from top entry -> C109-S | 1.17 Chodba | Warm | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: C109-S
     wireClass: PWM_W
     ports:
@@ -1702,14 +1470,15 @@ circuits:
       ampIn: P3-D4184-11-PWM
       ampGnd: P3-D4184-11-GND
       ampOut: P3-D4184-11-OUT-
-      tb: P3-TB-109-W-
+      lightReturn: light-C109-S-W-
+      tb: null
   - id: ckt-20
     kind: pwm_drive
-    label: ESP1 GPIO 54 → P3-D4184-12 Cool → 1.17 Chodba (0.25 A)
+    label: ESP1 GPIO 54 -> P3-D4184-12 Cool -> 1.17 Chodba (0.25 A)
     trace: >-
-      P3-ESP1 (header pin 1, GPIO 54) → P3-D4184-12 PWM/TRIG → OUT− (Cool) → P3-TB-109 (C-) → C109-S
-      · 1.17 Chodba · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184 24V+/24V−; +24 V
-      bus at WAGO
+      P3-ESP1 (header pin 1, GPIO 54) -> P3-D4184-12 PWM/TRIG -> OUT- (Cool) -> CYKY Cool- direct
+      from top entry -> C109-S | 1.17 Chodba | Cool | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: C109-S
     wireClass: PWM_C
     ports:
@@ -1717,11 +1486,14 @@ circuits:
       ampIn: P3-D4184-12-PWM
       ampGnd: P3-D4184-12-GND
       ampOut: P3-D4184-12-OUT-
-      tb: P3-TB-109-C-
+      lightReturn: light-C109-S-C-
+      tb: null
   - id: ckt-21
     kind: mmwave
-    label: ESP2 GPIO 2 ↔ 1.16 Garáž mmWave mmwave-tx
-    trace: mmWave · 1.16 Garáž · mmwave-tx → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 GPIO 2
+    label: ESP2 GPIO 2 <-> 1.16 Garáž mmWave mmwave-tx
+    trace: >-
+      mmWave | 1.16 Garáž | mmwave-tx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      GPIO 2
     deviceId: C126-R
     wireClass: MMWAVE
     ports:
@@ -1730,8 +1502,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-22
     kind: mmwave
-    label: ESP2 GPIO 3 ↔ 1.16 Garáž mmWave mmwave-rx
-    trace: mmWave · 1.16 Garáž · mmwave-rx → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 GPIO 3
+    label: ESP2 GPIO 3 <-> 1.16 Garáž mmWave mmwave-rx
+    trace: >-
+      mmWave | 1.16 Garáž | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      GPIO 3
     deviceId: C126-R
     wireClass: MMWAVE
     ports:
@@ -1740,10 +1514,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-23
     kind: switch
-    label: ESP2 GPIO 4 ← 1.16 Garáž rocker-1-1:up
+    label: ESP2 GPIO 4 <- 1.16 Garáž rocker-1-1:up
     trace: >-
-      C128-2V · 1.16 Garáž · rocker-1-1:up → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2
-      screw terminal GPIO 4 (pin 12)
+      C128-2V | 1.16 Garáž | rocker-1-1:up -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP2 screw terminal GPIO 4 (pin 12)
     deviceId: C128-2V
     wireClass: SW
     ports:
@@ -1752,10 +1526,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-24
     kind: switch
-    label: ESP2 GPIO 5 ← 1.16 Garáž rocker-1-1:down
+    label: ESP2 GPIO 5 <- 1.16 Garáž rocker-1-1:down
     trace: >-
-      C128-2V · 1.16 Garáž · rocker-1-1:down → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2
-      screw terminal GPIO 5 (pin 11)
+      C128-2V | 1.16 Garáž | rocker-1-1:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP2 screw terminal GPIO 5 (pin 11)
     deviceId: C128-2V
     wireClass: SW
     ports:
@@ -1764,10 +1538,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-25
     kind: switch
-    label: ESP2 GPIO 6 ← 1.16 Garáž rocker-2-2:up
+    label: ESP2 GPIO 6 <- 1.16 Garáž rocker-2-2:up
     trace: >-
-      C128-2V · 1.16 Garáž · rocker-2-2:up → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2
-      screw terminal GPIO 6 (pin 10)
+      C128-2V | 1.16 Garáž | rocker-2-2:up -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP2 screw terminal GPIO 6 (pin 10)
     deviceId: C128-2V
     wireClass: SW
     ports:
@@ -1776,10 +1550,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-26
     kind: switch
-    label: ESP2 GPIO 14 ← 1.16 Garáž rocker-2-2:down
+    label: ESP2 GPIO 14 <- 1.16 Garáž rocker-2-2:down
     trace: >-
-      C128-2V · 1.16 Garáž · rocker-2-2:down → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2
-      screw terminal GPIO 14 (pin 9)
+      C128-2V | 1.16 Garáž | rocker-2-2:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP2 screw terminal GPIO 14 (pin 9)
     deviceId: C128-2V
     wireClass: SW
     ports:
@@ -1788,10 +1562,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-27
     kind: switch
-    label: ESP2 GPIO 15 ← 1.16 Garáž rocker:up
+    label: ESP2 GPIO 15 <- 1.16 Garáž rocker:up
     trace: >-
-      C128-V · 1.16 Garáž · rocker:up → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 screw
-      terminal GPIO 15 (pin 7)
+      C128-V | 1.16 Garáž | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      screw terminal GPIO 15 (pin 7)
     deviceId: C128-V
     wireClass: SW
     ports:
@@ -1800,10 +1574,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-28
     kind: switch
-    label: ESP2 GPIO 7 ← 1.16 Garáž rocker:down
+    label: ESP2 GPIO 7 <- 1.16 Garáž rocker:down
     trace: >-
-      C128-V · 1.16 Garáž · rocker:down → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 screw
-      terminal GPIO 7 (pin 17)
+      C128-V | 1.16 Garáž | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      screw terminal GPIO 7 (pin 17)
     deviceId: C128-V
     wireClass: SW
     ports:
@@ -1812,10 +1586,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-29
     kind: mmwave
-    label: ESP1 GPIO 15 ↔ 1.01 Zádveří mmWave mmwave-tx
+    label: ESP1 GPIO 15 <-> 1.01 Zádveří mmWave mmwave-tx
     trace: >-
-      mmWave · 1.01 Zádveří · mmwave-tx → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1 GPIO
-      15
+      mmWave | 1.01 Zádveří | mmwave-tx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
+      GPIO 15
     deviceId: C131-R
     wireClass: MMWAVE
     ports:
@@ -1824,10 +1598,10 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-30
     kind: mmwave
-    label: ESP1 GPIO 26 ↔ 1.01 Zádveří mmWave mmwave-rx
+    label: ESP1 GPIO 26 <-> 1.01 Zádveří mmWave mmwave-rx
     trace: >-
-      mmWave · 1.01 Zádveří · mmwave-rx → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1 GPIO
-      26
+      mmWave | 1.01 Zádveří | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
+      GPIO 26
     deviceId: C131-R
     wireClass: MMWAVE
     ports:
@@ -1836,8 +1610,10 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-31
     kind: contact
-    label: ESP1 GPIO 33 ← 1.20 Koupelna DoorContact
-    trace: DoorContact · 1.20 Koupelna → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1 GPIO 33
+    label: ESP1 GPIO 33 <- 1.20 Koupelna DoorContact
+    trace: >-
+      DoorContact | 1.20 Koupelna -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1 GPIO
+      33
     deviceId: C132-M
     wireClass: CONTACT
     ports:
@@ -1846,10 +1622,10 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-32
     kind: mmwave
-    label: ESP1 GPIO 27 ↔ 1.20 Koupelna mmWave mmwave-tx
+    label: ESP1 GPIO 27 <-> 1.20 Koupelna mmWave mmwave-tx
     trace: >-
-      mmWave · 1.20 Koupelna · mmwave-tx → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1 GPIO
-      27
+      mmWave | 1.20 Koupelna | mmwave-tx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
+      GPIO 27
     deviceId: C132-R
     wireClass: MMWAVE
     ports:
@@ -1858,10 +1634,10 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-33
     kind: mmwave
-    label: ESP1 GPIO 7 ↔ 1.20 Koupelna mmWave mmwave-rx
+    label: ESP1 GPIO 7 <-> 1.20 Koupelna mmWave mmwave-rx
     trace: >-
-      mmWave · 1.20 Koupelna · mmwave-rx → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1 GPIO
-      7
+      mmWave | 1.20 Koupelna | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
+      GPIO 7
     deviceId: C132-R
     wireClass: MMWAVE
     ports:
@@ -1870,10 +1646,10 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-34
     kind: switch
-    label: ESP1 GPIO 8 ← 1.20 Koupelna rocker:up
+    label: ESP1 GPIO 8 <- 1.20 Koupelna rocker:up
     trace: >-
-      C132-V · 1.20 Koupelna · rocker:up → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1 screw
-      terminal GPIO 8 (pin 16)
+      C132-V | 1.20 Koupelna | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
+      screw terminal GPIO 8 (pin 16)
     deviceId: C132-V
     wireClass: SW
     ports:
@@ -1882,10 +1658,10 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-35
     kind: switch
-    label: ESP1 GPIO 25 ← 1.20 Koupelna rocker:down
+    label: ESP1 GPIO 25 <- 1.20 Koupelna rocker:down
     trace: >-
-      C132-V · 1.20 Koupelna · rocker:down → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP1
-      screw terminal GPIO 25 (pin 20)
+      C132-V | 1.20 Koupelna | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP1 screw terminal GPIO 25 (pin 20)
     deviceId: C132-V
     wireClass: SW
     ports:
@@ -1894,11 +1670,11 @@ circuits:
       ceiling: P3-ESP1-utp-exit
   - id: ckt-36
     kind: pwm_drive
-    label: ESP2 GPIO 8 → P3-D4184-13 Warm → 1.16 Garáž (1.042 A)
+    label: ESP2 GPIO 8 -> P3-D4184-13 Warm -> 1.16 Garáž (1.042 A)
     trace: >-
-      P3-ESP2 (header pin 16, GPIO 8) → P3-D4184-13 PWM/TRIG → OUT− (Warm) → P3-TB-015 (W-) → C15-S
-      · 1.16 Garáž · Warm · 1.042 A / 25 W → Powered by Mean Well NDR-240-24 → D4184 24V+/24V−; +24
-      V bus at WAGO
+      P3-ESP2 (header pin 16, GPIO 8) -> P3-D4184-13 PWM/TRIG -> OUT- (Warm) -> CYKY Warm- direct
+      from top entry -> C15-S | 1.16 Garáž | Warm | 1.042 A / 25 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: C15-S
     wireClass: PWM_W
     ports:
@@ -1906,14 +1682,15 @@ circuits:
       ampIn: P3-D4184-13-PWM
       ampGnd: P3-D4184-13-GND
       ampOut: P3-D4184-13-OUT-
-      tb: P3-TB-015-W-
+      lightReturn: light-C15-S-W-
+      tb: null
   - id: ckt-37
     kind: pwm_drive
-    label: ESP2 GPIO 16 → P3-D4184-14 Cool → 1.16 Garáž (1.042 A)
+    label: ESP2 GPIO 16 -> P3-D4184-14 Cool -> 1.16 Garáž (1.042 A)
     trace: >-
-      P3-ESP2 (header pin 6, GPIO 16) → P3-D4184-14 PWM/TRIG → OUT− (Cool) → P3-TB-015 (C-) → C15-S
-      · 1.16 Garáž · Cool · 1.042 A / 25 W → Powered by Mean Well NDR-240-24 → D4184 24V+/24V−; +24
-      V bus at WAGO
+      P3-ESP2 (header pin 6, GPIO 16) -> P3-D4184-14 PWM/TRIG -> OUT- (Cool) -> CYKY Cool- direct
+      from top entry -> C15-S | 1.16 Garáž | Cool | 1.042 A / 25 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: C15-S
     wireClass: PWM_C
     ports:
@@ -1921,11 +1698,14 @@ circuits:
       ampIn: P3-D4184-14-PWM
       ampGnd: P3-D4184-14-GND
       ampOut: P3-D4184-14-OUT-
-      tb: P3-TB-015-C-
+      lightReturn: light-C15-S-C-
+      tb: null
   - id: ckt-38
     kind: mmwave
-    label: ESP2 GPIO 17 ↔ 1.02 Obývák mmWave mmwave-tx
-    trace: mmWave · 1.02 Obývák · mmwave-tx → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 GPIO 17
+    label: ESP2 GPIO 17 <-> 1.02 Obývák mmWave mmwave-tx
+    trace: >-
+      mmWave | 1.02 Obývák | mmwave-tx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      GPIO 17
     deviceId: C165-R
     wireClass: MMWAVE
     ports:
@@ -1934,8 +1714,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-39
     kind: mmwave
-    label: ESP2 GPIO 18 ↔ 1.02 Obývák mmWave mmwave-rx
-    trace: mmWave · 1.02 Obývák · mmwave-rx → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 GPIO 18
+    label: ESP2 GPIO 18 <-> 1.02 Obývák mmWave mmwave-rx
+    trace: >-
+      mmWave | 1.02 Obývák | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      GPIO 18
     deviceId: C165-R
     wireClass: MMWAVE
     ports:
@@ -1944,8 +1726,8 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-40
     kind: contact
-    label: ESP2 GPIO 19 ← 1.01 Zádveří DoorContact
-    trace: DoorContact · 1.01 Zádveří → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 GPIO 19
+    label: ESP2 GPIO 19 <- 1.01 Zádveří DoorContact
+    trace: DoorContact | 1.01 Zádveří -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2 GPIO 19
     deviceId: C90-M-1
     wireClass: CONTACT
     ports:
@@ -1954,8 +1736,8 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-41
     kind: contact
-    label: ESP2 GPIO 20 ← 1.01 Zádveří DoorContact
-    trace: DoorContact · 1.01 Zádveří → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 GPIO 20
+    label: ESP2 GPIO 20 <- 1.01 Zádveří DoorContact
+    trace: DoorContact | 1.01 Zádveří -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2 GPIO 20
     deviceId: C90-M-2
     wireClass: CONTACT
     ports:
@@ -1964,10 +1746,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-42
     kind: switch
-    label: ESP2 GPIO 21 ← 1.01 Zádveří rocker:up
+    label: ESP2 GPIO 21 <- 1.01 Zádveří rocker:up
     trace: >-
-      C90-V · 1.01 Zádveří · rocker:up → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 screw
-      terminal GPIO 21 (pin 34)
+      C90-V | 1.01 Zádveří | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      screw terminal GPIO 21 (pin 34)
     deviceId: C90-V
     wireClass: SW
     ports:
@@ -1976,10 +1758,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-43
     kind: switch
-    label: ESP2 GPIO 22 ← 1.01 Zádveří rocker:down
+    label: ESP2 GPIO 22 <- 1.01 Zádveří rocker:down
     trace: >-
-      C90-V · 1.01 Zádveří · rocker:down → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 screw
-      terminal GPIO 22 (pin 32)
+      C90-V | 1.01 Zádveří | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      screw terminal GPIO 22 (pin 32)
     deviceId: C90-V
     wireClass: SW
     ports:
@@ -1988,10 +1770,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-44
     kind: switch
-    label: ESP2 GPIO 23 ← 1.01 Zádveří rocker:up
+    label: ESP2 GPIO 23 <- 1.01 Zádveří rocker:up
     trace: >-
-      C91-V · 1.01 Zádveří · rocker:up → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 screw
-      terminal GPIO 23 (pin 31)
+      C91-V | 1.01 Zádveří | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      screw terminal GPIO 23 (pin 31)
     deviceId: C91-V
     wireClass: SW
     ports:
@@ -2000,10 +1782,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-45
     kind: switch
-    label: ESP2 GPIO 26 ← 1.01 Zádveří rocker:down
+    label: ESP2 GPIO 26 <- 1.01 Zádveří rocker:down
     trace: >-
-      C91-V · 1.01 Zádveří · rocker:down → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 screw
-      terminal GPIO 26 (pin 29)
+      C91-V | 1.01 Zádveří | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      screw terminal GPIO 26 (pin 29)
     deviceId: C91-V
     wireClass: SW
     ports:
@@ -2012,8 +1794,8 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-46
     kind: contact
-    label: ESP2 GPIO 27 ← 1.19 WC DoorContact
-    trace: DoorContact · 1.19 WC → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 GPIO 27
+    label: ESP2 GPIO 27 <- 1.19 WC DoorContact
+    trace: DoorContact | 1.19 WC -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2 GPIO 27
     deviceId: C93-M
     wireClass: CONTACT
     ports:
@@ -2022,9 +1804,9 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-47
     kind: switch
-    label: ESP2 GPIO 32 ← 1.19 WC rocker:up
+    label: ESP2 GPIO 32 <- 1.19 WC rocker:up
     trace: >-
-      C93-V · 1.19 WC · rocker:up → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 screw
+      C93-V | 1.19 WC | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2 screw
       terminal GPIO 32 (pin 26)
     deviceId: C93-V
     wireClass: SW
@@ -2034,10 +1816,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-48
     kind: switch
-    label: ESP2 GPIO 33 ← 1.19 WC rocker:down
+    label: ESP2 GPIO 33 <- 1.19 WC rocker:down
     trace: >-
-      C93-V · 1.19 WC · rocker:down → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 screw
-      terminal GPIO 33 (pin 25)
+      C93-V | 1.19 WC | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      screw terminal GPIO 33 (pin 25)
     deviceId: C93-V
     wireClass: SW
     ports:
@@ -2046,11 +1828,11 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-49
     kind: pwm_drive
-    label: ESP2 GPIO 46 → P3-D4184-15 Warm → 1.19 WC (0.25 A)
+    label: ESP2 GPIO 46 -> P3-D4184-15 Warm -> 1.19 WC (0.25 A)
     trace: >-
-      P3-ESP2 (header pin 24, GPIO 46) → P3-D4184-15 PWM/TRIG → OUT− (Warm) → P3-TB-094 (W-) → C94-S
-      · 1.19 WC · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184 24V+/24V−; +24 V bus
-      at WAGO
+      P3-ESP2 (header pin 24, GPIO 46) -> P3-D4184-15 PWM/TRIG -> OUT- (Warm) -> CYKY Warm- direct
+      from top entry -> C94-S | 1.19 WC | Warm | 0.25 A / 6 W -> Module 24V from PTFIX/NDR; light
+      +24V cores on red PTFIX only
     deviceId: C94-S
     wireClass: PWM_W
     ports:
@@ -2058,14 +1840,15 @@ circuits:
       ampIn: P3-D4184-15-PWM
       ampGnd: P3-D4184-15-GND
       ampOut: P3-D4184-15-OUT-
-      tb: P3-TB-094-W-
+      lightReturn: light-C94-S-W-
+      tb: null
   - id: ckt-50
     kind: pwm_drive
-    label: ESP2 GPIO 47 → P3-D4184-16 Cool → 1.19 WC (0.25 A)
+    label: ESP2 GPIO 47 -> P3-D4184-16 Cool -> 1.19 WC (0.25 A)
     trace: >-
-      P3-ESP2 (header pin 22, GPIO 47) → P3-D4184-16 PWM/TRIG → OUT− (Cool) → P3-TB-094 (C-) → C94-S
-      · 1.19 WC · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184 24V+/24V−; +24 V bus
-      at WAGO
+      P3-ESP2 (header pin 22, GPIO 47) -> P3-D4184-16 PWM/TRIG -> OUT- (Cool) -> CYKY Cool- direct
+      from top entry -> C94-S | 1.19 WC | Cool | 0.25 A / 6 W -> Module 24V from PTFIX/NDR; light
+      +24V cores on red PTFIX only
     deviceId: C94-S
     wireClass: PWM_C
     ports:
@@ -2073,11 +1856,14 @@ circuits:
       ampIn: P3-D4184-16-PWM
       ampGnd: P3-D4184-16-GND
       ampOut: P3-D4184-16-OUT-
-      tb: P3-TB-094-C-
+      lightReturn: light-C94-S-C-
+      tb: null
   - id: ckt-51
     kind: mmwave
-    label: ESP2 GPIO 48 ↔ 1.19 WC mmWave mmwave-tx
-    trace: mmWave · 1.19 WC · mmwave-tx → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 GPIO 48
+    label: ESP2 GPIO 48 <-> 1.19 WC mmWave mmwave-tx
+    trace: >-
+      mmWave | 1.19 WC | mmwave-tx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2 GPIO
+      48
     deviceId: NC-1.19-R
     wireClass: MMWAVE
     ports:
@@ -2086,8 +1872,10 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-52
     kind: mmwave
-    label: ESP2 GPIO 54 ↔ 1.19 WC mmWave mmwave-rx
-    trace: mmWave · 1.19 WC · mmwave-rx → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP2 GPIO 54
+    label: ESP2 GPIO 54 <-> 1.19 WC mmWave mmwave-rx
+    trace: >-
+      mmWave | 1.19 WC | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2 GPIO
+      54
     deviceId: NC-1.19-R
     wireClass: MMWAVE
     ports:
@@ -2096,11 +1884,11 @@ circuits:
       ceiling: P3-ESP2-utp-exit
   - id: ckt-53
     kind: pwm_drive
-    label: ESP2 GPIO 24 → P3-D4184-17 Warm → 1.01 Zádveří (0.25 A)
+    label: ESP2 GPIO 24 -> P3-D4184-17 Warm -> 1.01 Zádveří (0.25 A)
     trace: >-
-      P3-ESP2 (header pin 19, GPIO 24) → P3-D4184-17 PWM/TRIG → OUT− (Warm) → P3-TB-X-Q132-S (W-) →
-      Q132-S · 1.01 Zádveří · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-      24V+/24V−; +24 V bus at WAGO
+      P3-ESP2 (header pin 19, GPIO 24) -> P3-D4184-17 PWM/TRIG -> OUT- (Warm) -> CYKY Warm- direct
+      from top entry -> Q132-S | 1.01 Zádveří | Warm | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: Q132-S
     wireClass: PWM_W
     ports:
@@ -2108,14 +1896,15 @@ circuits:
       ampIn: P3-D4184-17-PWM
       ampGnd: P3-D4184-17-GND
       ampOut: P3-D4184-17-OUT-
-      tb: P3-TB-X-Q132-S-W-
+      lightReturn: light-Q132-S-W-
+      tb: null
   - id: ckt-54
     kind: pwm_drive
-    label: ESP2 GPIO 25 → P3-D4184-18 Cool → 1.01 Zádveří (0.25 A)
+    label: ESP2 GPIO 25 -> P3-D4184-18 Cool -> 1.01 Zádveří (0.25 A)
     trace: >-
-      P3-ESP2 (header pin 20, GPIO 25) → P3-D4184-18 PWM/TRIG → OUT− (Cool) → P3-TB-X-Q132-S (C-) →
-      Q132-S · 1.01 Zádveří · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-      24V+/24V−; +24 V bus at WAGO
+      P3-ESP2 (header pin 20, GPIO 25) -> P3-D4184-18 PWM/TRIG -> OUT- (Cool) -> CYKY Cool- direct
+      from top entry -> Q132-S | 1.01 Zádveří | Cool | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: Q132-S
     wireClass: PWM_C
     ports:
@@ -2123,14 +1912,15 @@ circuits:
       ampIn: P3-D4184-18-PWM
       ampGnd: P3-D4184-18-GND
       ampOut: P3-D4184-18-OUT-
-      tb: P3-TB-X-Q132-S-C-
+      lightReturn: light-Q132-S-C-
+      tb: null
   - id: ckt-55
     kind: pwm_drive
-    label: ESP3 GPIO 2 → P3-D4184-19 Warm → 1.01 Zádveří (0.25 A)
+    label: ESP3 GPIO 2 -> P3-D4184-19 Warm -> 1.01 Zádveří (0.25 A)
     trace: >-
-      P3-ESP3 (header pin 15, GPIO 2) → P3-D4184-19 PWM/TRIG → OUT− (Warm) → P3-TB-X-Q133-S (W-) →
-      Q133-S · 1.01 Zádveří · Warm · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-      24V+/24V−; +24 V bus at WAGO
+      P3-ESP3 (header pin 15, GPIO 2) -> P3-D4184-19 PWM/TRIG -> OUT- (Warm) -> CYKY Warm- direct
+      from top entry -> Q133-S | 1.01 Zádveří | Warm | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: Q133-S
     wireClass: PWM_W
     ports:
@@ -2138,14 +1928,15 @@ circuits:
       ampIn: P3-D4184-19-PWM
       ampGnd: P3-D4184-19-GND
       ampOut: P3-D4184-19-OUT-
-      tb: P3-TB-X-Q133-S-W-
+      lightReturn: light-Q133-S-W-
+      tb: null
   - id: ckt-56
     kind: pwm_drive
-    label: ESP3 GPIO 3 → P3-D4184-20 Cool → 1.01 Zádveří (0.25 A)
+    label: ESP3 GPIO 3 -> P3-D4184-20 Cool -> 1.01 Zádveří (0.25 A)
     trace: >-
-      P3-ESP3 (header pin 14, GPIO 3) → P3-D4184-20 PWM/TRIG → OUT− (Cool) → P3-TB-X-Q133-S (C-) →
-      Q133-S · 1.01 Zádveří · Cool · 0.25 A / 6 W → Powered by Mean Well NDR-240-24 → D4184
-      24V+/24V−; +24 V bus at WAGO
+      P3-ESP3 (header pin 14, GPIO 3) -> P3-D4184-20 PWM/TRIG -> OUT- (Cool) -> CYKY Cool- direct
+      from top entry -> Q133-S | 1.01 Zádveří | Cool | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
+      light +24V cores on red PTFIX only
     deviceId: Q133-S
     wireClass: PWM_C
     ports:
@@ -2153,13 +1944,14 @@ circuits:
       ampIn: P3-D4184-20-PWM
       ampGnd: P3-D4184-20-GND
       ampOut: P3-D4184-20-OUT-
-      tb: P3-TB-X-Q133-S-C-
+      lightReturn: light-Q133-S-C-
+      tb: null
   - id: ckt-57
     kind: switch
-    label: ESP3 GPIO 4 ← 1.01 Zádveří rocker:up
+    label: ESP3 GPIO 4 <- 1.01 Zádveří rocker:up
     trace: >-
-      Q92-V · 1.01 Zádveří · rocker:up → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP3 screw
-      terminal GPIO 4 (pin 12)
+      Q92-V | 1.01 Zádveří | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP3
+      screw terminal GPIO 4 (pin 12)
     deviceId: Q92-V
     wireClass: SW
     ports:
@@ -2168,10 +1960,10 @@ circuits:
       ceiling: P3-ESP3-utp-exit
   - id: ckt-58
     kind: switch
-    label: ESP3 GPIO 5 ← 1.01 Zádveří rocker:down
+    label: ESP3 GPIO 5 <- 1.01 Zádveří rocker:down
     trace: >-
-      Q92-V · 1.01 Zádveří · rocker:down → UTP 23–24 AWG (no WAGO) · exits panel top → P3-ESP3 screw
-      terminal GPIO 5 (pin 11)
+      Q92-V | 1.01 Zádveří | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP3
+      screw terminal GPIO 5 (pin 11)
     deviceId: Q92-V
     wireClass: SW
     ports:
@@ -2180,40 +1972,40 @@ circuits:
       ceiling: P3-ESP3-utp-exit
   - id: ckt-mains-24
     kind: mains_power
-    label: 230 V → RCBO → NDR-240-24
-    trace: Mains L/N/PE (bottom entry) → ABB DS201 B16 A30 → Mean Well NDR-240-24 TB1 (FG, AC/N, AC/L)
+    label: 230 V -> RCBO -> NDR-240-24
+    trace: Mains L/N/PE (bottom entry) -> ABB DS201 B16 A30 -> Mean Well NDR-240-24 TB1 (FG, AC/N, AC/L)
     deviceId: null
     wireClass: L
     ports: null
   - id: ckt-mains-5
     kind: mains_power
-    label: 230 V → RCBO → HDR-30-5
-    trace: Mains L/N (bottom) → ABB DS201 B16 A30 → Mean Well HDR-30-5 (AC/L, AC/N)
+    label: 230 V -> RCBO -> HDR-30-5
+    trace: Mains L/N (bottom) -> ABB DS201 B16 A30 -> Mean Well HDR-30-5 (AC/L, AC/N)
     deviceId: null
     wireClass: L
     ports: null
   - id: ckt-24v-dist
     kind: dc_power
-    label: NDR-240-24 → D4184 amps + light 24V+
+    label: NDR-240-24 -> PTFIX +24V / -24V
     trace: >-
-      Mean Well NDR-240-24 TB2 (−V, −V, +V, +V) → each D4184 24V+/24V− and top-rail WAGO 24V+ jumper
-      combs
+      Mean Well NDR-240-24 TB2 (+V/-V) -> red/black PTFIX feed-in; D4184 24V+/- from PTFIX; light
+      +24V cores on red PTFIX only
     deviceId: null
     wireClass: V24
     ports: null
   - id: ckt-5v-dist
     kind: dc_power
-    label: HDR-30-5 → ESP carriers VSYS/GND
-    trace: Mean Well HDR-30-5 (+V/−V) → each ESP32-P4 DIN carrier VSYS + GND
+    label: HDR-30-5 -> ESP carriers VSYS/GND
+    trace: Mean Well HDR-30-5 (+V/-V) -> each ESP32-P4 DIN carrier VSYS + GND
     deviceId: null
     wireClass: V5
     ports: null
   - id: ckt-eth-uplink
     kind: ethernet
-    label: RS-1 Cat6A → Flex Mini Port 1 (PoE IN)
+    label: RS-1 Cat6A -> Flex Mini Port 1 (PoE IN)
     trace: >-
-      Main rack RS-1 Cat6A UTP (enters panel top) → UniFi Flex Mini Port 1 PoE IN (powers switch; no
-      PoE out)
+      Main rack RS-1 Cat6A UTP (enters panel top) -> UniFi Flex Mini Port 1 PoE IN (powers switch;
+      no PoE out)
     deviceId: null
     wireClass: ETH
     ports:
@@ -2228,16 +2020,17 @@ summary:
   pwmChannels: 20
   espCount: 3
   pwmAmps: 20
-  wagoLightCables: 10
-  wagoSlices: 40
-  dinModulesUsed: 20
-  dinModulesCapacity: 36
+  wagoLightCables: 0
+  wagoSlices: 0
+  ptfixPorts: 24
+  dinModulesUsed: 45
+  dinModulesCapacity: 48
   enclosure:
-    widthMm: 698
-    heightMm: 1097.7
+    widthMm: 914
+    heightMm: 548.2
     depthMm: 300
-    interiorWidthMm: 648
-    interiorHeightMm: 1017.7
+    interiorWidthMm: 864
+    interiorHeightMm: 468.2
     depthCheck:
       enclosureDepthMm: 300
       mountingPlateMm: 2
@@ -2249,11 +2042,9 @@ summary:
       ok: true
       seriesNote: Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep
   assumedBoardMm:
-    width: 698
-    height: 1097.7
-  sizeNote: >-
-    Panel 3 enclosure sized for Mean Well / Waveshare / D4184 / UniFi Flex Mini footprints with
-    top-exit light WAGO (provisional).
+    width: 914
+    height: 548.2
+  sizeNote: Panel 3 sized for Mean Well / Waveshare / D4184 / Flex Mini / PTFIX (provisional).
   boardSynced: false
 checks:
   gpioConflicts: []
@@ -2273,3 +2064,4 @@ checks:
   allIndoorLightsWired: true
   headerRemapCount: 41
   hybridTerminations: true
+  noWago: true

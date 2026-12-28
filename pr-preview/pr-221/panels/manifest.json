@@ -139,17 +139,17 @@
       "svg": "panels/panel-3.svg",
       "yaml": "panels/panel-3.yaml",
       "enclosureMm": {
-        "width": 698,
-        "height": 1097.7,
+        "width": 914,
+        "height": 548.2,
         "depth": 300
       },
       "assumedBoardMm": {
-        "width": 698,
-        "height": 1097.7
+        "width": 914,
+        "height": 548.2
       },
       "provisionalSize": true,
       "boardSynced": false,
-      "sizeNote": "Panel 3 enclosure sized for Mean Well / Waveshare / D4184 / UniFi Flex Mini footprints with top-exit light WAGO (provisional).",
+      "sizeNote": "Panel 3 sized for Mean Well / Waveshare / D4184 / Flex Mini / PTFIX (provisional).",
       "placement": {
         "open": true,
         "provisionalSize": true
@@ -163,8 +163,8 @@
         "pwmChannels": 20,
         "espCount": 3,
         "pwmAmps": 20,
-        "dinModulesUsed": 20,
-        "dinModulesCapacity": 36
+        "dinModulesUsed": 45,
+        "dinModulesCapacity": 48
       },
       "checks": {
         "gpioConflicts": [],
@@ -184,7 +184,8 @@
         ],
         "allIndoorLightsWired": true,
         "headerRemapCount": 41,
-        "hybridTerminations": true
+        "hybridTerminations": true,
+        "noWago": true
       }
     },
     {
