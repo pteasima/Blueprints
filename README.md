@@ -42,6 +42,7 @@ Generated artifacts: `STEP`/`STL` (desktop CAD), `GLB` (Git LFS under `docs/mode
 | [docs/TestSuitePlan.md](docs/TestSuitePlan.md) | Test-suite design (session fixtures, async CI lane) |
 | [docs/OpenQuestions.md](docs/OpenQuestions.md) | Index of open questions across design and electrical docs |
 | [docs/Pages.md](docs/Pages.md) | Pages hub layout and enablement |
+| [docs/design/switch-lab.md](docs/design/switch-lab.md) | Wall-switch playground grammar; live at `/switch-lab.html` |
 
 ## Layout
 

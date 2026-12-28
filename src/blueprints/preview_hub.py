@@ -205,16 +205,24 @@ def write_preview_hub(entries: list[dict[str, str]] | None = None) -> Path:
             continue
         buttons.append(_web_button_html(model_id, label))
     body = "\n".join(buttons) if buttons else '    <p class="empty">No models yet</p>'
-    plans = ""
+    extras: list[str] = []
     if (PREVIEW_SITE_DIR / "electrical" / "1.11.html").is_file():
-        plans = (
-            '  <div class="models">\n'
+        extras.append(
             '    <a class="web" href="electrical/1.11.html">\n'
             "      <span>1.11 Ložnice — půdorys</span>\n"
             '      <span class="chevron" aria-hidden="true">›</span>\n'
-            "    </a>\n"
-            "  </div>"
+            "    </a>"
         )
+    if (PREVIEW_SITE_DIR / "switch-lab.html").is_file():
+        extras.append(
+            '    <a class="web" href="switch-lab.html">\n'
+            "      <span>Switch Playground</span>\n"
+            '      <span class="chevron" aria-hidden="true">›</span>\n'
+            "    </a>"
+        )
+    plans = ""
+    if extras:
+        plans = '  <div class="models">\n' + "\n".join(extras) + "\n  </div>"
     page = _HUB_HTML.replace("%%BUTTONS%%", body).replace("%%PLANS%%", plans)
     PREVIEW_SITE_DIR.mkdir(parents=True, exist_ok=True)
     (PREVIEW_SITE_DIR / ".nojekyll").write_text("", encoding="utf-8")

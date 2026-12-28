@@ -2,8 +2,8 @@
 # (`src/blueprints/viewer/*.test.mjs`), verify the vendored Home core
 # WebAssembly pin (vendor/home-core/, docs/Home.md), and smoke the real
 # production bundle in headless Chromium (lazy chunk mount + switch
-# inspector). Playwright needs Chromium; still no apt Cairo stack
-# (AGENTS.md, Tests). First part of docs/TestSuitePlan.md item 2.
+# inspector + Switch Lab playground). Playwright needs Chromium; still no
+# apt Cairo stack (AGENTS.md, Tests). First part of docs/TestSuitePlan.md item 2.
 name: viewer-js
 
 on:
@@ -17,8 +17,10 @@ on:
       - "scripts/home_core_pin.mjs"
       - "scripts/smoke-switch-inspector.mjs"
       - "scripts/smoke-home-live.mjs"
+      - "scripts/smoke-switch-lab.mjs"
       - "scripts/build-preview-hub.py"
       - "src/blueprints/preview_hub.py"
+      - "docs/switch-lab*"
       - "docs/models/ground_floor.glb"
       - "docs/models/ground_floor.ifc.json"
       - "vendor/home-core/**"
@@ -31,8 +33,10 @@ on:
       - "scripts/home_core_pin.mjs"
       - "scripts/smoke-switch-inspector.mjs"
       - "scripts/smoke-home-live.mjs"
+      - "scripts/smoke-switch-lab.mjs"
       - "scripts/build-preview-hub.py"
       - "src/blueprints/preview_hub.py"
+      - "docs/switch-lab*"
       - "docs/models/ground_floor.glb"
       - "docs/models/ground_floor.ifc.json"
       - "vendor/home-core/**"
@@ -117,3 +121,7 @@ jobs:
       - name: Smoke live Home against mock server (production bundle)
         working-directory: .
         run: node scripts/smoke-home-live.mjs
+
+      - name: Smoke Switch Lab playground
+        working-directory: .
+        run: node scripts/smoke-switch-lab.mjs
