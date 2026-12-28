@@ -48,9 +48,18 @@ export function hardwareLayoutToYamlObject(layout) {
     })),
     pwmAmps: p.pwms.map((a) => ({
       id: a.id,
-      channelsUsed: a.channelsUsed,
+      model: "D4184 / AOD4184",
+      channelsUsed: a.channelsUsed ?? 1,
       totalAmps: a.totalAmps,
-      channels: a.channels.map((c) => ({
+      color: a.color || a.channels?.[0]?.color || null,
+      roomName: a.roomName || a.channels?.[0]?.roomName || null,
+      deviceId: a.deviceId || a.channels?.[0]?.deviceId || null,
+      gpio: a.gpio || a.channels?.[0]?.gpio || null,
+      drivenByEsp: a.drivenByEsp || null,
+      xMm: a.x,
+      yMm: a.y,
+      holderMm: { w: a.w, h: a.h },
+      channels: (a.channels || []).map((c) => ({
         ch: c.pwmChannel,
         color: c.color,
         deviceId: c.deviceId,
@@ -64,6 +73,12 @@ export function hardwareLayoutToYamlObject(layout) {
         trace: c.trace,
       })),
     })),
+    terminations: {
+      lightWagoTop: true,
+      fieldUtpDirectToEsp: true,
+      rackEthToFlexMiniPort1: true,
+      mainsBottomOnly: true,
+    },
     wagoTerminals: p.tbs.map((t) => ({
       tbId: t.id,
       cableNumber: t.cableNumber,

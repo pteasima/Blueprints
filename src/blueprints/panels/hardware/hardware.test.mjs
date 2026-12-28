@@ -23,12 +23,18 @@ const svg = renderPanel3HardwareSvg(layout);
 assert.equal(layout.panel, 3);
 assert.equal(layout.hardwareMode, true);
 assert.ok(layout.placement.esps.length >= 2, "at least 2 ESP boards after remap");
-assert.equal(layout.placement.pwms.length, 3);
-assert.ok(layout.placement.tbs.length >= 20, "individual TB groups present");
+assert.equal(layout.summary.lights, 10, "10 CCT lights");
+assert.equal(layout.placement.pwms.length, 20, "20 individual D4184 modules");
+assert.equal(layout.placement.tbs.length, 10, "WAGO only for 10 light cables");
+assert.ok(
+  layout.summary.wagoSlices === 40,
+  `40 light WAGO slices, got ${layout.summary.wagoSlices}`,
+);
 
 // Every WAGO slice has a fullLabel with no ellipsis / truncation marker
 for (const tb of layout.placement.tbs) {
   assert.ok(tb.slices?.length, `${tb.id} has slices`);
+  assert.equal(tb.labelDirection, "up", `${tb.id} labels exit upward`);
   for (const s of tb.slices) {
     assert.ok(s.fullLabel, `${tb.id} slice has fullLabel`);
     assert.equal(s.fullLabel.includes("…"), false, `no ellipsis in ${s.fullLabel}`);
@@ -47,7 +53,7 @@ for (const [, set] of layout.remapped.usedByEsp) {
 }
 assert.deepEqual(layout.checks.gpioConflicts, []);
 
-// SVG: no TB×N summary bars, no truncate ellipsis in labels, has WAGO slices
+// SVG: no TB×N summary bars, no truncate ellipsis, no HSF08P / Lite 8
 assert.equal(svg.includes("TB×"), false, "no TB× summary bar");
 assert.equal(/\.\.\.|…/.test(svg.replace(/<!--[\s\S]*?-->/g, "")), false, "no ellipsis in SVG");
 assert.ok(svg.includes("wago-slice"), "individual WAGO slices");
@@ -55,9 +61,16 @@ assert.ok(svg.includes("wago-label"), "vertical WAGO labels");
 assert.ok(svg.includes("Mean Well NDR-240-24"), "NDR model name");
 assert.ok(svg.includes("HDR-30-5"), "HDR model name");
 assert.ok(svg.includes("Waveshare ESP32-P4-ETH"), "ESP board name");
-assert.ok(svg.includes("HSF08P-P"), "PWM amp model");
+assert.ok(svg.includes("UniFi Flex Mini"), "Flex Mini");
+assert.ok(svg.includes("USW-Flex-Mini"), "Flex Mini SKU");
+assert.ok(svg.includes("D4184"), "D4184 modules");
+assert.equal(svg.includes("HSF08P"), false, "no HSF08P-P boxes");
+assert.equal(svg.includes("Lite 8 PoE"), false, "no UniFi Lite 8");
+assert.equal(svg.includes("usw_lite_8"), false, "no lite-8 catalogue id in SVG");
 assert.ok(svg.includes('data-hardware="1"'), "hardware mode flag");
 assert.ok(svg.includes("zone-field"), "field WAGO zone");
+assert.ok(svg.includes("TOP · WAGO"), "WAGO is the top zone");
+assert.ok(svg.includes("BOTTOM · Mains"), "mains at bottom");
 
 // XML declaration preserved for Chromium <img> textures
 assert.match(svg, /^<\?xml version="1\.0"/);
@@ -65,8 +78,20 @@ assert.match(svg, /^<\?xml version="1\.0"/);
 // Enclosure depth clears NDR-240-24
 assert.ok(layout.summary.enclosure.depthCheck.ok, "depth clearance OK");
 
-// --- EGM review blockers (PR #220) ---
-// 1. NDR-240-24 terminal order matches Mean Well SPEC (not L/N/PE or +V-first)
+// --- Catalogue: Flex Mini + D4184 + ESP board dims ---
+assert.deepEqual(HARDWARE.usw_flex_mini.mm, { w: 107.2, h: 70.2, d: 21.2 });
+assert.equal(HARDWARE.usw_flex_mini.ports, 5);
+assert.equal(HARDWARE.usw_flex_mini.poeInPort, 1);
+assert.equal(HARDWARE.usw_flex_mini.poeOutput, false);
+assert.deepEqual(HARDWARE.d4184.pcbMm, { w: 34, h: 17, d: 12 });
+assert.ok(HARDWARE.d4184.mm.w <= 22 && HARDWARE.d4184.mm.h <= 44);
+assert.deepEqual(HARDWARE.esp32_p4_eth.datasheetMm, { length: 78, width: 21 });
+assert.equal(HARDWARE.esp32_p4_eth.boardMm.w, 21, "board drawn narrow");
+assert.equal(HARDWARE.esp32_p4_eth.boardMm.h, 78, "board drawn tall");
+assert.ok(HARDWARE.esp32_p4_din_carrier.mm.w <= 44);
+assert.ok(HARDWARE.esp32_p4_din_carrier.mm.h >= 85);
+
+// NDR-240-24 terminal order
 assert.deepEqual(HARDWARE.ndr_240_24.terminals.bottom, ["FG", "AC/N", "AC/L"]);
 assert.deepEqual(HARDWARE.ndr_240_24.terminals.top, ["-V", "-V", "+V", "+V"]);
 {
@@ -80,72 +105,67 @@ assert.deepEqual(HARDWARE.ndr_240_24.terminals.top, ["-V", "-V", "+V", "+V"]);
   assert.ok(minus >= 0 && plus > minus, "NDR TB2 −V before +V");
 }
 
-// 2. ESP right-column callouts sit in the gutter, not under the PWM amp face
-assert.ok(layout.placement.espPwmGutterMm >= 120, "wide ESP→PWM gutter");
-assert.ok(layout.placement.pwmCalloutGapMm >= 120, "wide PWM CH callout gap");
+// Compact ESP→D4184 packing (no 170 mm dead gutters)
+assert.ok(layout.placement.espPwmGutterMm <= 20, "tight ESP→D4184 gutter");
 for (const esp of layout.placement.esps) {
-  const amp = layout.placement.pwms.find((p) => p.drivenByEsp === esp.id);
-  if (!amp) continue;
-  const gutter = amp.x - (esp.x + esp.w);
+  const amps = layout.placement.pwms.filter((p) => p.drivenByEsp === esp.id);
+  if (!amps.length) continue;
+  const nearest = Math.min(...amps.map((a) => a.x - (esp.x + esp.w)));
   assert.ok(
-    gutter >= layout.placement.espPwmGutterMm - 0.1,
-    `${esp.id}→amp gutter ${gutter} mm`,
+    nearest <= layout.placement.espPwmGutterMm + 0.5,
+    `${esp.id}→D4184 gap ${nearest} mm (must be tight)`,
   );
-}
-// Adjacent PWM amps leave a callout band so CH labels never sit under the next face
-{
-  const byEsp = new Map();
-  for (const p of layout.placement.pwms) {
-    if (!byEsp.has(p.drivenByEsp)) byEsp.set(p.drivenByEsp, []);
-    byEsp.get(p.drivenByEsp).push(p);
-  }
-  for (const [, amps] of byEsp) {
-    amps.sort((a, b) => a.x - b.x);
-    for (let i = 0; i < amps.length - 1; i++) {
-      const gap = amps[i + 1].x - (amps[i].x + amps[i].w);
-      assert.ok(
-        gap >= layout.placement.pwmCalloutGapMm - 0.1,
-        `${amps[i].id}→${amps[i + 1].id} CH callout gap ${gap} mm`,
-      );
-    }
-  }
+  // ESP carrier is narrow rectangular (not nearly square)
+  assert.ok(esp.h / esp.w > 1.5, `${esp.id} carrier tall: ${esp.w}×${esp.h}`);
 }
 
-// 3. HSF08P-P COM screw + V+ clear of CH7/CH8
-assert.ok(svg.includes('data-port="P3-PWM1-COM"'), "PWM COM terminal");
-assert.ok(svg.includes(">COM</"), "COM label drawn");
-assert.ok(svg.includes('data-port="P3-PWM1-V+"'), "PWM V+ terminal");
+// Every D4184 has the five terminals
 for (const pwm of layout.placement.pwms) {
-  const com = layout.placement.ports[`${pwm.id}-COM`];
-  const vPlus = layout.placement.ports[`${pwm.id}-V+`];
-  const ch7 = layout.placement.ports[`${pwm.id}-CH7`];
-  const ch8 = layout.placement.ports[`${pwm.id}-CH8`];
-  assert.ok(com, `${pwm.id} COM port`);
-  assert.ok(vPlus, `${pwm.id} V+ port`);
-  // V+ is on the left face; CH7/CH8 on the right — x separation must be large
-  assert.ok(ch7.x - vPlus.x > 40, `${pwm.id} V+ clear of CH7 horizontally`);
-  assert.ok(ch8.x - vPlus.x > 40, `${pwm.id} V+ clear of CH8 horizontally`);
-  assert.ok(
-    svg.includes(`data-circuit="ckt-com-${pwm.id}"`),
-    `${pwm.id} COM circuit wire`,
-  );
-  assert.ok(
-    svg.includes(`${pwm.drivenByEsp} GND → ${pwm.id} COM`),
-    `${pwm.id} COM plain-English trace`,
-  );
+  for (const term of ["PWM", "GND", "24V+", "24V-", "OUT-"]) {
+    assert.ok(
+      layout.placement.ports[`${pwm.id}-${term}`],
+      `${pwm.id} missing port ${term}`,
+    );
+  }
+  assert.ok(svg.includes(`id="${pwm.id}"`), `${pwm.id} drawn`);
 }
 
-// 4. Ethernet patches use plain-English data-trace, never raw ckt-eth
-assert.equal(svg.includes('data-trace="ckt-eth"'), false, "no raw ckt-eth trace");
-assert.equal(svg.includes('data-circuit="ckt-eth"'), false, "no bare ckt-eth id");
+// Flex Mini ports: P1 uplink, P2+ ESPs, spare labelled
+assert.ok(svg.includes("P1 PoE IN"), "Port 1 PoE IN label");
+assert.ok(svg.includes("Spare"), "spare ports labelled");
 for (const esp of layout.placement.esps) {
-  const needle = `UniFi Switch Lite 8 PoE (Port ${esp.ethPort}) → Cat6 patch → ESP32-P4 #${esp.index}`;
+  assert.ok(esp.ethPort >= 2, `${esp.id} eth starts at P2`);
+  const needle = `UniFi Flex Mini (Port ${esp.ethPort}) → Cat6 patch → ESP32-P4 #${esp.index}`;
   assert.ok(svg.includes(needle), `eth trace for ${esp.id}`);
+}
+assert.ok(svg.includes("ckt-eth-uplink"), "rack uplink circuit");
+assert.equal(svg.includes('data-trace="ckt-eth"'), false, "no raw ckt-eth trace");
+
+// Hybrid terminations: UTP circuits have no WAGO tbId
+for (const c of layout.circuits) {
+  if (c.kind === "switch" || c.kind === "contact" || c.kind === "mmwave") {
+    assert.equal(c.tbId, null, `${c.id} has no WAGO`);
+    assert.equal(c.directToEsp, true, `${c.id} lands on ESP`);
+  }
+  if (c.kind === "pwm_drive") {
+    assert.ok(c.tbId, `${c.id} light still has WAGO`);
+    assert.match(c.pwmModule, /^P3-D4184-/);
+  }
+}
+
+// Zoning: field above upper above electronics above mains
+{
+  const z = layout.placement.zones;
+  assert.ok(z.field.y < z.upper.y, "WAGO above networking");
+  assert.ok(z.upper.y < z.electronics.y, "networking above electronics");
+  assert.ok(z.electronics.y < z.barrier.y, "electronics above barrier");
+  assert.ok(z.barrier.y < z.mains.y, "barrier above mains");
 }
 
 console.log(
   `panel-3 hardware ok · ${layout.placement.esps.length} ESP · ` +
-    `${layout.placement.tbs.reduce((n, t) => n + t.slices.length, 0)} WAGO slices · ` +
+    `${layout.placement.pwms.length} D4184 · ` +
+    `${layout.summary.wagoSlices} WAGO slices · ` +
     `${layout.remapped.changes.length} GPIO remaps · ` +
     `${layout.summary.enclosure.widthMm}×${layout.summary.enclosure.heightMm} mm`,
 );

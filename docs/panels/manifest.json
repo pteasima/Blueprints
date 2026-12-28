@@ -139,17 +139,17 @@
       "svg": "panels/panel-3.svg",
       "yaml": "panels/panel-3.yaml",
       "enclosureMm": {
-        "width": 1022,
-        "height": 1317.7,
+        "width": 698,
+        "height": 1097.7,
         "depth": 300
       },
       "assumedBoardMm": {
-        "width": 1022,
-        "height": 1317.7
+        "width": 698,
+        "height": 1097.7
       },
       "provisionalSize": true,
       "boardSynced": false,
-      "sizeNote": "Panel 3 enclosure sized for real Mean Well / Waveshare / HSF08P / UniFi footprints (provisional).",
+      "sizeNote": "Panel 3 enclosure sized for Mean Well / Waveshare / D4184 / UniFi Flex Mini footprints with top-exit light WAGO (provisional).",
       "placement": {
         "open": true,
         "provisionalSize": true
@@ -162,9 +162,9 @@
         "sensors": 11,
         "pwmChannels": 20,
         "espCount": 3,
-        "pwmAmps": 3,
-        "dinModulesUsed": 53,
-        "dinModulesCapacity": 54
+        "pwmAmps": 20,
+        "dinModulesUsed": 20,
+        "dinModulesCapacity": 36
       },
       "checks": {
         "gpioConflicts": [],
@@ -183,7 +183,8 @@
           "Home GPIO 8 already used on P3-ESP1; overflow to P3-ESP3 for Q133-S pwm-warm"
         ],
         "allIndoorLightsWired": true,
-        "headerRemapCount": 41
+        "headerRemapCount": 41,
+        "hybridTerminations": true
       }
     },
     {
