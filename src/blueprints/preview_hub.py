@@ -220,6 +220,13 @@ def write_preview_hub(entries: list[dict[str, str]] | None = None) -> Path:
             '      <span class="chevron" aria-hidden="true">›</span>\n'
             "    </a>"
         )
+    if (PREVIEW_SITE_DIR / "panels.html").is_file():
+        extras.append(
+            '    <a class="web" href="panels.html">\n'
+            "      <span>Panel schematics</span>\n"
+            '      <span class="chevron" aria-hidden="true">›</span>\n'
+            "    </a>"
+        )
     plans = ""
     if extras:
         plans = '  <div class="models">\n' + "\n".join(extras) + "\n  </div>"

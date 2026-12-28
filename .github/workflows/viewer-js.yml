@@ -18,9 +18,14 @@ on:
       - "scripts/smoke-switch-inspector.mjs"
       - "scripts/smoke-home-live.mjs"
       - "scripts/smoke-switch-lab.mjs"
+      - "scripts/smoke-panels.mjs"
+      - "scripts/generate_panels.mjs"
       - "scripts/build-preview-hub.py"
       - "src/blueprints/preview_hub.py"
+      - "src/blueprints/panels/**"
       - "docs/switch-lab*"
+      - "docs/panels*"
+      - "docs/panels/**"
       - "docs/models/ground_floor.glb"
       - "docs/models/ground_floor.ifc.json"
       - "vendor/home-core/**"
@@ -34,9 +39,14 @@ on:
       - "scripts/smoke-switch-inspector.mjs"
       - "scripts/smoke-home-live.mjs"
       - "scripts/smoke-switch-lab.mjs"
+      - "scripts/smoke-panels.mjs"
+      - "scripts/generate_panels.mjs"
       - "scripts/build-preview-hub.py"
       - "src/blueprints/preview_hub.py"
+      - "src/blueprints/panels/**"
       - "docs/switch-lab*"
+      - "docs/panels*"
+      - "docs/panels/**"
       - "docs/models/ground_floor.glb"
       - "docs/models/ground_floor.ifc.json"
       - "vendor/home-core/**"
@@ -125,3 +135,10 @@ jobs:
       - name: Smoke Switch Lab playground
         working-directory: .
         run: node scripts/smoke-switch-lab.mjs
+
+      - name: Smoke panel schematics page
+        working-directory: .
+        run: |
+          node scripts/generate_panels.mjs
+          node src/blueprints/panels/panels.test.mjs
+          node scripts/smoke-panels.mjs

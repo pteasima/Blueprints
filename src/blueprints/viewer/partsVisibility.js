@@ -16,7 +16,7 @@ import {
   saveMaterialMode,
 } from "./materials.js";
 import { t as tr } from "./i18n.js";
-import { CABLE_LEAF, withCableLeaf } from "./viewerBoot.js";
+import { CABLE_LEAF, PANEL_SCHEMATIC_LEAF, withCableLeaf } from "./viewerBoot.js";
 import {
   clearEdgeOverlays,
   EDGE_MODE_NONE,
@@ -519,8 +519,11 @@ export function attachPartsVisibility(ctx) {
     }
 
     const lazyIds = [...ctx.lazyLayers.keys()].filter((id) => !ctx.parts.has(id));
-    const outline = ctx.hasCables
-      ? resolvePartOutline([...ctx.parts.keys(), ...lazyIds, CABLE_LEAF], withCableLeaf(ctx.partGroups), tr)
+    const layerIds = [];
+    if (ctx.hasCables) layerIds.push(CABLE_LEAF);
+    if (ctx.hasPanelSchematics) layerIds.push(PANEL_SCHEMATIC_LEAF);
+    const outline = layerIds.length
+      ? resolvePartOutline([...ctx.parts.keys(), ...lazyIds, ...layerIds], withCableLeaf(ctx.partGroups), tr)
       : resolvePartOutline([...ctx.parts.keys(), ...lazyIds], ctx.partGroups, tr);
     ctx.partOutline = outline;
     if (!ctx.partLocks) ctx.partLocks = new Set(defaultLocks(outline));
@@ -700,6 +703,7 @@ export function attachPartsVisibility(ctx) {
       recomputeLocks();
       const ids = new Set([...ctx.parts.keys(), ...ctx.lazyLayers.keys()]);
       if (ctx.hasCables) ids.add(CABLE_LEAF);
+      if (ctx.hasPanelSchematics) ids.add(PANEL_SCHEMATIC_LEAF);
       for (const name of ids) {
         setPartOpacity(name, ctx.isLayerLeaf(name) ? ctx.layerDefaultOpacity(name) : 1, { force: true, skipUi: true, skipClip: true });
         ctx.partLastNonZero.set(name, 1);
@@ -716,7 +720,7 @@ export function attachPartsVisibility(ctx) {
 
   function anyPartFaded() {
     for (const [name, o] of ctx.partOpacity) {
-      if (name === CABLE_LEAF) continue;
+      if (name === CABLE_LEAF || name === PANEL_SCHEMATIC_LEAF) continue;
       // An on-demand layer that is off (or not in yet) has nothing to fade.
       if (ctx.lazyLayers.has(name) && (o <= 1e-4 || ctx.lazyLayers.get(name)?.state !== "loaded")) continue;
       // A part at 0% is hidden (visible = false), not see-through; it needs
