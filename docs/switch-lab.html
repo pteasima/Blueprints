@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>Switch Playground — Blueprints</title>
+<link rel="stylesheet" href="./switch-lab.css"/>
+</head>
+<body>
+  <header class="top">
+    <h1>Switch Playground</h1>
+    <nav class="links" aria-label="Related">
+      <a href="./">Hub</a>
+      <a href="./viewer/?m=ground_floor">3D viewer</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <section class="panel" aria-label="Switch and room">
+      <h2>Room</h2>
+      <div class="room" id="room">
+        <div class="room-glow" id="room-glow"></div>
+        <div class="room-window" aria-hidden="true">
+          <div class="blinds" id="blinds"></div>
+        </div>
+        <div class="room-meta">
+          <span class="chip"><span class="dot warm"></span>Warm <b id="meta-warm">0%</b></span>
+          <span class="chip"><span class="dot cool"></span>Cool <b id="meta-cool">0%</b></span>
+          <span class="chip">Bright <b id="meta-bright">0%</b></span>
+          <span class="chip">Scene <b id="meta-scene">OFF</b></span>
+          <span class="chip">Blinds <b id="meta-blind">50%</b></span>
+        </div>
+      </div>
+      <div class="idle-bar" id="idle-bar" title="Blinds inactivity"><span id="idle-fill"></span></div>
+      <div class="mode-row">
+        <span id="mode-pill" class="mode-pill">Lights</span>
+        <span id="room-pill" class="mode-pill autonomous">Autonomous (reset)</span>
+      </div>
+
+      <div class="switch-wrap">
+        <div class="switch-body" aria-label="Light switch">
+          <div class="rocker" id="rocker">
+            <div class="half up" id="half-up" role="button" tabindex="0" aria-label="Up">UP</div>
+            <div class="half down" id="half-down" role="button" tabindex="0" aria-label="Down">DOWN</div>
+            <div class="hold-ring" id="hold-ring" aria-hidden="true"></div>
+          </div>
+        </div>
+        <p class="hint">
+          Pointer or keys <b>↑/W</b> and <b>↓/S</b>.
+          Hold for long-press. Down→Up enters blinds.
+        </p>
+      </div>
+
+      <details class="settings" id="settings">
+        <summary>Timing &amp; event log</summary>
+        <div class="sliders">
+          <div class="slider-row">
+            <label for="t-long">Long-press</label>
+            <input id="t-long" type="range" data-timing="longPressMs"/>
+            <span class="val" data-timing-val="longPressMs"></span>
+          </div>
+          <div class="slider-row">
+            <label for="t-combo">Down→Up combo</label>
+            <input id="t-combo" type="range" data-timing="downUpComboMs"/>
+            <span class="val" data-timing-val="downUpComboMs"></span>
+          </div>
+          <div class="slider-row">
+            <label for="t-multi">Multi-down window</label>
+            <input id="t-multi" type="range" data-timing="multiDownWindowMs"/>
+            <span class="val" data-timing-val="multiDownWindowMs"></span>
+          </div>
+          <div class="slider-row">
+            <label for="t-idle">Blinds inactivity</label>
+            <input id="t-idle" type="range" data-timing="blindsInactivityMs"/>
+            <span class="val" data-timing-val="blindsInactivityMs"></span>
+          </div>
+          <div class="slider-row">
+            <label for="t-fade-up">Fade up (more light)</label>
+            <input id="t-fade-up" type="range" data-timing="fadeUpMs"/>
+            <span class="val" data-timing-val="fadeUpMs"></span>
+          </div>
+          <div class="slider-row">
+            <label for="t-fade-down">Fade down (less light)</label>
+            <input id="t-fade-down" type="range" data-timing="fadeDownMs"/>
+            <span class="val" data-timing-val="fadeDownMs"></span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="ghost" id="btn-reset">Reset defaults</button>
+          <button type="button" class="ghost" id="btn-clear-log">Clear log / reset machine</button>
+        </div>
+        <div class="log" id="log" aria-live="polite"></div>
+      </details>
+    </section>
+
+    <section class="panel" aria-label="State machine">
+      <h2>State machine</h2>
+      <div class="diagram-wrap">
+        <svg id="diagram" role="img" aria-label="Switch state diagram"></svg>
+      </div>
+      <div class="legend">
+        <span><b>pressdown</b> fires on pointer down</span>
+        <span><b>release</b> short tap</span>
+        <span><b>hold</b> past long-press</span>
+        <span><b>combo</b> Down then Up</span>
+        <span><b>timeout</b> blinds idle</span>
+        <span><b>multi</b> 2×/3× Down reserved</span>
+      </div>
+      <p class="hint" style="max-width:none;text-align:left;margin-top:0.75rem">
+        Spec playground for Petr’s 2026-12-28 light switch grammar.
+        Separate from the Home C wasm machine in the 3D viewer — tweak timings here first.
+        Design notes: <a href="./design/switch-lab.md">docs/design/switch-lab.md</a>.
+      </p>
+    </section>
+  </div>
+
+  <script type="module" src="./switch-lab-app.js"></script>
+</body>
+</html>
