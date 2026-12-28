@@ -16,6 +16,7 @@ on:
       - "scripts/bundle_budget*.mjs"
       - "scripts/home_core_pin.mjs"
       - "scripts/smoke-switch-inspector.mjs"
+      - "scripts/smoke-home-live.mjs"
       - "scripts/build-preview-hub.py"
       - "src/blueprints/preview_hub.py"
       - "docs/models/ground_floor.glb"
@@ -29,6 +30,7 @@ on:
       - "scripts/bundle_budget*.mjs"
       - "scripts/home_core_pin.mjs"
       - "scripts/smoke-switch-inspector.mjs"
+      - "scripts/smoke-home-live.mjs"
       - "scripts/build-preview-hub.py"
       - "src/blueprints/preview_hub.py"
       - "docs/models/ground_floor.glb"
@@ -111,3 +113,7 @@ jobs:
       - name: Smoke switch inspector (production bundle)
         working-directory: .
         run: node scripts/smoke-switch-inspector.mjs
+
+      - name: Smoke live Home against mock server (production bundle)
+        working-directory: .
+        run: node scripts/smoke-home-live.mjs
