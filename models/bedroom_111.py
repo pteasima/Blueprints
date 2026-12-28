@@ -29,7 +29,6 @@ from bedroom_blinds import (
     BLIND_COVERING_IDS,
     LABEL_BLIND,
     blind_motions,
-    blind_parts,
 )
 
 
@@ -207,7 +206,8 @@ def parts(path: Path | None = None) -> list:
             found.append(part)
     found.extend(_under_bed_strip(doc))
     found.extend(_rail_strips(doc))
-    found.extend(blind_parts())
+    # Blind solids ship in the on-demand ``blind`` layer (build.py), not in
+    # the bedroom box list — keeps ground_floor.glb under the triangle budget.
     return found
 
 

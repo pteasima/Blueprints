@@ -61,6 +61,12 @@ LABEL_CABINET = "cabinet"
 # GRIDFINITY_ON_DEMAND = False would fuse them into the drawers again.
 LABEL_GRIDFINITY = "gridfinity"
 GRIDFINITY_ON_DEMAND = True
+# Exterior Z90 blinds (docs/design/blinds.md). Eight facade packs would push
+# ground_floor.glb over the 55k triangle limit, so they live in
+# ground_floor.blind.glb like Gridfinity. BLINDS_ON_DEMAND = False would fuse
+# them back into the main GLB (only for local budget experiments).
+LABEL_BLIND = "blind"
+BLINDS_ON_DEMAND = True
 LABEL_APPLIANCE = "appliance"
 LABEL_SINK = "sink"
 LABEL_FURNITURE = "furniture"

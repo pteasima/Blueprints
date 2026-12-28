@@ -1,12 +1,16 @@
-"""Exterior Z90 blinds for room 1.11 (docs/design/blinds.md).
+"""Exterior Z90 blinds on the ground floor (docs/design/blinds.md).
 
 Product: exterior Z90 venetian (90 mm Z-profile slats), anthracite like the
 window frames. Petr, 2026-12-04: "these are exterior Z90 blinds in anthracite
 (same as windows) color btw."
 
-Geometry stays under the model triangle budget: one cloth panel per window
-(slat look is a repeating material), plus a head cassette and two guide
-rails. Individual slat meshes are not built.
+Eight facade openings: bedroom 1.11 (OP01, OP02, OP05) plus the south-bay
+windows OP08 / OP13 / OP16 / OP21 / OP35. Geometry stays under the model
+triangle budget: one cloth panel per window (slat look is a repeating
+material), plus a head cassette and two guide rails. Individual slat meshes
+are not built. Solids ship in the on-demand ``blind`` layer so the default
+``ground_floor.glb`` stays under the 55,000 triangle limit
+(docs/viewer/Performance.md).
 """
 
 from __future__ import annotations
@@ -27,7 +31,10 @@ CLOTH_THICK_M = 0.05
 SLAT_WIDTH_M = 0.09
 HEAD_OVERHANG_M = 0.02
 
-# Opening clear rectangles (metres). Sources: 1.11-geometry.md, OpeningsSpec 2.45.
+# Opening clear rectangles (metres). Sources: ground-floor.yaml wall axes +
+# opening AlongAxis/Width (W-002 / W-001 / W-030), OpeningsSpec head 2.45,
+# docs/design/blinds.md, electrical room notes for the actuator beside each
+# jamb. AlongAxis is the distance from the wall axis Start to the near jamb.
 _OPENINGS = {
     "OP01": {
         "x0": 0.0,
@@ -41,6 +48,7 @@ _OPENINGS = {
         "window": "WIN-OP01",
         "cloth_id": "BL-OP01",
         "head_id": "BL-OP01-H",
+        "space": "SP-1.11",
     },
     "OP02": {
         "x0": 0.0,
@@ -54,6 +62,7 @@ _OPENINGS = {
         "window": "WIN-OP02",
         "cloth_id": "BL-OP02",
         "head_id": "BL-OP02-H",
+        "space": "SP-1.11",
     },
     "OP05": {
         "x0": 1.45,
@@ -67,6 +76,79 @@ _OPENINGS = {
         "window": "WIN-OP05",
         "cloth_id": "BL-OP05",
         "head_id": "BL-OP05-H",
+        "space": "SP-1.11",
+    },
+    # W-002 south bay: rooms 1.12 / 1.13 / 1.14 / 1.15.
+    "OP08": {
+        "x0": 4.65,
+        "x1": 6.80,
+        "y0": 2.90,
+        "y1": 3.275,
+        "z0": 0.0,
+        "z1": 2.45,
+        "facade": "south",
+        "actuator": "C61-B",
+        "window": "WIN-OP08",
+        "cloth_id": "BL-OP08",
+        "head_id": "BL-OP08-H",
+        "space": "SP-1.12",
+    },
+    "OP13": {
+        "x0": 7.75,
+        "x1": 9.90,
+        "y0": 2.90,
+        "y1": 3.275,
+        "z0": 0.0,
+        "z1": 2.45,
+        "facade": "south",
+        "actuator": "C66-B",
+        "window": "WIN-OP13",
+        "cloth_id": "BL-OP13",
+        "head_id": "BL-OP13-H",
+        "space": "SP-1.13",
+    },
+    "OP16": {
+        "x0": 10.85,
+        "x1": 13.00,
+        "y0": 2.90,
+        "y1": 3.275,
+        "z0": 0.0,
+        "z1": 2.45,
+        "facade": "south",
+        "actuator": "C92-B",
+        "window": "WIN-OP16",
+        "cloth_id": "BL-OP16",
+        "head_id": "BL-OP16-H",
+        "space": "SP-1.14",
+    },
+    "OP21": {
+        "x0": 13.965,
+        "x1": 17.5,
+        "y0": 2.90,
+        "y1": 3.275,
+        "z0": 0.0,
+        "z1": 2.45,
+        "facade": "south",
+        "actuator": "C95-B",
+        "window": "WIN-OP21",
+        "cloth_id": "BL-OP21",
+        "head_id": "BL-OP21-H",
+        "space": "SP-1.15",
+    },
+    # W-001 south, room 1.23 garzonka.
+    "OP35": {
+        "x0": 30.9,
+        "x1": 34.0,
+        "y0": 0.0,
+        "y1": 0.45,
+        "z0": 0.0,
+        "z1": 2.45,
+        "facade": "south",
+        "actuator": "C130-B",
+        "window": "WIN-OP35",
+        "cloth_id": "BL-OP35",
+        "head_id": "BL-OP35-H",
+        "space": "SP-1.23",
     },
 }
 
@@ -107,8 +189,7 @@ def _parts_for_opening(row: dict) -> list:
     head_id = row["head_id"]
     cloth_id = row["cloth_id"]
     # Guides sit on the reveal (inside the clear opening), not out on the
-    # facade beside the jamb — that strip is where the blind motors sit
-    # (C16-B north of OP02, C18-B north of OP01, C46-B west of OP05).
+    # facade beside the jamb — that strip is where the blind motors sit.
     if row["facade"] == "west":
         x_face = row["x0"]
         y0, y1 = row["y0"], row["y1"]
@@ -167,7 +248,7 @@ def _parts_for_opening(row: dict) -> list:
 
 
 def blind_parts() -> list:
-    """Head cassette, guide rails, and cloth pack for each bedroom Z90 blind."""
+    """Head cassette, guide rails, and cloth pack for each ground-floor Z90 blind."""
     found = []
     for row in _OPENINGS.values():
         found.extend(_parts_for_opening(row))

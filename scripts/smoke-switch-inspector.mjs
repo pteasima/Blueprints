@@ -201,15 +201,36 @@ async function run(label, contextOptions) {
   await page.waitForFunction(() => !document.querySelector(".bp-switch-panel"), null, {
     timeout: 5000,
   });
-  // Wait until the leave fly finishes (frameIso also cancels camFly).
+  // Wait until the leave fly finishes, then for a settled orbit pose.
+  // Do not JSON.stringify camera vectors: OrbitControls can ULP-jitter the
+  // target (~1e-15) after a fly, so exact equality never reaches N frames
+  // (worse under main-thread load from default-on lazy layers).
   await page.waitForFunction(
     () => {
       const api = window.BlueprintsViewer;
       if (!api?.cameraState?.state) return false;
-      const cur = JSON.stringify(api.cameraState.state());
+      if (api.cameraState.flying?.()) {
+        window.__smokeCamStableFrames = 0;
+        window.__smokeCamPrev = null;
+        return false;
+      }
+      const st = api.cameraState.state();
       const prev = window.__smokeCamPrev;
-      window.__smokeCamPrev = cur;
-      if (prev == null || prev !== cur) {
+      const eps = 1e-6;
+      const near = (a, b) =>
+        Array.isArray(a) &&
+        Array.isArray(b) &&
+        a.length === b.length &&
+        a.every((v, i) => Math.abs(Number(v) - Number(b[i])) <= eps);
+      if (
+        !prev ||
+        !near(prev.position, st.position) ||
+        !near(prev.target, st.target)
+      ) {
+        window.__smokeCamPrev = {
+          position: st.position.slice(),
+          target: st.target.slice(),
+        };
         window.__smokeCamStableFrames = 0;
         return false;
       }

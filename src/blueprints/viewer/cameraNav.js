@@ -568,6 +568,11 @@ export function attachCameraNav(ctx) {
     updateCameraClipPlanes();
     ctx.viewDirty = true;
     if (t >= 1) {
+      // Snap to the exact end pose so a busy main thread (lazy-layer parse)
+      // cannot leave a half-lerp that then ULP-jitters under OrbitControls.
+      ctx.camera.position.copy(ctx.camFly.toPos);
+      ctx.controls.target.copy(ctx.camFly.toTarget);
+      ctx.controls.update();
       ctx.camFly = null;
       requestAnimationFrame(() => {
         ctx.suppressCameraChange = false;

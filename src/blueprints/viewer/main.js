@@ -162,8 +162,8 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
   // default (Petr, 2026-11-20, after the per-element merge: "put back
   // gridfinity baseplates"); `?<id>=0` or a remembered off skips the fetch
   // until the leaf is switched on. Like the cables, outside group sliders,
-  // views and scenes. ground_floor's Gridfinity baseplates are the one
-  // layer (docs/viewer/Performance.md).
+  // views and scenes. ground_floor uses this for Gridfinity baseplates and
+  // exterior Z90 blinds (docs/viewer/Performance.md, docs/design/blinds.md).
   /** @type {Map<string, { url: string, state: "idle" | "loading" | "loaded" | "failed", promise: Promise<void> | null }>} */
   ctx.lazyLayers = new Map();
   /** Lazy leaves to load as soon as the model is in (default, `?<id>=1`). */
@@ -928,6 +928,8 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
     cameraState: {
       state: () => ctx.collectCameraState(),
       flush: () => ctx.flushCameraSave(),
+      /** True while a flyCamera / switch-focus leave tween is in progress. */
+      flying: () => Boolean(ctx.camFly),
     },
     /** Remembered visibility and locks (visibilityState.js); headless checks. */
     visibility: {
