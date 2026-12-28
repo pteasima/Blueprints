@@ -65,55 +65,81 @@ openings: []
 doors: []
 windows: []
 lightFixtures:
+  # Pergola south of living-room W-023 (terrace). Two halves, each with frame
+  # lighting and fabric LED strips. ~600 W total → 150 W each provisional equal
+  # split, 24 V CCT on 4-core, panel RS-1. Lightweight Path strips only (no
+  # pergola solid) so the ground-floor triangle budget stays under 55,000.
+  # Soupis still lists them under 1.04 (conduit from the attic above the
+  # technical room, through the kitchen pre-wall, out above the wall plate at
+  # the terrace corner).
   - id: C191-S
-    Name: Světlo 191
-    Description: "Future pergola lighting (Soupis note): a thick conduit for 4 cables. No position until the pergola exists. No position on the plan; no body."
+    Name: Světlo 191 pergola
+    Description: "Pergola west-half frame lighting. Provisional Path on the terrace south of W-023; no pergola solid yet. 150 W of the ~600 W four-circuit total. 24 V CCT on CYKY 4x2.5, panel RS-1."
     PredefinedType: USERDEFINED
     ObjectType: LedStrip
     ContainedInStructure: SP-1.04
+    Wattage: 150
     PropertySets:
       - Name: Pset_YamlIfc
         Properties:
           CableNumber: 191
+          Panel: 1
           DeviceCode: "S"
-          Note: "191-194 budouci osvetleni pergoly, uvazuji tlustou kratkou chranicku pro budouci protazeni 4 kabelu (nejspis 4x2.5 nebo 4x4) z pudy nad tech. mistnosti predstenou kuchyne ven nad pozednici v rohu terasy. Stejna chranicka bude pouzita pro budouci UTP kabely radaru terasy, ktere jsem zatim smazal"
-          PositionUnknown: true
+          CableSpec: CYKY 4x2.5
+          Note: "191-194 pergola lighting; Soupis: thick conduit for 4 cables from attic above tech room through kitchen pre-wall out above wall plate at terrace corner. West half frame."
+          Path: "19.70,10.05,2.50;19.70,7.20,2.50;24.10,7.20,2.50;24.10,10.05,2.50"
+          Question: "Pergola geometry is not modelled yet; Path is a provisional west-half frame on the terrace. Confirm once the pergola exists."
   - id: C192-S
-    Name: Světlo 192
-    Description: "Future pergola lighting (Soupis note): a thick conduit for 4 cables. No position until the pergola exists. No position on the plan; no body."
+    Name: Světlo 192 pergola
+    Description: "Pergola west-half fabric LED strip. Provisional Path; 150 W equal split, 24 V CCT on CYKY 4x2.5, panel RS-1."
     PredefinedType: USERDEFINED
     ObjectType: LedStrip
     ContainedInStructure: SP-1.04
+    Wattage: 150
     PropertySets:
       - Name: Pset_YamlIfc
         Properties:
           CableNumber: 192
+          Panel: 1
           DeviceCode: "S"
-          PositionUnknown: true
+          CableSpec: CYKY 4x2.5
+          Note: Pergola west half fabric strip; equal 150 W provisional share of ~600 W total.
+          Path: "19.90,8.60,2.50;23.90,8.60,2.50"
+          Question: "Pergola geometry is not modelled yet; Path is a provisional west-half fabric strip. Confirm once the pergola exists."
   - id: C193-S
-    Name: Světlo 193
-    Description: "Future pergola lighting (Soupis note): a thick conduit for 4 cables. No position until the pergola exists. No position on the plan; no body."
+    Name: Světlo 193 pergola
+    Description: "Pergola east-half frame lighting. Provisional Path; 150 W equal split, 24 V CCT on CYKY 4x2.5, panel RS-1."
     PredefinedType: USERDEFINED
     ObjectType: LedStrip
     ContainedInStructure: SP-1.04
+    Wattage: 150
     PropertySets:
       - Name: Pset_YamlIfc
         Properties:
           CableNumber: 193
+          Panel: 1
           DeviceCode: "S"
-          PositionUnknown: true
+          CableSpec: CYKY 4x2.5
+          Note: Pergola east half frame; equal 150 W provisional share of ~600 W total.
+          Path: "24.30,10.05,2.50;24.30,7.20,2.50;28.70,7.20,2.50;28.70,10.05,2.50"
+          Question: "Pergola geometry is not modelled yet; Path is a provisional east-half frame on the terrace. Confirm once the pergola exists."
   - id: C194-S
-    Name: Světlo 194
-    Description: "Future pergola lighting (Soupis note): a thick conduit for 4 cables. No position until the pergola exists. No position on the plan; no body."
+    Name: Světlo 194 pergola
+    Description: "Pergola east-half fabric LED strip. Provisional Path; 150 W equal split, 24 V CCT on CYKY 4x2.5, panel RS-1."
     PredefinedType: USERDEFINED
     ObjectType: LedStrip
     ContainedInStructure: SP-1.04
+    Wattage: 150
     PropertySets:
       - Name: Pset_YamlIfc
         Properties:
           CableNumber: 194
+          Panel: 1
           DeviceCode: "S"
-          PositionUnknown: true
+          CableSpec: CYKY 4x2.5
+          Note: Pergola east half fabric strip; equal 150 W provisional share of ~600 W total.
+          Path: "24.50,8.60,2.50;28.50,8.60,2.50"
+          Question: "Pergola geometry is not modelled yet; Path is a provisional east-half fabric strip. Confirm once the pergola exists."
 sensors:
   - id: C199-M
     Name: Kontakt 199

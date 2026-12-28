@@ -16,6 +16,7 @@ Read the file for the area before changing a model. Each fact names a source. `g
 | Exterior Z90 blinds (all 8 ground-floor facade packs) | [blinds.md](blinds.md) |
 | Wall-switch playground grammar (Petr 2026-12-28) | [switch-lab.md](switch-lab.md) |
 | DIN-rail electrical panel schematics (Petr 2026-12-28) | [panels.md](panels.md) |
+| Outdoor wall lamps, cable 6 buttons, pergola C191–C194 | [outdoor-lighting.md](outdoor-lighting.md) |
 | Surface materials for the realistic render (products, colours, assumptions) | [../materials/README.md](../materials/README.md) |
 
 ## Two plan frames

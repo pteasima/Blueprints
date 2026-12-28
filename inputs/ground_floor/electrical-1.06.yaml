@@ -95,10 +95,12 @@ lightFixtures:
     Width: 0.3
     Depth: 1.2
     Height: 0.03
+    Wattage: 100
     PropertySets:
       - Name: Pset_YamlIfc
         Properties:
           CableNumber: 198
+          Panel: 1
           DeviceCode: "S"
           CableSpec: CYKY 4x2.5
           Question: "C198 outdoor-kitchen panels: Soupis room is 1.06 (WC), the panels are in the outdoor kitchen; ceiling height unknown (2.50 used)."
@@ -113,10 +115,12 @@ lightFixtures:
     Width: 0.3
     Depth: 1.2
     Height: 0.03
+    Wattage: 100
     PropertySets:
       - Name: Pset_YamlIfc
         Properties:
           CableNumber: 198
+          Panel: 1
           DeviceCode: "S"
           CableSpec: CYKY 4x2.5
 switchingDevices:

@@ -63,6 +63,9 @@ def test_room_faces_are_consistent():
 
 
 _POSITION_ONLY = {"SOCK-N", "SOCK-N2", "SOCK-EN", "SOCK-ES"}
+# Plan mark conflicts with a Soupis cable (docs/electrical/Rooms.md): keep
+# PlanCable, leave CableNumber empty. Not PositionOnly — those are sockets.
+_PLAN_CABLE_ONLY = {"LAMP-X-W"}
 # C3-S is three viewer segments, not one yaml box. C9-R lives in the door switch.
 _NO_BOX = {"C3-S", "C7-S", "C8-S", "C9-R"}
 
@@ -72,13 +75,23 @@ def _boxed(record) -> bool:
 
 
 def test_cable_numbers_match_device_ids():
-    """Every cabled device's id starts with its cable number; position-only devices have no box."""
+    """Cabled ids start with CableNumber; sockets are PositionOnly; conflict lamps keep PlanCable."""
     records = device_records()
     ids = []
     bare = []
+    plan_cable = []
     for record in records:
         props = _pset(record)
         if "CableNumber" not in props:
+            if props.get("PlanCable") is not None:
+                # Parked / conflict fixtures (e.g. LAMP-X-W): PlanCable only,
+                # not PositionOnly sockets and not a Soupis CableNumber yet.
+                plan_cable.append(record["id"])
+                assert props.get("PositionOnly") is not True
+                assert isinstance(props["PlanCable"], int)
+                assert props["Panel"] in (1, 2)
+                assert props["CableSpec"]
+                continue
             bare.append(record["id"])
             assert props.get("PositionOnly") is True
             continue
@@ -93,6 +106,7 @@ def test_cable_numbers_match_device_ids():
         ids.append(record["id"])
     assert sorted(ids) == sorted(set(ids))
     assert set(bare) == _POSITION_ONLY
+    assert set(plan_cable) == _PLAN_CABLE_ONLY
 
 
 

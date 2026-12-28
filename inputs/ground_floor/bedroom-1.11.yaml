@@ -44,8 +44,14 @@
 #   down (Petr, Cody chat, 2026-11-12: "Theyre continuous west and south, but
 #   one is shining upward, other one downward"). Which cable is up is not
 #   stated; C7 up and C8 down is an assumption.
-#   cable 6 (the outdoor buttons) and cable 11 (the entry ceiling light) are
-#   removed from the plan for now and will be added later.
+#   cable 6 (outdoor buttons at the south-west corner) is back on the plan as
+#   C6-V + C6-2V (Soupis V,2V / plan 532-4U). Cable 11 (entry ceiling light)
+#   stays parked.
+#   LAMP-X-W is the west facade outdoor lamp. Plan mark 5(012) conflicts with
+#   cable 12 (the pendant); the plan legend also wants a future E27 wall lamp
+#   + UTP, which conflicts with the 2-core mark. Provisional 50 W 24 V outdoor
+#   lamp on CYKY 2x1.5, panel RS-2, until confirmed. Do not duplicate LAMP-X-S
+#   — that south facade lamp is already C141-S in electrical-1.12.yaml.
 #   cable 32 is the door contact plus the bedroom switch and the hallway switch
 #   of OP09, 150 mm from the latch.
 #   cable 16 is the blind for the narrow west window OP02.
@@ -100,6 +106,29 @@ lightFixtures:
           DeviceCode: S
           CableSpec: "CYKY 4x2.5"
           CableLength: 16
+  - id: LAMP-X-W
+    Name: "Světlo LAMP-X-W venku"
+    Description: "West facade outdoor lamp outside bedroom 1.11. Plan mark 5(012) conflicts with cable 12 (the pendant C12-S). Plan legend also notes a future E27 wall lamp + UTP, which conflicts with the 2-core CYKY 2x1.5 mark. Provisional 50 W 24 V DC single-channel OutdoorLamp on panel RS-2 until confirmed. Not LAMP-X-S (that south facade lamp is C141-S)."
+    PredefinedType: POINTSOURCE
+    ObjectType: OutdoorLamp
+    ContainedInStructure: SP-1.11
+    Origin: [0.0, 3.15]
+    Elevation: 2.11
+    RefDirection: [0.0, 1.0]
+    Width: 0.1
+    Depth: 0.1
+    Height: 0.18
+    Wattage: 50
+    PropertySets:
+      - Name: Pset_YamlIfc
+        Properties:
+          Panel: 2
+          DeviceCode: S
+          CableSpec: "CYKY 2x1.5"
+          PlanCable: 12
+          CableQuestion: Plan mark 5(012) conflicts with Soupis cable 12 (bedroom pendant)
+          Note: "Provisional outdoor 50 W 24 V single-channel; plan legend E27+UTP vs 2-core mark unresolved"
+          Question: "West facade lamp plan mark 5(012) clashes with pendant cable 12, and the plan legend wants a future E27 wall lamp + UTP while the mark is 2-core. Keep as provisional OutdoorLamp on RS-2 until the real cable and fixture are confirmed."
   - id: C2-S
     Name: "Světlo 2"
     Description: "South bedside lamp, above the switch. Centre 892."
@@ -219,6 +248,48 @@ switchingDevices:
           DeviceCode: 2V
           CableSpec: "UTP Cat6a"
           CableLength: 12
+  - id: C6-V
+    Name: "Vypínač 6 venku"
+    Description: "South-west corner exterior button, cable 6, panel RS-2, UTP. Plan draws outdoor 532-4U; Soupis is V,2V so this single sits under C6-2V. 300 mm from the outdoor SW corner on the south facade."
+    PredefinedType: MOMENTARYSWITCH
+    ObjectType: PushButton
+    ContainedInStructure: SP-1.11
+    Origin: [0.3355, 2.9]
+    Elevation: 1.3145
+    RefDirection: [-1.0, 0.0]
+    Width: 0.071
+    Depth: 0.015
+    Height: 0.071
+    PropertySets:
+      - Name: Pset_YamlIfc
+        Properties:
+          CableNumber: 6
+          Panel: 2
+          DeviceCode: V
+          CableSpec: "UTP Cat6a"
+          CableLength: 15
+          Controls: "LAMP-X-W, C141-S"
+  - id: C6-2V
+    Name: "Dvojvypínač 6 venku"
+    Description: "South-west corner exterior double button (Jung 532-4U), cable 6, panel RS-2, UTP. Stacked above C6-V. Controls the bedroom outdoor lamps."
+    PredefinedType: MOMENTARYSWITCH
+    ObjectType: DoublePushButton
+    ContainedInStructure: SP-1.11
+    Origin: [0.371, 2.9]
+    Elevation: 1.3855
+    RefDirection: [-1.0, 0.0]
+    Width: 0.142
+    Depth: 0.015
+    Height: 0.071
+    PropertySets:
+      - Name: Pset_YamlIfc
+        Properties:
+          CableNumber: 6
+          Panel: 2
+          DeviceCode: 2V
+          CableSpec: "UTP Cat6a"
+          CableLength: 15
+          Controls: "LAMP-X-W, C141-S"
   - id: C10-V
     Name: "Vypínač 10"
     Description: "West wall, 150 mm south of the OP02 south jamb. Switch centre 1350."

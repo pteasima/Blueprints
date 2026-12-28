@@ -75,17 +75,17 @@ The merge happens at load, so a model needs no extra work to get one draw per el
 - **Heavy repeated geometry goes in its own layer.** Gridfinity baseplates (11.8k faces) live in `ground_floor.gridfinity.glb`, an on-demand layer (`write_lazy_layers`), so the first picture does not wait for them and `?gridfinity=0` skips them. Exterior Z90 blinds (eight facade packs) live in `ground_floor.blind.glb` for the same reason — keeping them in the main GLB would push past the 55,000 triangle limit ([design/blinds.md](../design/blinds.md)). Do the same for any similar bulk detail (tiles as solids, slats, perforations, stacked items).
 - **Textures.** Realistic textures come from `docs/materials` and are capped on phones (`qualityBudget` in `realistic.js`). Do not embed textures in the GLB.
 
-**Automated budget.** `node scripts/model_budget.mjs` reads the exported GLBs' JSON and fails when `ground_floor.glb`, `ground_floor.gridfinity.glb` or `ground_floor.blind.glb` is over its limit. The `model-budget` workflow runs it on every pull request that changes those GLBs (Node only, it pulls those files from LFS). Run it after an export. Limits keep about 1.5× headroom over the 2026-11-20 baseline; the "today" cells below are the ground-floor export with eight Z90 packs on the blind layer (2026-12-28):
+**Automated budget.** `node scripts/model_budget.mjs` reads the exported GLBs' JSON and fails when `ground_floor.glb`, `ground_floor.gridfinity.glb` or `ground_floor.blind.glb` is over its limit. The `model-budget` workflow runs it on every pull request that changes those GLBs (Node only, it pulls those files from LFS). Run it after an export. Limits keep about 1.5× headroom over the 2026-11-20 baseline; the "today" cells below are the ground-floor export with outdoor/pergola lighting Step 1 and eight Z90 packs on the blind layer (2026-12-28):
 
 | limit | `ground_floor.glb` today / max | `ground_floor.gridfinity.glb` today / max | `ground_floor.blind.glb` max |
 | --- | ---: | ---: | ---: |
-| nodes | 1,335 / 1,900 | 28 / 40 | 50 |
-| element meshes (mesh nodes) | 1,305 / 1,900 | 27 / 40 | 50 |
-| draws after the merge (element × material) | 1,305 / 1,900 | 27 / 40 | 50 |
-| CAD faces (glTF primitives) | 9,970 / 13,500 | 4,206 / 18,000 | 400 |
-| triangles | 53,720 / 55,000 | 8,412 / 57,000 | 2,000 |
+| nodes | 1,418 / 1,900 | 28 / 40 | 50 |
+| element meshes (mesh nodes) | 1,388 / 1,900 | 27 / 40 | 50 |
+| draws after the merge (element × material) | 1,388 / 1,900 | 27 / 40 | 50 |
+| CAD faces (glTF primitives) | 10,506 / 13,500 | 4,206 / 18,000 | 400 |
+| triangles | 54,858 / 55,000 | 8,412 / 57,000 | 2,000 |
 | materials | 32 / 40 | 1 / 4 | 4 |
-| file size | 7.49 / 10 MB | 2.6 / 12 MB | 2 MB |
+| file size | 7.83 / 10 MB | 2.6 / 12 MB | 2 MB |
 | triangles in the heaviest element | 1,664 / 5,000 | 336 / 5,000 | 200 |
 | faces in the element with the most | 444 / 1,000 | 168 / 1,200 | 50 |
 

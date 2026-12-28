@@ -143,6 +143,9 @@ def marks() -> list[Mark]:
         Mark("C46-B", "1.11-XR1", "actuator", south_win.x0 - 0.15, south_out - outside, "exterior", "", "facade", "Blind motor outside, west of the south window."),
         Mark("C18-B", "1.11-XR2", "actuator", west_out - outside, wide.y1 + 0.15, "exterior", "", "facade", "Blind motor outside, north of the wide west window OP01."),
         Mark("C16-B", "1.11-XR3", "actuator", west_out - outside, (narrow.y1 + north_in) / 2.0, "exterior", "", "facade", "Blind motor outside, on the pier beside OP02. Cable 16 stays this blind."),
+        Mark("LAMP-X-W", "1.11-XL1", "light", west_out - outside, south_out + 0.3, "exterior", "", "facade", "West facade outdoor lamp. Plan mark 5(012) conflicts with pendant cable 12; provisional 50 W 24 V on RS-2."),
+        Mark("C6-V", "1.11-XB1", "switch", west_out + 0.3, south_out - outside, "exterior", "", "1350", "South-west corner exterior button, cable 6, under C6-2V."),
+        Mark("C6-2V", "1.11-XB2", "switch", west_out + 0.3, south_out - outside, "exterior", "", "1350+71", "South-west corner exterior double button (532-4U), cable 6, stacked above C6-V."),
     ]
     known = {record["id"] for record in device_records()}
     drawn = {mark.current_id for mark in rows if mark.current_id}
@@ -556,6 +559,10 @@ def _naming_md() -> str:
         "",
         "Nothing has been renamed. The current id is what the model uses today. The proposed id is Cody's pattern, for Petr to accept or change.",
         "",
+        "## Viewer labels",
+        "",
+        "The inspector and the tree show the yaml **id** first (for example `C10-V`), then the localized IFC **Name**. The IFC `Tag` field is empty in today's export; the id is the findable tag people use in briefs and bindings. In the English locale, Czech Name prefixes such as `Vypínač` are shown as `Wall button` (see [PlanNotes.md](PlanNotes.md) cable codes). Code: `elementLabel` / `localizeElementName` in `src/blueprints/viewer/i18n.js`.",
+        "",
         "## Current scheme",
         "",
         "The id is `C<cable>-<code>`. The cable number is also the property `CableNumber`. A second device of the same code on one cable gets `-1` or `-2`.",
@@ -571,7 +578,9 @@ def _naming_md() -> str:
         "| W | Wi-Fi access point |",
         "| B | blind motor |",
         "",
-        "Power sockets (`SOCK-`) have a current id and no cable number: the schedule has no row, and wiring is skipped. Cable 6 and cable 11 are off the plan for now. The bed `BED-1.11` is 2000×1800 and is not a device id.",
+        "A copy added in the viewer edit mode gets the next free `C<cable>-<code>-<n>` ([EditMode.md](EditMode.md)).",
+        "",
+        "Power sockets (`SOCK-`) have a current id and no cable number: the schedule has no row, and wiring is skipped. Cable 6 is `C6-V` + `C6-2V` (outdoor buttons). The west facade lamp keeps the parked id `LAMP-X-W` because plan mark `5(012)` conflicts with pendant cable 12. Cable 11 stays off the plan for now. The bed `BED-1.11` is 2000×1800 and is not a device id.",
         "",
         "## Proposed scheme",
         "",

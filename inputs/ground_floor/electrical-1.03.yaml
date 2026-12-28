@@ -150,6 +150,7 @@ lightFixtures:
     Width: 0.1
     Depth: 0.1
     Height: 0.18
+    Wattage: 50
     PropertySets:
       - Name: Pset_YamlIfc
         Properties:
