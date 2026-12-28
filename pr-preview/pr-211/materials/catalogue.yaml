@@ -610,10 +610,10 @@
   name: Exterior Z90 blind slat pack, anthracite
   applies_to:
     description: >-
-      Closed Z90 slat pack (the moving cloth panel) on bedroom windows
-      OP01, OP02, OP05.
+      Closed Z90 slat pack (the moving cloth panel) on ground-floor facade
+      windows OP01, OP02, OP05, OP08, OP13, OP16, OP21, OP35.
     selectors:
-      - {label: blind, ids: [BL-OP01, BL-OP02, BL-OP05]}
+      - {label: blind, ids: [BL-OP01, BL-OP02, BL-OP05, BL-OP08, BL-OP13, BL-OP16, BL-OP21, BL-OP35]}
   base_color: "#383e42"
   roughness: 0.45
   metalness: 0.0
