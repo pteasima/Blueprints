@@ -9,7 +9,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from blueprints.preview_hub import ensure_viewer_shell, write_preview_hub  # noqa: E402
+from blueprints.preview_hub import (  # noqa: E402
+    ensure_viewer_shell,
+    stamp_hub_static_pages,
+    write_preview_hub,
+)
 
 
 def main() -> int:
@@ -20,6 +24,9 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+    stamped = stamp_hub_static_pages()
+    for page in stamped:
+        print(f"cache-bust {page}")
     path = write_preview_hub()
     print(f"wrote {path}")
     return 0

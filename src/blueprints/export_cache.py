@@ -277,11 +277,13 @@ def republish_preview(model_name: str, restored_files: dict[str, Path]) -> Path 
             ensure_viewer_shell,
             pages_url,
             save_manifest,
+            stamp_hub_static_pages,
             upsert_manifest,
             write_preview_hub,
         )
 
         ensure_viewer_shell()
+        stamp_hub_static_pages()
         entries = upsert_manifest(model_name)
         save_manifest(entries)
         index_path = write_preview_hub(entries)

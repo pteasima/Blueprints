@@ -5,7 +5,7 @@
 import {
   DEFAULT_TIMING,
   createSwitchLabMachine,
-} from "./switch-lab-machine.js";
+} from "./switch-lab-machine.js?v=6cf0dec5b2";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 

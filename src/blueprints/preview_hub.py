@@ -2,15 +2,35 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PREVIEW_SITE_DIR = REPO_ROOT / "docs"
 DEFAULT_PAGES_URL = "https://pteasima.github.io/Blueprints/"
+
+# Relative CSS/JS refs in hub HTML (switch-lab, panels, …). GitHub Pages serves
+# them with Cache-Control: max-age=600; without ?v=<hash>, Safari keeps a stale
+# stylesheet after a deploy (new HTML + old CSS — e.g. the circular blinds bubble).
+_HTML_ASSET_RE = re.compile(
+    r"""(?P<attr>(?:href|src)=)(?P<q>["'])"""
+    r"""(?P<path>\.{0,2}/[^"']+\.(?:css|js))(?:\?[^"']*)?(?P=q)""",
+    re.IGNORECASE,
+)
+# Relative ES-module imports / dynamic import() / export-from inside those JS files.
+_JS_IMPORT_RE = re.compile(
+    r"""(?P<prefix>(?:import\s*\(|(?:import|export)\s+(?:[^"'()]*?\s+from\s+))"""
+    r""")(?P<q>["'])(?P<path>\.{0,2}/[^"']+\.js)(?:\?[^"']*)?(?P=q)"""
+)
+_ASSET_DIGEST_LEN = 10
+# Pages whose local CSS/JS need stamping. viewer/index.html is handled by
+# ensure_viewer_shell (entry + chunks hash); index.html is inline CSS only.
+_HUB_PAGES_WITH_ASSETS = ("switch-lab.html", "panels.html")
 
 _HUB_HTML = """<!DOCTYPE html>
 <html lang="en">
@@ -257,6 +277,107 @@ def viewer_bundle_files(dist: Path) -> list[Path]:
     return [entry, *chunks]
 
 
+def _asset_digest(path: Path) -> str:
+    """Short content hash for a local CSS/JS file (cache-bust query value)."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:_ASSET_DIGEST_LEN]
+
+
+def _resolve_page_asset(page_dir: Path, ref: str) -> Path | None:
+    """Resolve a relative ``./`` / ``../`` asset ref against ``page_dir``."""
+    if not (ref.startswith("./") or ref.startswith("../")):
+        return None
+    candidate = (page_dir / ref).resolve()
+    try:
+        candidate.relative_to(PREVIEW_SITE_DIR.resolve())
+    except ValueError:
+        return None
+    return candidate if candidate.is_file() else None
+
+
+def _stamp_js_module_imports(js_path: Path, seen: set[Path] | None = None) -> None:
+    """Rewrite relative ``.js`` imports in ``js_path`` with ``?v=<hash of target>``.
+
+    Walks the import graph so a dependency change busts every importer that
+    names it. Idempotent: existing ``?v=`` values are replaced.
+    """
+    if seen is None:
+        seen = set()
+    js_path = js_path.resolve()
+    if js_path in seen or not js_path.is_file():
+        return
+    seen.add(js_path)
+    text = js_path.read_text(encoding="utf-8")
+    page_dir = js_path.parent
+
+    targets: list[Path] = []
+
+    def repl(match: re.Match[str]) -> str:
+        ref = match.group("path")
+        target = _resolve_page_asset(page_dir, ref)
+        if target is None:
+            return match.group(0)
+        targets.append(target)
+        digest = _asset_digest(target)
+        return f'{match.group("prefix")}{match.group("q")}{ref}?v={digest}{match.group("q")}'
+
+    updated = _JS_IMPORT_RE.sub(repl, text)
+    if updated != text:
+        js_path.write_text(updated, encoding="utf-8")
+    for target in targets:
+        _stamp_js_module_imports(target, seen)
+
+
+def stamp_page_assets(html_path: Path) -> bool:
+    """Stamp relative ``.css`` / ``.js`` refs in one HTML page with content hashes.
+
+    Also stamps relative ES-module imports inside those JS files. Returns True
+    when the HTML file exists and was considered (whether or not bytes changed).
+    """
+    html_path = html_path.resolve()
+    if not html_path.is_file():
+        return False
+    page_dir = html_path.parent
+    text = html_path.read_text(encoding="utf-8")
+
+    # Stamp imports inside referenced modules first so the script src hash
+    # covers a file whose import lines already name dependency digests.
+    for match in _HTML_ASSET_RE.finditer(text):
+        ref = match.group("path")
+        if not ref.endswith(".js"):
+            continue
+        target = _resolve_page_asset(page_dir, ref)
+        if target is not None:
+            _stamp_js_module_imports(target)
+
+    def repl(match: re.Match[str]) -> str:
+        ref = match.group("path")
+        target = _resolve_page_asset(page_dir, ref)
+        if target is None:
+            return match.group(0)
+        digest = _asset_digest(target)
+        return f'{match.group("attr")}{match.group("q")}{ref}?v={digest}{match.group("q")}'
+
+    updated = _HTML_ASSET_RE.sub(repl, text)
+    if updated != text:
+        html_path.write_text(updated, encoding="utf-8")
+    return True
+
+
+def stamp_hub_static_pages() -> list[Path]:
+    """Cache-bust CSS/JS on hub pages that link local assets (not the viewer).
+
+    Called from the Pages hub build so every deploy that changes CSS or JS
+    gets a new ``?v=`` on ``<link>`` / ``<script>`` (and on relative imports
+    inside those scripts). Returns the HTML paths that existed and were stamped.
+    """
+    stamped: list[Path] = []
+    for name in _HUB_PAGES_WITH_ASSETS:
+        path = PREVIEW_SITE_DIR / name
+        if stamp_page_assets(path):
+            stamped.append(path)
+    return stamped
+
+
 def ensure_viewer_shell() -> bool:
     """Copy the built viewer into docs/viewer/ and cache-bust its entry.
 
@@ -268,9 +389,6 @@ def ensure_viewer_shell() -> bool:
     carry esbuild's content hash, so they need no stamp. Returns False when
     there is no build to copy (index.html is left as it is).
     """
-    import hashlib
-    import re
-
     viewer_dir = PREVIEW_SITE_DIR / "viewer"
     viewer_dir.mkdir(parents=True, exist_ok=True)
     # The classic-script bundle published before code splitting.
@@ -329,8 +447,6 @@ def sync_materials_site() -> str | None:
     project's dependencies. Returns a short hash of the catalogue and its
     maps (cache-buster for the catalogue URL), or None without a catalogue.
     """
-    import hashlib
-
     if not MATERIALS_CATALOGUE.is_file():
         return None
     dest = PREVIEW_SITE_DIR / "materials" / "catalogue.yaml"
@@ -387,6 +503,7 @@ def publish_to_preview_site(
             encoding="utf-8",
         )
     ensure_viewer_shell()
+    stamp_hub_static_pages()
     entries = upsert_manifest(model_name, label=label)
     save_manifest(entries)
     index_path = write_preview_hub(entries)
