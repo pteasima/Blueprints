@@ -57,3 +57,5 @@ Both kinds carry `CableQuestion` and a `Question`, and appear in the edit-mode t
 ## Regenerating the pages
 
 `python models/electrical_rooms_plan.py` rewrites `docs/previews/electrical/<room>.svg`/`.png` and `docs/electrical/rooms/<room>.md` from the YAML (with overrides). `python -m blueprints.export ground_floor` rebuilds the model.
+
+GlobalId lock and the consistency report (Controls targets, orphan lights, missing tags/rooms, duplicates): [Consistency.md](Consistency.md).
