@@ -60,6 +60,15 @@ catalogue:
       Provisional compact DIN carrier: ~42 × 92 mm envelope with screw terminals on left/right long
       sides. Seats Waveshare ESP32-P4-ETH (78 × 21 mm datasheet) with long axis vertical. UTP field
       conductors land directly on these screws.
+  ndr_480_24:
+    model: Mean Well NDR-480-24
+    mm:
+      w: 85.5
+      h: 125.2
+      d: 128.5
+    sources:
+      - https://www.meanwell.com/Upload/PDF/NDR-480/NDR-480-SPEC.PDF
+    note: null
   ndr_240_24:
     model: Mean Well NDR-240-24
     mm:
@@ -146,6 +155,52 @@ catalogue:
       - >-
         https://library.e.abb.com/public/ee672d02f9644080bc5a5aa802532118/9AKK107492A1718_Tech%20Datasheet_DS201_rev2.pdf
     note: null
+  wago_221_415:
+    model: WAGO 221-415
+    mm:
+      w: 18.8
+      h: 8.4
+      d: 14.5
+    sources:
+      - >-
+        https://www.wago.com/global/installation-terminal-blocks-and-connectors/compact-splicing-connector/p/221-415
+    note: null
+  wago_221_din_carrier:
+    model: DIN carrier for WAGO 221-415
+    mm:
+      w: 54
+      h: 48
+      d: 36
+    sources:
+      - >-
+        https://www.wago.com/global/installation-terminal-blocks-and-connectors/compact-splicing-connector/p/221-415
+    note: >-
+      Provisional DIN carrier for WAGO 221-415 lever blocks. RCBO load-side L/N/PE fan out here so
+      each Mean Well PSU can be unplugged independently.
+  eaton_z_sd230_bs:
+    model: Eaton Z-SD230-BS (266876)
+    mm:
+      w: 44
+      h: 75
+      d: 65
+    sources:
+      - https://www.eaton.com/us/en-us/skuPage.266876.html
+      - >-
+        https://www.eaton.com/content/dam/eaton/products/electrical-circuit-protection/circuit-breakers/eaton-xpole-accessories-catalog-en-be-lr.pdf
+    note: >-
+      DIN-rail 230 V / 16 A service socket, Czech Type E earth pin + shutters, IP20. Fed from the
+      panel RCBO on the bottom 230 V rail.
+  plc_rsc_24dc_21:
+    model: Phoenix Contact PLC-RSC-24DC/21 (2966171)
+    mm:
+      w: 6.2
+      h: 80
+      d: 94
+    sources:
+      - https://www.phoenixcontact.com/en-pc/products/relay-module-plc-rsc-24dc-21-2966171
+    note: >-
+      Slim DIN relay. Two per Somfy blind: MOVE (power) + DIR (direction). MOVE NO feeds DIR COM;
+      DIR NC = Down, DIR NO = Up — Up and Down cannot energize together.
   cable_duct:
     model: Slotted wiring duct 25×40
     mm:
@@ -1318,6 +1373,7 @@ circuits:
       ampOut: P3-D4184-01-OUT-
       lightReturn: light-C103-S-W-
       tb: null
+      relay: null
   - id: ckt-3
     kind: pwm_drive
     label: ESP1 GPIO 20 -> P3-D4184-02 Cool -> 1.20 Koupelna (0.25 A)
@@ -1334,6 +1390,7 @@ circuits:
       ampOut: P3-D4184-02-OUT-
       lightReturn: light-C103-S-C-
       tb: null
+      relay: null
   - id: ckt-4
     kind: pwm_drive
     label: ESP2 GPIO 2 -> P3-D4184-03 Warm -> 1.20 Koupelna (0.25 A)
@@ -1350,6 +1407,7 @@ circuits:
       ampOut: P3-D4184-03-OUT-
       lightReturn: light-C104-S-W-
       tb: null
+      relay: null
   - id: ckt-5
     kind: pwm_drive
     label: ESP2 GPIO 20 -> P3-D4184-04 Cool -> 1.20 Koupelna (0.25 A)
@@ -1366,6 +1424,7 @@ circuits:
       ampOut: P3-D4184-04-OUT-
       lightReturn: light-C104-S-C-
       tb: null
+      relay: null
   - id: ckt-6
     kind: pwm_drive
     label: ESP3 GPIO 2 -> P3-D4184-05 Warm -> 1.20 Koupelna (0.25 A)
@@ -1382,6 +1441,7 @@ circuits:
       ampOut: P3-D4184-05-OUT-
       lightReturn: light-C105-S-W-
       tb: null
+      relay: null
   - id: ckt-7
     kind: pwm_drive
     label: ESP3 GPIO 20 -> P3-D4184-06 Cool -> 1.20 Koupelna (0.25 A)
@@ -1398,6 +1458,7 @@ circuits:
       ampOut: P3-D4184-06-OUT-
       lightReturn: light-C105-S-C-
       tb: null
+      relay: null
   - id: ckt-8
     kind: pwm_drive
     label: ESP1 GPIO 3 -> P3-D4184-07 Warm -> 1.20 Koupelna (0.25 A)
@@ -1414,6 +1475,7 @@ circuits:
       ampOut: P3-D4184-07-OUT-
       lightReturn: light-C106-S-W-
       tb: null
+      relay: null
   - id: ckt-9
     kind: pwm_drive
     label: ESP1 GPIO 21 -> P3-D4184-08 Cool -> 1.20 Koupelna (0.25 A)
@@ -1430,6 +1492,7 @@ circuits:
       ampOut: P3-D4184-08-OUT-
       lightReturn: light-C106-S-C-
       tb: null
+      relay: null
   - id: ckt-10
     kind: switch
     label: ESP1 GPIO 6 <- 1.17 Chodba rocker-1-1:up
@@ -1528,6 +1591,7 @@ circuits:
       ampOut: P3-D4184-09-OUT-
       lightReturn: light-C108-S-W-
       tb: null
+      relay: null
   - id: ckt-18
     kind: pwm_drive
     label: ESP2 GPIO 21 -> P3-D4184-10 Cool -> 1.17 Chodba (0.25 A)
@@ -1544,6 +1608,7 @@ circuits:
       ampOut: P3-D4184-10-OUT-
       lightReturn: light-C108-S-C-
       tb: null
+      relay: null
   - id: ckt-19
     kind: pwm_drive
     label: ESP3 GPIO 3 -> P3-D4184-11 Warm -> 1.17 Chodba (0.25 A)
@@ -1560,6 +1625,7 @@ circuits:
       ampOut: P3-D4184-11-OUT-
       lightReturn: light-C109-S-W-
       tb: null
+      relay: null
   - id: ckt-20
     kind: pwm_drive
     label: ESP3 GPIO 21 -> P3-D4184-12 Cool -> 1.17 Chodba (0.25 A)
@@ -1576,6 +1642,7 @@ circuits:
       ampOut: P3-D4184-12-OUT-
       lightReturn: light-C109-S-C-
       tb: null
+      relay: null
   - id: ckt-21
     kind: mmwave
     label: ESP2 GPIO 5 <-> 1.16 Garáž mmWave mmwave-tx
@@ -1772,6 +1839,7 @@ circuits:
       ampOut: P3-D4184-13-OUT-
       lightReturn: light-C15-S-W-
       tb: null
+      relay: null
   - id: ckt-37
     kind: pwm_drive
     label: ESP1 GPIO 22 -> P3-D4184-14 Cool -> 1.16 Garáž (1.042 A)
@@ -1788,6 +1856,7 @@ circuits:
       ampOut: P3-D4184-14-OUT-
       lightReturn: light-C15-S-C-
       tb: null
+      relay: null
   - id: ckt-38
     kind: mmwave
     label: ESP1 GPIO 25 <-> 1.02 Obývák mmWave mmwave-tx
@@ -1930,6 +1999,7 @@ circuits:
       ampOut: P3-D4184-15-OUT-
       lightReturn: light-C94-S-W-
       tb: null
+      relay: null
   - id: ckt-50
     kind: pwm_drive
     label: ESP2 GPIO 22 -> P3-D4184-16 Cool -> 1.19 WC (0.25 A)
@@ -1946,6 +2016,7 @@ circuits:
       ampOut: P3-D4184-16-OUT-
       lightReturn: light-C94-S-C-
       tb: null
+      relay: null
   - id: ckt-51
     kind: mmwave
     label: ESP2 GPIO 47 <-> 1.19 WC mmWave mmwave-tx
@@ -1986,6 +2057,7 @@ circuits:
       ampOut: P3-D4184-17-OUT-
       lightReturn: light-Q132-S-W-
       tb: null
+      relay: null
   - id: ckt-54
     kind: pwm_drive
     label: ESP3 GPIO 22 -> P3-D4184-18 Cool -> 1.01 Zádveří (0.25 A)
@@ -2002,6 +2074,7 @@ circuits:
       ampOut: P3-D4184-18-OUT-
       lightReturn: light-Q132-S-C-
       tb: null
+      relay: null
   - id: ckt-55
     kind: pwm_drive
     label: ESP1 GPIO 5 -> P3-D4184-19 Warm -> 1.01 Zádveří (0.25 A)
@@ -2018,6 +2091,7 @@ circuits:
       ampOut: P3-D4184-19-OUT-
       lightReturn: light-Q133-S-W-
       tb: null
+      relay: null
   - id: ckt-56
     kind: pwm_drive
     label: ESP1 GPIO 23 -> P3-D4184-20 Cool -> 1.01 Zádveří (0.25 A)
@@ -2034,6 +2108,7 @@ circuits:
       ampOut: P3-D4184-20-OUT-
       lightReturn: light-Q133-S-C-
       tb: null
+      relay: null
   - id: ckt-57
     kind: switch
     label: ESP2 GPIO 54 <- 1.01 Zádveří rocker:up
@@ -2072,9 +2147,16 @@ circuits:
     deviceId: null
     wireClass: L
     ports: null
+  - id: ckt-mains-socket
+    kind: mains_power
+    label: 230 V -> RCBO -> Eaton Z-SD230-BS service socket
+    trace: ABB DS201 load L/N/PE -> Eaton Z-SD230-BS 266876 DIN service socket (230 V / 16 A, Type E)
+    deviceId: null
+    wireClass: L
+    ports: null
   - id: ckt-24v-dist
     kind: dc_power
-    label: NDR-240-24 -> PTFIX +24V / -24V
+    label: Mean Well NDR-240-24 -> PTFIX +24V / -24V
     trace: >-
       Mean Well NDR-240-24 TB2 (+V/-V) -> red/black PTFIX feed-in; D4184 24V+/- from PTFIX; light
       +24V cores on red PTFIX only
@@ -2092,7 +2174,7 @@ circuits:
     kind: ethernet
     label: RS-1 Cat6A -> Flex Mini Port 1 (PoE IN)
     trace: >-
-      Main rack RS-1 Cat6A UTP (enters panel top) -> UniFi Flex Mini Port 1 PoE IN (powers switch;
+      Main rack / RS-1 Cat6A UTP (enters panel top) -> UniFi Flex Mini Port 1 PoE IN (powers switch;
       no PoE out)
     deviceId: null
     wireClass: ETH
@@ -2131,8 +2213,8 @@ summary:
     width: 600
     height: 780.2
   sizeNote: >-
-    Panel 3 fixed 600 mm Schrack wall-mount (PTFIX / Flex Mini / Mean Well / Waveshare / D4184;
-    provisional).
+    Panel 3 real hardware 600 x 780.2 x 300 mm (PTFIX / Flex Mini / Mean Well NDR-240-24 / Waveshare
+    / D4184 / Eaton Z-SD230-BS; provisional).
   boardSynced: false
 checks:
   gpioConflicts: []
@@ -2155,4 +2237,7 @@ checks:
   headerRemapCount: 52
   hybridTerminations: true
   noWago: true
+  noWago2002: true
   pwmOnInputOnlyGpios: []
+  serviceSocket: true
+  blindRelays: 0
