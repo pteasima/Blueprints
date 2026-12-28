@@ -22,7 +22,7 @@ final spec`.
 | `docs/panels.html` | Zoomable 2D viewer (pinch / wheel / search) |
 | `docs/panels-app.js` | Viewer UI: tabs, search, pointer pan / pinch |
 | `docs/panels-transform.mjs` | Pure pan / zoom math (pinch focal lock); unit-tested |
-| `src/blueprints/viewer/panelSchematics.js` | Textured planes on RS-1 / RS-2 |
+| `src/blueprints/viewer/panelSchematics.js` | Enclosure box + textured plane on RS-1 / RS-2 |
 
 Regenerate after fixture or board changes:
 
@@ -48,9 +48,35 @@ node src/blueprints/panels/panels-transform.test.mjs
 - Component widths from `src/blueprints/panels/constants.mjs` (MCB 18, RCD 36, 24 V PSU 125, PWM 4ch 72 / 8ch 108, ESP32-P4 carrier 90, TB pitch 5.2)
 - Enclosure W × H is **computed** so the DIN hardware fits; pinout cards are drawn *outside* the box on the SVG so they do not inflate the physical size
 
-The old board assumption in `ground_floor.cables.json` was **550 × 900 mm**.
+### Enclosure depth (commercial, provisional)
+
+The old **120 mm** depth cannot fit Mean Well DIN-rail 24 V PSUs
+(SDR-480-24 / NDR-480-24 ≈ **128.5 mm**, TDR-960-24 ≈ **150 mm**) plus mounting
+plate, DIN rail, door clearance and passive cooling. Depths are now taken from
+real market cabinet families (still provisional until Petr buys the boxes):
+
+| Panel | Depth | Series (provisional) |
+| --- | --- | --- |
+| 1 (RS-1) | **450 mm** | Schrack / Rittal-class tall cabinet (smart-home + needed mains footprint) |
+| 2, 3, 4 | **300 mm** | Schrack Technik wall-mount steel enclosure |
+
+Side-profile clearance check on every SVG (and in `panels.test.mjs`):
+
+```text
+enclosureDepthMm ≥ mountingPlate (2) + DIN rail (7.5) + deepest PSU (150)
+                 + front door clearance (30)  →  ≥ 189.5 mm
+```
+
+### Corridor 1.05 clearance (RS-2)
+
+W-022 south face is at **y = 10.025**. The corridor's south spur line sits at
+**y ≈ 9.475**, so the clear north–south width is about **550 mm**. A **300 mm**
+deep RS-2 leaves about **250 mm** of remaining corridor — tight for passage;
+raise in review if Petr wants a shallower wall-mount or a different wall.
+
+The old board assumption in `ground_floor.cables.json` was **550 × 900 × 120 mm**.
 Generated layouts for panels 1 and 2 exceed that (see `manifest.json` →
-`sizeNote` / `provisionalSize`). Board `Width` / `Height` in
+`sizeNote` / `provisionalSize`). Board `Width` / `Height` / `Depth` in
 `inputs/ground_floor/cable-routes.yaml` are synced to the computed millimetres
 and marked provisional.
 
@@ -81,6 +107,20 @@ ESP pin.
 ## Viewer
 
 Layer **Electrical › panel-schematics** (off by default; `?panel-schematics=1`).
-Planes use the computed enclosure millimetres at the board origin. Tap a plane
-for dimensions and a link to `panels.html#panel-N`. No GLB / triangle budget
-impact — SVG textures load only when the layer is on.
+Each placed panel draws a **3D enclosure box** at the board origin (commercial
+depth) plus a to-scale SVG plane on the front face, in the main scene with
+normal depth testing (not an x-ray overlay). Tap a plane for dimensions and a
+link to `panels.html#panel-N`.
+
+`panels.html` **Open in 3D viewer** links use
+`?m=ground_floor&panel-schematics=1&panel=panel-N#panel-N` so the camera aims
+straight at RS-1 / RS-2.
+
+No GLB / triangle budget impact — SVG textures load only when the layer is on.
+
+### 3D visibility bug (2026-12-28)
+
+`roundSvgNumbers` in `svg.mjs` rewrote every `1.0` float, including
+`<?xml version="1.0"?>` → `version="1"`. Chromium then refused to decode the
+SVG as an image texture, so the schematic planes stayed blank. Fixed by
+preserving the XML declaration (and a defensive rewrite in the viewer loader).

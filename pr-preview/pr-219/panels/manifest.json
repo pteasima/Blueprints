@@ -18,7 +18,7 @@
       "enclosureMm": {
         "width": 1022,
         "height": 804,
-        "depth": 120
+        "depth": 450
       },
       "assumedBoardMm": {
         "width": 550,
@@ -27,7 +27,7 @@
       },
       "provisionalSize": true,
       "boardSynced": true,
-      "sizeNote": "Provisional DIN enclosure 1022×804×120 mm; 3D board box Width/Height synced (replaces legacy 550×900 mm guess)",
+      "sizeNote": "Provisional DIN enclosure 1022×804×450 mm (Provisional Schrack/Rittal-class tall cabinet, 450 mm deep (mains + smart-home footprint)); 3D board box Width/Height/Depth synced (replaces legacy 550×900×120 mm guess)",
       "placement": {
         "origin": [
           16.077,
@@ -41,7 +41,7 @@
         "boardId": "RS-1",
         "widthM": 1.022,
         "heightM": 0.804,
-        "depthM": 0.12,
+        "depthM": 0.45,
         "provisionalSize": true,
         "boardSynced": true
       },
@@ -78,7 +78,7 @@
       "enclosureMm": {
         "width": 914,
         "height": 804,
-        "depth": 120
+        "depth": 300
       },
       "assumedBoardMm": {
         "width": 550,
@@ -87,7 +87,7 @@
       },
       "provisionalSize": true,
       "boardSynced": true,
-      "sizeNote": "Provisional DIN enclosure 914×804×120 mm; 3D board box Width/Height synced (replaces legacy 550×900 mm guess)",
+      "sizeNote": "Provisional DIN enclosure 914×804×300 mm (Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep); 3D board box Width/Height/Depth synced (replaces legacy 550×900×120 mm guess)",
       "placement": {
         "origin": [
           6.702,
@@ -101,7 +101,7 @@
         "boardId": "RS-2",
         "widthM": 0.914,
         "heightM": 0.804,
-        "depthM": 0.12,
+        "depthM": 0.3,
         "provisionalSize": true,
         "boardSynced": true
       },
@@ -138,7 +138,7 @@
       "enclosureMm": {
         "width": 1022,
         "height": 524,
-        "depth": 120
+        "depth": 300
       },
       "assumedBoardMm": {
         "width": 550,
@@ -147,7 +147,7 @@
       },
       "provisionalSize": true,
       "boardSynced": false,
-      "sizeNote": "Provisional DIN enclosure 1022×524×120 mm (no wall board yet; legacy guess was 550×900 mm)",
+      "sizeNote": "Provisional DIN enclosure 1022×524×300 mm (Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep; no wall board yet; legacy guess was 550×900 mm)",
       "placement": {
         "origin": null,
         "elevation": null,
@@ -155,7 +155,7 @@
         "boardId": null,
         "widthM": 1.022,
         "heightM": 0.524,
-        "depthM": 0.12,
+        "depthM": 0.3,
         "provisionalSize": true,
         "boardSynced": false,
         "open": "Wall coordinates not modelled yet (CableRoutes.md)."
@@ -193,7 +193,7 @@
       "enclosureMm": {
         "width": 1022,
         "height": 524,
-        "depth": 120
+        "depth": 300
       },
       "assumedBoardMm": {
         "width": 550,
@@ -202,7 +202,7 @@
       },
       "provisionalSize": true,
       "boardSynced": false,
-      "sizeNote": "Provisional DIN enclosure 1022×524×120 mm (no wall board yet; legacy guess was 550×900 mm)",
+      "sizeNote": "Provisional DIN enclosure 1022×524×300 mm (Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep; no wall board yet; legacy guess was 550×900 mm)",
       "placement": {
         "origin": null,
         "elevation": null,
@@ -210,7 +210,7 @@
         "boardId": null,
         "widthM": 1.022,
         "heightM": 0.524,
-        "depthM": 0.12,
+        "depthM": 0.3,
         "provisionalSize": true,
         "boardSynced": false,
         "open": "Wall coordinates not modelled yet (CableRoutes.md)."

@@ -1,5 +1,5 @@
-<?xml version="1" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1394 1574" width="1394" height="1574" data-panel="2" data-provisional="true">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1394 1684" width="1394" height="1684" data-panel="2" data-provisional="true">
 <title>Rozvaděč 2 — DIN-rail schematic</title>
 <desc>PROVISIONAL — wiring &amp; pinout subject to final spec</desc>
 <style>
@@ -1049,11 +1049,11 @@
 <text class="legend" x="0" y="672"><tspan font-weight="700">DIN modules</tspan></text>
 <text class="sub" x="0" y="684" style="font-size:10px">158 / 240</text>
 <text class="legend" x="0" y="700"><tspan font-weight="700">Enclosure</tspan></text>
-<text class="sub" x="0" y="712" style="font-size:10px">914 × 804 × 120 mm</text>
+<text class="sub" x="0" y="712" style="font-size:10px">914 × 804 × 300 mm</text>
 <text class="legend" x="0" y="728"><tspan font-weight="700">Assumed box</tspan></text>
 <text class="sub" x="0" y="740" style="font-size:10px">550 × 900 mm</text>
 <text class="legend" x="0" y="756"><tspan font-weight="700">Size check</tspan></text>
-<text class="sub" x="0" y="768" style="font-size:10px">Provisional DIN enclosure 914×804×120 mm; 3D board box Width/Height synced (replaces legacy 550×900 mm guess)</text>
+<text class="sub" x="0" y="768" style="font-size:10px">Provisional DIN enclosure 914×804×300 mm (Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep); 3D board box Width/Height/Depth synced (replaces legacy 550×900×120 mm guess)</text>
 </g>
 <g id="search-index" display="none">
 <text data-id="C1-2V" data-cable="C1" data-code="2V">C1-2V C1</text>
@@ -1116,5 +1116,12 @@
 <text data-id="C129-S" data-cable="C129" data-code="S">C129-S C129</text>
 <text data-id="C133-O" data-cable="C133" data-code="O">C133-O C133</text>
 <text data-id="C140-S" data-cable="C140" data-code="S">C140-S C140</text>
+</g>
+<g id="depth-profile" data-depth-mm="300" data-ok="true">
+<text class="zone" x="80" y="1022">Side profile · depth clearance</text>
+<rect class="box" x="80" y="1032" width="180" height="36" rx="3"/>
+<text class="dim" x="88" y="1054">300 mm ≥ 189.5 mm required</text>
+<text class="tiny" x="80" y="1084">plate 2 + DIN rail 7.5 + Mean Well TDR-960-24 150 + door 30</text>
+<text class="banner" x="80" y="1102">OK — Provisional Schrack Technik wall-mount steel enclosure, 300 mm deep</text>
 </g>
 </svg>
