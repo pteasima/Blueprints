@@ -110,6 +110,27 @@ export const HARDWARE = {
     ],
   },
 
+  xdr_960e_24: {
+    id: "meanwell-xdr-960e-24",
+    model: "Mean Well XDR-960E-24",
+    label: "24 V / 40 A / 960 W",
+    /** W × H × D mm from Mean Well XDR-960E family (96 × 125.2 × 132). */
+    mm: /** @type {Mm3} */ ({ w: 96, h: 125.2, d: 132 }),
+    modules: 5.33,
+    watts: 960,
+    amps: 40,
+    terminals: {
+      bottom: ["FG", "AC/N", "AC/L"],
+      top: ["-V", "-V", "+V", "+V"],
+    },
+    features: ["V ADJ", "DC OK LED"],
+    note: "Independent 24 V supply (no parallel operation). One PTFIX RD/BK pair per PSU.",
+    sources: [
+      "https://www.meanwell.com/Upload/PDF/XDR-960E/XDR-960E-SPEC.pdf",
+      "https://www.meanwell.com/productPdf.aspx?i=7262",
+    ],
+  },
+
   ndr_480_24: {
     id: "meanwell-ndr-480-24",
     model: "Mean Well NDR-480-24",
@@ -118,11 +139,13 @@ export const HARDWARE = {
     mm: /** @type {Mm3} */ ({ w: 85.5, h: 125.2, d: 128.5 }),
     modules: 4.75,
     watts: 480,
+    amps: 20,
     terminals: {
       bottom: ["FG", "AC/N", "AC/L"],
       top: ["-V", "-V", "+V", "+V"],
     },
     features: ["V ADJ", "DC OK LED"],
+    note: "Independent 24 V supply (no parallel operation). One PTFIX RD/BK pair per PSU.",
     sources: ["https://www.meanwell.com/Upload/PDF/NDR-480/NDR-480-SPEC.PDF"],
   },
 
@@ -133,6 +156,8 @@ export const HARDWARE = {
     /** W × H × D mm from Mean Well NDR-240-SPEC. */
     mm: /** @type {Mm3} */ ({ w: 63, h: 125.2, d: 113.5 }),
     modules: 3.5,
+    watts: 240,
+    amps: 10,
     /**
      * Front-view terminal order from Mean Well NDR-240-SPEC (left → right).
      * TB1 (bottom / AC): FG (PE), AC/N, AC/L
@@ -264,12 +289,13 @@ export const HARDWARE = {
   },
 
   abb_ds201_b16_a30: {
-    id: "abb-ds201-b16-a30",
-    model: "ABB DS201 B16 A30",
-    label: "RCBO 1P+N B16 30 mA",
+    id: "abb-ds201-c16-a30",
+    model: "ABB DS201 C16 A30",
+    label: "RCBO 1P+N C16 30 mA",
     /** H × D × W mm from ABB datasheet → drawn W×H = 35 × 85. */
     mm: /** @type {Mm3} */ ({ w: 35, h: 85, d: 69 }),
     modules: 2,
+    note: "C16 trip curve per confirmed PSU plan (max 2x XDR-960E-24 per RCBO).",
     sources: [
       "https://library.e.abb.com/public/ee672d02f9644080bc5a5aa802532118/9AKK107492A1718_Tech%20Datasheet_DS201_rev2.pdf",
     ],
@@ -366,10 +392,12 @@ export const WIRE_COLORS = {
   G24: { color: "#212121", label: "0 V / GND 24 V (black)" },
   V5: { color: "#EF6C00", label: "+5 V (orange)" },
   G5: { color: "#424242", label: "GND 5 V (dark gray)" },
-  PWM_W: { color: "#F9A825", label: "Warm PWM (amber)" },
-  PWM_C: { color: "#00ACC1", label: "Cool PWM (cyan)" },
-  OUT_W: { color: "#FF8F00", label: "Dimmed W− (deep amber)" },
-  OUT_C: { color: "#1565C0", label: "Dimmed C− (deep blue)" },
+  PWM_W: { color: "#F9A825", label: "Warm PWM (amber) | 4-core CCT" },
+  PWM_C: { color: "#00ACC1", label: "Cool PWM (cyan) | 4-core CCT" },
+  PWM_WHITE: { color: "#9CCC65", label: "White PWM (green) | 2-core DimmableLight" },
+  OUT_W: { color: "#FF8F00", label: "Dimmed W- (deep amber)" },
+  OUT_C: { color: "#1565C0", label: "Dimmed C- (deep blue)" },
+  OUT_WHITE: { color: "#558B2F", label: "Dimmed L- / White- (2-core)" },
   SW: { color: "#43A047", label: "Wall switch (green)" },
   CONTACT: { color: "#8E24AA", label: "Door/window contact (purple)" },
   MMWAVE: { color: "#00897B", label: "mmWave UART (teal)" },

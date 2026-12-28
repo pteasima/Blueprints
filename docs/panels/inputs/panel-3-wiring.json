@@ -1,452 +1,558 @@
 {
-  "panel": 3,
-  "deviceCount": 30,
-  "lightCount": 10,
-  "switchCount": 9,
-  "contactCount": 6,
-  "occupancyCount": 5,
-  "blindCount": 0,
-  "missingIfcPanelCount": 8,
-  "sizingWatts24V": 158,
-  "esp32": [
-    {
-      "id": "P3-ESP1",
-      "panel": 3,
-      "index": 1,
-      "usedGpio": [
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19,
-        20,
-        21,
-        22,
-        23,
-        26,
-        27,
-        32,
-        33,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        53,
-        54,
-        24,
-        25,
-        37
-      ],
-      "freeGpio": [
-        38
-      ],
-      "deviceGlobalIds": [
-        "1nyHTrl8bGC8tHFhH$qHao",
-        "0lyl1C1p1PAxVwm8nfpXVq",
-        "1Y95ABxI9L2RnrAw7t2HVX",
-        "0F3Ek3NnfPNge1HRgpaDqZ",
-        "3BwFYJEZ5OYhFf671pcaOK",
-        "0BeJVdOlDRIulAseql4rrj",
-        "1fb$VuY$nLcPE2pOt9RvDy",
-        "25EKSXmnnRlwClABqRZrdV",
-        "0a_7Q9BKPP2vPMTSD0RJyT",
-        "0pg$QnwfbLqRR417PUXcFa",
-        "2BRvQ2epDUO8j9rkRJiyKd",
-        "1AY2IhDSXNwRBjt0QPKwJa",
-        "2HAPPaeJnSEAVGymaqvNRd",
-        "03lJhAZKjMB8sSo2h0V7ty",
-        "1Nfz5bckPLKeb8rmWP471l",
-        "2dDU6Tq2TJUPdaFtC1QmYf",
-        "0IRDDAkhDSQeuJD4tavbue",
-        "3gGLXDQ5LGs96RwrvLoIl_",
-        "3t7Nq9ChbMJhdz83KhoRjT",
-        "1NLFB9pozOFOT88TYwaA9G",
-        "3wao3q_4rUeRDdoNBbbeNN",
-        "1JsYXAOArUAfDeJpjPZE9Z"
-      ],
-      "provisional": true
-    },
-    {
-      "id": "P3-ESP2",
-      "panel": 3,
-      "index": 2,
-      "usedGpio": [
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18
-      ],
-      "freeGpio": [
-        19,
-        20,
-        21,
-        22,
-        23,
-        26,
-        27,
-        32,
-        33,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        53,
-        54,
-        24,
-        25,
-        37,
-        38
-      ],
-      "deviceGlobalIds": [
-        "2aVq_OVdDV0uCsHDr1xdl5",
-        "2gs51u3nrSHOxsZo53Z8G0",
-        "3fPcOlBWLQVROtHF6OINWU",
-        "1auk8bKinRyBGMaA876Vgz",
-        "3ejNekydDRpBneKxhhiOe6",
-        "0RFgAO4ZXTCeqDjokMeNKV",
-        "3GxQSA2LfKIhxMVaAM8NM8",
-        "1Uw4y1sBfN3xkW7OZnZ6yH"
-      ],
-      "provisional": true
-    },
-    {
-      "id": "P3-ESP3",
-      "panel": 3,
-      "index": 3,
-      "usedGpio": [],
-      "freeGpio": [
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19,
-        20,
-        21,
-        22,
-        23,
-        26,
-        27,
-        32,
-        33,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        53,
-        54,
-        24,
-        25,
-        37,
-        38
-      ],
-      "deviceGlobalIds": [],
-      "provisional": true
-    },
-    {
-      "id": "P3-ESP4",
-      "panel": 3,
-      "index": 4,
-      "usedGpio": [],
-      "freeGpio": [
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19,
-        20,
-        21,
-        22,
-        23,
-        26,
-        27,
-        32,
-        33,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        53,
-        54,
-        24,
-        25,
-        37,
-        38
-      ],
-      "deviceGlobalIds": [],
-      "provisional": true
-    }
-  ],
   "pwmModules": [
     {
-      "id": "P3-PWM1",
+      "id": "P3-D4184-01",
       "panel": 3,
       "index": 1,
-      "channelsUsed": 8,
+      "channelsUsed": 1,
       "channelAmps": [
-        0.25,
-        0.25,
-        0.25,
-        0.25,
-        0.25,
-        0.25,
-        0.25,
         0.25
       ],
-      "totalAmps": 2,
+      "totalAmps": 0.25,
       "lightGlobalIds": [
-        "1Y95ABxI9L2RnrAw7t2HVX",
-        "0F3Ek3NnfPNge1HRgpaDqZ",
-        "0a_7Q9BKPP2vPMTSD0RJyT",
-        "0pg$QnwfbLqRR417PUXcFa"
+        "3t7Nq9ChbMJhdz83KhoRjT"
       ],
+      "color": "warm",
       "provisional": true
     },
     {
-      "id": "P3-PWM2",
+      "id": "P3-D4184-02",
       "panel": 3,
       "index": 2,
-      "channelsUsed": 8,
+      "channelsUsed": 1,
       "channelAmps": [
-        0.25,
-        0.25,
-        0.25,
-        0.25,
-        0.25,
-        0.25,
-        0.25,
         0.25
       ],
-      "totalAmps": 2,
+      "totalAmps": 0.25,
       "lightGlobalIds": [
-        "2BRvQ2epDUO8j9rkRJiyKd",
-        "1AY2IhDSXNwRBjt0QPKwJa",
-        "3t7Nq9ChbMJhdz83KhoRjT",
-        "1NLFB9pozOFOT88TYwaA9G"
+        "3t7Nq9ChbMJhdz83KhoRjT"
       ],
+      "color": "cool",
       "provisional": true
     },
     {
-      "id": "P3-PWM3",
+      "id": "P3-D4184-03",
       "panel": 3,
       "index": 3,
-      "channelsUsed": 4,
+      "channelsUsed": 1,
       "channelAmps": [
-        1.042,
-        1.042,
-        0.25,
         0.25
       ],
-      "totalAmps": 2.584,
+      "totalAmps": 0.25,
       "lightGlobalIds": [
-        "3fPcOlBWLQVROtHF6OINWU",
+        "1NLFB9pozOFOT88TYwaA9G"
+      ],
+      "color": "warm",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-04",
+      "panel": 3,
+      "index": 4,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
+        "1NLFB9pozOFOT88TYwaA9G"
+      ],
+      "color": "cool",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-05",
+      "panel": 3,
+      "index": 5,
+      "channelsUsed": 1,
+      "channelAmps": [
+        1.042
+      ],
+      "totalAmps": 1.042,
+      "lightGlobalIds": [
+        "2GwGXPQjXQafYoegTE1nyp"
+      ],
+      "color": "warm",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-06",
+      "panel": 3,
+      "index": 6,
+      "channelsUsed": 1,
+      "channelAmps": [
+        1.042
+      ],
+      "totalAmps": 1.042,
+      "lightGlobalIds": [
+        "2GwGXPQjXQafYoegTE1nyp"
+      ],
+      "color": "cool",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-07",
+      "panel": 3,
+      "index": 7,
+      "channelsUsed": 1,
+      "channelAmps": [
+        1.042
+      ],
+      "totalAmps": 1.042,
+      "lightGlobalIds": [
+        "3mf0RfLLXMtOxQeE26Ra_G"
+      ],
+      "color": "warm",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-08",
+      "panel": 3,
+      "index": 8,
+      "channelsUsed": 1,
+      "channelAmps": [
+        1.042
+      ],
+      "totalAmps": 1.042,
+      "lightGlobalIds": [
+        "3mf0RfLLXMtOxQeE26Ra_G"
+      ],
+      "color": "cool",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-09",
+      "panel": 3,
+      "index": 9,
+      "channelsUsed": 1,
+      "channelAmps": [
+        1.042
+      ],
+      "totalAmps": 1.042,
+      "lightGlobalIds": [
+        "1orIkiM65LTwOQLUSOo8gb"
+      ],
+      "color": "warm",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-10",
+      "panel": 3,
+      "index": 10,
+      "channelsUsed": 1,
+      "channelAmps": [
+        1.042
+      ],
+      "totalAmps": 1.042,
+      "lightGlobalIds": [
+        "1orIkiM65LTwOQLUSOo8gb"
+      ],
+      "color": "cool",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-11",
+      "panel": 3,
+      "index": 11,
+      "channelsUsed": 1,
+      "channelAmps": [
+        8.333
+      ],
+      "totalAmps": 8.333,
+      "lightGlobalIds": [
+        "3fPcOlBWLQVROtHF6OINWU"
+      ],
+      "color": "warm",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-12",
+      "panel": 3,
+      "index": 12,
+      "channelsUsed": 1,
+      "channelAmps": [
+        8.333
+      ],
+      "totalAmps": 8.333,
+      "lightGlobalIds": [
+        "3fPcOlBWLQVROtHF6OINWU"
+      ],
+      "color": "cool",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-13",
+      "panel": 3,
+      "index": 13,
+      "channelsUsed": 1,
+      "channelAmps": [
+        2.083
+      ],
+      "totalAmps": 2.083,
+      "lightGlobalIds": [
+        "0PNJF60_XUlfVo9D4Kac0j"
+      ],
+      "color": "white",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-14",
+      "panel": 3,
+      "index": 14,
+      "channelsUsed": 1,
+      "channelAmps": [
+        2.083
+      ],
+      "totalAmps": 2.083,
+      "lightGlobalIds": [
+        "0XwOVDA8nKavBWiDeDLT0V"
+      ],
+      "color": "white",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-15",
+      "panel": 3,
+      "index": 15,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
+        "1Y95ABxI9L2RnrAw7t2HVX"
+      ],
+      "color": "warm",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-16",
+      "panel": 3,
+      "index": 16,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
+        "1Y95ABxI9L2RnrAw7t2HVX"
+      ],
+      "color": "cool",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-17",
+      "panel": 3,
+      "index": 17,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
+        "0F3Ek3NnfPNge1HRgpaDqZ"
+      ],
+      "color": "warm",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-18",
+      "panel": 3,
+      "index": 18,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
+        "0F3Ek3NnfPNge1HRgpaDqZ"
+      ],
+      "color": "cool",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-19",
+      "panel": 3,
+      "index": 19,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
+        "0a_7Q9BKPP2vPMTSD0RJyT"
+      ],
+      "color": "warm",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-20",
+      "panel": 3,
+      "index": 20,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
+        "0a_7Q9BKPP2vPMTSD0RJyT"
+      ],
+      "color": "cool",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-21",
+      "panel": 3,
+      "index": 21,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
+        "0pg$QnwfbLqRR417PUXcFa"
+      ],
+      "color": "warm",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-22",
+      "panel": 3,
+      "index": 22,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
+        "0pg$QnwfbLqRR417PUXcFa"
+      ],
+      "color": "cool",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-23",
+      "panel": 3,
+      "index": 23,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
+        "2BRvQ2epDUO8j9rkRJiyKd"
+      ],
+      "color": "warm",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-24",
+      "panel": 3,
+      "index": 24,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
+        "2BRvQ2epDUO8j9rkRJiyKd"
+      ],
+      "color": "cool",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-25",
+      "panel": 3,
+      "index": 25,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
+        "1AY2IhDSXNwRBjt0QPKwJa"
+      ],
+      "color": "warm",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-26",
+      "panel": 3,
+      "index": 26,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
+        "1AY2IhDSXNwRBjt0QPKwJa"
+      ],
+      "color": "cool",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-27",
+      "panel": 3,
+      "index": 27,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
         "0RFgAO4ZXTCeqDjokMeNKV"
       ],
+      "color": "warm",
+      "provisional": true
+    },
+    {
+      "id": "P3-D4184-28",
+      "panel": 3,
+      "index": 28,
+      "channelsUsed": 1,
+      "channelAmps": [
+        0.25
+      ],
+      "totalAmps": 0.25,
+      "lightGlobalIds": [
+        "0RFgAO4ZXTCeqDjokMeNKV"
+      ],
+      "color": "cool",
       "provisional": true
     }
   ],
   "terminalBlocks": [
     {
-      "tbId": "P3-TB-015",
+      "tbId": "P3-LAND-015",
       "cableNumber": 15,
       "cableMissing": false,
+      "wagoFieldTb": false,
       "conductors": [
         {
-          "label": "24V+"
+          "label": "24V+",
+          "landing": "ptfix-plus"
         },
         {
-          "label": "24V+_2"
+          "label": "24V+_2",
+          "landing": "ptfix-plus"
         },
         {
           "label": "W-",
           "signal": "warm",
-          "esp32": "P3-ESP2",
-          "gpio": 8,
-          "pwmModule": "P3-PWM3",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP1",
+          "gpio": 15,
+          "pwmModule": "P3-D4184-11",
           "pwmChannel": 1
         },
         {
           "label": "C-",
           "signal": "cool",
-          "esp32": "P3-ESP2",
-          "gpio": 9,
-          "pwmModule": "P3-PWM3",
-          "pwmChannel": 2
+          "landing": "d4184-out",
+          "esp32": "P3-ESP1",
+          "gpio": 27,
+          "pwmModule": "P3-D4184-12",
+          "pwmChannel": 1
         }
       ],
       "provisional": true
     },
     {
-      "tbId": "P3-TB-090",
-      "cableNumber": 90,
+      "tbId": "P3-LAND-040",
+      "cableNumber": 40,
       "cableMissing": false,
+      "wagoFieldTb": false,
       "conductors": [
         {
-          "label": "3V3"
+          "label": "24V+",
+          "landing": "ptfix-plus"
         },
         {
-          "label": "GND"
+          "label": "L-",
+          "signal": "white",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP1",
+          "gpio": 26,
+          "pwmModule": "P3-D4184-14",
+          "pwmChannel": 1
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-090",
+      "cableNumber": 90,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "3V3",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "GND",
+          "landing": "esp-screw"
         },
         {
           "label": "SW_UP",
           "signal": "rocker:up",
-          "esp32": "P3-ESP1",
-          "gpio": 2
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 6
         },
         {
           "label": "SW_DN",
           "signal": "rocker:down",
-          "esp32": "P3-ESP1",
-          "gpio": 3
-        },
-        {
-          "label": "COM"
-        },
-        {
-          "label": "NC",
-          "signal": "contact",
-          "esp32": "P3-ESP1",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
           "gpio": 14
         },
         {
+          "label": "COM",
+          "landing": "esp-screw"
+        },
+        {
           "label": "NC",
           "signal": "contact",
-          "esp32": "P3-ESP1",
-          "gpio": 15
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 22
+        },
+        {
+          "label": "NC",
+          "signal": "contact",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 23
         }
       ],
       "provisional": true
     },
     {
-      "tbId": "P3-TB-091",
+      "tbId": "P3-LAND-091",
       "cableNumber": 91,
       "cableMissing": false,
+      "wagoFieldTb": false,
       "conductors": [
         {
-          "label": "3V3"
+          "label": "3V3",
+          "landing": "esp-screw"
         },
         {
-          "label": "GND"
+          "label": "GND",
+          "landing": "esp-screw"
         },
         {
           "label": "SW_UP",
           "signal": "rocker:up",
-          "esp32": "P3-ESP1",
-          "gpio": 4
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 15
         },
         {
           "label": "SW_DN",
           "signal": "rocker:down",
-          "esp32": "P3-ESP1",
-          "gpio": 5
-        }
-      ],
-      "provisional": true
-    },
-    {
-      "tbId": "P3-TB-093",
-      "cableNumber": 93,
-      "cableMissing": false,
-      "conductors": [
-        {
-          "label": "3V3"
-        },
-        {
-          "label": "GND"
-        },
-        {
-          "label": "SW_UP",
-          "signal": "rocker:up",
-          "esp32": "P3-ESP2",
-          "gpio": 12
-        },
-        {
-          "label": "SW_DN",
-          "signal": "rocker:down",
-          "esp32": "P3-ESP2",
-          "gpio": 13
-        },
-        {
-          "label": "COM"
-        },
-        {
-          "label": "NC",
-          "signal": "contact",
+          "landing": "esp-screw",
           "esp32": "P3-ESP2",
           "gpio": 16
         }
@@ -454,582 +560,931 @@
       "provisional": true
     },
     {
-      "tbId": "P3-TB-094",
-      "cableNumber": 94,
+      "tbId": "P3-LAND-093",
+      "cableNumber": 93,
       "cableMissing": false,
+      "wagoFieldTb": false,
       "conductors": [
         {
-          "label": "24V+"
+          "label": "3V3",
+          "landing": "esp-screw"
         },
         {
-          "label": "24V+_2"
+          "label": "GND",
+          "landing": "esp-screw"
         },
         {
-          "label": "W-",
-          "signal": "warm",
-          "esp32": "P3-ESP2",
-          "gpio": 14,
-          "pwmModule": "P3-PWM3",
-          "pwmChannel": 3
+          "label": "SW_UP",
+          "signal": "rocker:up",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP3",
+          "gpio": 4
         },
         {
-          "label": "C-",
-          "signal": "cool",
-          "esp32": "P3-ESP2",
-          "gpio": 15,
-          "pwmModule": "P3-PWM3",
-          "pwmChannel": 4
-        }
-      ],
-      "provisional": true
-    },
-    {
-      "tbId": "P3-TB-102",
-      "cableNumber": 102,
-      "cableMissing": false,
-      "conductors": [
+          "label": "SW_DN",
+          "signal": "rocker:down",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP3",
+          "gpio": 5
+        },
         {
-          "label": "COM"
+          "label": "COM",
+          "landing": "esp-screw"
         },
         {
           "label": "NC",
           "signal": "contact",
-          "esp32": "P3-ESP1",
-          "gpio": 32
+          "landing": "esp-screw",
+          "esp32": "P3-ESP3",
+          "gpio": 6
         }
       ],
       "provisional": true
     },
     {
-      "tbId": "P3-TB-103",
-      "cableNumber": 103,
+      "tbId": "P3-LAND-094",
+      "cableNumber": 94,
       "cableMissing": false,
+      "wagoFieldTb": false,
       "conductors": [
         {
-          "label": "24V+"
+          "label": "24V+",
+          "landing": "ptfix-plus"
         },
         {
-          "label": "24V+_2"
+          "label": "24V+_2",
+          "landing": "ptfix-plus"
         },
         {
           "label": "W-",
           "signal": "warm",
-          "esp32": "P3-ESP1",
-          "gpio": 16,
-          "pwmModule": "P3-PWM1",
-          "pwmChannel": 5
-        },
-        {
-          "label": "C-",
-          "signal": "cool",
-          "esp32": "P3-ESP1",
-          "gpio": 17,
-          "pwmModule": "P3-PWM1",
-          "pwmChannel": 6
-        }
-      ],
-      "provisional": true
-    },
-    {
-      "tbId": "P3-TB-104",
-      "cableNumber": 104,
-      "cableMissing": false,
-      "conductors": [
-        {
-          "label": "24V+"
-        },
-        {
-          "label": "24V+_2"
-        },
-        {
-          "label": "W-",
-          "signal": "warm",
-          "esp32": "P3-ESP1",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP3",
           "gpio": 18,
-          "pwmModule": "P3-PWM1",
-          "pwmChannel": 7
-        },
-        {
-          "label": "C-",
-          "signal": "cool",
-          "esp32": "P3-ESP1",
-          "gpio": 19,
-          "pwmModule": "P3-PWM1",
-          "pwmChannel": 8
-        }
-      ],
-      "provisional": true
-    },
-    {
-      "tbId": "P3-TB-105",
-      "cableNumber": 105,
-      "cableMissing": false,
-      "conductors": [
-        {
-          "label": "24V+"
-        },
-        {
-          "label": "24V+_2"
-        },
-        {
-          "label": "W-",
-          "signal": "warm",
-          "esp32": "P3-ESP1",
-          "gpio": 20,
-          "pwmModule": "P3-PWM2",
+          "pwmModule": "P3-D4184-27",
           "pwmChannel": 1
         },
         {
           "label": "C-",
           "signal": "cool",
-          "esp32": "P3-ESP1",
-          "gpio": 21,
-          "pwmModule": "P3-PWM2",
-          "pwmChannel": 2
+          "landing": "d4184-out",
+          "esp32": "P3-ESP3",
+          "gpio": 46,
+          "pwmModule": "P3-D4184-28",
+          "pwmChannel": 1
         }
       ],
       "provisional": true
     },
     {
-      "tbId": "P3-TB-106",
-      "cableNumber": 106,
+      "tbId": "P3-LAND-102",
+      "cableNumber": 102,
       "cableMissing": false,
+      "wagoFieldTb": false,
       "conductors": [
         {
-          "label": "24V+"
-        },
-        {
-          "label": "24V+_2"
-        },
-        {
-          "label": "W-",
-          "signal": "warm",
-          "esp32": "P3-ESP1",
-          "gpio": 22,
-          "pwmModule": "P3-PWM2",
-          "pwmChannel": 3
-        },
-        {
-          "label": "C-",
-          "signal": "cool",
-          "esp32": "P3-ESP1",
-          "gpio": 23,
-          "pwmModule": "P3-PWM2",
-          "pwmChannel": 4
-        }
-      ],
-      "provisional": true
-    },
-    {
-      "tbId": "P3-TB-107",
-      "cableNumber": 107,
-      "cableMissing": false,
-      "conductors": [
-        {
-          "label": "3V3"
-        },
-        {
-          "label": "GND"
-        },
-        {
-          "label": "SW_UP",
-          "signal": "rocker-1-1:up",
-          "esp32": "P3-ESP1",
-          "gpio": 41
-        },
-        {
-          "label": "SW_DN",
-          "signal": "rocker-1-1:down",
-          "esp32": "P3-ESP1",
-          "gpio": 42
-        },
-        {
-          "label": "SW_UP_2",
-          "signal": "rocker-2-2:up",
-          "esp32": "P3-ESP1",
-          "gpio": 43
-        },
-        {
-          "label": "SW_DN_2",
-          "signal": "rocker-2-2:down",
-          "esp32": "P3-ESP1",
-          "gpio": 44
-        },
-        {
-          "label": "SW_UP",
-          "signal": "rocker:up",
-          "esp32": "P3-ESP1",
-          "gpio": 45
-        },
-        {
-          "label": "SW_DN",
-          "signal": "rocker:down",
-          "esp32": "P3-ESP1",
-          "gpio": 46
-        },
-        {
-          "label": "COM"
+          "label": "COM",
+          "landing": "esp-screw"
         },
         {
           "label": "NC",
           "signal": "contact",
-          "esp32": "P3-ESP1",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP3",
           "gpio": 24
         }
       ],
       "provisional": true
     },
     {
-      "tbId": "P3-TB-108",
-      "cableNumber": 108,
+      "tbId": "P3-LAND-103",
+      "cableNumber": 103,
       "cableMissing": false,
+      "wagoFieldTb": false,
       "conductors": [
         {
-          "label": "24V+"
+          "label": "24V+",
+          "landing": "ptfix-plus"
         },
         {
-          "label": "24V+_2"
+          "label": "24V+_2",
+          "landing": "ptfix-plus"
         },
         {
           "label": "W-",
           "signal": "warm",
-          "esp32": "P3-ESP1",
-          "gpio": 47,
-          "pwmModule": "P3-PWM2",
-          "pwmChannel": 5
-        },
-        {
-          "label": "C-",
-          "signal": "cool",
-          "esp32": "P3-ESP1",
-          "gpio": 48,
-          "pwmModule": "P3-PWM2",
-          "pwmChannel": 6
-        }
-      ],
-      "provisional": true
-    },
-    {
-      "tbId": "P3-TB-109",
-      "cableNumber": 109,
-      "cableMissing": false,
-      "conductors": [
-        {
-          "label": "24V+"
-        },
-        {
-          "label": "24V+_2"
-        },
-        {
-          "label": "W-",
-          "signal": "warm",
-          "esp32": "P3-ESP1",
-          "gpio": 53,
-          "pwmModule": "P3-PWM2",
-          "pwmChannel": 7
-        },
-        {
-          "label": "C-",
-          "signal": "cool",
-          "esp32": "P3-ESP1",
-          "gpio": 54,
-          "pwmModule": "P3-PWM2",
-          "pwmChannel": 8
-        }
-      ],
-      "provisional": true
-    },
-    {
-      "tbId": "P3-TB-126",
-      "cableNumber": 126,
-      "cableMissing": false,
-      "conductors": [
-        {
-          "label": "5V"
-        },
-        {
-          "label": "GND"
-        },
-        {
-          "label": "UART_TX",
-          "signal": "mmwave-tx",
+          "landing": "d4184-out",
           "esp32": "P3-ESP2",
-          "gpio": 10
-        },
-        {
-          "label": "UART_RX",
-          "signal": "mmwave-rx",
-          "esp32": "P3-ESP2",
-          "gpio": 11
-        }
-      ],
-      "provisional": true
-    },
-    {
-      "tbId": "P3-TB-128",
-      "cableNumber": 128,
-      "cableMissing": false,
-      "conductors": [
-        {
-          "label": "3V3"
-        },
-        {
-          "label": "GND"
-        },
-        {
-          "label": "SW_UP",
-          "signal": "rocker-1-1:up",
-          "esp32": "P3-ESP2",
-          "gpio": 2
-        },
-        {
-          "label": "SW_DN",
-          "signal": "rocker-1-1:down",
-          "esp32": "P3-ESP2",
-          "gpio": 3
-        },
-        {
-          "label": "SW_UP_2",
-          "signal": "rocker-2-2:up",
-          "esp32": "P3-ESP2",
-          "gpio": 4
-        },
-        {
-          "label": "SW_DN_2",
-          "signal": "rocker-2-2:down",
-          "esp32": "P3-ESP2",
-          "gpio": 5
-        },
-        {
-          "label": "SW_UP",
-          "signal": "rocker:up",
-          "esp32": "P3-ESP2",
-          "gpio": 6
-        },
-        {
-          "label": "SW_DN",
-          "signal": "rocker:down",
-          "esp32": "P3-ESP2",
-          "gpio": 7
-        }
-      ],
-      "provisional": true
-    },
-    {
-      "tbId": "P3-TB-131",
-      "cableNumber": 131,
-      "cableMissing": false,
-      "conductors": [
-        {
-          "label": "5V"
-        },
-        {
-          "label": "GND"
-        },
-        {
-          "label": "UART_TX",
-          "signal": "mmwave-tx",
-          "esp32": "P3-ESP1",
-          "gpio": 12
-        },
-        {
-          "label": "UART_RX",
-          "signal": "mmwave-rx",
-          "esp32": "P3-ESP1",
-          "gpio": 13
-        }
-      ],
-      "provisional": true
-    },
-    {
-      "tbId": "P3-TB-132",
-      "cableNumber": 132,
-      "cableMissing": false,
-      "conductors": [
-        {
-          "label": "3V3"
-        },
-        {
-          "label": "GND"
-        },
-        {
-          "label": "SW_UP",
-          "signal": "rocker:up",
-          "esp32": "P3-ESP1",
-          "gpio": 26
-        },
-        {
-          "label": "SW_DN",
-          "signal": "rocker:down",
-          "esp32": "P3-ESP1",
-          "gpio": 27
-        },
-        {
-          "label": "COM"
-        },
-        {
-          "label": "NC",
-          "signal": "contact",
-          "esp32": "P3-ESP1",
-          "gpio": 33
-        },
-        {
-          "label": "5V"
-        },
-        {
-          "label": "UART_TX",
-          "signal": "mmwave-tx",
-          "esp32": "P3-ESP1",
-          "gpio": 39
-        },
-        {
-          "label": "UART_RX",
-          "signal": "mmwave-rx",
-          "esp32": "P3-ESP1",
-          "gpio": 40
-        }
-      ],
-      "provisional": true
-    },
-    {
-      "tbId": "P3-TB-165",
-      "cableNumber": 165,
-      "cableMissing": false,
-      "conductors": [
-        {
-          "label": "5V"
-        },
-        {
-          "label": "GND"
-        },
-        {
-          "label": "UART_TX",
-          "signal": "mmwave-tx",
-          "esp32": "P3-ESP1",
-          "gpio": 25
-        },
-        {
-          "label": "UART_RX",
-          "signal": "mmwave-rx",
-          "esp32": "P3-ESP1",
-          "gpio": 37
-        }
-      ],
-      "provisional": true
-    },
-    {
-      "tbId": "P3-TB-X-NC-1.19-R",
-      "cableNumber": null,
-      "cableMissing": true,
-      "conductors": [
-        {
-          "label": "5V"
-        },
-        {
-          "label": "GND"
-        },
-        {
-          "label": "UART_TX",
-          "signal": "mmwave-tx",
-          "esp32": "P3-ESP2",
-          "gpio": 17
-        },
-        {
-          "label": "UART_RX",
-          "signal": "mmwave-rx",
-          "esp32": "P3-ESP2",
-          "gpio": 18
-        }
-      ],
-      "provisional": true
-    },
-    {
-      "tbId": "P3-TB-X-Q132-S",
-      "cableNumber": null,
-      "cableMissing": true,
-      "conductors": [
-        {
-          "label": "24V+"
-        },
-        {
-          "label": "24V+_2"
-        },
-        {
-          "label": "W-",
-          "signal": "warm",
-          "esp32": "P3-ESP1",
-          "gpio": 6,
-          "pwmModule": "P3-PWM1",
+          "gpio": 46,
+          "pwmModule": "P3-D4184-19",
           "pwmChannel": 1
         },
         {
           "label": "C-",
           "signal": "cool",
-          "esp32": "P3-ESP1",
-          "gpio": 7,
-          "pwmModule": "P3-PWM1",
-          "pwmChannel": 2
+          "landing": "d4184-out",
+          "esp32": "P3-ESP2",
+          "gpio": 33,
+          "pwmModule": "P3-D4184-20",
+          "pwmChannel": 1
         }
       ],
       "provisional": true
     },
     {
-      "tbId": "P3-TB-X-Q133-S",
-      "cableNumber": null,
-      "cableMissing": true,
+      "tbId": "P3-LAND-104",
+      "cableNumber": 104,
+      "cableMissing": false,
+      "wagoFieldTb": false,
       "conductors": [
         {
-          "label": "24V+"
+          "label": "24V+",
+          "landing": "ptfix-plus"
         },
         {
-          "label": "24V+_2"
+          "label": "24V+_2",
+          "landing": "ptfix-plus"
         },
         {
           "label": "W-",
           "signal": "warm",
-          "esp32": "P3-ESP1",
-          "gpio": 8,
-          "pwmModule": "P3-PWM1",
-          "pwmChannel": 3
+          "landing": "d4184-out",
+          "esp32": "P3-ESP2",
+          "gpio": 32,
+          "pwmModule": "P3-D4184-21",
+          "pwmChannel": 1
         },
         {
           "label": "C-",
           "signal": "cool",
-          "esp32": "P3-ESP1",
-          "gpio": 9,
-          "pwmModule": "P3-PWM1",
-          "pwmChannel": 4
+          "landing": "d4184-out",
+          "esp32": "P3-ESP2",
+          "gpio": 27,
+          "pwmModule": "P3-D4184-22",
+          "pwmChannel": 1
         }
       ],
       "provisional": true
     },
     {
-      "tbId": "P3-TB-X-Q92-V",
-      "cableNumber": null,
-      "cableMissing": true,
+      "tbId": "P3-LAND-105",
+      "cableNumber": 105,
+      "cableMissing": false,
+      "wagoFieldTb": false,
       "conductors": [
         {
-          "label": "3V3"
+          "label": "24V+",
+          "landing": "ptfix-plus"
         },
         {
-          "label": "GND"
+          "label": "24V+_2",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP3",
+          "gpio": 54,
+          "pwmModule": "P3-D4184-23",
+          "pwmChannel": 1
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP3",
+          "gpio": 48,
+          "pwmModule": "P3-D4184-24",
+          "pwmChannel": 1
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-106",
+      "cableNumber": 106,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "24V+",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "24V+_2",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP3",
+          "gpio": 19,
+          "pwmModule": "P3-D4184-25",
+          "pwmChannel": 1
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP3",
+          "gpio": 47,
+          "pwmModule": "P3-D4184-26",
+          "pwmChannel": 1
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-107",
+      "cableNumber": 107,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "3V3",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "GND",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "SW_UP",
+          "signal": "rocker-1-1:up",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP1",
+          "gpio": 7
+        },
+        {
+          "label": "SW_DN",
+          "signal": "rocker-1-1:down",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP1",
+          "gpio": 8
+        },
+        {
+          "label": "SW_UP_2",
+          "signal": "rocker-2-2:up",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP1",
+          "gpio": 24
+        },
+        {
+          "label": "SW_DN_2",
+          "signal": "rocker-2-2:down",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP1",
+          "gpio": 25
         },
         {
           "label": "SW_UP",
           "signal": "rocker:up",
+          "landing": "esp-screw",
           "esp32": "P3-ESP1",
-          "gpio": 10
+          "gpio": 2
         },
         {
           "label": "SW_DN",
           "signal": "rocker:down",
+          "landing": "esp-screw",
           "esp32": "P3-ESP1",
-          "gpio": 11
+          "gpio": 3
+        },
+        {
+          "label": "COM",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "NC",
+          "signal": "contact",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP1",
+          "gpio": 6
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-108",
+      "cableNumber": 108,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "24V+",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "24V+_2",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP1",
+          "gpio": 54,
+          "pwmModule": "P3-D4184-01",
+          "pwmChannel": 1
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP1",
+          "gpio": 48,
+          "pwmModule": "P3-D4184-02",
+          "pwmChannel": 1
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-109",
+      "cableNumber": 109,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "24V+",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "24V+_2",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP1",
+          "gpio": 19,
+          "pwmModule": "P3-D4184-03",
+          "pwmChannel": 1
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP1",
+          "gpio": 47,
+          "pwmModule": "P3-D4184-04",
+          "pwmChannel": 1
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-126",
+      "cableNumber": 126,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "5V",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "GND",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "UART_TX",
+          "signal": "mmwave-tx",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 4
+        },
+        {
+          "label": "UART_RX",
+          "signal": "mmwave-rx",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 5
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-128",
+      "cableNumber": 128,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "3V3",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "GND",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "SW_UP",
+          "signal": "rocker-1-1:up",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP1",
+          "gpio": 20
+        },
+        {
+          "label": "SW_DN",
+          "signal": "rocker-1-1:down",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP1",
+          "gpio": 21
+        },
+        {
+          "label": "SW_UP_2",
+          "signal": "rocker-2-2:up",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP1",
+          "gpio": 22
+        },
+        {
+          "label": "SW_DN_2",
+          "signal": "rocker-2-2:down",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP1",
+          "gpio": 23
+        },
+        {
+          "label": "SW_UP",
+          "signal": "rocker:up",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 7
+        },
+        {
+          "label": "SW_DN",
+          "signal": "rocker:down",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 8
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-131",
+      "cableNumber": 131,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "5V",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "GND",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "UART_TX",
+          "signal": "mmwave-tx",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 20
+        },
+        {
+          "label": "UART_RX",
+          "signal": "mmwave-rx",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 21
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-132",
+      "cableNumber": 132,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "3V3",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "GND",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "SW_UP",
+          "signal": "rocker:up",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP3",
+          "gpio": 7
+        },
+        {
+          "label": "SW_DN",
+          "signal": "rocker:down",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP3",
+          "gpio": 8
+        },
+        {
+          "label": "COM",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "NC",
+          "signal": "contact",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP3",
+          "gpio": 25
+        },
+        {
+          "label": "5V",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "UART_TX",
+          "signal": "mmwave-tx",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP3",
+          "gpio": 2
+        },
+        {
+          "label": "UART_RX",
+          "signal": "mmwave-rx",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP3",
+          "gpio": 3
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-149",
+      "cableNumber": 149,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "3V3",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "GND",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "SW_UP",
+          "signal": "rocker:up",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP1",
+          "gpio": 4
+        },
+        {
+          "label": "SW_DN",
+          "signal": "rocker:down",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP1",
+          "gpio": 5
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-150",
+      "cableNumber": 150,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "3V3",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "GND",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "SW_UP",
+          "signal": "rocker-1-1:up",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 24
+        },
+        {
+          "label": "SW_DN",
+          "signal": "rocker-1-1:down",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 25
+        },
+        {
+          "label": "SW_UP_2",
+          "signal": "rocker-2-2:up",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 2
+        },
+        {
+          "label": "SW_DN_2",
+          "signal": "rocker-2-2:down",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 3
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-152",
+      "cableNumber": 152,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "24V+",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "L-",
+          "signal": "white",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP1",
+          "gpio": 14,
+          "pwmModule": "P3-D4184-13",
+          "pwmChannel": 1
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-161",
+      "cableNumber": 161,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "24V+",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "24V+_2",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP1",
+          "gpio": 18,
+          "pwmModule": "P3-D4184-05",
+          "pwmChannel": 1
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP1",
+          "gpio": 46,
+          "pwmModule": "P3-D4184-06",
+          "pwmChannel": 1
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-162",
+      "cableNumber": 162,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "24V+",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "24V+_2",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP1",
+          "gpio": 17,
+          "pwmModule": "P3-D4184-07",
+          "pwmChannel": 1
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP1",
+          "gpio": 33,
+          "pwmModule": "P3-D4184-08",
+          "pwmChannel": 1
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-163",
+      "cableNumber": 163,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "24V+",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "24V+_2",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP1",
+          "gpio": 16,
+          "pwmModule": "P3-D4184-09",
+          "pwmChannel": 1
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP1",
+          "gpio": 32,
+          "pwmModule": "P3-D4184-10",
+          "pwmChannel": 1
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-165",
+      "cableNumber": 165,
+      "cableMissing": false,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "5V",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "GND",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "UART_TX",
+          "signal": "mmwave-tx",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP3",
+          "gpio": 16
+        },
+        {
+          "label": "UART_RX",
+          "signal": "mmwave-rx",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP3",
+          "gpio": 17
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-X-NC-1.19-R",
+      "cableNumber": null,
+      "cableMissing": true,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "5V",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "GND",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "UART_TX",
+          "signal": "mmwave-tx",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP3",
+          "gpio": 14
+        },
+        {
+          "label": "UART_RX",
+          "signal": "mmwave-rx",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP3",
+          "gpio": 15
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-X-Q132-S",
+      "cableNumber": null,
+      "cableMissing": true,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "24V+",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "24V+_2",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP2",
+          "gpio": 54,
+          "pwmModule": "P3-D4184-15",
+          "pwmChannel": 1
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP2",
+          "gpio": 48,
+          "pwmModule": "P3-D4184-16",
+          "pwmChannel": 1
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-X-Q133-S",
+      "cableNumber": null,
+      "cableMissing": true,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "24V+",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "24V+_2",
+          "landing": "ptfix-plus"
+        },
+        {
+          "label": "W-",
+          "signal": "warm",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP2",
+          "gpio": 19,
+          "pwmModule": "P3-D4184-17",
+          "pwmChannel": 1
+        },
+        {
+          "label": "C-",
+          "signal": "cool",
+          "landing": "d4184-out",
+          "esp32": "P3-ESP2",
+          "gpio": 47,
+          "pwmModule": "P3-D4184-18",
+          "pwmChannel": 1
+        }
+      ],
+      "provisional": true
+    },
+    {
+      "tbId": "P3-LAND-X-Q92-V",
+      "cableNumber": null,
+      "cableMissing": true,
+      "wagoFieldTb": false,
+      "conductors": [
+        {
+          "label": "3V3",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "GND",
+          "landing": "esp-screw"
+        },
+        {
+          "label": "SW_UP",
+          "signal": "rocker:up",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 17
+        },
+        {
+          "label": "SW_DN",
+          "signal": "rocker:down",
+          "landing": "esp-screw",
+          "esp32": "P3-ESP2",
+          "gpio": 18
         }
       ],
       "provisional": true
     }
   ],
+  "occupancyCount": 5,
   "devices": [
     {
       "globalId": "03lJhAZKjMB8sSo2h0V7ty",
@@ -1045,26 +1500,29 @@
       "objectType": "WindowContact",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 32,
+          "esp32": "P3-ESP3",
+          "gpio": 24,
           "signal": "contact",
           "role": "contact",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-102",
+        "tbId": "P3-LAND-102",
         "cableNumber": 102,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "COM"
+            "label": "COM",
+            "landing": "esp-screw"
           },
           {
             "label": "NC",
             "signal": "contact",
-            "esp32": "P3-ESP1",
-            "gpio": 32
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 24
           }
         ],
         "provisional": true
@@ -1085,15 +1543,15 @@
       "objectType": "Downlight",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 16,
+          "esp32": "P3-ESP2",
+          "gpio": 46,
           "signal": "warm",
           "role": "pwm-warm",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP1",
-          "gpio": 17,
+          "esp32": "P3-ESP2",
+          "gpio": 33,
           "signal": "cool",
           "role": "pwm-cool",
           "provisional": true
@@ -1101,16 +1559,16 @@
       ],
       "pwm": {
         "warm": {
-          "moduleId": "P3-PWM1",
-          "channel": 5,
+          "moduleId": "P3-D4184-19",
+          "channel": 1,
           "color": "warm",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
           "provisional": true
         },
         "cool": {
-          "moduleId": "P3-PWM1",
-          "channel": 6,
+          "moduleId": "P3-D4184-20",
+          "channel": 1,
           "color": "cool",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
@@ -1120,31 +1578,36 @@
       "sizingWatts": 12,
       "sizingBasis": "provisional",
       "terminalBlock": {
-        "tbId": "P3-TB-103",
+        "tbId": "P3-LAND-103",
         "cableNumber": 103,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "24V+"
+            "label": "24V+",
+            "landing": "ptfix-plus"
           },
           {
-            "label": "24V+_2"
+            "label": "24V+_2",
+            "landing": "ptfix-plus"
           },
           {
             "label": "W-",
             "signal": "warm",
-            "esp32": "P3-ESP1",
-            "gpio": 16,
-            "pwmModule": "P3-PWM1",
-            "pwmChannel": 5
+            "landing": "d4184-out",
+            "esp32": "P3-ESP2",
+            "gpio": 46,
+            "pwmModule": "P3-D4184-19",
+            "pwmChannel": 1
           },
           {
             "label": "C-",
             "signal": "cool",
-            "esp32": "P3-ESP1",
-            "gpio": 17,
-            "pwmModule": "P3-PWM1",
-            "pwmChannel": 6
+            "landing": "d4184-out",
+            "esp32": "P3-ESP2",
+            "gpio": 33,
+            "pwmModule": "P3-D4184-20",
+            "pwmChannel": 1
           }
         ],
         "provisional": true
@@ -1165,15 +1628,15 @@
       "objectType": "Downlight",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 18,
+          "esp32": "P3-ESP2",
+          "gpio": 32,
           "signal": "warm",
           "role": "pwm-warm",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP1",
-          "gpio": 19,
+          "esp32": "P3-ESP2",
+          "gpio": 27,
           "signal": "cool",
           "role": "pwm-cool",
           "provisional": true
@@ -1181,16 +1644,16 @@
       ],
       "pwm": {
         "warm": {
-          "moduleId": "P3-PWM1",
-          "channel": 7,
+          "moduleId": "P3-D4184-21",
+          "channel": 1,
           "color": "warm",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
           "provisional": true
         },
         "cool": {
-          "moduleId": "P3-PWM1",
-          "channel": 8,
+          "moduleId": "P3-D4184-22",
+          "channel": 1,
           "color": "cool",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
@@ -1200,31 +1663,36 @@
       "sizingWatts": 12,
       "sizingBasis": "provisional",
       "terminalBlock": {
-        "tbId": "P3-TB-104",
+        "tbId": "P3-LAND-104",
         "cableNumber": 104,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "24V+"
+            "label": "24V+",
+            "landing": "ptfix-plus"
           },
           {
-            "label": "24V+_2"
+            "label": "24V+_2",
+            "landing": "ptfix-plus"
           },
           {
             "label": "W-",
             "signal": "warm",
-            "esp32": "P3-ESP1",
-            "gpio": 18,
-            "pwmModule": "P3-PWM1",
-            "pwmChannel": 7
+            "landing": "d4184-out",
+            "esp32": "P3-ESP2",
+            "gpio": 32,
+            "pwmModule": "P3-D4184-21",
+            "pwmChannel": 1
           },
           {
             "label": "C-",
             "signal": "cool",
-            "esp32": "P3-ESP1",
-            "gpio": 19,
-            "pwmModule": "P3-PWM1",
-            "pwmChannel": 8
+            "landing": "d4184-out",
+            "esp32": "P3-ESP2",
+            "gpio": 27,
+            "pwmModule": "P3-D4184-22",
+            "pwmChannel": 1
           }
         ],
         "provisional": true
@@ -1245,15 +1713,15 @@
       "objectType": "Downlight",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 20,
+          "esp32": "P3-ESP3",
+          "gpio": 54,
           "signal": "warm",
           "role": "pwm-warm",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP1",
-          "gpio": 21,
+          "esp32": "P3-ESP3",
+          "gpio": 48,
           "signal": "cool",
           "role": "pwm-cool",
           "provisional": true
@@ -1261,7 +1729,7 @@
       ],
       "pwm": {
         "warm": {
-          "moduleId": "P3-PWM2",
+          "moduleId": "P3-D4184-23",
           "channel": 1,
           "color": "warm",
           "sizingWatts": 6,
@@ -1269,8 +1737,8 @@
           "provisional": true
         },
         "cool": {
-          "moduleId": "P3-PWM2",
-          "channel": 2,
+          "moduleId": "P3-D4184-24",
+          "channel": 1,
           "color": "cool",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
@@ -1280,31 +1748,36 @@
       "sizingWatts": 12,
       "sizingBasis": "provisional",
       "terminalBlock": {
-        "tbId": "P3-TB-105",
+        "tbId": "P3-LAND-105",
         "cableNumber": 105,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "24V+"
+            "label": "24V+",
+            "landing": "ptfix-plus"
           },
           {
-            "label": "24V+_2"
+            "label": "24V+_2",
+            "landing": "ptfix-plus"
           },
           {
             "label": "W-",
             "signal": "warm",
-            "esp32": "P3-ESP1",
-            "gpio": 20,
-            "pwmModule": "P3-PWM2",
+            "landing": "d4184-out",
+            "esp32": "P3-ESP3",
+            "gpio": 54,
+            "pwmModule": "P3-D4184-23",
             "pwmChannel": 1
           },
           {
             "label": "C-",
             "signal": "cool",
-            "esp32": "P3-ESP1",
-            "gpio": 21,
-            "pwmModule": "P3-PWM2",
-            "pwmChannel": 2
+            "landing": "d4184-out",
+            "esp32": "P3-ESP3",
+            "gpio": 48,
+            "pwmModule": "P3-D4184-24",
+            "pwmChannel": 1
           }
         ],
         "provisional": true
@@ -1325,15 +1798,15 @@
       "objectType": "Downlight",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 22,
+          "esp32": "P3-ESP3",
+          "gpio": 19,
           "signal": "warm",
           "role": "pwm-warm",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP1",
-          "gpio": 23,
+          "esp32": "P3-ESP3",
+          "gpio": 47,
           "signal": "cool",
           "role": "pwm-cool",
           "provisional": true
@@ -1341,16 +1814,16 @@
       ],
       "pwm": {
         "warm": {
-          "moduleId": "P3-PWM2",
-          "channel": 3,
+          "moduleId": "P3-D4184-25",
+          "channel": 1,
           "color": "warm",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
           "provisional": true
         },
         "cool": {
-          "moduleId": "P3-PWM2",
-          "channel": 4,
+          "moduleId": "P3-D4184-26",
+          "channel": 1,
           "color": "cool",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
@@ -1360,31 +1833,36 @@
       "sizingWatts": 12,
       "sizingBasis": "provisional",
       "terminalBlock": {
-        "tbId": "P3-TB-106",
+        "tbId": "P3-LAND-106",
         "cableNumber": 106,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "24V+"
+            "label": "24V+",
+            "landing": "ptfix-plus"
           },
           {
-            "label": "24V+_2"
+            "label": "24V+_2",
+            "landing": "ptfix-plus"
           },
           {
             "label": "W-",
             "signal": "warm",
-            "esp32": "P3-ESP1",
-            "gpio": 22,
-            "pwmModule": "P3-PWM2",
-            "pwmChannel": 3
+            "landing": "d4184-out",
+            "esp32": "P3-ESP3",
+            "gpio": 19,
+            "pwmModule": "P3-D4184-25",
+            "pwmChannel": 1
           },
           {
             "label": "C-",
             "signal": "cool",
-            "esp32": "P3-ESP1",
-            "gpio": 23,
-            "pwmModule": "P3-PWM2",
-            "pwmChannel": 4
+            "landing": "d4184-out",
+            "esp32": "P3-ESP3",
+            "gpio": 47,
+            "pwmModule": "P3-D4184-26",
+            "pwmChannel": 1
           }
         ],
         "provisional": true
@@ -1406,88 +1884,99 @@
       "pins": [
         {
           "esp32": "P3-ESP1",
-          "gpio": 41,
+          "gpio": 7,
           "signal": "rocker-1-1:up",
           "role": "sw-up",
           "provisional": true
         },
         {
           "esp32": "P3-ESP1",
-          "gpio": 42,
+          "gpio": 8,
           "signal": "rocker-1-1:down",
           "role": "sw-dn",
           "provisional": true
         },
         {
           "esp32": "P3-ESP1",
-          "gpio": 43,
+          "gpio": 24,
           "signal": "rocker-2-2:up",
           "role": "sw-up",
           "provisional": true
         },
         {
           "esp32": "P3-ESP1",
-          "gpio": 44,
+          "gpio": 25,
           "signal": "rocker-2-2:down",
           "role": "sw-dn",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-107",
+        "tbId": "P3-LAND-107",
         "cableNumber": 107,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker-1-1:up",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 41
+            "gpio": 7
           },
           {
             "label": "SW_DN",
             "signal": "rocker-1-1:down",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 42
+            "gpio": 8
           },
           {
             "label": "SW_UP_2",
             "signal": "rocker-2-2:up",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 43
+            "gpio": 24
           },
           {
             "label": "SW_DN_2",
             "signal": "rocker-2-2:down",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 44
+            "gpio": 25
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 45
+            "gpio": 2
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 46
+            "gpio": 3
           },
           {
-            "label": "COM"
+            "label": "COM",
+            "landing": "esp-screw"
           },
           {
             "label": "NC",
             "signal": "contact",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 24
+            "gpio": 6
           }
         ],
         "provisional": true
@@ -1509,67 +1998,78 @@
       "pins": [
         {
           "esp32": "P3-ESP1",
-          "gpio": 24,
+          "gpio": 6,
           "signal": "contact",
           "role": "contact",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-107",
+        "tbId": "P3-LAND-107",
         "cableNumber": 107,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker-1-1:up",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 41
+            "gpio": 7
           },
           {
             "label": "SW_DN",
             "signal": "rocker-1-1:down",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 42
+            "gpio": 8
           },
           {
             "label": "SW_UP_2",
             "signal": "rocker-2-2:up",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 43
+            "gpio": 24
           },
           {
             "label": "SW_DN_2",
             "signal": "rocker-2-2:down",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 44
+            "gpio": 25
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 45
+            "gpio": 2
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 46
+            "gpio": 3
           },
           {
-            "label": "COM"
+            "label": "COM",
+            "landing": "esp-screw"
           },
           {
             "label": "NC",
             "signal": "contact",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 24
+            "gpio": 6
           }
         ],
         "provisional": true
@@ -1591,74 +2091,85 @@
       "pins": [
         {
           "esp32": "P3-ESP1",
-          "gpio": 45,
+          "gpio": 2,
           "signal": "rocker:up",
           "role": "sw-up",
           "provisional": true
         },
         {
           "esp32": "P3-ESP1",
-          "gpio": 46,
+          "gpio": 3,
           "signal": "rocker:down",
           "role": "sw-dn",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-107",
+        "tbId": "P3-LAND-107",
         "cableNumber": 107,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker-1-1:up",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 41
+            "gpio": 7
           },
           {
             "label": "SW_DN",
             "signal": "rocker-1-1:down",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 42
+            "gpio": 8
           },
           {
             "label": "SW_UP_2",
             "signal": "rocker-2-2:up",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 43
+            "gpio": 24
           },
           {
             "label": "SW_DN_2",
             "signal": "rocker-2-2:down",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 44
+            "gpio": 25
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 45
+            "gpio": 2
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 46
+            "gpio": 3
           },
           {
-            "label": "COM"
+            "label": "COM",
+            "landing": "esp-screw"
           },
           {
             "label": "NC",
             "signal": "contact",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 24
+            "gpio": 6
           }
         ],
         "provisional": true
@@ -1680,7 +2191,7 @@
       "pins": [
         {
           "esp32": "P3-ESP1",
-          "gpio": 47,
+          "gpio": 54,
           "signal": "warm",
           "role": "pwm-warm",
           "provisional": true
@@ -1695,16 +2206,16 @@
       ],
       "pwm": {
         "warm": {
-          "moduleId": "P3-PWM2",
-          "channel": 5,
+          "moduleId": "P3-D4184-01",
+          "channel": 1,
           "color": "warm",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
           "provisional": true
         },
         "cool": {
-          "moduleId": "P3-PWM2",
-          "channel": 6,
+          "moduleId": "P3-D4184-02",
+          "channel": 1,
           "color": "cool",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
@@ -1714,31 +2225,36 @@
       "sizingWatts": 12,
       "sizingBasis": "provisional",
       "terminalBlock": {
-        "tbId": "P3-TB-108",
+        "tbId": "P3-LAND-108",
         "cableNumber": 108,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "24V+"
+            "label": "24V+",
+            "landing": "ptfix-plus"
           },
           {
-            "label": "24V+_2"
+            "label": "24V+_2",
+            "landing": "ptfix-plus"
           },
           {
             "label": "W-",
             "signal": "warm",
+            "landing": "d4184-out",
             "esp32": "P3-ESP1",
-            "gpio": 47,
-            "pwmModule": "P3-PWM2",
-            "pwmChannel": 5
+            "gpio": 54,
+            "pwmModule": "P3-D4184-01",
+            "pwmChannel": 1
           },
           {
             "label": "C-",
             "signal": "cool",
+            "landing": "d4184-out",
             "esp32": "P3-ESP1",
             "gpio": 48,
-            "pwmModule": "P3-PWM2",
-            "pwmChannel": 6
+            "pwmModule": "P3-D4184-02",
+            "pwmChannel": 1
           }
         ],
         "provisional": true
@@ -1760,14 +2276,14 @@
       "pins": [
         {
           "esp32": "P3-ESP1",
-          "gpio": 53,
+          "gpio": 19,
           "signal": "warm",
           "role": "pwm-warm",
           "provisional": true
         },
         {
           "esp32": "P3-ESP1",
-          "gpio": 54,
+          "gpio": 47,
           "signal": "cool",
           "role": "pwm-cool",
           "provisional": true
@@ -1775,16 +2291,16 @@
       ],
       "pwm": {
         "warm": {
-          "moduleId": "P3-PWM2",
-          "channel": 7,
+          "moduleId": "P3-D4184-03",
+          "channel": 1,
           "color": "warm",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
           "provisional": true
         },
         "cool": {
-          "moduleId": "P3-PWM2",
-          "channel": 8,
+          "moduleId": "P3-D4184-04",
+          "channel": 1,
           "color": "cool",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
@@ -1794,31 +2310,36 @@
       "sizingWatts": 12,
       "sizingBasis": "provisional",
       "terminalBlock": {
-        "tbId": "P3-TB-109",
+        "tbId": "P3-LAND-109",
         "cableNumber": 109,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "24V+"
+            "label": "24V+",
+            "landing": "ptfix-plus"
           },
           {
-            "label": "24V+_2"
+            "label": "24V+_2",
+            "landing": "ptfix-plus"
           },
           {
             "label": "W-",
             "signal": "warm",
+            "landing": "d4184-out",
             "esp32": "P3-ESP1",
-            "gpio": 53,
-            "pwmModule": "P3-PWM2",
-            "pwmChannel": 7
+            "gpio": 19,
+            "pwmModule": "P3-D4184-03",
+            "pwmChannel": 1
           },
           {
             "label": "C-",
             "signal": "cool",
+            "landing": "d4184-out",
             "esp32": "P3-ESP1",
-            "gpio": 54,
-            "pwmModule": "P3-PWM2",
-            "pwmChannel": 8
+            "gpio": 47,
+            "pwmModule": "P3-D4184-04",
+            "pwmChannel": 1
           }
         ],
         "provisional": true
@@ -1840,41 +2361,46 @@
       "pins": [
         {
           "esp32": "P3-ESP2",
-          "gpio": 10,
+          "gpio": 4,
           "signal": "mmwave-tx",
           "role": "mmwave-tx",
           "provisional": true
         },
         {
           "esp32": "P3-ESP2",
-          "gpio": 11,
+          "gpio": 5,
           "signal": "mmwave-rx",
           "role": "mmwave-rx",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-126",
+        "tbId": "P3-LAND-126",
         "cableNumber": 126,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "5V"
+            "label": "5V",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "UART_TX",
             "signal": "mmwave-tx",
+            "landing": "esp-screw",
             "esp32": "P3-ESP2",
-            "gpio": 10
+            "gpio": 4
           },
           {
             "label": "UART_RX",
             "signal": "mmwave-rx",
+            "landing": "esp-screw",
             "esp32": "P3-ESP2",
-            "gpio": 11
+            "gpio": 5
           }
         ],
         "provisional": true
@@ -1895,80 +2421,89 @@
       "objectType": "DoublePushButton",
       "pins": [
         {
-          "esp32": "P3-ESP2",
-          "gpio": 2,
+          "esp32": "P3-ESP1",
+          "gpio": 20,
           "signal": "rocker-1-1:up",
           "role": "sw-up",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP2",
-          "gpio": 3,
+          "esp32": "P3-ESP1",
+          "gpio": 21,
           "signal": "rocker-1-1:down",
           "role": "sw-dn",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP2",
-          "gpio": 4,
+          "esp32": "P3-ESP1",
+          "gpio": 22,
           "signal": "rocker-2-2:up",
           "role": "sw-up",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP2",
-          "gpio": 5,
+          "esp32": "P3-ESP1",
+          "gpio": 23,
           "signal": "rocker-2-2:down",
           "role": "sw-dn",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-128",
+        "tbId": "P3-LAND-128",
         "cableNumber": 128,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker-1-1:up",
-            "esp32": "P3-ESP2",
-            "gpio": 2
+            "landing": "esp-screw",
+            "esp32": "P3-ESP1",
+            "gpio": 20
           },
           {
             "label": "SW_DN",
             "signal": "rocker-1-1:down",
-            "esp32": "P3-ESP2",
-            "gpio": 3
+            "landing": "esp-screw",
+            "esp32": "P3-ESP1",
+            "gpio": 21
           },
           {
             "label": "SW_UP_2",
             "signal": "rocker-2-2:up",
-            "esp32": "P3-ESP2",
-            "gpio": 4
+            "landing": "esp-screw",
+            "esp32": "P3-ESP1",
+            "gpio": 22
           },
           {
             "label": "SW_DN_2",
             "signal": "rocker-2-2:down",
-            "esp32": "P3-ESP2",
-            "gpio": 5
+            "landing": "esp-screw",
+            "esp32": "P3-ESP1",
+            "gpio": 23
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
+            "landing": "esp-screw",
             "esp32": "P3-ESP2",
-            "gpio": 6
+            "gpio": 7
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
+            "landing": "esp-screw",
             "esp32": "P3-ESP2",
-            "gpio": 7
+            "gpio": 8
           }
         ],
         "provisional": true
@@ -1990,65 +2525,74 @@
       "pins": [
         {
           "esp32": "P3-ESP2",
-          "gpio": 6,
+          "gpio": 7,
           "signal": "rocker:up",
           "role": "sw-up",
           "provisional": true
         },
         {
           "esp32": "P3-ESP2",
-          "gpio": 7,
+          "gpio": 8,
           "signal": "rocker:down",
           "role": "sw-dn",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-128",
+        "tbId": "P3-LAND-128",
         "cableNumber": 128,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker-1-1:up",
-            "esp32": "P3-ESP2",
-            "gpio": 2
+            "landing": "esp-screw",
+            "esp32": "P3-ESP1",
+            "gpio": 20
           },
           {
             "label": "SW_DN",
             "signal": "rocker-1-1:down",
-            "esp32": "P3-ESP2",
-            "gpio": 3
+            "landing": "esp-screw",
+            "esp32": "P3-ESP1",
+            "gpio": 21
           },
           {
             "label": "SW_UP_2",
             "signal": "rocker-2-2:up",
-            "esp32": "P3-ESP2",
-            "gpio": 4
+            "landing": "esp-screw",
+            "esp32": "P3-ESP1",
+            "gpio": 22
           },
           {
             "label": "SW_DN_2",
             "signal": "rocker-2-2:down",
-            "esp32": "P3-ESP2",
-            "gpio": 5
+            "landing": "esp-screw",
+            "esp32": "P3-ESP1",
+            "gpio": 23
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
+            "landing": "esp-screw",
             "esp32": "P3-ESP2",
-            "gpio": 6
+            "gpio": 7
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
+            "landing": "esp-screw",
             "esp32": "P3-ESP2",
-            "gpio": 7
+            "gpio": 8
           }
         ],
         "provisional": true
@@ -2069,42 +2613,47 @@
       "objectType": "MmWavePresence",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 12,
+          "esp32": "P3-ESP2",
+          "gpio": 20,
           "signal": "mmwave-tx",
           "role": "mmwave-tx",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP1",
-          "gpio": 13,
+          "esp32": "P3-ESP2",
+          "gpio": 21,
           "signal": "mmwave-rx",
           "role": "mmwave-rx",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-131",
+        "tbId": "P3-LAND-131",
         "cableNumber": 131,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "5V"
+            "label": "5V",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "UART_TX",
             "signal": "mmwave-tx",
-            "esp32": "P3-ESP1",
-            "gpio": 12
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 20
           },
           {
             "label": "UART_RX",
             "signal": "mmwave-rx",
-            "esp32": "P3-ESP1",
-            "gpio": 13
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 21
           }
         ],
         "provisional": true
@@ -2125,59 +2674,69 @@
       "objectType": "DoorContact",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 33,
+          "esp32": "P3-ESP3",
+          "gpio": 25,
           "signal": "contact",
           "role": "contact",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-132",
+        "tbId": "P3-LAND-132",
         "cableNumber": 132,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
-            "esp32": "P3-ESP1",
-            "gpio": 26
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 7
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
-            "esp32": "P3-ESP1",
-            "gpio": 27
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 8
           },
           {
-            "label": "COM"
+            "label": "COM",
+            "landing": "esp-screw"
           },
           {
             "label": "NC",
             "signal": "contact",
-            "esp32": "P3-ESP1",
-            "gpio": 33
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 25
           },
           {
-            "label": "5V"
+            "label": "5V",
+            "landing": "esp-screw"
           },
           {
             "label": "UART_TX",
             "signal": "mmwave-tx",
-            "esp32": "P3-ESP1",
-            "gpio": 39
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 2
           },
           {
             "label": "UART_RX",
             "signal": "mmwave-rx",
-            "esp32": "P3-ESP1",
-            "gpio": 40
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 3
           }
         ],
         "provisional": true
@@ -2198,66 +2757,76 @@
       "objectType": "MmWavePresence",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 39,
+          "esp32": "P3-ESP3",
+          "gpio": 2,
           "signal": "mmwave-tx",
           "role": "mmwave-tx",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP1",
-          "gpio": 40,
+          "esp32": "P3-ESP3",
+          "gpio": 3,
           "signal": "mmwave-rx",
           "role": "mmwave-rx",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-132",
+        "tbId": "P3-LAND-132",
         "cableNumber": 132,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
-            "esp32": "P3-ESP1",
-            "gpio": 26
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 7
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
-            "esp32": "P3-ESP1",
-            "gpio": 27
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 8
           },
           {
-            "label": "COM"
+            "label": "COM",
+            "landing": "esp-screw"
           },
           {
             "label": "NC",
             "signal": "contact",
-            "esp32": "P3-ESP1",
-            "gpio": 33
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 25
           },
           {
-            "label": "5V"
+            "label": "5V",
+            "landing": "esp-screw"
           },
           {
             "label": "UART_TX",
             "signal": "mmwave-tx",
-            "esp32": "P3-ESP1",
-            "gpio": 39
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 2
           },
           {
             "label": "UART_RX",
             "signal": "mmwave-rx",
-            "esp32": "P3-ESP1",
-            "gpio": 40
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 3
           }
         ],
         "provisional": true
@@ -2278,66 +2847,137 @@
       "objectType": "PushButton",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 26,
+          "esp32": "P3-ESP3",
+          "gpio": 7,
           "signal": "rocker:up",
           "role": "sw-up",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP1",
-          "gpio": 27,
+          "esp32": "P3-ESP3",
+          "gpio": 8,
           "signal": "rocker:down",
           "role": "sw-dn",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-132",
+        "tbId": "P3-LAND-132",
         "cableNumber": 132,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
-            "esp32": "P3-ESP1",
-            "gpio": 26
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 7
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
-            "esp32": "P3-ESP1",
-            "gpio": 27
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 8
           },
           {
-            "label": "COM"
+            "label": "COM",
+            "landing": "esp-screw"
           },
           {
             "label": "NC",
             "signal": "contact",
-            "esp32": "P3-ESP1",
-            "gpio": 33
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 25
           },
           {
-            "label": "5V"
+            "label": "5V",
+            "landing": "esp-screw"
           },
           {
             "label": "UART_TX",
             "signal": "mmwave-tx",
-            "esp32": "P3-ESP1",
-            "gpio": 39
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 2
           },
           {
             "label": "UART_RX",
             "signal": "mmwave-rx",
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 3
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "0SaYCuQUvPpxltH4YrlOPE",
+      "blueprintsId": "C149-V",
+      "deviceType": "GenericSwitch",
+      "roomId": "SP-1.17",
+      "roomName": "1.17 Chodba",
+      "ifcPanel": 3,
+      "panel": 3,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 149,
+      "objectType": "PushButton",
+      "pins": [
+        {
+          "esp32": "P3-ESP1",
+          "gpio": 4,
+          "signal": "rocker:up",
+          "role": "sw-up",
+          "provisional": true
+        },
+        {
+          "esp32": "P3-ESP1",
+          "gpio": 5,
+          "signal": "rocker:down",
+          "role": "sw-dn",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P3-LAND-149",
+        "cableNumber": 149,
+        "cableMissing": false,
+        "wagoFieldTb": false,
+        "conductors": [
+          {
+            "label": "3V3",
+            "landing": "esp-screw"
+          },
+          {
+            "label": "GND",
+            "landing": "esp-screw"
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker:up",
+            "landing": "esp-screw",
             "esp32": "P3-ESP1",
-            "gpio": 40
+            "gpio": 4
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker:down",
+            "landing": "esp-screw",
+            "esp32": "P3-ESP1",
+            "gpio": 5
           }
         ],
         "provisional": true
@@ -2358,15 +2998,15 @@
       "objectType": "CeilingLight",
       "pins": [
         {
-          "esp32": "P3-ESP2",
-          "gpio": 8,
+          "esp32": "P3-ESP1",
+          "gpio": 15,
           "signal": "warm",
           "role": "pwm-warm",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP2",
-          "gpio": 9,
+          "esp32": "P3-ESP1",
+          "gpio": 27,
           "signal": "cool",
           "role": "pwm-cool",
           "provisional": true
@@ -2374,7 +3014,238 @@
       ],
       "pwm": {
         "warm": {
-          "moduleId": "P3-PWM3",
+          "moduleId": "P3-D4184-11",
+          "channel": 1,
+          "color": "warm",
+          "sizingWatts": 200,
+          "sizingAmps": 8.333,
+          "provisional": true
+        },
+        "cool": {
+          "moduleId": "P3-D4184-12",
+          "channel": 1,
+          "color": "cool",
+          "sizingWatts": 200,
+          "sizingAmps": 8.333,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 400,
+      "sizingBasis": "ifc",
+      "terminalBlock": {
+        "tbId": "P3-LAND-015",
+        "cableNumber": 15,
+        "cableMissing": false,
+        "wagoFieldTb": false,
+        "conductors": [
+          {
+            "label": "24V+",
+            "landing": "ptfix-plus"
+          },
+          {
+            "label": "24V+_2",
+            "landing": "ptfix-plus"
+          },
+          {
+            "label": "W-",
+            "signal": "warm",
+            "landing": "d4184-out",
+            "esp32": "P3-ESP1",
+            "gpio": 15,
+            "pwmModule": "P3-D4184-11",
+            "pwmChannel": 1
+          },
+          {
+            "label": "C-",
+            "signal": "cool",
+            "landing": "d4184-out",
+            "esp32": "P3-ESP1",
+            "gpio": 27,
+            "pwmModule": "P3-D4184-12",
+            "pwmChannel": 1
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "0Y$zCoQyrT9fUtLSnXQ5Gt",
+      "blueprintsId": "C150-2V",
+      "deviceType": "GenericSwitch",
+      "roomId": "SP-1.16",
+      "roomName": "1.16 Garáž",
+      "ifcPanel": 3,
+      "panel": 3,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 150,
+      "objectType": "DoublePushButton",
+      "pins": [
+        {
+          "esp32": "P3-ESP2",
+          "gpio": 24,
+          "signal": "rocker-1-1:up",
+          "role": "sw-up",
+          "provisional": true
+        },
+        {
+          "esp32": "P3-ESP2",
+          "gpio": 25,
+          "signal": "rocker-1-1:down",
+          "role": "sw-dn",
+          "provisional": true
+        },
+        {
+          "esp32": "P3-ESP2",
+          "gpio": 2,
+          "signal": "rocker-2-2:up",
+          "role": "sw-up",
+          "provisional": true
+        },
+        {
+          "esp32": "P3-ESP2",
+          "gpio": 3,
+          "signal": "rocker-2-2:down",
+          "role": "sw-dn",
+          "provisional": true
+        }
+      ],
+      "terminalBlock": {
+        "tbId": "P3-LAND-150",
+        "cableNumber": 150,
+        "cableMissing": false,
+        "wagoFieldTb": false,
+        "conductors": [
+          {
+            "label": "3V3",
+            "landing": "esp-screw"
+          },
+          {
+            "label": "GND",
+            "landing": "esp-screw"
+          },
+          {
+            "label": "SW_UP",
+            "signal": "rocker-1-1:up",
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 24
+          },
+          {
+            "label": "SW_DN",
+            "signal": "rocker-1-1:down",
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 25
+          },
+          {
+            "label": "SW_UP_2",
+            "signal": "rocker-2-2:up",
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 2
+          },
+          {
+            "label": "SW_DN_2",
+            "signal": "rocker-2-2:down",
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 3
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "0PNJF60_XUlfVo9D4Kac0j",
+      "blueprintsId": "C152-S",
+      "deviceType": "DimmableLight",
+      "roomId": "SP-1.16",
+      "roomName": "1.16 Garáž",
+      "ifcPanel": 3,
+      "panel": 3,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 152,
+      "objectType": "OutdoorLamp",
+      "pins": [
+        {
+          "esp32": "P3-ESP1",
+          "gpio": 14,
+          "signal": "white",
+          "role": "pwm-white",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "white": {
+          "moduleId": "P3-D4184-13",
+          "channel": 1,
+          "color": "white",
+          "sizingWatts": 50,
+          "sizingAmps": 2.083,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 50,
+      "sizingBasis": "ifc",
+      "terminalBlock": {
+        "tbId": "P3-LAND-152",
+        "cableNumber": 152,
+        "cableMissing": false,
+        "wagoFieldTb": false,
+        "conductors": [
+          {
+            "label": "24V+",
+            "landing": "ptfix-plus"
+          },
+          {
+            "label": "L-",
+            "signal": "white",
+            "landing": "d4184-out",
+            "esp32": "P3-ESP1",
+            "gpio": 14,
+            "pwmModule": "P3-D4184-13",
+            "pwmChannel": 1
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "2GwGXPQjXQafYoegTE1nyp",
+      "blueprintsId": "C161-S",
+      "deviceType": "ColorTemperatureLight",
+      "roomId": "SP-1.17",
+      "roomName": "1.17 Chodba",
+      "ifcPanel": 3,
+      "panel": 3,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 161,
+      "objectType": "CeilingLight",
+      "pins": [
+        {
+          "esp32": "P3-ESP1",
+          "gpio": 18,
+          "signal": "warm",
+          "role": "pwm-warm",
+          "provisional": true
+        },
+        {
+          "esp32": "P3-ESP1",
+          "gpio": 46,
+          "signal": "cool",
+          "role": "pwm-cool",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "warm": {
+          "moduleId": "P3-D4184-05",
           "channel": 1,
           "color": "warm",
           "sizingWatts": 25,
@@ -2382,8 +3253,8 @@
           "provisional": true
         },
         "cool": {
-          "moduleId": "P3-PWM3",
-          "channel": 2,
+          "moduleId": "P3-D4184-06",
+          "channel": 1,
           "color": "cool",
           "sizingWatts": 25,
           "sizingAmps": 1.042,
@@ -2391,33 +3262,208 @@
         }
       },
       "sizingWatts": 50,
-      "sizingBasis": "provisional",
+      "sizingBasis": "ifc",
       "terminalBlock": {
-        "tbId": "P3-TB-015",
-        "cableNumber": 15,
+        "tbId": "P3-LAND-161",
+        "cableNumber": 161,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "24V+"
+            "label": "24V+",
+            "landing": "ptfix-plus"
           },
           {
-            "label": "24V+_2"
+            "label": "24V+_2",
+            "landing": "ptfix-plus"
           },
           {
             "label": "W-",
             "signal": "warm",
-            "esp32": "P3-ESP2",
-            "gpio": 8,
-            "pwmModule": "P3-PWM3",
+            "landing": "d4184-out",
+            "esp32": "P3-ESP1",
+            "gpio": 18,
+            "pwmModule": "P3-D4184-05",
             "pwmChannel": 1
           },
           {
             "label": "C-",
             "signal": "cool",
-            "esp32": "P3-ESP2",
-            "gpio": 9,
-            "pwmModule": "P3-PWM3",
-            "pwmChannel": 2
+            "landing": "d4184-out",
+            "esp32": "P3-ESP1",
+            "gpio": 46,
+            "pwmModule": "P3-D4184-06",
+            "pwmChannel": 1
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "3mf0RfLLXMtOxQeE26Ra_G",
+      "blueprintsId": "C162-S",
+      "deviceType": "ColorTemperatureLight",
+      "roomId": "SP-1.17",
+      "roomName": "1.17 Chodba",
+      "ifcPanel": 3,
+      "panel": 3,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 162,
+      "objectType": "CeilingLight",
+      "pins": [
+        {
+          "esp32": "P3-ESP1",
+          "gpio": 17,
+          "signal": "warm",
+          "role": "pwm-warm",
+          "provisional": true
+        },
+        {
+          "esp32": "P3-ESP1",
+          "gpio": 33,
+          "signal": "cool",
+          "role": "pwm-cool",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "warm": {
+          "moduleId": "P3-D4184-07",
+          "channel": 1,
+          "color": "warm",
+          "sizingWatts": 25,
+          "sizingAmps": 1.042,
+          "provisional": true
+        },
+        "cool": {
+          "moduleId": "P3-D4184-08",
+          "channel": 1,
+          "color": "cool",
+          "sizingWatts": 25,
+          "sizingAmps": 1.042,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 50,
+      "sizingBasis": "ifc",
+      "terminalBlock": {
+        "tbId": "P3-LAND-162",
+        "cableNumber": 162,
+        "cableMissing": false,
+        "wagoFieldTb": false,
+        "conductors": [
+          {
+            "label": "24V+",
+            "landing": "ptfix-plus"
+          },
+          {
+            "label": "24V+_2",
+            "landing": "ptfix-plus"
+          },
+          {
+            "label": "W-",
+            "signal": "warm",
+            "landing": "d4184-out",
+            "esp32": "P3-ESP1",
+            "gpio": 17,
+            "pwmModule": "P3-D4184-07",
+            "pwmChannel": 1
+          },
+          {
+            "label": "C-",
+            "signal": "cool",
+            "landing": "d4184-out",
+            "esp32": "P3-ESP1",
+            "gpio": 33,
+            "pwmModule": "P3-D4184-08",
+            "pwmChannel": 1
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "1orIkiM65LTwOQLUSOo8gb",
+      "blueprintsId": "C163-S",
+      "deviceType": "ColorTemperatureLight",
+      "roomId": "SP-1.17",
+      "roomName": "1.17 Chodba",
+      "ifcPanel": 3,
+      "panel": 3,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 163,
+      "objectType": "OutdoorLamp",
+      "pins": [
+        {
+          "esp32": "P3-ESP1",
+          "gpio": 16,
+          "signal": "warm",
+          "role": "pwm-warm",
+          "provisional": true
+        },
+        {
+          "esp32": "P3-ESP1",
+          "gpio": 32,
+          "signal": "cool",
+          "role": "pwm-cool",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "warm": {
+          "moduleId": "P3-D4184-09",
+          "channel": 1,
+          "color": "warm",
+          "sizingWatts": 25,
+          "sizingAmps": 1.042,
+          "provisional": true
+        },
+        "cool": {
+          "moduleId": "P3-D4184-10",
+          "channel": 1,
+          "color": "cool",
+          "sizingWatts": 25,
+          "sizingAmps": 1.042,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 50,
+      "sizingBasis": "ifc",
+      "terminalBlock": {
+        "tbId": "P3-LAND-163",
+        "cableNumber": 163,
+        "cableMissing": false,
+        "wagoFieldTb": false,
+        "conductors": [
+          {
+            "label": "24V+",
+            "landing": "ptfix-plus"
+          },
+          {
+            "label": "24V+_2",
+            "landing": "ptfix-plus"
+          },
+          {
+            "label": "W-",
+            "signal": "warm",
+            "landing": "d4184-out",
+            "esp32": "P3-ESP1",
+            "gpio": 16,
+            "pwmModule": "P3-D4184-09",
+            "pwmChannel": 1
+          },
+          {
+            "label": "C-",
+            "signal": "cool",
+            "landing": "d4184-out",
+            "esp32": "P3-ESP1",
+            "gpio": 32,
+            "pwmModule": "P3-D4184-10",
+            "pwmChannel": 1
           }
         ],
         "provisional": true
@@ -2438,42 +3484,104 @@
       "objectType": "MmWavePresence",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 25,
+          "esp32": "P3-ESP3",
+          "gpio": 16,
           "signal": "mmwave-tx",
           "role": "mmwave-tx",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP1",
-          "gpio": 37,
+          "esp32": "P3-ESP3",
+          "gpio": 17,
           "signal": "mmwave-rx",
           "role": "mmwave-rx",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-165",
+        "tbId": "P3-LAND-165",
         "cableNumber": 165,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "5V"
+            "label": "5V",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "UART_TX",
             "signal": "mmwave-tx",
-            "esp32": "P3-ESP1",
-            "gpio": 25
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 16
           },
           {
             "label": "UART_RX",
             "signal": "mmwave-rx",
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 17
+          }
+        ],
+        "provisional": true
+      },
+      "provisional": true
+    },
+    {
+      "globalId": "0XwOVDA8nKavBWiDeDLT0V",
+      "blueprintsId": "C40-S",
+      "deviceType": "DimmableLight",
+      "roomId": "SP-1.16",
+      "roomName": "1.16 Garáž",
+      "ifcPanel": 3,
+      "panel": 3,
+      "panelBasis": "ifc",
+      "missingIfcPanel": false,
+      "cableNumber": 40,
+      "objectType": "OutdoorLamp",
+      "pins": [
+        {
+          "esp32": "P3-ESP1",
+          "gpio": 26,
+          "signal": "white",
+          "role": "pwm-white",
+          "provisional": true
+        }
+      ],
+      "pwm": {
+        "white": {
+          "moduleId": "P3-D4184-14",
+          "channel": 1,
+          "color": "white",
+          "sizingWatts": 50,
+          "sizingAmps": 2.083,
+          "provisional": true
+        }
+      },
+      "sizingWatts": 50,
+      "sizingBasis": "ifc",
+      "terminalBlock": {
+        "tbId": "P3-LAND-040",
+        "cableNumber": 40,
+        "cableMissing": false,
+        "wagoFieldTb": false,
+        "conductors": [
+          {
+            "label": "24V+",
+            "landing": "ptfix-plus"
+          },
+          {
+            "label": "L-",
+            "signal": "white",
+            "landing": "d4184-out",
             "esp32": "P3-ESP1",
-            "gpio": 37
+            "gpio": 26,
+            "pwmModule": "P3-D4184-14",
+            "pwmChannel": 1
           }
         ],
         "provisional": true
@@ -2494,50 +3602,58 @@
       "objectType": "DoorContact",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 14,
+          "esp32": "P3-ESP2",
+          "gpio": 22,
           "signal": "contact",
           "role": "contact",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-090",
+        "tbId": "P3-LAND-090",
         "cableNumber": 90,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
-            "esp32": "P3-ESP1",
-            "gpio": 2
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 6
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
-            "esp32": "P3-ESP1",
-            "gpio": 3
-          },
-          {
-            "label": "COM"
-          },
-          {
-            "label": "NC",
-            "signal": "contact",
-            "esp32": "P3-ESP1",
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
             "gpio": 14
           },
           {
+            "label": "COM",
+            "landing": "esp-screw"
+          },
+          {
             "label": "NC",
             "signal": "contact",
-            "esp32": "P3-ESP1",
-            "gpio": 15
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 22
+          },
+          {
+            "label": "NC",
+            "signal": "contact",
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 23
           }
         ],
         "provisional": true
@@ -2558,50 +3674,58 @@
       "objectType": "DoorContact",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 15,
+          "esp32": "P3-ESP2",
+          "gpio": 23,
           "signal": "contact",
           "role": "contact",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-090",
+        "tbId": "P3-LAND-090",
         "cableNumber": 90,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
-            "esp32": "P3-ESP1",
-            "gpio": 2
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 6
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
-            "esp32": "P3-ESP1",
-            "gpio": 3
-          },
-          {
-            "label": "COM"
-          },
-          {
-            "label": "NC",
-            "signal": "contact",
-            "esp32": "P3-ESP1",
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
             "gpio": 14
           },
           {
+            "label": "COM",
+            "landing": "esp-screw"
+          },
+          {
             "label": "NC",
             "signal": "contact",
-            "esp32": "P3-ESP1",
-            "gpio": 15
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 22
+          },
+          {
+            "label": "NC",
+            "signal": "contact",
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 23
           }
         ],
         "provisional": true
@@ -2622,57 +3746,65 @@
       "objectType": "PushButton",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 2,
+          "esp32": "P3-ESP2",
+          "gpio": 6,
           "signal": "rocker:up",
           "role": "sw-up",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP1",
-          "gpio": 3,
+          "esp32": "P3-ESP2",
+          "gpio": 14,
           "signal": "rocker:down",
           "role": "sw-dn",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-090",
+        "tbId": "P3-LAND-090",
         "cableNumber": 90,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
-            "esp32": "P3-ESP1",
-            "gpio": 2
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 6
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
-            "esp32": "P3-ESP1",
-            "gpio": 3
-          },
-          {
-            "label": "COM"
-          },
-          {
-            "label": "NC",
-            "signal": "contact",
-            "esp32": "P3-ESP1",
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
             "gpio": 14
           },
           {
+            "label": "COM",
+            "landing": "esp-screw"
+          },
+          {
             "label": "NC",
             "signal": "contact",
-            "esp32": "P3-ESP1",
-            "gpio": 15
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 22
+          },
+          {
+            "label": "NC",
+            "signal": "contact",
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 23
           }
         ],
         "provisional": true
@@ -2693,42 +3825,47 @@
       "objectType": "PushButton",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 4,
+          "esp32": "P3-ESP2",
+          "gpio": 15,
           "signal": "rocker:up",
           "role": "sw-up",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP1",
-          "gpio": 5,
+          "esp32": "P3-ESP2",
+          "gpio": 16,
           "signal": "rocker:down",
           "role": "sw-dn",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-091",
+        "tbId": "P3-LAND-091",
         "cableNumber": 91,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
-            "esp32": "P3-ESP1",
-            "gpio": 4
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 15
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
-            "esp32": "P3-ESP1",
-            "gpio": 5
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 16
           }
         ],
         "provisional": true
@@ -2749,44 +3886,51 @@
       "objectType": "DoorContact",
       "pins": [
         {
-          "esp32": "P3-ESP2",
-          "gpio": 16,
+          "esp32": "P3-ESP3",
+          "gpio": 6,
           "signal": "contact",
           "role": "contact",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-093",
+        "tbId": "P3-LAND-093",
         "cableNumber": 93,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
-            "esp32": "P3-ESP2",
-            "gpio": 12
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 4
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
-            "esp32": "P3-ESP2",
-            "gpio": 13
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 5
           },
           {
-            "label": "COM"
+            "label": "COM",
+            "landing": "esp-screw"
           },
           {
             "label": "NC",
             "signal": "contact",
-            "esp32": "P3-ESP2",
-            "gpio": 16
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 6
           }
         ],
         "provisional": true
@@ -2807,51 +3951,58 @@
       "objectType": "PushButton",
       "pins": [
         {
-          "esp32": "P3-ESP2",
-          "gpio": 12,
+          "esp32": "P3-ESP3",
+          "gpio": 4,
           "signal": "rocker:up",
           "role": "sw-up",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP2",
-          "gpio": 13,
+          "esp32": "P3-ESP3",
+          "gpio": 5,
           "signal": "rocker:down",
           "role": "sw-dn",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-093",
+        "tbId": "P3-LAND-093",
         "cableNumber": 93,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
-            "esp32": "P3-ESP2",
-            "gpio": 12
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 4
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
-            "esp32": "P3-ESP2",
-            "gpio": 13
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 5
           },
           {
-            "label": "COM"
+            "label": "COM",
+            "landing": "esp-screw"
           },
           {
             "label": "NC",
             "signal": "contact",
-            "esp32": "P3-ESP2",
-            "gpio": 16
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 6
           }
         ],
         "provisional": true
@@ -2872,15 +4023,15 @@
       "objectType": "Downlight",
       "pins": [
         {
-          "esp32": "P3-ESP2",
-          "gpio": 14,
+          "esp32": "P3-ESP3",
+          "gpio": 18,
           "signal": "warm",
           "role": "pwm-warm",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP2",
-          "gpio": 15,
+          "esp32": "P3-ESP3",
+          "gpio": 46,
           "signal": "cool",
           "role": "pwm-cool",
           "provisional": true
@@ -2888,16 +4039,16 @@
       ],
       "pwm": {
         "warm": {
-          "moduleId": "P3-PWM3",
-          "channel": 3,
+          "moduleId": "P3-D4184-27",
+          "channel": 1,
           "color": "warm",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
           "provisional": true
         },
         "cool": {
-          "moduleId": "P3-PWM3",
-          "channel": 4,
+          "moduleId": "P3-D4184-28",
+          "channel": 1,
           "color": "cool",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
@@ -2907,31 +4058,36 @@
       "sizingWatts": 12,
       "sizingBasis": "provisional",
       "terminalBlock": {
-        "tbId": "P3-TB-094",
+        "tbId": "P3-LAND-094",
         "cableNumber": 94,
         "cableMissing": false,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "24V+"
+            "label": "24V+",
+            "landing": "ptfix-plus"
           },
           {
-            "label": "24V+_2"
+            "label": "24V+_2",
+            "landing": "ptfix-plus"
           },
           {
             "label": "W-",
             "signal": "warm",
-            "esp32": "P3-ESP2",
-            "gpio": 14,
-            "pwmModule": "P3-PWM3",
-            "pwmChannel": 3
+            "landing": "d4184-out",
+            "esp32": "P3-ESP3",
+            "gpio": 18,
+            "pwmModule": "P3-D4184-27",
+            "pwmChannel": 1
           },
           {
             "label": "C-",
             "signal": "cool",
-            "esp32": "P3-ESP2",
-            "gpio": 15,
-            "pwmModule": "P3-PWM3",
-            "pwmChannel": 4
+            "landing": "d4184-out",
+            "esp32": "P3-ESP3",
+            "gpio": 46,
+            "pwmModule": "P3-D4184-28",
+            "pwmChannel": 1
           }
         ],
         "provisional": true
@@ -2952,42 +4108,47 @@
       "objectType": "MmWavePresence",
       "pins": [
         {
-          "esp32": "P3-ESP2",
-          "gpio": 17,
+          "esp32": "P3-ESP3",
+          "gpio": 14,
           "signal": "mmwave-tx",
           "role": "mmwave-tx",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP2",
-          "gpio": 18,
+          "esp32": "P3-ESP3",
+          "gpio": 15,
           "signal": "mmwave-rx",
           "role": "mmwave-rx",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-X-NC-1.19-R",
+        "tbId": "P3-LAND-X-NC-1.19-R",
         "cableNumber": null,
         "cableMissing": true,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "5V"
+            "label": "5V",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "UART_TX",
             "signal": "mmwave-tx",
-            "esp32": "P3-ESP2",
-            "gpio": 17
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 14
           },
           {
             "label": "UART_RX",
             "signal": "mmwave-rx",
-            "esp32": "P3-ESP2",
-            "gpio": 18
+            "landing": "esp-screw",
+            "esp32": "P3-ESP3",
+            "gpio": 15
           }
         ],
         "provisional": true
@@ -3008,15 +4169,15 @@
       "objectType": "Downlight",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 6,
+          "esp32": "P3-ESP2",
+          "gpio": 54,
           "signal": "warm",
           "role": "pwm-warm",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP1",
-          "gpio": 7,
+          "esp32": "P3-ESP2",
+          "gpio": 48,
           "signal": "cool",
           "role": "pwm-cool",
           "provisional": true
@@ -3024,7 +4185,7 @@
       ],
       "pwm": {
         "warm": {
-          "moduleId": "P3-PWM1",
+          "moduleId": "P3-D4184-15",
           "channel": 1,
           "color": "warm",
           "sizingWatts": 6,
@@ -3032,8 +4193,8 @@
           "provisional": true
         },
         "cool": {
-          "moduleId": "P3-PWM1",
-          "channel": 2,
+          "moduleId": "P3-D4184-16",
+          "channel": 1,
           "color": "cool",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
@@ -3043,31 +4204,36 @@
       "sizingWatts": 12,
       "sizingBasis": "provisional",
       "terminalBlock": {
-        "tbId": "P3-TB-X-Q132-S",
+        "tbId": "P3-LAND-X-Q132-S",
         "cableNumber": null,
         "cableMissing": true,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "24V+"
+            "label": "24V+",
+            "landing": "ptfix-plus"
           },
           {
-            "label": "24V+_2"
+            "label": "24V+_2",
+            "landing": "ptfix-plus"
           },
           {
             "label": "W-",
             "signal": "warm",
-            "esp32": "P3-ESP1",
-            "gpio": 6,
-            "pwmModule": "P3-PWM1",
+            "landing": "d4184-out",
+            "esp32": "P3-ESP2",
+            "gpio": 54,
+            "pwmModule": "P3-D4184-15",
             "pwmChannel": 1
           },
           {
             "label": "C-",
             "signal": "cool",
-            "esp32": "P3-ESP1",
-            "gpio": 7,
-            "pwmModule": "P3-PWM1",
-            "pwmChannel": 2
+            "landing": "d4184-out",
+            "esp32": "P3-ESP2",
+            "gpio": 48,
+            "pwmModule": "P3-D4184-16",
+            "pwmChannel": 1
           }
         ],
         "provisional": true
@@ -3088,15 +4254,15 @@
       "objectType": "Downlight",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 8,
+          "esp32": "P3-ESP2",
+          "gpio": 19,
           "signal": "warm",
           "role": "pwm-warm",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP1",
-          "gpio": 9,
+          "esp32": "P3-ESP2",
+          "gpio": 47,
           "signal": "cool",
           "role": "pwm-cool",
           "provisional": true
@@ -3104,16 +4270,16 @@
       ],
       "pwm": {
         "warm": {
-          "moduleId": "P3-PWM1",
-          "channel": 3,
+          "moduleId": "P3-D4184-17",
+          "channel": 1,
           "color": "warm",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
           "provisional": true
         },
         "cool": {
-          "moduleId": "P3-PWM1",
-          "channel": 4,
+          "moduleId": "P3-D4184-18",
+          "channel": 1,
           "color": "cool",
           "sizingWatts": 6,
           "sizingAmps": 0.25,
@@ -3123,31 +4289,36 @@
       "sizingWatts": 12,
       "sizingBasis": "provisional",
       "terminalBlock": {
-        "tbId": "P3-TB-X-Q133-S",
+        "tbId": "P3-LAND-X-Q133-S",
         "cableNumber": null,
         "cableMissing": true,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "24V+"
+            "label": "24V+",
+            "landing": "ptfix-plus"
           },
           {
-            "label": "24V+_2"
+            "label": "24V+_2",
+            "landing": "ptfix-plus"
           },
           {
             "label": "W-",
             "signal": "warm",
-            "esp32": "P3-ESP1",
-            "gpio": 8,
-            "pwmModule": "P3-PWM1",
-            "pwmChannel": 3
+            "landing": "d4184-out",
+            "esp32": "P3-ESP2",
+            "gpio": 19,
+            "pwmModule": "P3-D4184-17",
+            "pwmChannel": 1
           },
           {
             "label": "C-",
             "signal": "cool",
-            "esp32": "P3-ESP1",
-            "gpio": 9,
-            "pwmModule": "P3-PWM1",
-            "pwmChannel": 4
+            "landing": "d4184-out",
+            "esp32": "P3-ESP2",
+            "gpio": 47,
+            "pwmModule": "P3-D4184-18",
+            "pwmChannel": 1
           }
         ],
         "provisional": true
@@ -3168,42 +4339,47 @@
       "objectType": "PushButton",
       "pins": [
         {
-          "esp32": "P3-ESP1",
-          "gpio": 10,
+          "esp32": "P3-ESP2",
+          "gpio": 17,
           "signal": "rocker:up",
           "role": "sw-up",
           "provisional": true
         },
         {
-          "esp32": "P3-ESP1",
-          "gpio": 11,
+          "esp32": "P3-ESP2",
+          "gpio": 18,
           "signal": "rocker:down",
           "role": "sw-dn",
           "provisional": true
         }
       ],
       "terminalBlock": {
-        "tbId": "P3-TB-X-Q92-V",
+        "tbId": "P3-LAND-X-Q92-V",
         "cableNumber": null,
         "cableMissing": true,
+        "wagoFieldTb": false,
         "conductors": [
           {
-            "label": "3V3"
+            "label": "3V3",
+            "landing": "esp-screw"
           },
           {
-            "label": "GND"
+            "label": "GND",
+            "landing": "esp-screw"
           },
           {
             "label": "SW_UP",
             "signal": "rocker:up",
-            "esp32": "P3-ESP1",
-            "gpio": 10
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 17
           },
           {
             "label": "SW_DN",
             "signal": "rocker:down",
-            "esp32": "P3-ESP1",
-            "gpio": 11
+            "landing": "esp-screw",
+            "esp32": "P3-ESP2",
+            "gpio": 18
           }
         ],
         "provisional": true
@@ -3211,5 +4387,243 @@
       "provisional": true
     }
   ],
-  "provisional": true
+  "provisional": true,
+  "deviceCount": 37,
+  "esp32": [
+    {
+      "id": "P3-ESP1",
+      "panel": 3,
+      "index": 1,
+      "usedGpio": [
+        7,
+        8,
+        24,
+        25,
+        2,
+        3,
+        54,
+        48,
+        19,
+        47,
+        4,
+        5,
+        18,
+        46,
+        17,
+        33,
+        16,
+        32,
+        6,
+        15,
+        27,
+        14,
+        26,
+        20,
+        21,
+        22,
+        23
+      ],
+      "freeGpio": [],
+      "deviceGlobalIds": [
+        "0IRDDAkhDSQeuJD4tavbue",
+        "3gGLXDQ5LGs96RwrvLoIl_",
+        "3t7Nq9ChbMJhdz83KhoRjT",
+        "1NLFB9pozOFOT88TYwaA9G",
+        "0SaYCuQUvPpxltH4YrlOPE",
+        "2GwGXPQjXQafYoegTE1nyp",
+        "3mf0RfLLXMtOxQeE26Ra_G",
+        "1orIkiM65LTwOQLUSOo8gb",
+        "3wao3q_4rUeRDdoNBbbeNN",
+        "3fPcOlBWLQVROtHF6OINWU",
+        "0PNJF60_XUlfVo9D4Kac0j",
+        "0XwOVDA8nKavBWiDeDLT0V",
+        "2aVq_OVdDV0uCsHDr1xdl5"
+      ],
+      "provisional": true
+    },
+    {
+      "id": "P3-ESP2",
+      "panel": 3,
+      "index": 2,
+      "usedGpio": [
+        7,
+        8,
+        24,
+        25,
+        2,
+        3,
+        4,
+        5,
+        6,
+        14,
+        15,
+        16,
+        54,
+        48,
+        19,
+        47,
+        17,
+        18,
+        20,
+        21,
+        22,
+        23,
+        46,
+        33,
+        32,
+        27
+      ],
+      "freeGpio": [
+        26
+      ],
+      "deviceGlobalIds": [
+        "2gs51u3nrSHOxsZo53Z8G0",
+        "0Y$zCoQyrT9fUtLSnXQ5Gt",
+        "1auk8bKinRyBGMaA876Vgz",
+        "1nyHTrl8bGC8tHFhH$qHao",
+        "0lyl1C1p1PAxVwm8nfpXVq",
+        "1Y95ABxI9L2RnrAw7t2HVX",
+        "0F3Ek3NnfPNge1HRgpaDqZ",
+        "3BwFYJEZ5OYhFf671pcaOK",
+        "0BeJVdOlDRIulAseql4rrj",
+        "1fb$VuY$nLcPE2pOt9RvDy",
+        "25EKSXmnnRlwClABqRZrdV",
+        "0a_7Q9BKPP2vPMTSD0RJyT",
+        "0pg$QnwfbLqRR417PUXcFa"
+      ],
+      "provisional": true
+    },
+    {
+      "id": "P3-ESP3",
+      "panel": 3,
+      "index": 3,
+      "usedGpio": [
+        54,
+        48,
+        19,
+        47,
+        7,
+        8,
+        24,
+        25,
+        2,
+        3,
+        4,
+        5,
+        18,
+        46,
+        6,
+        14,
+        15,
+        16,
+        17
+      ],
+      "freeGpio": [
+        20,
+        21,
+        22,
+        23,
+        26,
+        27,
+        32,
+        33
+      ],
+      "deviceGlobalIds": [
+        "2BRvQ2epDUO8j9rkRJiyKd",
+        "1AY2IhDSXNwRBjt0QPKwJa",
+        "2HAPPaeJnSEAVGymaqvNRd",
+        "03lJhAZKjMB8sSo2h0V7ty",
+        "1Nfz5bckPLKeb8rmWP471l",
+        "2dDU6Tq2TJUPdaFtC1QmYf",
+        "3ejNekydDRpBneKxhhiOe6",
+        "0RFgAO4ZXTCeqDjokMeNKV",
+        "3GxQSA2LfKIhxMVaAM8NM8",
+        "1Uw4y1sBfN3xkW7OZnZ6yH",
+        "1JsYXAOArUAfDeJpjPZE9Z"
+      ],
+      "provisional": true
+    }
+  ],
+  "panel": 3,
+  "switchCount": 11,
+  "contactCount": 6,
+  "missingIfcPanelCount": 8,
+  "flexMiniCount": 1,
+  "lightCount": 15,
+  "sizingWatts24V": 758,
+  "psuPlan": {
+    "panel": 3,
+    "boardId": "RS-3",
+    "provisional": true,
+    "source": "psu-meanwell-2026-12-28",
+    "independent": true,
+    "parallelOperation": false,
+    "extraHeadroomRequired": false,
+    "railVolts": 24,
+    "rcboType": "C16",
+    "rcboCount": 1,
+    "maxPsuPerRcbo": 2,
+    "ptfixSku": "PTFIX 6/18X2,5-NS35A",
+    "ptfixPairCount": 1,
+    "sizingWatts24V": 758,
+    "supplies": [
+      {
+        "id": "P3-PSU1",
+        "index": 1,
+        "sku": "XDR-960E-24",
+        "ratedWatts": 960,
+        "ratedAmps": 40,
+        "dimensionsMm": {
+          "width": 96,
+          "height": 125.2,
+          "depth": 132
+        },
+        "rcboIndex": 1,
+        "ptfixPairId": "P3-PTFIX-1",
+        "sizingWatts": 758,
+        "sizingAmps": 31.583,
+        "lightGlobalIds": [
+          "3fPcOlBWLQVROtHF6OINWU",
+          "0PNJF60_XUlfVo9D4Kac0j",
+          "2GwGXPQjXQafYoegTE1nyp",
+          "3mf0RfLLXMtOxQeE26Ra_G",
+          "1orIkiM65LTwOQLUSOo8gb",
+          "0XwOVDA8nKavBWiDeDLT0V",
+          "0a_7Q9BKPP2vPMTSD0RJyT",
+          "0pg$QnwfbLqRR417PUXcFa",
+          "2BRvQ2epDUO8j9rkRJiyKd",
+          "1AY2IhDSXNwRBjt0QPKwJa",
+          "3t7Nq9ChbMJhdz83KhoRjT",
+          "1NLFB9pozOFOT88TYwaA9G",
+          "0RFgAO4ZXTCeqDjokMeNKV",
+          "1Y95ABxI9L2RnrAw7t2HVX",
+          "0F3Ek3NnfPNge1HRgpaDqZ"
+        ],
+        "lightBlueprintsIds": [
+          "C15-S",
+          "C152-S",
+          "C161-S",
+          "C162-S",
+          "C163-S",
+          "C40-S",
+          "C103-S",
+          "C104-S",
+          "C105-S",
+          "C106-S",
+          "C108-S",
+          "C109-S",
+          "C94-S",
+          "Q132-S",
+          "Q133-S"
+        ],
+        "esp32Ids": [
+          "P3-ESP1",
+          "P3-ESP2",
+          "P3-ESP3"
+        ],
+        "provisional": true
+      }
+    ]
+  },
+  "blindCount": 0
 }

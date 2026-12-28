@@ -1,12 +1,18 @@
 /**
  * Real-hardware DIN layouts for Panels 1–4 from Home wiring JSON.
  *
- * Panel 3 keeps the approved PR #222 stack (600 × 780.2 × 300). Other panels
- * reuse the same zoning: TOP PTFIX / Flex Mini / Mean Well → stacked ESP
- * rows with left Warm / right Cool D4184 banks → 24 mm SELV barrier →
- * bottom 230 V (RCBO, inlet, Eaton service socket, optional Somfy relays).
+ * Zoning: TOP PTFIX / Flex Mini / Mean Well → stacked ESP rows with
+ * left-header D4184s on the left and right-header D4184s on the right →
+ * 24 mm SELV barrier → bottom 230 V (C16 RCBO(s), inlet, Eaton service
+ * socket, optional Somfy relays).
  *
- * No WAGO 2002 field terminals. Multi-PSU Panels 1–2 use WAGO 221-415 lever
+ * Confirmed PSU plan (independent Mean Well supplies, no parallel, no extra
+ * 20% headroom): RS-1 3× XDR-960E-24 + 2× C16; RS-2 2× XDR-960E-24 + 1× C16;
+ * RS-3 1× XDR-960E-24 + 1× C16; RS-4 1× NDR-480-24 + 1× C16. One PTFIX RD/BK
+ * pair per PSU. CCT lights use Warm (left) + Cool (right); outdoor
+ * DimmableLight uses a single White channel on the left header (2-core).
+ *
+ * No WAGO 2002 field terminals. Multi-PSU panels use WAGO 221-415 lever
  * blocks in a DIN carrier on the 230 V rail so one dead PSU can be isolated.
  */
 
@@ -35,45 +41,138 @@ const INPUT_ONLY_SET = new Set(INPUT_ONLY_GPIOS);
 const LEFT_PWM_GPIOS = PWM_SAFE_GPIOS.filter((g) => gpioHeaderSide(g) === "left");
 const RIGHT_PWM_GPIOS = PWM_SAFE_GPIOS.filter((g) => gpioHeaderSide(g) === "right");
 
-/** Per-panel hardware sizing. Panel 3 matches the approved 3-ESP layout. */
+/** Fallback per-panel hardware sizing when wiring.psuPlan is absent. */
 export const PANEL_HW = {
   1: {
     prefix: "P1",
     espCount: 7,
-    psuKey: "ndr_480_24",
-    psuCount: 5,
+    psuKey: "xdr_960e_24",
+    psuCount: 3,
     flexCount: 2,
-    ptfixPairs: 5,
+    ptfixPairs: 3,
+    rcboCount: 2,
     topRows: 2,
   },
   2: {
     prefix: "P2",
     espCount: 6,
-    psuKey: "ndr_480_24",
-    psuCount: 3,
+    psuKey: "xdr_960e_24",
+    psuCount: 2,
     flexCount: 2,
-    ptfixPairs: 3,
+    ptfixPairs: 2,
+    rcboCount: 1,
     topRows: 2,
   },
   3: {
     prefix: "P3",
     espCount: 3,
-    psuKey: "ndr_240_24",
+    psuKey: "xdr_960e_24",
     psuCount: 1,
     flexCount: 1,
     ptfixPairs: 1,
+    rcboCount: 1,
     topRows: 1,
   },
   4: {
     prefix: "P4",
     espCount: 3,
-    psuKey: "ndr_240_24",
+    psuKey: "ndr_480_24",
     psuCount: 1,
     flexCount: 1,
     ptfixPairs: 1,
+    rcboCount: 1,
     topRows: 1,
   },
 };
+
+/** @param {string} sku */
+export function psuSkuToKey(sku) {
+  const s = String(sku || "").toUpperCase();
+  if (s.includes("XDR-960")) return "xdr_960e_24";
+  if (s.includes("NDR-480")) return "ndr_480_24";
+  if (s.includes("NDR-240")) return "ndr_240_24";
+  return null;
+}
+
+/**
+ * Merge static PANEL_HW with Home `psuPlan` / ESP / Flex Mini counts.
+ * @param {number} panelNumber
+ * @param {object} wiring
+ */
+export function resolveHwConfig(panelNumber, wiring) {
+  const base = PANEL_HW[panelNumber];
+  if (!base) throw new Error(`No hardware config for panel ${panelNumber}`);
+  const plan = wiring?.psuPlan || null;
+  const supplies = Array.isArray(plan?.supplies) ? plan.supplies : [];
+  const skuKey =
+    (supplies[0] && psuSkuToKey(supplies[0].sku)) || base.psuKey;
+  const espCount = Array.isArray(wiring?.esp32)
+    ? Math.max(base.espCount, wiring.esp32.length)
+    : base.espCount;
+  const flexCount =
+    Number(wiring?.flexMiniCount) > 0
+      ? Number(wiring.flexMiniCount)
+      : base.flexCount;
+  const psuCount = supplies.length > 0 ? supplies.length : base.psuCount;
+  const ptfixPairs =
+    Number(plan?.ptfixPairCount) > 0
+      ? Number(plan.ptfixPairCount)
+      : psuCount || base.ptfixPairs;
+  const rcboCount =
+    Number(plan?.rcboCount) > 0 ? Number(plan.rcboCount) : base.rcboCount || 1;
+  const topRows = psuCount > 1 || flexCount > 1 || ptfixPairs > 1 ? 2 : 1;
+  return {
+    ...base,
+    espCount,
+    flexCount,
+    psuKey: skuKey,
+    psuCount,
+    ptfixPairs,
+    rcboCount,
+    topRows,
+    supplies,
+    psuPlan: plan,
+    independent: plan?.independent !== false,
+    parallelOperation: Boolean(plan?.parallelOperation),
+    extraHeadroomRequired: Boolean(plan?.extraHeadroomRequired),
+    maxPsuPerRcbo: Number(plan?.maxPsuPerRcbo) || 2,
+  };
+}
+
+function isPwmLight(dev) {
+  return (
+    dev?.deviceType === "ColorTemperatureLight" ||
+    dev?.deviceType === "DimmableLight"
+  );
+}
+
+function pwmColorLabel(color) {
+  if (color === "cool") return "Cool";
+  if (color === "white") return "White";
+  return "Warm";
+}
+
+function buildPsuMembership(wiring, cfg) {
+  /** @type {Map<string, object>} */
+  const byLight = new Map();
+  const supplies = cfg.supplies || [];
+  for (const s of supplies) {
+    const pairIndex = Number(s.index) || 1;
+    for (const id of s.lightBlueprintsIds || []) {
+      byLight.set(id, {
+        psuId: s.id,
+        psuIndex: pairIndex,
+        ptfixPairId: s.ptfixPairId || `${cfg.prefix}-PTFIX-${pairIndex}`,
+        pairIndex,
+        rcboIndex: Number(s.rcboIndex) || 1,
+        sku: s.sku,
+        sizingWatts: s.sizingWatts,
+        ratedWatts: s.ratedWatts,
+      });
+    }
+  }
+  return { byLight, supplies };
+}
 
 export function buildPanel3HardwareLayout(wiring) {
   return buildHardwareLayout(3, wiring);
@@ -84,8 +183,7 @@ export function buildPanel3HardwareLayout(wiring) {
  * @param {object} wiring
  */
 export function buildHardwareLayout(panelNumber, wiring) {
-  const cfg = PANEL_HW[panelNumber];
-  if (!cfg) throw new Error(`No hardware config for panel ${panelNumber}`);
+  const cfg = resolveHwConfig(panelNumber, wiring);
   const devices = wiring.devices || [];
   const remapped = remapGpios(panelNumber, devices, cfg);
   const circuits = buildCircuits(panelNumber, devices, remapped, cfg);
@@ -94,6 +192,10 @@ export function buildHardwareLayout(panelNumber, wiring) {
   const meta = PANEL_META[panelNumber];
   const enclosure = placement.enclosure;
   const blinds = devices.filter((d) => d.deviceType === "WindowCovering");
+  const cctLights = devices.filter(
+    (d) => d.deviceType === "ColorTemperatureLight",
+  );
+  const dimLights = devices.filter((d) => d.deviceType === "DimmableLight");
 
   return {
     panel: panelNumber,
@@ -102,13 +204,17 @@ export function buildHardwareLayout(panelNumber, wiring) {
     hardwareMode: true,
     wiringSource: `docs/panels/inputs/panel-${panelNumber}-wiring.json`,
     sizingWatts24V: wiring.sizingWatts24V,
+    psuPlan: cfg.psuPlan,
     remapped,
     circuits,
     placement,
     ports: placement.ports,
     summary: {
       fixtures: devices.length,
-      lights: devices.filter((d) => d.deviceType === "ColorTemperatureLight")
+      lights: cctLights.length + dimLights.length,
+      cctLights: cctLights.length,
+      dimmableLights: dimLights.length,
+      outdoorLamps: devices.filter((d) => d.objectType === "OutdoorLamp")
         .length,
       switchDevices: devices.filter((d) => d.deviceType === "GenericSwitch")
         .length,
@@ -121,6 +227,10 @@ export function buildHardwareLayout(panelNumber, wiring) {
       pwmChannels: circuits.filter((c) => c.kind === "pwm_drive").length,
       espCount: placement.esps.length,
       pwmAmps: placement.pwms.length,
+      psuCount: cfg.psuCount,
+      psuModel: HARDWARE[cfg.psuKey].model,
+      ptfixPairs: cfg.ptfixPairs,
+      rcboCount: cfg.rcboCount,
       ptfixPorts: 24 * cfg.ptfixPairs,
       dinModulesUsed: Math.ceil(placement.usedRailMm / MODULE_MM),
       dinModulesCapacity: placement.railModules,
@@ -153,6 +263,8 @@ export function buildHardwareLayout(panelNumber, wiring) {
       pwmOnInputOnlyGpios: remapped.pwmOnInputOnly,
       serviceSocket: Boolean(placement.socket),
       blindRelays: (placement.relays || []).length,
+      independentPsus: cfg.independent,
+      parallelOperation: cfg.parallelOperation,
     },
     wireColors: WIRE_COLORS,
     catalogue: HARDWARE,
@@ -223,8 +335,10 @@ function remapGpios(panelNumber, devices, cfg) {
     for (const pin of dev.pins || []) {
       const key = `${dev.blueprintsId}|${pin.role}|${pin.signal || ""}`;
       const isPwm =
-        dev.deviceType === "ColorTemperatureLight" &&
-        (pin.signal === "warm" || pin.signal === "cool");
+        (dev.deviceType === "ColorTemperatureLight" &&
+          (pin.signal === "warm" || pin.signal === "cool")) ||
+        (dev.deviceType === "DimmableLight" &&
+          (pin.signal === "white" || pin.role === "pwm-white"));
       const isBlind =
         dev.deviceType === "WindowCovering" &&
         (pin.signal === "blind-up" ||
@@ -303,7 +417,10 @@ function remapGpios(panelNumber, devices, cfg) {
       (j) => j.device.blueprintsId === light.blueprintsId,
     );
     for (const job of jobs) {
-      const preferSide = job.pin.signal === "cool" ? "right" : "left";
+      const preferSide =
+        job.pin.signal === "cool"
+          ? "right"
+          : "left"; /* warm + white stay left-header */
       const slot = takeSideGpio(esp, preferSide);
       if (!slot) {
         conflicts.push(`${job.key}: no free PWM-safe GPIO on ${esp}`);
@@ -440,9 +557,16 @@ function buildCircuits(panelNumber, devices, remapped, cfg) {
   const prefix = cfg.prefix;
 
   for (const dev of devices) {
-    if (dev.deviceType === "ColorTemperatureLight") {
-      for (const color of ["warm", "cool"]) {
-        const pin = (dev.pins || []).find((p) => p.signal === color);
+    if (isPwmLight(dev)) {
+      const colors =
+        dev.deviceType === "DimmableLight" ? ["white"] : ["warm", "cool"];
+      const singleChannel = dev.deviceType === "DimmableLight";
+      for (const color of colors) {
+        const pin = (dev.pins || []).find(
+          (p) =>
+            p.signal === color ||
+            (color === "white" && p.role === "pwm-white"),
+        );
         const pwm = dev.pwm?.[color];
         if (!pin) continue;
         const key = `${dev.blueprintsId}|${pin.role}|${pin.signal || ""}`;
@@ -452,14 +576,19 @@ function buildCircuits(panelNumber, devices, remapped, cfg) {
         const moduleId = `${prefix}-D4184-${String(d4184Seq).padStart(2, "0")}`;
         const amps = pwm?.sizingAmps ?? 0.25;
         const watts = pwm?.sizingWatts ?? Math.round(amps * 24 * 100) / 100;
-        const colorLabel = color === "warm" ? "Warm" : "Cool";
+        const colorLabel = pwmColorLabel(color);
+        const coreReturn = singleChannel ? "L-" : `${colorLabel}-`;
+        const coresLabel = singleChannel ? "2-core" : "4-core CCT";
         circuits.push({
           id: `ckt-${++n}`,
           kind: "pwm_drive",
           color,
+          channelMode: singleChannel ? "single" : "cct",
+          coresLabel,
           deviceId: dev.blueprintsId,
           roomName: dev.roomName,
           objectType: dev.objectType,
+          outdoor: dev.objectType === "OutdoorLamp",
           cableNumber: dev.cableNumber,
           tbId: null,
           esp32: map.esp32,
@@ -475,15 +604,25 @@ function buildCircuits(panelNumber, devices, remapped, cfg) {
           homePwmChannel: pwm?.channel,
           amps,
           watts,
-          wireClass: color === "warm" ? "PWM_W" : "PWM_C",
-          outClass: color === "warm" ? "OUT_W" : "OUT_C",
-          label: `${map.esp32.replace(`${prefix}-`, "")} GPIO ${map.gpio} -> ${moduleId} ${colorLabel} -> ${dev.roomName} (${amps} A)`,
+          wireClass:
+            color === "cool"
+              ? "PWM_C"
+              : color === "white"
+                ? "PWM_WHITE"
+                : "PWM_W",
+          outClass:
+            color === "cool"
+              ? "OUT_C"
+              : color === "white"
+                ? "OUT_WHITE"
+                : "OUT_W",
+          label: `${map.esp32.replace(`${prefix}-`, "")} GPIO ${map.gpio} -> ${moduleId} ${colorLabel} -> ${dev.roomName} (${amps} A, ${coresLabel})`,
           trace: [
             `${map.esp32} (header pin ${map.headerPin}, GPIO ${map.gpio}, ${map.headerSide})`,
             `${moduleId} PWM/TRIG -> OUT- (${colorLabel})`,
-            `CYKY ${colorLabel}- direct from top entry`,
+            `CYKY ${coreReturn} direct from top entry (${coresLabel})`,
             `${dev.blueprintsId} | ${dev.roomName} | ${colorLabel} | ${amps} A / ${watts} W`,
-            "Module 24V from PTFIX/NDR; light +24V cores on red PTFIX only",
+            "Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only",
           ].join(" -> "),
         });
       }
@@ -614,17 +753,21 @@ function buildCircuits(panelNumber, devices, remapped, cfg) {
 
   const psuLabel =
     cfg.psuCount > 1
-      ? `${cfg.psuCount}x ${psu.model}`
+      ? `${cfg.psuCount}x ${psu.model} (independent load groups)`
       : psu.model.replace("Mean Well ", "");
+  const rcboLabel =
+    cfg.rcboCount > 1
+      ? `${cfg.rcboCount}x ABB DS201 C16 A30`
+      : "ABB DS201 C16 A30";
   circuits.push({
     id: "ckt-mains-24",
     kind: "mains_power",
     wireClass: "L",
-    label: `230 V -> RCBO -> ${psuLabel}`,
+    label: `230 V -> ${rcboLabel} -> ${psuLabel}`,
     trace:
       cfg.psuCount > 1
-        ? `Mains L/N/PE (bottom entry) -> ABB DS201 -> WAGO 221-415 DIN carrier -> each ${psu.model} (isolatable)`
-        : `Mains L/N/PE (bottom entry) -> ABB DS201 B16 A30 -> ${psu.model} TB1 (FG, AC/N, AC/L)`,
+        ? `Mains L/N/PE (bottom entry) -> ${rcboLabel} (max ${cfg.maxPsuPerRcbo} PSU/RCBO) -> WAGO 221-415 DIN carrier -> each ${psu.model} (independent, isolatable)`
+        : `Mains L/N/PE (bottom entry) -> ${rcboLabel} -> ${psu.model} TB1 (FG, AC/N, AC/L)`,
   });
   circuits.push({
     id: "ckt-mains-5",
@@ -632,7 +775,7 @@ function buildCircuits(panelNumber, devices, remapped, cfg) {
     wireClass: "L",
     label: "230 V -> RCBO -> HDR-30-5",
     trace:
-      "Mains L/N (bottom) -> ABB DS201 B16 A30 -> Mean Well HDR-30-5 (AC/L, AC/N)",
+      "Mains L/N (bottom) -> ABB DS201 C16 A30 -> Mean Well HDR-30-5 (AC/L, AC/N)",
   });
   circuits.push({
     id: "ckt-mains-socket",
@@ -646,8 +789,8 @@ function buildCircuits(panelNumber, devices, remapped, cfg) {
     id: "ckt-24v-dist",
     kind: "dc_power",
     wireClass: "V24",
-    label: `${psu.model} -> PTFIX +24V / -24V`,
-    trace: `${psu.model} TB2 (+V/-V) -> red/black PTFIX feed-in; D4184 24V+/- from PTFIX; light +24V cores on red PTFIX only`,
+    label: `${psu.model} -> PTFIX +24V / -24V (1 pair per PSU)`,
+    trace: `${psu.model} TB2 (+V/-V) -> matching red/black PTFIX feed-in; D4184 24V+/- from that PTFIX pair; light +24V cores on red PTFIX only; independent supplies (no parallel)`,
   });
   circuits.push({
     id: "ckt-5v-dist",
@@ -679,6 +822,7 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
   const duct = 16;
   const prefix = cfg.prefix;
   const ESP_ORDER = remapped.espOrder;
+  const membership = buildPsuMembership(wiring, cfg);
 
   const espIds = ESP_ORDER.filter(
     (id) => (remapped.usedByEsp.get(id)?.size || 0) > 0,
@@ -698,27 +842,45 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
   const driveCircuits = circuits.filter(
     (c) => c.kind === "pwm_drive" || c.kind === "blind_coil",
   );
-  const pwms = driveCircuits.map((c, i) => ({
-    id: c.pwmModule,
-    index: i + 1,
-    channelsUsed: 1,
-    totalAmps: c.amps,
-    color: c.color,
-    channels: [c],
-    circuit: c,
-    esp32: c.esp32,
-    roomName: c.roomName,
-    deviceId: c.deviceId,
-    gpio: c.gpio,
-    headerSide: c.headerSide || gpioHeaderSide(c.gpio),
-    cableNumber: c.cableNumber,
-    kind: c.kind,
-    coil: c.coil || null,
-  }));
+  const pwms = driveCircuits.map((c, i) => {
+    const mem =
+      c.kind === "pwm_drive"
+        ? membership.byLight.get(c.deviceId) || null
+        : membership.supplies[0]
+          ? {
+              psuId: membership.supplies[0].id,
+              psuIndex: membership.supplies[0].index || 1,
+              pairIndex: membership.supplies[0].index || 1,
+              ptfixPairId:
+                membership.supplies[0].ptfixPairId ||
+                `${prefix}-PTFIX-${membership.supplies[0].index || 1}`,
+              rcboIndex: membership.supplies[0].rcboIndex || 1,
+            }
+          : { psuIndex: 1, pairIndex: 1, rcboIndex: 1 };
+    return {
+      id: c.pwmModule,
+      index: i + 1,
+      channelsUsed: 1,
+      totalAmps: c.amps,
+      color: c.color,
+      channelMode: c.channelMode || (c.color === "white" ? "single" : "cct"),
+      coresLabel: c.coresLabel || null,
+      outdoor: Boolean(c.outdoor),
+      channels: [c],
+      circuit: c,
+      esp32: c.esp32,
+      roomName: c.roomName,
+      deviceId: c.deviceId,
+      gpio: c.gpio,
+      headerSide: c.headerSide || gpioHeaderSide(c.gpio),
+      cableNumber: c.cableNumber,
+      kind: c.kind,
+      coil: c.coil || null,
+      psuGroup: mem,
+    };
+  });
 
-  const lights = (wiring.devices || []).filter(
-    (d) => d.deviceType === "ColorTemperatureLight",
-  );
+  const lights = (wiring.devices || []).filter(isPwmLight);
   const blinds = (wiring.devices || []).filter(
     (d) => d.deviceType === "WindowCovering",
   );
@@ -850,9 +1012,21 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
   const unifis = [];
   const ndrs = [];
 
+  const supplyAt = (i) =>
+    (cfg.supplies && cfg.supplies[i]) || {
+      id: `${prefix}-PSU${i + 1}`,
+      index: i + 1,
+      sku: cat[cfg.psuKey].model.replace("Mean Well ", ""),
+      ptfixPairId: `${prefix}-PTFIX-${i + 1}`,
+      rcboIndex: Math.min(cfg.rcboCount, Math.floor(i / cfg.maxPsuPerRcbo) + 1),
+      sizingWatts: null,
+      ratedWatts: cat[cfg.psuKey].watts,
+    };
+
   if (cfg.topRows === 1) {
     const upperY = oy + 14;
     let ux = ox + Math.max(8, (railWidthMm - singleUpperW) / 2);
+    const supply = supplyAt(0);
     const ptfixRed = {
       id: `${prefix}-PTFIX-P24`,
       polarity: "plus",
@@ -861,8 +1035,9 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
       y: upperY + (Math.max(unifi.h, ndr.h) - ptfix.h) / 2,
       ...ptfix,
       model: "PTFIX 6/18 + 6X2,5 NS35A RD",
-      label: "+24V bus",
+      label: `+24V G1`,
       pairIndex: 1,
+      psuId: supply.id,
       ports: 24,
     };
     ux += ptfix.w + upperGap;
@@ -874,8 +1049,9 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
       y: upperY + (Math.max(unifi.h, ndr.h) - ptfix.h) / 2,
       ...ptfix,
       model: "PTFIX 6/18 + 6X2,5 NS35A BK",
-      label: "-24V / GND bus",
+      label: `-24V G1`,
       pairIndex: 1,
+      psuId: supply.id,
       ports: 24,
     };
     ux += ptfix.w + upperGap;
@@ -892,10 +1068,16 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
       x: ux,
       y: upperY + (unifi.h - ndr.h) / 2,
       ...ndr,
-      id: `${prefix}-NDR240`,
+      id: supply.id,
       index: 1,
       model: cat[cfg.psuKey].model,
       label: cat[cfg.psuKey].label,
+      psuId: supply.id,
+      loadGroup: 1,
+      rcboIndex: supply.rcboIndex || 1,
+      sizingWatts: supply.sizingWatts,
+      ratedWatts: supply.ratedWatts || cat[cfg.psuKey].watts,
+      ptfixPairId: supply.ptfixPairId,
     };
     ux += ndr.w + upperGap;
     const hdrPos = {
@@ -913,6 +1095,7 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
     const ptfixRowY = oy + 12;
     let ux = ox + Math.max(8, (railWidthMm - ptfixRowW) / 2);
     for (let i = 0; i < cfg.ptfixPairs; i++) {
+      const supply = supplyAt(i);
       ptfixReds.push({
         id: `${prefix}-PTFIX-P24-${i + 1}`,
         polarity: "plus",
@@ -921,13 +1104,15 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
         y: ptfixRowY,
         ...ptfix,
         model: "PTFIX 6/18 + 6X2,5 NS35A RD",
-        label: `+24V bus ${i + 1}`,
+        label: `+24V G${i + 1}`,
         pairIndex: i + 1,
+        psuId: supply.id,
         ports: 24,
       });
       ux += ptfix.w + ptfixGap;
     }
     for (let i = 0; i < cfg.ptfixPairs; i++) {
+      const supply = supplyAt(i);
       ptfixBlks.push({
         id: `${prefix}-PTFIX-N24-${i + 1}`,
         polarity: "minus",
@@ -936,8 +1121,9 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
         y: ptfixRowY,
         ...ptfix,
         model: "PTFIX 6/18 + 6X2,5 NS35A BK",
-        label: `-24V bus ${i + 1}`,
+        label: `-24V G${i + 1}`,
         pairIndex: i + 1,
+        psuId: supply.id,
         ports: 24,
       });
       ux += ptfix.w + ptfixGap;
@@ -956,16 +1142,25 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
       ux += unifi.w + psuGap;
     }
     for (let i = 0; i < cfg.psuCount; i++) {
+      const supply = supplyAt(i);
+      const key = psuSkuToKey(supply.sku) || cfg.psuKey;
+      const body = cat[key].mm;
       ndrs.push({
         x: ux,
         y: psuRowY,
-        ...ndr,
-        id: `${prefix}-NDR480-${i + 1}`,
+        ...body,
+        id: supply.id,
         index: i + 1,
-        model: cat[cfg.psuKey].model,
-        label: cat[cfg.psuKey].label,
+        model: cat[key].model,
+        label: cat[key].label,
+        psuId: supply.id,
+        loadGroup: i + 1,
+        rcboIndex: supply.rcboIndex || 1,
+        sizingWatts: supply.sizingWatts,
+        ratedWatts: supply.ratedWatts || cat[key].watts,
+        ptfixPairId: supply.ptfixPairId,
       });
-      ux += ndr.w + psuGap;
+      ux += body.w + psuGap;
     }
     ports._hdrPos = {
       x: ux,
@@ -1056,31 +1251,45 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
     const cable = light.cableNumber ?? light.blueprintsId;
     const entryX =
       ox + 20 + (lightPortIdx % 10) * ((railWidthMm - 40) / 9);
+    const single = light.deviceType === "DimmableLight";
+    const mem = membership.byLight.get(light.blueprintsId);
     ports[`light-${light.blueprintsId}-entry`] = {
       x: entryX,
       y: oy + 4,
-      label: `CYKY #${cable} ${light.roomName} top entry`,
+      label: `CYKY #${cable} ${light.roomName} top entry (${single ? "2-core" : "4-core"})${mem ? ` G${mem.pairIndex}` : ""}`,
     };
     ports[`light-${light.blueprintsId}-24v1`] = {
       x: entryX - 2,
       y: oy + 4,
       label: `+24V core 1 Cable #${cable}`,
     };
-    ports[`light-${light.blueprintsId}-24v2`] = {
-      x: entryX + 2,
-      y: oy + 4,
-      label: `+24V core 2 Cable #${cable}`,
-    };
-    ports[`light-${light.blueprintsId}-W-`] = {
-      x: entryX - 4,
-      y: oy + 4,
-      label: `Warm- Cable #${cable}`,
-    };
-    ports[`light-${light.blueprintsId}-C-`] = {
-      x: entryX + 4,
-      y: oy + 4,
-      label: `Cool- Cable #${cable}`,
-    };
+    if (!single) {
+      ports[`light-${light.blueprintsId}-24v2`] = {
+        x: entryX + 2,
+        y: oy + 4,
+        label: `+24V core 2 Cable #${cable}`,
+      };
+      ports[`light-${light.blueprintsId}-W-`] = {
+        x: entryX - 4,
+        y: oy + 4,
+        label: `Warm- Cable #${cable}`,
+      };
+      ports[`light-${light.blueprintsId}-C-`] = {
+        x: entryX + 4,
+        y: oy + 4,
+        label: `Cool- Cable #${cable}`,
+      };
+    } else {
+      ports[`light-${light.blueprintsId}-L-`] = {
+        x: entryX + 4,
+        y: oy + 4,
+        label: `L-/White- Cable #${cable} (2-core)`,
+      };
+      // Alias so older wire routes still resolve.
+      ports[`light-${light.blueprintsId}-W-`] =
+        ports[`light-${light.blueprintsId}-L-`];
+    }
+    light.psuGroup = mem || null;
     lightPortIdx += 1;
   }
 
@@ -1088,7 +1297,8 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
   const placedEsps = [];
   const placedPwms = [];
   const elecRowMeta = [];
-  let ptfixOutIdx = 0;
+  /** @type {Map<number, number>} */
+  const ptfixOutByPair = new Map();
 
   function placeBank(list, bankX, bankTop, espId, mirrored) {
     const bank = bankSize(list.length);
@@ -1101,9 +1311,9 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
       const colorLabel =
         circ.kind === "blind_coil"
           ? circ.coil
-          : circ.color === "warm"
-            ? "Warm"
-            : "Cool";
+          : pwmColorLabel(circ.color);
+      const group = p.psuGroup;
+      const pairIndex = group?.pairIndex || 1;
       const pwmPos = {
         id: p.id,
         index: p.index,
@@ -1111,6 +1321,9 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
         channelsUsed: 1,
         totalAmps: p.totalAmps,
         color: circ.color,
+        channelMode: p.channelMode,
+        coresLabel: p.coresLabel,
+        outdoor: p.outdoor,
         roomName: circ.roomName,
         deviceId: circ.deviceId,
         gpio: circ.gpio,
@@ -1119,12 +1332,14 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
         mirrored,
         kind: circ.kind,
         coil: circ.coil || null,
+        psuGroup: group,
+        loadGroup: pairIndex,
         x: mx,
         y: my,
         w: d4184Mm.w,
         h: d4184Mm.h,
         pcb: cat.d4184.pcbMm,
-        label: `${circ.roomName} | ${colorLabel}`,
+        label: `${circ.roomName} | ${colorLabel}${group ? ` | G${pairIndex}` : ""}`,
       };
       const pwmX = mirrored ? mx + d4184Mm.w - 4 : mx + 4;
       const outX = mirrored ? mx + 4 : mx + d4184Mm.w - 4;
@@ -1149,9 +1364,14 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
         y: my + 28,
         label: `${p.id} OUT- | ${circ.roomName} ${colorLabel}`,
       };
-      p.ptfixPlus = (ptfixOutIdx % ptfixPortCount) + 1;
-      p.ptfixMinus = (ptfixOutIdx % ptfixPortCount) + 1;
-      ptfixOutIdx += 1;
+      // Prefer the PSU load-group's own PTFIX pair; wrap within that pair's 24 ports.
+      const pairPorts = 24;
+      const base = (Math.max(1, pairIndex) - 1) * pairPorts;
+      const local = ptfixOutByPair.get(pairIndex) || 0;
+      ptfixOutByPair.set(pairIndex, local + 1);
+      p.ptfixPlus = base + (local % pairPorts) + 1;
+      p.ptfixMinus = base + (local % pairPorts) + 1;
+      p.ptfixPairIndex = pairIndex;
       placedPwms.push(pwmPos);
     });
     return bank;
@@ -1248,34 +1468,65 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
     elecY += row.heightMm + duct;
   }
 
-  let plusPort = ptfixOutIdx;
   for (const light of lights) {
-    light.ptfixPlus1 = (plusPort++ % ptfixPortCount) + 1;
-    light.ptfixPlus2 = (plusPort++ % ptfixPortCount) + 1;
+    const mem = membership.byLight.get(light.blueprintsId);
+    const pairIndex = mem?.pairIndex || 1;
+    const pairPorts = 24;
+    const base = (pairIndex - 1) * pairPorts;
+    const local = ptfixOutByPair.get(pairIndex) || 0;
+    ptfixOutByPair.set(pairIndex, local + 2);
+    light.ptfixPlus1 = base + (local % pairPorts) + 1;
+    light.ptfixPlus2 = base + ((local + 1) % pairPorts) + 1;
+    light.loadGroup = pairIndex;
   }
 
   const mainsY = oy + upperH + duct + elecH + duct + barrierH + 8;
-  const rcbo = {
-    id: `${prefix}-RCBO`,
-    x: ox + 10,
-    y: mainsY,
-    ...cat.abb_ds201_b16_a30.mm,
-  };
-  ports["rcbo-in-L"] = { x: rcbo.x + 8, y: rcbo.y + 6, label: "RCBO in L" };
-  ports["rcbo-in-N"] = { x: rcbo.x + 24, y: rcbo.y + 6, label: "RCBO in N" };
-  ports["rcbo-out-L"] = {
-    x: rcbo.x + 8,
-    y: rcbo.y + rcbo.h - 6,
-    label: "RCBO out L",
-  };
-  ports["rcbo-out-N"] = {
-    x: rcbo.x + 24,
-    y: rcbo.y + rcbo.h - 6,
-    label: "RCBO out N",
-  };
+  const rcbos = [];
+  let rcboX = ox + 10;
+  for (let i = 0; i < cfg.rcboCount; i++) {
+    const rcboItem = {
+      id: cfg.rcboCount > 1 ? `${prefix}-RCBO-${i + 1}` : `${prefix}-RCBO`,
+      index: i + 1,
+      x: rcboX,
+      y: mainsY,
+      ...cat.abb_ds201_b16_a30.mm,
+      model: cat.abb_ds201_b16_a30.model,
+      label: cat.abb_ds201_b16_a30.label,
+    };
+    rcbos.push(rcboItem);
+    const tag = i === 0 ? "rcbo" : `rcbo${i + 1}`;
+    ports[`${tag}-in-L`] = {
+      x: rcboItem.x + 8,
+      y: rcboItem.y + 6,
+      label: `RCBO${i + 1} in L`,
+    };
+    ports[`${tag}-in-N`] = {
+      x: rcboItem.x + 24,
+      y: rcboItem.y + 6,
+      label: `RCBO${i + 1} in N`,
+    };
+    ports[`${tag}-out-L`] = {
+      x: rcboItem.x + 8,
+      y: rcboItem.y + rcboItem.h - 6,
+      label: `RCBO${i + 1} out L`,
+    };
+    ports[`${tag}-out-N`] = {
+      x: rcboItem.x + 24,
+      y: rcboItem.y + rcboItem.h - 6,
+      label: `RCBO${i + 1} out N`,
+    };
+    if (i === 0) {
+      ports["rcbo-in-L"] = ports[`${tag}-in-L`];
+      ports["rcbo-in-N"] = ports[`${tag}-in-N`];
+      ports["rcbo-out-L"] = ports[`${tag}-out-L`];
+      ports["rcbo-out-N"] = ports[`${tag}-out-N`];
+    }
+    rcboX += rcboItem.w + 8;
+  }
+  const rcbo = rcbos[0];
   const inlet = {
     id: `${prefix}-MAINS-IN`,
-    x: ox + 10 + rcbo.w + 20,
+    x: rcboX + 12,
     y: mainsY + 10,
     w: 54,
     h: 48,
@@ -1404,7 +1655,9 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
         ampOut: `${c.pwmModule}-OUT-`,
         lightReturn:
           c.kind === "pwm_drive"
-            ? `light-${c.deviceId}-${c.color === "warm" ? "W-" : "C-"}`
+            ? `light-${c.deviceId}-${
+                c.color === "cool" ? "C-" : c.color === "white" ? "L-" : "W-"
+              }`
             : null,
         tb: null,
         relay: c.relayId ? `${c.relayId}-A1` : c.ports?.relay || null,
@@ -1436,16 +1689,14 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
     enclosureDepthMm: depthMm,
     mountingPlateMm: 2,
     dinRailMm: 7.5,
-    deepestComponentMm: panelNumber === 3 ? ndr.d : deepest,
+    deepestComponentMm: deepest,
     deepestComponentLabel:
-      panelNumber === 3
-        ? cat.ndr_240_24.model
-        : deepest === relayMm.d && blinds.length
-          ? cat.plc_rsc_24dc_21.model
-          : cat[cfg.psuKey].model,
+      deepest === relayMm.d && blinds.length
+        ? cat.plc_rsc_24dc_21.model
+        : cat[cfg.psuKey].model,
     frontDoorClearanceMm: 30,
-    requiredMm: 2 + 7.5 + (panelNumber === 3 ? ndr.d : deepest) + 30,
-    ok: depthMm >= 2 + 7.5 + (panelNumber === 3 ? ndr.d : deepest) + 30,
+    requiredMm: 2 + 7.5 + deepest + 30,
+    ok: depthMm >= 2 + 7.5 + deepest + 30,
     seriesNote: PANEL_ENCLOSURE_SERIES[panelNumber],
   };
 
@@ -1510,6 +1761,7 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
     blinds,
     fieldRails: [],
     rcbo,
+    rcbos,
     inlet,
     socket,
     wago221,
@@ -1520,5 +1772,8 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
     ports,
     topRows: cfg.topRows,
     psuKey: cfg.psuKey,
+    psuPlan: cfg.psuPlan,
+    supplies: cfg.supplies,
+    membership,
   };
 }

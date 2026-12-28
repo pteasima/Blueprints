@@ -15,7 +15,7 @@ meta:
   wall: null
   wallFace: null
   placementOpen: true
-sizingWatts24V: 158
+sizingWatts24V: 758
 enclosureMm:
   width: 600
   height: 780.2
@@ -26,10 +26,10 @@ depthCheck:
   enclosureDepthMm: 300
   mountingPlateMm: 2
   dinRailMm: 7.5
-  deepestComponentMm: 113.5
-  deepestComponentLabel: Mean Well NDR-240-24
+  deepestComponentMm: 132
+  deepestComponentLabel: Mean Well XDR-960E-24
   frontDoorClearanceMm: 30
-  requiredMm: 153
+  requiredMm: 171.5
   ok: true
   seriesNote: Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class
 catalogue:
@@ -60,6 +60,16 @@ catalogue:
       Provisional compact DIN carrier: ~42 × 92 mm envelope with screw terminals on left/right long
       sides. Seats Waveshare ESP32-P4-ETH (78 × 21 mm datasheet) with long axis vertical. UTP field
       conductors land directly on these screws.
+  xdr_960e_24:
+    model: Mean Well XDR-960E-24
+    mm:
+      w: 96
+      h: 125.2
+      d: 132
+    sources:
+      - https://www.meanwell.com/Upload/PDF/XDR-960E/XDR-960E-SPEC.pdf
+      - https://www.meanwell.com/productPdf.aspx?i=7262
+    note: Independent 24 V supply (no parallel operation). One PTFIX RD/BK pair per PSU.
   ndr_480_24:
     model: Mean Well NDR-480-24
     mm:
@@ -68,7 +78,7 @@ catalogue:
       d: 128.5
     sources:
       - https://www.meanwell.com/Upload/PDF/NDR-480/NDR-480-SPEC.PDF
-    note: null
+    note: Independent 24 V supply (no parallel operation). One PTFIX RD/BK pair per PSU.
   ndr_240_24:
     model: Mean Well NDR-240-24
     mm:
@@ -146,7 +156,7 @@ catalogue:
       5-port GbE. PoE-powered on Port 1 only; no PoE out. Not a DIN device — upper shelf / DIN shelf
       plate. Rack UTP enters from the top into Port 1. Panel 3: P2–P4 → ESPs.
   abb_ds201_b16_a30:
-    model: ABB DS201 B16 A30
+    model: ABB DS201 C16 A30
     mm:
       w: 35
       h: 85
@@ -154,7 +164,7 @@ catalogue:
     sources:
       - >-
         https://library.e.abb.com/public/ee672d02f9644080bc5a5aa802532118/9AKK107492A1718_Tech%20Datasheet_DS201_rev2.pdf
-    note: null
+    note: C16 trip curve per confirmed PSU plan (max 2x XDR-960E-24 per RCBO).
   wago_221_415:
     model: WAGO 221-415
     mm:
@@ -211,89 +221,89 @@ catalogue:
       - IEC / DIN rail panel practice — 25 mm slotted duct between rails
     note: null
 gpioRemap:
-  changeCount: 52
+  changeCount: 58
   changes:
     - deviceId: C103-S
       role: pwm-warm
       from:
-        esp: P3-ESP1
-        gpio: 16
+        esp: P3-ESP2
+        gpio: 46
       to:
         esp: P3-ESP1
         gpio: 2
-      reason: Home GPIO 16 remapped to glitch-free GPIO 2 (left bank)
+      reason: PWM balanced onto P3-ESP1 (was P3-ESP2 GPIO 46)
     - deviceId: C103-S
       role: pwm-cool
       from:
-        esp: P3-ESP1
-        gpio: 17
+        esp: P3-ESP2
+        gpio: 33
       to:
         esp: P3-ESP1
         gpio: 20
-      reason: Home GPIO 17 remapped to glitch-free GPIO 20 (right bank)
+      reason: PWM balanced onto P3-ESP1 (was P3-ESP2 GPIO 33)
     - deviceId: C104-S
       role: pwm-warm
       from:
-        esp: P3-ESP1
-        gpio: 18
+        esp: P3-ESP2
+        gpio: 32
       to:
         esp: P3-ESP2
         gpio: 2
-      reason: PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 18)
+      reason: Home GPIO 32 remapped to glitch-free GPIO 2 (left bank)
     - deviceId: C104-S
       role: pwm-cool
       from:
-        esp: P3-ESP1
-        gpio: 19
+        esp: P3-ESP2
+        gpio: 27
       to:
         esp: P3-ESP2
         gpio: 20
-      reason: PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 19)
+      reason: Home GPIO 27 remapped to glitch-free GPIO 20 (right bank)
     - deviceId: C105-S
       role: pwm-warm
       from:
-        esp: P3-ESP1
-        gpio: 20
+        esp: P3-ESP3
+        gpio: 54
       to:
         esp: P3-ESP3
         gpio: 2
-      reason: PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 20)
+      reason: Home GPIO 54 remapped to glitch-free GPIO 2 (left bank)
     - deviceId: C105-S
       role: pwm-cool
       from:
-        esp: P3-ESP1
-        gpio: 21
+        esp: P3-ESP3
+        gpio: 48
       to:
         esp: P3-ESP3
         gpio: 20
-      reason: PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 21)
+      reason: Home GPIO 48 remapped to glitch-free GPIO 20 (right bank)
     - deviceId: C106-S
       role: pwm-warm
       from:
-        esp: P3-ESP1
-        gpio: 22
+        esp: P3-ESP3
+        gpio: 19
       to:
         esp: P3-ESP1
         gpio: 3
-      reason: Home GPIO 22 remapped to glitch-free GPIO 3 (left bank)
+      reason: PWM balanced onto P3-ESP1 (was P3-ESP3 GPIO 19)
     - deviceId: C106-S
       role: pwm-cool
       from:
-        esp: P3-ESP1
-        gpio: 23
+        esp: P3-ESP3
+        gpio: 47
       to:
         esp: P3-ESP1
         gpio: 21
-      reason: Home GPIO 23 remapped to glitch-free GPIO 21 (right bank)
+      reason: PWM balanced onto P3-ESP1 (was P3-ESP3 GPIO 47)
     - deviceId: C108-S
       role: pwm-warm
       from:
         esp: P3-ESP1
-        gpio: 47
+        gpio: 54
       to:
         esp: P3-ESP2
         gpio: 3
-      reason: PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 47)
+      reason: PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 54)
     - deviceId: C108-S
       role: pwm-cool
       from:
@@ -307,398 +317,458 @@ gpioRemap:
       role: pwm-warm
       from:
         esp: P3-ESP1
-        gpio: 53
+        gpio: 19
       to:
         esp: P3-ESP3
         gpio: 3
-      reason: Home GPIO 53 not on ESP32-P4-ETH 2x20 header
+      reason: PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 19)
     - deviceId: C109-S
       role: pwm-cool
       from:
         esp: P3-ESP1
-        gpio: 54
+        gpio: 47
       to:
         esp: P3-ESP3
         gpio: 21
-      reason: PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 54)
+      reason: PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 47)
     - deviceId: C15-S
       role: pwm-warm
       from:
-        esp: P3-ESP2
-        gpio: 8
+        esp: P3-ESP1
+        gpio: 15
       to:
         esp: P3-ESP1
         gpio: 4
-      reason: Home GPIO 8 is input-only (I2C/USB-JTAG); PWM moved to GPIO 4
+      reason: Home GPIO 15 remapped to glitch-free GPIO 4 (left bank)
     - deviceId: C15-S
       role: pwm-cool
       from:
-        esp: P3-ESP2
-        gpio: 9
+        esp: P3-ESP1
+        gpio: 27
       to:
         esp: P3-ESP1
         gpio: 22
-      reason: Home GPIO 9 not on ESP32-P4-ETH 2x20 header
-    - deviceId: C94-S
-      role: pwm-warm
+      reason: Home GPIO 27 remapped to glitch-free GPIO 22 (right bank)
+    - deviceId: C152-S
+      role: pwm-white
       from:
-        esp: P3-ESP2
+        esp: P3-ESP1
         gpio: 14
       to:
         esp: P3-ESP2
         gpio: 4
-      reason: Home GPIO 14 remapped to glitch-free GPIO 4 (left bank)
-    - deviceId: C94-S
-      role: pwm-cool
-      from:
-        esp: P3-ESP2
-        gpio: 15
-      to:
-        esp: P3-ESP2
-        gpio: 22
-      reason: Home GPIO 15 remapped to glitch-free GPIO 22 (right bank)
-    - deviceId: Q132-S
+      reason: PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 14)
+    - deviceId: C161-S
       role: pwm-warm
       from:
         esp: P3-ESP1
-        gpio: 6
+        gpio: 18
       to:
         esp: P3-ESP3
         gpio: 4
-      reason: PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 6)
-    - deviceId: Q132-S
+      reason: PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 18)
+    - deviceId: C161-S
       role: pwm-cool
       from:
         esp: P3-ESP1
-        gpio: 7
+        gpio: 46
       to:
         esp: P3-ESP3
         gpio: 22
-      reason: Home GPIO 7 is input-only (I2C/USB-JTAG); PWM moved to GPIO 22
-    - deviceId: Q133-S
+      reason: PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 46)
+    - deviceId: C162-S
       role: pwm-warm
       from:
         esp: P3-ESP1
-        gpio: 8
+        gpio: 17
       to:
         esp: P3-ESP1
         gpio: 5
-      reason: Home GPIO 8 is input-only (I2C/USB-JTAG); PWM moved to GPIO 5
-    - deviceId: Q133-S
+      reason: Home GPIO 17 remapped to glitch-free GPIO 5 (left bank)
+    - deviceId: C162-S
       role: pwm-cool
       from:
         esp: P3-ESP1
-        gpio: 9
+        gpio: 33
       to:
         esp: P3-ESP1
         gpio: 23
-      reason: Home GPIO 9 not on ESP32-P4-ETH 2x20 header
-    - deviceId: C107-2V
-      role: sw-up
+      reason: Home GPIO 33 remapped to glitch-free GPIO 23 (right bank)
+    - deviceId: C163-S
+      role: pwm-warm
       from:
         esp: P3-ESP1
-        gpio: 41
+        gpio: 16
+      to:
+        esp: P3-ESP2
+        gpio: 5
+      reason: PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 16)
+    - deviceId: C163-S
+      role: pwm-cool
+      from:
+        esp: P3-ESP1
+        gpio: 32
+      to:
+        esp: P3-ESP2
+        gpio: 22
+      reason: PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 32)
+    - deviceId: C40-S
+      role: pwm-white
+      from:
+        esp: P3-ESP1
+        gpio: 26
+      to:
+        esp: P3-ESP3
+        gpio: 5
+      reason: PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 26)
+    - deviceId: C94-S
+      role: pwm-warm
+      from:
+        esp: P3-ESP3
+        gpio: 18
       to:
         esp: P3-ESP1
         gpio: 6
-      reason: Home GPIO 41 not on ESP32-P4-ETH 2x20 header
-    - deviceId: C107-2V
-      role: sw-dn
+      reason: PWM balanced onto P3-ESP1 (was P3-ESP3 GPIO 18)
+    - deviceId: C94-S
+      role: pwm-cool
+      from:
+        esp: P3-ESP3
+        gpio: 46
+      to:
+        esp: P3-ESP1
+        gpio: 26
+      reason: PWM balanced onto P3-ESP1 (was P3-ESP3 GPIO 46)
+    - deviceId: Q132-S
+      role: pwm-warm
+      from:
+        esp: P3-ESP2
+        gpio: 54
+      to:
+        esp: P3-ESP2
+        gpio: 6
+      reason: Home GPIO 54 remapped to glitch-free GPIO 6 (left bank)
+    - deviceId: Q132-S
+      role: pwm-cool
+      from:
+        esp: P3-ESP2
+        gpio: 48
+      to:
+        esp: P3-ESP2
+        gpio: 23
+      reason: Home GPIO 48 remapped to glitch-free GPIO 23 (right bank)
+    - deviceId: Q133-S
+      role: pwm-warm
+      from:
+        esp: P3-ESP2
+        gpio: 19
+      to:
+        esp: P3-ESP3
+        gpio: 6
+      reason: PWM balanced onto P3-ESP3 (was P3-ESP2 GPIO 19)
+    - deviceId: Q133-S
+      role: pwm-cool
+      from:
+        esp: P3-ESP2
+        gpio: 47
+      to:
+        esp: P3-ESP3
+        gpio: 23
+      reason: PWM balanced onto P3-ESP3 (was P3-ESP2 GPIO 47)
+    - deviceId: C107-M
+      role: contact
       from:
         esp: P3-ESP1
-        gpio: 42
+        gpio: 6
       to:
         esp: P3-ESP1
         gpio: 14
-      reason: Home GPIO 42 not on ESP32-P4-ETH 2x20 header
-    - deviceId: C107-2V
-      role: sw-up
-      from:
-        esp: P3-ESP1
-        gpio: 43
-      to:
-        esp: P3-ESP1
-        gpio: 15
-      reason: Home GPIO 43 not on ESP32-P4-ETH 2x20 header
-    - deviceId: C107-2V
-      role: sw-dn
-      from:
-        esp: P3-ESP1
-        gpio: 44
-      to:
-        esp: P3-ESP1
-        gpio: 16
-      reason: Home GPIO 44 not on ESP32-P4-ETH 2x20 header
+      reason: Home GPIO 6 already taken on P3-ESP1
     - deviceId: C107-V
       role: sw-up
       from:
         esp: P3-ESP1
-        gpio: 45
+        gpio: 2
       to:
         esp: P3-ESP1
-        gpio: 17
-      reason: Home GPIO 45 not on ESP32-P4-ETH 2x20 header
+        gpio: 15
+      reason: Home GPIO 2 already taken on P3-ESP1
+    - deviceId: C107-V
+      role: sw-dn
+      from:
+        esp: P3-ESP1
+        gpio: 3
+      to:
+        esp: P3-ESP1
+        gpio: 16
+      reason: Home GPIO 3 already taken on P3-ESP1
     - deviceId: C126-R
       role: mmwave-tx
       from:
         esp: P3-ESP2
-        gpio: 10
+        gpio: 4
       to:
         esp: P3-ESP2
-        gpio: 5
-      reason: Home GPIO 10 not on ESP32-P4-ETH 2x20 header
+        gpio: 14
+      reason: Home GPIO 4 already taken on P3-ESP2
     - deviceId: C126-R
       role: mmwave-rx
       from:
         esp: P3-ESP2
-        gpio: 11
+        gpio: 5
       to:
         esp: P3-ESP2
-        gpio: 6
-      reason: Home GPIO 11 not on ESP32-P4-ETH 2x20 header
+        gpio: 15
+      reason: Home GPIO 5 already taken on P3-ESP2
     - deviceId: C128-2V
+      role: sw-up
+      from:
+        esp: P3-ESP1
+        gpio: 20
+      to:
+        esp: P3-ESP1
+        gpio: 17
+      reason: Home GPIO 20 already taken on P3-ESP1
+    - deviceId: C128-2V
+      role: sw-dn
+      from:
+        esp: P3-ESP1
+        gpio: 21
+      to:
+        esp: P3-ESP1
+        gpio: 18
+      reason: Home GPIO 21 already taken on P3-ESP1
+    - deviceId: C128-2V
+      role: sw-up
+      from:
+        esp: P3-ESP1
+        gpio: 22
+      to:
+        esp: P3-ESP1
+        gpio: 19
+      reason: Home GPIO 22 already taken on P3-ESP1
+    - deviceId: C128-2V
+      role: sw-dn
+      from:
+        esp: P3-ESP1
+        gpio: 23
+      to:
+        esp: P3-ESP1
+        gpio: 27
+      reason: Home GPIO 23 already taken on P3-ESP1
+    - deviceId: C131-R
+      role: mmwave-tx
+      from:
+        esp: P3-ESP2
+        gpio: 20
+      to:
+        esp: P3-ESP2
+        gpio: 16
+      reason: Home GPIO 20 already taken on P3-ESP2
+    - deviceId: C131-R
+      role: mmwave-rx
+      from:
+        esp: P3-ESP2
+        gpio: 21
+      to:
+        esp: P3-ESP2
+        gpio: 17
+      reason: Home GPIO 21 already taken on P3-ESP2
+    - deviceId: C132-R
+      role: mmwave-tx
+      from:
+        esp: P3-ESP3
+        gpio: 2
+      to:
+        esp: P3-ESP3
+        gpio: 14
+      reason: Home GPIO 2 already taken on P3-ESP3
+    - deviceId: C132-R
+      role: mmwave-rx
+      from:
+        esp: P3-ESP3
+        gpio: 3
+      to:
+        esp: P3-ESP3
+        gpio: 15
+      reason: Home GPIO 3 already taken on P3-ESP3
+    - deviceId: C149-V
+      role: sw-up
+      from:
+        esp: P3-ESP1
+        gpio: 4
+      to:
+        esp: P3-ESP1
+        gpio: 32
+      reason: Home GPIO 4 already taken on P3-ESP1
+    - deviceId: C149-V
+      role: sw-dn
+      from:
+        esp: P3-ESP1
+        gpio: 5
+      to:
+        esp: P3-ESP1
+        gpio: 33
+      reason: Home GPIO 5 already taken on P3-ESP1
+    - deviceId: C150-2V
       role: sw-up
       from:
         esp: P3-ESP2
         gpio: 2
       to:
         esp: P3-ESP2
-        gpio: 14
+        gpio: 18
       reason: Home GPIO 2 already taken on P3-ESP2
-    - deviceId: C128-2V
+    - deviceId: C150-2V
       role: sw-dn
       from:
         esp: P3-ESP2
         gpio: 3
       to:
         esp: P3-ESP2
-        gpio: 15
-      reason: Home GPIO 3 already taken on P3-ESP2
-    - deviceId: C128-2V
-      role: sw-up
-      from:
-        esp: P3-ESP2
-        gpio: 4
-      to:
-        esp: P3-ESP2
-        gpio: 16
-      reason: Home GPIO 4 already taken on P3-ESP2
-    - deviceId: C128-2V
-      role: sw-dn
-      from:
-        esp: P3-ESP2
-        gpio: 5
-      to:
-        esp: P3-ESP2
-        gpio: 17
-      reason: Home GPIO 5 already taken on P3-ESP2
-    - deviceId: C128-V
-      role: sw-up
-      from:
-        esp: P3-ESP2
-        gpio: 6
-      to:
-        esp: P3-ESP2
-        gpio: 18
-      reason: Home GPIO 6 already taken on P3-ESP2
-    - deviceId: C131-R
-      role: mmwave-tx
-      from:
-        esp: P3-ESP1
-        gpio: 12
-      to:
-        esp: P3-ESP1
-        gpio: 18
-      reason: Home GPIO 12 not on ESP32-P4-ETH 2x20 header
-    - deviceId: C131-R
-      role: mmwave-rx
-      from:
-        esp: P3-ESP1
-        gpio: 13
-      to:
-        esp: P3-ESP1
         gpio: 19
-      reason: Home GPIO 13 not on ESP32-P4-ETH 2x20 header
-    - deviceId: C132-R
-      role: mmwave-tx
-      from:
-        esp: P3-ESP1
-        gpio: 39
-      to:
-        esp: P3-ESP1
-        gpio: 26
-      reason: Home GPIO 39 not on ESP32-P4-ETH 2x20 header
-    - deviceId: C132-R
-      role: mmwave-rx
-      from:
-        esp: P3-ESP1
-        gpio: 40
-      to:
-        esp: P3-ESP1
-        gpio: 27
-      reason: Home GPIO 40 not on ESP32-P4-ETH 2x20 header
-    - deviceId: C132-V
-      role: sw-up
-      from:
-        esp: P3-ESP1
-        gpio: 26
-      to:
-        esp: P3-ESP1
-        gpio: 47
-      reason: Home GPIO 26 already taken on P3-ESP1
-    - deviceId: C132-V
-      role: sw-dn
-      from:
-        esp: P3-ESP1
-        gpio: 27
-      to:
-        esp: P3-ESP1
-        gpio: 48
-      reason: Home GPIO 27 already taken on P3-ESP1
-    - deviceId: C165-R
-      role: mmwave-rx
-      from:
-        esp: P3-ESP1
-        gpio: 37
-      to:
-        esp: P3-ESP1
-        gpio: 54
-      reason: Home GPIO 37 not on ESP32-P4-ETH 2x20 header
+      reason: Home GPIO 3 already taken on P3-ESP2
     - deviceId: C90-M-1
       role: contact
       from:
-        esp: P3-ESP1
-        gpio: 14
-      to:
-        esp: P3-ESP1
-        gpio: 7
-      reason: Home GPIO 14 already taken on P3-ESP1
-    - deviceId: C90-M-2
-      role: contact
-      from:
-        esp: P3-ESP1
-        gpio: 15
-      to:
-        esp: P3-ESP1
-        gpio: 8
-      reason: Home GPIO 15 already taken on P3-ESP1
-    - deviceId: C90-V
-      role: sw-up
-      from:
-        esp: P3-ESP1
-        gpio: 2
-      to:
         esp: P3-ESP2
-        gpio: 19
-      reason: Home GPIO 2 already used on P3-ESP1; overflow to P3-ESP2
-    - deviceId: C90-V
-      role: sw-dn
-      from:
-        esp: P3-ESP1
-        gpio: 3
-      to:
-        esp: P3-ESP2
-        gpio: 23
-      reason: Home GPIO 3 already used on P3-ESP1; overflow to P3-ESP2
-    - deviceId: C91-V
-      role: sw-up
-      from:
-        esp: P3-ESP1
-        gpio: 4
+        gpio: 22
       to:
         esp: P3-ESP2
         gpio: 26
-      reason: Home GPIO 4 already used on P3-ESP1; overflow to P3-ESP2
-    - deviceId: C91-V
-      role: sw-dn
+      reason: Home GPIO 22 already taken on P3-ESP2
+    - deviceId: C90-M-2
+      role: contact
       from:
-        esp: P3-ESP1
-        gpio: 5
+        esp: P3-ESP2
+        gpio: 23
       to:
         esp: P3-ESP2
         gpio: 27
-      reason: Home GPIO 5 already used on P3-ESP1; overflow to P3-ESP2
-    - deviceId: C93-M
-      role: contact
+      reason: Home GPIO 23 already taken on P3-ESP2
+    - deviceId: C90-V
+      role: sw-up
+      from:
+        esp: P3-ESP2
+        gpio: 6
+      to:
+        esp: P3-ESP2
+        gpio: 32
+      reason: Home GPIO 6 already taken on P3-ESP2
+    - deviceId: C90-V
+      role: sw-dn
+      from:
+        esp: P3-ESP2
+        gpio: 14
+      to:
+        esp: P3-ESP2
+        gpio: 33
+      reason: Home GPIO 14 already taken on P3-ESP2
+    - deviceId: C91-V
+      role: sw-up
+      from:
+        esp: P3-ESP2
+        gpio: 15
+      to:
+        esp: P3-ESP2
+        gpio: 46
+      reason: Home GPIO 15 already taken on P3-ESP2
+    - deviceId: C91-V
+      role: sw-dn
       from:
         esp: P3-ESP2
         gpio: 16
       to:
         esp: P3-ESP2
-        gpio: 32
+        gpio: 47
       reason: Home GPIO 16 already taken on P3-ESP2
+    - deviceId: C93-M
+      role: contact
+      from:
+        esp: P3-ESP3
+        gpio: 6
+      to:
+        esp: P3-ESP3
+        gpio: 18
+      reason: Home GPIO 6 already taken on P3-ESP3
     - deviceId: C93-V
       role: sw-up
       from:
-        esp: P3-ESP2
-        gpio: 12
+        esp: P3-ESP3
+        gpio: 4
       to:
-        esp: P3-ESP2
-        gpio: 33
-      reason: Home GPIO 12 not on ESP32-P4-ETH 2x20 header
+        esp: P3-ESP3
+        gpio: 19
+      reason: Home GPIO 4 already taken on P3-ESP3
     - deviceId: C93-V
       role: sw-dn
       from:
-        esp: P3-ESP2
-        gpio: 13
+        esp: P3-ESP3
+        gpio: 5
       to:
-        esp: P3-ESP2
-        gpio: 46
-      reason: Home GPIO 13 not on ESP32-P4-ETH 2x20 header
+        esp: P3-ESP3
+        gpio: 26
+      reason: Home GPIO 5 already taken on P3-ESP3
     - deviceId: NC-1.19-R
       role: mmwave-tx
+      from:
+        esp: P3-ESP3
+        gpio: 14
+      to:
+        esp: P3-ESP3
+        gpio: 27
+      reason: Home GPIO 14 already taken on P3-ESP3
+    - deviceId: NC-1.19-R
+      role: mmwave-rx
+      from:
+        esp: P3-ESP3
+        gpio: 15
+      to:
+        esp: P3-ESP3
+        gpio: 32
+      reason: Home GPIO 15 already taken on P3-ESP3
+    - deviceId: Q92-V
+      role: sw-up
       from:
         esp: P3-ESP2
         gpio: 17
       to:
         esp: P3-ESP2
-        gpio: 47
+        gpio: 48
       reason: Home GPIO 17 already taken on P3-ESP2
-    - deviceId: NC-1.19-R
-      role: mmwave-rx
+    - deviceId: Q92-V
+      role: sw-dn
       from:
         esp: P3-ESP2
         gpio: 18
       to:
         esp: P3-ESP2
-        gpio: 48
-      reason: Home GPIO 18 already taken on P3-ESP2
-    - deviceId: Q92-V
-      role: sw-up
-      from:
-        esp: P3-ESP1
-        gpio: 10
-      to:
-        esp: P3-ESP2
         gpio: 54
-      reason: Home GPIO 10 not on ESP32-P4-ETH 2x20 header
-    - deviceId: Q92-V
-      role: sw-dn
-      from:
-        esp: P3-ESP1
-        gpio: 11
-      to:
-        esp: P3-ESP2
-        gpio: 8
-      reason: Home GPIO 11 not on ESP32-P4-ETH 2x20 header
+      reason: Home GPIO 18 already taken on P3-ESP2
   overflowNotes:
-    - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 18) for C104-S pwm-warm
-    - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 19) for C104-S pwm-cool
-    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 20) for C105-S pwm-warm
-    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 21) for C105-S pwm-cool
-    - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 47) for C108-S pwm-warm
+    - PWM balanced onto P3-ESP1 (was P3-ESP2 GPIO 46) for C103-S pwm-warm
+    - PWM balanced onto P3-ESP1 (was P3-ESP2 GPIO 33) for C103-S pwm-cool
+    - PWM balanced onto P3-ESP1 (was P3-ESP3 GPIO 19) for C106-S pwm-warm
+    - PWM balanced onto P3-ESP1 (was P3-ESP3 GPIO 47) for C106-S pwm-cool
+    - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 54) for C108-S pwm-warm
     - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 48) for C108-S pwm-cool
-    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 54) for C109-S pwm-cool
-    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 6) for Q132-S pwm-warm
-    - Home GPIO 2 already used on P3-ESP1; overflow to P3-ESP2 for C90-V sw-up
-    - Home GPIO 3 already used on P3-ESP1; overflow to P3-ESP2 for C90-V sw-dn
-    - Home GPIO 4 already used on P3-ESP1; overflow to P3-ESP2 for C91-V sw-up
-    - Home GPIO 5 already used on P3-ESP1; overflow to P3-ESP2 for C91-V sw-dn
+    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 19) for C109-S pwm-warm
+    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 47) for C109-S pwm-cool
+    - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 14) for C152-S pwm-white
+    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 18) for C161-S pwm-warm
+    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 46) for C161-S pwm-cool
+    - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 16) for C163-S pwm-warm
+    - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 32) for C163-S pwm-cool
+    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 26) for C40-S pwm-white
+    - PWM balanced onto P3-ESP1 (was P3-ESP3 GPIO 18) for C94-S pwm-warm
+    - PWM balanced onto P3-ESP1 (was P3-ESP3 GPIO 46) for C94-S pwm-cool
+    - PWM balanced onto P3-ESP3 (was P3-ESP2 GPIO 19) for Q133-S pwm-warm
+    - PWM balanced onto P3-ESP3 (was P3-ESP2 GPIO 47) for Q133-S pwm-cool
   conflicts: []
 esps:
   - id: P3-ESP1
     ethPort: 2
-    gpioCount: 27
+    gpioCount: 23
     xMm: 279
     yMm: 209.2
     carrierMm:
@@ -711,8 +781,8 @@ esps:
       d: 12
   - id: P3-ESP2
     ethPort: 3
-    gpioCount: 25
-    xMm: 279
+    gpioCount: 27
+    xMm: 293
     yMm: 345.2
     carrierMm:
       w: 42
@@ -724,8 +794,8 @@ esps:
       d: 12
   - id: P3-ESP3
     ethPort: 4
-    gpioCount: 6
-    xMm: 279
+    gpioCount: 22
+    xMm: 293
     yMm: 481.2
     carrierMm:
       w: 42
@@ -745,7 +815,7 @@ pwmAmps:
     deviceId: C103-S
     gpio: 2
     drivenByEsp: P3-ESP1
-    xMm: 171
+    xMm: 143
     yMm: 213.2
     holderMm:
       w: 24
@@ -760,11 +830,11 @@ pwmAmps:
         gpio: 2
         headerPin: 15
         tbId: null
-        label: ESP1 GPIO 2 -> P3-D4184-01 Warm -> 1.20 Koupelna (0.25 A)
+        label: ESP1 GPIO 2 -> P3-D4184-01 Warm -> 1.20 Koupelna (0.25 A, 4-core CCT)
         trace: >-
           P3-ESP1 (header pin 15, GPIO 2, left) -> P3-D4184-01 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-          direct from top entry -> C103-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from
-          PTFIX/NDR; light +24V cores on red PTFIX only
+          direct from top entry (4-core CCT) -> C103-S | 1.20 Koupelna | Warm | 0.25 A / 6 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P3-D4184-07
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -774,7 +844,7 @@ pwmAmps:
     deviceId: C106-S
     gpio: 3
     drivenByEsp: P3-ESP1
-    xMm: 171
+    xMm: 143
     yMm: 275.2
     holderMm:
       w: 24
@@ -789,21 +859,21 @@ pwmAmps:
         gpio: 3
         headerPin: 14
         tbId: null
-        label: ESP1 GPIO 3 -> P3-D4184-07 Warm -> 1.20 Koupelna (0.25 A)
+        label: ESP1 GPIO 3 -> P3-D4184-07 Warm -> 1.20 Koupelna (0.25 A, 4-core CCT)
         trace: >-
           P3-ESP1 (header pin 14, GPIO 3, left) -> P3-D4184-07 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-          direct from top entry -> C106-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from
-          PTFIX/NDR; light +24V cores on red PTFIX only
+          direct from top entry (4-core CCT) -> C106-S | 1.20 Koupelna | Warm | 0.25 A / 6 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P3-D4184-13
     model: D4184 / AOD4184
     channelsUsed: 1
-    totalAmps: 1.042
+    totalAmps: 8.333
     color: warm
     roomName: 1.16 Garáž
     deviceId: C15-S
     gpio: 4
     drivenByEsp: P3-ESP1
-    xMm: 199
+    xMm: 171
     yMm: 213.2
     holderMm:
       w: 24
@@ -813,26 +883,26 @@ pwmAmps:
         color: warm
         deviceId: C15-S
         roomName: 1.16 Garáž
-        amps: 1.042
+        amps: 8.333
         esp32: P3-ESP1
         gpio: 4
         headerPin: 12
         tbId: null
-        label: ESP1 GPIO 4 -> P3-D4184-13 Warm -> 1.16 Garáž (1.042 A)
+        label: ESP1 GPIO 4 -> P3-D4184-13 Warm -> 1.16 Garáž (8.333 A, 4-core CCT)
         trace: >-
           P3-ESP1 (header pin 12, GPIO 4, left) -> P3-D4184-13 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-          direct from top entry -> C15-S | 1.16 Garáž | Warm | 1.042 A / 25 W -> Module 24V from
-          PTFIX/NDR; light +24V cores on red PTFIX only
-  - id: P3-D4184-19
+          direct from top entry (4-core CCT) -> C15-S | 1.16 Garáž | Warm | 8.333 A / 200 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+  - id: P3-D4184-18
     model: D4184 / AOD4184
     channelsUsed: 1
-    totalAmps: 0.25
+    totalAmps: 1.042
     color: warm
-    roomName: 1.01 Zádveří
-    deviceId: Q133-S
+    roomName: 1.17 Chodba
+    deviceId: C162-S
     gpio: 5
     drivenByEsp: P3-ESP1
-    xMm: 199
+    xMm: 171
     yMm: 275.2
     holderMm:
       w: 24
@@ -840,18 +910,47 @@ pwmAmps:
     channels:
       - ch: 1
         color: warm
-        deviceId: Q133-S
-        roomName: 1.01 Zádveří
-        amps: 0.25
+        deviceId: C162-S
+        roomName: 1.17 Chodba
+        amps: 1.042
         esp32: P3-ESP1
         gpio: 5
         headerPin: 11
         tbId: null
-        label: ESP1 GPIO 5 -> P3-D4184-19 Warm -> 1.01 Zádveří (0.25 A)
+        label: ESP1 GPIO 5 -> P3-D4184-18 Warm -> 1.17 Chodba (1.042 A, 4-core CCT)
         trace: >-
-          P3-ESP1 (header pin 11, GPIO 5, left) -> P3-D4184-19 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-          direct from top entry -> Q133-S | 1.01 Zádveří | Warm | 0.25 A / 6 W -> Module 24V from
-          PTFIX/NDR; light +24V cores on red PTFIX only
+          P3-ESP1 (header pin 11, GPIO 5, left) -> P3-D4184-18 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry (4-core CCT) -> C162-S | 1.17 Chodba | Warm | 1.042 A / 25 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+  - id: P3-D4184-23
+    model: D4184 / AOD4184
+    channelsUsed: 1
+    totalAmps: 0.25
+    color: warm
+    roomName: 1.19 WC
+    deviceId: C94-S
+    gpio: 6
+    drivenByEsp: P3-ESP1
+    xMm: 199
+    yMm: 213.2
+    holderMm:
+      w: 24
+      h: 48
+    channels:
+      - ch: 1
+        color: warm
+        deviceId: C94-S
+        roomName: 1.19 WC
+        amps: 0.25
+        esp32: P3-ESP1
+        gpio: 6
+        headerPin: 10
+        tbId: null
+        label: ESP1 GPIO 6 -> P3-D4184-23 Warm -> 1.19 WC (0.25 A, 4-core CCT)
+        trace: >-
+          P3-ESP1 (header pin 10, GPIO 6, left) -> P3-D4184-23 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry (4-core CCT) -> C94-S | 1.19 WC | Warm | 0.25 A / 6 W -> Module 24V
+          from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P3-D4184-02
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -876,11 +975,11 @@ pwmAmps:
         gpio: 20
         headerPin: 35
         tbId: null
-        label: ESP1 GPIO 20 -> P3-D4184-02 Cool -> 1.20 Koupelna (0.25 A)
+        label: ESP1 GPIO 20 -> P3-D4184-02 Cool -> 1.20 Koupelna (0.25 A, 4-core CCT)
         trace: >-
           P3-ESP1 (header pin 35, GPIO 20, right) -> P3-D4184-02 PWM/TRIG -> OUT- (Cool) -> CYKY
-          Cool- direct from top entry -> C103-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V
-          from PTFIX/NDR; light +24V cores on red PTFIX only
+          Cool- direct from top entry (4-core CCT) -> C103-S | 1.20 Koupelna | Cool | 0.25 A / 6 W
+          -> Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P3-D4184-08
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -905,15 +1004,15 @@ pwmAmps:
         gpio: 21
         headerPin: 34
         tbId: null
-        label: ESP1 GPIO 21 -> P3-D4184-08 Cool -> 1.20 Koupelna (0.25 A)
+        label: ESP1 GPIO 21 -> P3-D4184-08 Cool -> 1.20 Koupelna (0.25 A, 4-core CCT)
         trace: >-
           P3-ESP1 (header pin 34, GPIO 21, right) -> P3-D4184-08 PWM/TRIG -> OUT- (Cool) -> CYKY
-          Cool- direct from top entry -> C106-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V
-          from PTFIX/NDR; light +24V cores on red PTFIX only
+          Cool- direct from top entry (4-core CCT) -> C106-S | 1.20 Koupelna | Cool | 0.25 A / 6 W
+          -> Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P3-D4184-14
     model: D4184 / AOD4184
     channelsUsed: 1
-    totalAmps: 1.042
+    totalAmps: 8.333
     color: cool
     roomName: 1.16 Garáž
     deviceId: C15-S
@@ -929,23 +1028,23 @@ pwmAmps:
         color: cool
         deviceId: C15-S
         roomName: 1.16 Garáž
-        amps: 1.042
+        amps: 8.333
         esp32: P3-ESP1
         gpio: 22
         headerPin: 32
         tbId: null
-        label: ESP1 GPIO 22 -> P3-D4184-14 Cool -> 1.16 Garáž (1.042 A)
+        label: ESP1 GPIO 22 -> P3-D4184-14 Cool -> 1.16 Garáž (8.333 A, 4-core CCT)
         trace: >-
           P3-ESP1 (header pin 32, GPIO 22, right) -> P3-D4184-14 PWM/TRIG -> OUT- (Cool) -> CYKY
-          Cool- direct from top entry -> C15-S | 1.16 Garáž | Cool | 1.042 A / 25 W -> Module 24V
-          from PTFIX/NDR; light +24V cores on red PTFIX only
-  - id: P3-D4184-20
+          Cool- direct from top entry (4-core CCT) -> C15-S | 1.16 Garáž | Cool | 8.333 A / 200 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+  - id: P3-D4184-19
     model: D4184 / AOD4184
     channelsUsed: 1
-    totalAmps: 0.25
+    totalAmps: 1.042
     color: cool
-    roomName: 1.01 Zádveří
-    deviceId: Q133-S
+    roomName: 1.17 Chodba
+    deviceId: C162-S
     gpio: 23
     drivenByEsp: P3-ESP1
     xMm: 405
@@ -956,18 +1055,47 @@ pwmAmps:
     channels:
       - ch: 1
         color: cool
-        deviceId: Q133-S
-        roomName: 1.01 Zádveří
-        amps: 0.25
+        deviceId: C162-S
+        roomName: 1.17 Chodba
+        amps: 1.042
         esp32: P3-ESP1
         gpio: 23
         headerPin: 31
         tbId: null
-        label: ESP1 GPIO 23 -> P3-D4184-20 Cool -> 1.01 Zádveří (0.25 A)
+        label: ESP1 GPIO 23 -> P3-D4184-19 Cool -> 1.17 Chodba (1.042 A, 4-core CCT)
         trace: >-
-          P3-ESP1 (header pin 31, GPIO 23, right) -> P3-D4184-20 PWM/TRIG -> OUT- (Cool) -> CYKY
-          Cool- direct from top entry -> Q133-S | 1.01 Zádveří | Cool | 0.25 A / 6 W -> Module 24V
-          from PTFIX/NDR; light +24V cores on red PTFIX only
+          P3-ESP1 (header pin 31, GPIO 23, right) -> P3-D4184-19 PWM/TRIG -> OUT- (Cool) -> CYKY
+          Cool- direct from top entry (4-core CCT) -> C162-S | 1.17 Chodba | Cool | 1.042 A / 25 W
+          -> Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+  - id: P3-D4184-24
+    model: D4184 / AOD4184
+    channelsUsed: 1
+    totalAmps: 0.25
+    color: cool
+    roomName: 1.19 WC
+    deviceId: C94-S
+    gpio: 26
+    drivenByEsp: P3-ESP1
+    xMm: 433
+    yMm: 213.2
+    holderMm:
+      w: 24
+      h: 48
+    channels:
+      - ch: 1
+        color: cool
+        deviceId: C94-S
+        roomName: 1.19 WC
+        amps: 0.25
+        esp32: P3-ESP1
+        gpio: 26
+        headerPin: 29
+        tbId: null
+        label: ESP1 GPIO 26 -> P3-D4184-24 Cool -> 1.19 WC (0.25 A, 4-core CCT)
+        trace: >-
+          P3-ESP1 (header pin 29, GPIO 26, right) -> P3-D4184-24 PWM/TRIG -> OUT- (Cool) -> CYKY
+          Cool- direct from top entry (4-core CCT) -> C94-S | 1.19 WC | Cool | 0.25 A / 6 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P3-D4184-03
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -977,7 +1105,7 @@ pwmAmps:
     deviceId: C104-S
     gpio: 2
     drivenByEsp: P3-ESP2
-    xMm: 171
+    xMm: 157
     yMm: 349.2
     holderMm:
       w: 24
@@ -992,11 +1120,11 @@ pwmAmps:
         gpio: 2
         headerPin: 15
         tbId: null
-        label: ESP2 GPIO 2 -> P3-D4184-03 Warm -> 1.20 Koupelna (0.25 A)
+        label: ESP2 GPIO 2 -> P3-D4184-03 Warm -> 1.20 Koupelna (0.25 A, 4-core CCT)
         trace: >-
           P3-ESP2 (header pin 15, GPIO 2, left) -> P3-D4184-03 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-          direct from top entry -> C104-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from
-          PTFIX/NDR; light +24V cores on red PTFIX only
+          direct from top entry (4-core CCT) -> C104-S | 1.20 Koupelna | Warm | 0.25 A / 6 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P3-D4184-09
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -1006,7 +1134,7 @@ pwmAmps:
     deviceId: C108-S
     gpio: 3
     drivenByEsp: P3-ESP2
-    xMm: 171
+    xMm: 157
     yMm: 411.2
     holderMm:
       w: 24
@@ -1021,21 +1149,79 @@ pwmAmps:
         gpio: 3
         headerPin: 14
         tbId: null
-        label: ESP2 GPIO 3 -> P3-D4184-09 Warm -> 1.17 Chodba (0.25 A)
+        label: ESP2 GPIO 3 -> P3-D4184-09 Warm -> 1.17 Chodba (0.25 A, 4-core CCT)
         trace: >-
           P3-ESP2 (header pin 14, GPIO 3, left) -> P3-D4184-09 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-          direct from top entry -> C108-S | 1.17 Chodba | Warm | 0.25 A / 6 W -> Module 24V from
-          PTFIX/NDR; light +24V cores on red PTFIX only
+          direct from top entry (4-core CCT) -> C108-S | 1.17 Chodba | Warm | 0.25 A / 6 W -> Module
+          24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P3-D4184-15
+    model: D4184 / AOD4184
+    channelsUsed: 1
+    totalAmps: 2.083
+    color: white
+    roomName: 1.16 Garáž
+    deviceId: C152-S
+    gpio: 4
+    drivenByEsp: P3-ESP2
+    xMm: 185
+    yMm: 349.2
+    holderMm:
+      w: 24
+      h: 48
+    channels:
+      - ch: 1
+        color: white
+        deviceId: C152-S
+        roomName: 1.16 Garáž
+        amps: 2.083
+        esp32: P3-ESP2
+        gpio: 4
+        headerPin: 12
+        tbId: null
+        label: ESP2 GPIO 4 -> P3-D4184-15 White -> 1.16 Garáž (2.083 A, 2-core)
+        trace: >-
+          P3-ESP2 (header pin 12, GPIO 4, left) -> P3-D4184-15 PWM/TRIG -> OUT- (White) -> CYKY L-
+          direct from top entry (2-core) -> C152-S | 1.16 Garáž | White | 2.083 A / 50 W -> Module
+          24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+  - id: P3-D4184-20
+    model: D4184 / AOD4184
+    channelsUsed: 1
+    totalAmps: 1.042
+    color: warm
+    roomName: 1.17 Chodba
+    deviceId: C163-S
+    gpio: 5
+    drivenByEsp: P3-ESP2
+    xMm: 185
+    yMm: 411.2
+    holderMm:
+      w: 24
+      h: 48
+    channels:
+      - ch: 1
+        color: warm
+        deviceId: C163-S
+        roomName: 1.17 Chodba
+        amps: 1.042
+        esp32: P3-ESP2
+        gpio: 5
+        headerPin: 11
+        tbId: null
+        label: ESP2 GPIO 5 -> P3-D4184-20 Warm -> 1.17 Chodba (1.042 A, 4-core CCT)
+        trace: >-
+          P3-ESP2 (header pin 11, GPIO 5, left) -> P3-D4184-20 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry (4-core CCT) -> C163-S | 1.17 Chodba | Warm | 1.042 A / 25 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+  - id: P3-D4184-25
     model: D4184 / AOD4184
     channelsUsed: 1
     totalAmps: 0.25
     color: warm
-    roomName: 1.19 WC
-    deviceId: C94-S
-    gpio: 4
+    roomName: 1.01 Zádveří
+    deviceId: Q132-S
+    gpio: 6
     drivenByEsp: P3-ESP2
-    xMm: 199
+    xMm: 213
     yMm: 349.2
     holderMm:
       w: 24
@@ -1043,18 +1229,18 @@ pwmAmps:
     channels:
       - ch: 1
         color: warm
-        deviceId: C94-S
-        roomName: 1.19 WC
+        deviceId: Q132-S
+        roomName: 1.01 Zádveří
         amps: 0.25
         esp32: P3-ESP2
-        gpio: 4
-        headerPin: 12
+        gpio: 6
+        headerPin: 10
         tbId: null
-        label: ESP2 GPIO 4 -> P3-D4184-15 Warm -> 1.19 WC (0.25 A)
+        label: ESP2 GPIO 6 -> P3-D4184-25 Warm -> 1.01 Zádveří (0.25 A, 4-core CCT)
         trace: >-
-          P3-ESP2 (header pin 12, GPIO 4, left) -> P3-D4184-15 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-          direct from top entry -> C94-S | 1.19 WC | Warm | 0.25 A / 6 W -> Module 24V from
-          PTFIX/NDR; light +24V cores on red PTFIX only
+          P3-ESP2 (header pin 10, GPIO 6, left) -> P3-D4184-25 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry (4-core CCT) -> Q132-S | 1.01 Zádveří | Warm | 0.25 A / 6 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P3-D4184-04
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -1064,7 +1250,7 @@ pwmAmps:
     deviceId: C104-S
     gpio: 20
     drivenByEsp: P3-ESP2
-    xMm: 377
+    xMm: 391
     yMm: 349.2
     holderMm:
       w: 24
@@ -1079,11 +1265,11 @@ pwmAmps:
         gpio: 20
         headerPin: 35
         tbId: null
-        label: ESP2 GPIO 20 -> P3-D4184-04 Cool -> 1.20 Koupelna (0.25 A)
+        label: ESP2 GPIO 20 -> P3-D4184-04 Cool -> 1.20 Koupelna (0.25 A, 4-core CCT)
         trace: >-
           P3-ESP2 (header pin 35, GPIO 20, right) -> P3-D4184-04 PWM/TRIG -> OUT- (Cool) -> CYKY
-          Cool- direct from top entry -> C104-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V
-          from PTFIX/NDR; light +24V cores on red PTFIX only
+          Cool- direct from top entry (4-core CCT) -> C104-S | 1.20 Koupelna | Cool | 0.25 A / 6 W
+          -> Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P3-D4184-10
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -1093,7 +1279,7 @@ pwmAmps:
     deviceId: C108-S
     gpio: 21
     drivenByEsp: P3-ESP2
-    xMm: 377
+    xMm: 391
     yMm: 411.2
     holderMm:
       w: 24
@@ -1108,21 +1294,21 @@ pwmAmps:
         gpio: 21
         headerPin: 34
         tbId: null
-        label: ESP2 GPIO 21 -> P3-D4184-10 Cool -> 1.17 Chodba (0.25 A)
+        label: ESP2 GPIO 21 -> P3-D4184-10 Cool -> 1.17 Chodba (0.25 A, 4-core CCT)
         trace: >-
           P3-ESP2 (header pin 34, GPIO 21, right) -> P3-D4184-10 PWM/TRIG -> OUT- (Cool) -> CYKY
-          Cool- direct from top entry -> C108-S | 1.17 Chodba | Cool | 0.25 A / 6 W -> Module 24V
-          from PTFIX/NDR; light +24V cores on red PTFIX only
-  - id: P3-D4184-16
+          Cool- direct from top entry (4-core CCT) -> C108-S | 1.17 Chodba | Cool | 0.25 A / 6 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+  - id: P3-D4184-21
     model: D4184 / AOD4184
     channelsUsed: 1
-    totalAmps: 0.25
+    totalAmps: 1.042
     color: cool
-    roomName: 1.19 WC
-    deviceId: C94-S
+    roomName: 1.17 Chodba
+    deviceId: C163-S
     gpio: 22
     drivenByEsp: P3-ESP2
-    xMm: 405
+    xMm: 419
     yMm: 349.2
     holderMm:
       w: 24
@@ -1130,18 +1316,47 @@ pwmAmps:
     channels:
       - ch: 1
         color: cool
-        deviceId: C94-S
-        roomName: 1.19 WC
-        amps: 0.25
+        deviceId: C163-S
+        roomName: 1.17 Chodba
+        amps: 1.042
         esp32: P3-ESP2
         gpio: 22
         headerPin: 32
         tbId: null
-        label: ESP2 GPIO 22 -> P3-D4184-16 Cool -> 1.19 WC (0.25 A)
+        label: ESP2 GPIO 22 -> P3-D4184-21 Cool -> 1.17 Chodba (1.042 A, 4-core CCT)
         trace: >-
-          P3-ESP2 (header pin 32, GPIO 22, right) -> P3-D4184-16 PWM/TRIG -> OUT- (Cool) -> CYKY
-          Cool- direct from top entry -> C94-S | 1.19 WC | Cool | 0.25 A / 6 W -> Module 24V from
-          PTFIX/NDR; light +24V cores on red PTFIX only
+          P3-ESP2 (header pin 32, GPIO 22, right) -> P3-D4184-21 PWM/TRIG -> OUT- (Cool) -> CYKY
+          Cool- direct from top entry (4-core CCT) -> C163-S | 1.17 Chodba | Cool | 1.042 A / 25 W
+          -> Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+  - id: P3-D4184-26
+    model: D4184 / AOD4184
+    channelsUsed: 1
+    totalAmps: 0.25
+    color: cool
+    roomName: 1.01 Zádveří
+    deviceId: Q132-S
+    gpio: 23
+    drivenByEsp: P3-ESP2
+    xMm: 419
+    yMm: 411.2
+    holderMm:
+      w: 24
+      h: 48
+    channels:
+      - ch: 1
+        color: cool
+        deviceId: Q132-S
+        roomName: 1.01 Zádveří
+        amps: 0.25
+        esp32: P3-ESP2
+        gpio: 23
+        headerPin: 31
+        tbId: null
+        label: ESP2 GPIO 23 -> P3-D4184-26 Cool -> 1.01 Zádveří (0.25 A, 4-core CCT)
+        trace: >-
+          P3-ESP2 (header pin 31, GPIO 23, right) -> P3-D4184-26 PWM/TRIG -> OUT- (Cool) -> CYKY
+          Cool- direct from top entry (4-core CCT) -> Q132-S | 1.01 Zádveří | Cool | 0.25 A / 6 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P3-D4184-05
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -1151,7 +1366,7 @@ pwmAmps:
     deviceId: C105-S
     gpio: 2
     drivenByEsp: P3-ESP3
-    xMm: 171
+    xMm: 157
     yMm: 485.2
     holderMm:
       w: 24
@@ -1166,11 +1381,11 @@ pwmAmps:
         gpio: 2
         headerPin: 15
         tbId: null
-        label: ESP3 GPIO 2 -> P3-D4184-05 Warm -> 1.20 Koupelna (0.25 A)
+        label: ESP3 GPIO 2 -> P3-D4184-05 Warm -> 1.20 Koupelna (0.25 A, 4-core CCT)
         trace: >-
           P3-ESP3 (header pin 15, GPIO 2, left) -> P3-D4184-05 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-          direct from top entry -> C105-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from
-          PTFIX/NDR; light +24V cores on red PTFIX only
+          direct from top entry (4-core CCT) -> C105-S | 1.20 Koupelna | Warm | 0.25 A / 6 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P3-D4184-11
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -1180,7 +1395,7 @@ pwmAmps:
     deviceId: C109-S
     gpio: 3
     drivenByEsp: P3-ESP3
-    xMm: 171
+    xMm: 157
     yMm: 547.2
     holderMm:
       w: 24
@@ -1195,21 +1410,21 @@ pwmAmps:
         gpio: 3
         headerPin: 14
         tbId: null
-        label: ESP3 GPIO 3 -> P3-D4184-11 Warm -> 1.17 Chodba (0.25 A)
+        label: ESP3 GPIO 3 -> P3-D4184-11 Warm -> 1.17 Chodba (0.25 A, 4-core CCT)
         trace: >-
           P3-ESP3 (header pin 14, GPIO 3, left) -> P3-D4184-11 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-          direct from top entry -> C109-S | 1.17 Chodba | Warm | 0.25 A / 6 W -> Module 24V from
-          PTFIX/NDR; light +24V cores on red PTFIX only
-  - id: P3-D4184-17
+          direct from top entry (4-core CCT) -> C109-S | 1.17 Chodba | Warm | 0.25 A / 6 W -> Module
+          24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+  - id: P3-D4184-16
     model: D4184 / AOD4184
     channelsUsed: 1
-    totalAmps: 0.25
+    totalAmps: 1.042
     color: warm
-    roomName: 1.01 Zádveří
-    deviceId: Q132-S
+    roomName: 1.17 Chodba
+    deviceId: C161-S
     gpio: 4
     drivenByEsp: P3-ESP3
-    xMm: 199
+    xMm: 185
     yMm: 485.2
     holderMm:
       w: 24
@@ -1217,18 +1432,76 @@ pwmAmps:
     channels:
       - ch: 1
         color: warm
-        deviceId: Q132-S
-        roomName: 1.01 Zádveří
-        amps: 0.25
+        deviceId: C161-S
+        roomName: 1.17 Chodba
+        amps: 1.042
         esp32: P3-ESP3
         gpio: 4
         headerPin: 12
         tbId: null
-        label: ESP3 GPIO 4 -> P3-D4184-17 Warm -> 1.01 Zádveří (0.25 A)
+        label: ESP3 GPIO 4 -> P3-D4184-16 Warm -> 1.17 Chodba (1.042 A, 4-core CCT)
         trace: >-
-          P3-ESP3 (header pin 12, GPIO 4, left) -> P3-D4184-17 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-          direct from top entry -> Q132-S | 1.01 Zádveří | Warm | 0.25 A / 6 W -> Module 24V from
-          PTFIX/NDR; light +24V cores on red PTFIX only
+          P3-ESP3 (header pin 12, GPIO 4, left) -> P3-D4184-16 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry (4-core CCT) -> C161-S | 1.17 Chodba | Warm | 1.042 A / 25 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+  - id: P3-D4184-22
+    model: D4184 / AOD4184
+    channelsUsed: 1
+    totalAmps: 2.083
+    color: white
+    roomName: 1.16 Garáž
+    deviceId: C40-S
+    gpio: 5
+    drivenByEsp: P3-ESP3
+    xMm: 185
+    yMm: 547.2
+    holderMm:
+      w: 24
+      h: 48
+    channels:
+      - ch: 1
+        color: white
+        deviceId: C40-S
+        roomName: 1.16 Garáž
+        amps: 2.083
+        esp32: P3-ESP3
+        gpio: 5
+        headerPin: 11
+        tbId: null
+        label: ESP3 GPIO 5 -> P3-D4184-22 White -> 1.16 Garáž (2.083 A, 2-core)
+        trace: >-
+          P3-ESP3 (header pin 11, GPIO 5, left) -> P3-D4184-22 PWM/TRIG -> OUT- (White) -> CYKY L-
+          direct from top entry (2-core) -> C40-S | 1.16 Garáž | White | 2.083 A / 50 W -> Module
+          24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+  - id: P3-D4184-27
+    model: D4184 / AOD4184
+    channelsUsed: 1
+    totalAmps: 0.25
+    color: warm
+    roomName: 1.01 Zádveří
+    deviceId: Q133-S
+    gpio: 6
+    drivenByEsp: P3-ESP3
+    xMm: 213
+    yMm: 485.2
+    holderMm:
+      w: 24
+      h: 48
+    channels:
+      - ch: 1
+        color: warm
+        deviceId: Q133-S
+        roomName: 1.01 Zádveří
+        amps: 0.25
+        esp32: P3-ESP3
+        gpio: 6
+        headerPin: 10
+        tbId: null
+        label: ESP3 GPIO 6 -> P3-D4184-27 Warm -> 1.01 Zádveří (0.25 A, 4-core CCT)
+        trace: >-
+          P3-ESP3 (header pin 10, GPIO 6, left) -> P3-D4184-27 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+          direct from top entry (4-core CCT) -> Q133-S | 1.01 Zádveří | Warm | 0.25 A / 6 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P3-D4184-06
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -1238,7 +1511,7 @@ pwmAmps:
     deviceId: C105-S
     gpio: 20
     drivenByEsp: P3-ESP3
-    xMm: 377
+    xMm: 391
     yMm: 485.2
     holderMm:
       w: 24
@@ -1253,11 +1526,11 @@ pwmAmps:
         gpio: 20
         headerPin: 35
         tbId: null
-        label: ESP3 GPIO 20 -> P3-D4184-06 Cool -> 1.20 Koupelna (0.25 A)
+        label: ESP3 GPIO 20 -> P3-D4184-06 Cool -> 1.20 Koupelna (0.25 A, 4-core CCT)
         trace: >-
           P3-ESP3 (header pin 35, GPIO 20, right) -> P3-D4184-06 PWM/TRIG -> OUT- (Cool) -> CYKY
-          Cool- direct from top entry -> C105-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V
-          from PTFIX/NDR; light +24V cores on red PTFIX only
+          Cool- direct from top entry (4-core CCT) -> C105-S | 1.20 Koupelna | Cool | 0.25 A / 6 W
+          -> Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
   - id: P3-D4184-12
     model: D4184 / AOD4184
     channelsUsed: 1
@@ -1267,7 +1540,7 @@ pwmAmps:
     deviceId: C109-S
     gpio: 21
     drivenByEsp: P3-ESP3
-    xMm: 377
+    xMm: 391
     yMm: 547.2
     holderMm:
       w: 24
@@ -1282,21 +1555,21 @@ pwmAmps:
         gpio: 21
         headerPin: 34
         tbId: null
-        label: ESP3 GPIO 21 -> P3-D4184-12 Cool -> 1.17 Chodba (0.25 A)
+        label: ESP3 GPIO 21 -> P3-D4184-12 Cool -> 1.17 Chodba (0.25 A, 4-core CCT)
         trace: >-
           P3-ESP3 (header pin 34, GPIO 21, right) -> P3-D4184-12 PWM/TRIG -> OUT- (Cool) -> CYKY
-          Cool- direct from top entry -> C109-S | 1.17 Chodba | Cool | 0.25 A / 6 W -> Module 24V
-          from PTFIX/NDR; light +24V cores on red PTFIX only
-  - id: P3-D4184-18
+          Cool- direct from top entry (4-core CCT) -> C109-S | 1.17 Chodba | Cool | 0.25 A / 6 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+  - id: P3-D4184-17
     model: D4184 / AOD4184
     channelsUsed: 1
-    totalAmps: 0.25
+    totalAmps: 1.042
     color: cool
-    roomName: 1.01 Zádveří
-    deviceId: Q132-S
+    roomName: 1.17 Chodba
+    deviceId: C161-S
     gpio: 22
     drivenByEsp: P3-ESP3
-    xMm: 405
+    xMm: 419
     yMm: 485.2
     holderMm:
       w: 24
@@ -1304,18 +1577,47 @@ pwmAmps:
     channels:
       - ch: 1
         color: cool
-        deviceId: Q132-S
-        roomName: 1.01 Zádveří
-        amps: 0.25
+        deviceId: C161-S
+        roomName: 1.17 Chodba
+        amps: 1.042
         esp32: P3-ESP3
         gpio: 22
         headerPin: 32
         tbId: null
-        label: ESP3 GPIO 22 -> P3-D4184-18 Cool -> 1.01 Zádveří (0.25 A)
+        label: ESP3 GPIO 22 -> P3-D4184-17 Cool -> 1.17 Chodba (1.042 A, 4-core CCT)
         trace: >-
-          P3-ESP3 (header pin 32, GPIO 22, right) -> P3-D4184-18 PWM/TRIG -> OUT- (Cool) -> CYKY
-          Cool- direct from top entry -> Q132-S | 1.01 Zádveří | Cool | 0.25 A / 6 W -> Module 24V
-          from PTFIX/NDR; light +24V cores on red PTFIX only
+          P3-ESP3 (header pin 32, GPIO 22, right) -> P3-D4184-17 PWM/TRIG -> OUT- (Cool) -> CYKY
+          Cool- direct from top entry (4-core CCT) -> C161-S | 1.17 Chodba | Cool | 1.042 A / 25 W
+          -> Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+  - id: P3-D4184-28
+    model: D4184 / AOD4184
+    channelsUsed: 1
+    totalAmps: 0.25
+    color: cool
+    roomName: 1.01 Zádveří
+    deviceId: Q133-S
+    gpio: 23
+    drivenByEsp: P3-ESP3
+    xMm: 419
+    yMm: 547.2
+    holderMm:
+      w: 24
+      h: 48
+    channels:
+      - ch: 1
+        color: cool
+        deviceId: Q133-S
+        roomName: 1.01 Zádveří
+        amps: 0.25
+        esp32: P3-ESP3
+        gpio: 23
+        headerPin: 31
+        tbId: null
+        label: ESP3 GPIO 23 -> P3-D4184-28 Cool -> 1.01 Zádveří (0.25 A, 4-core CCT)
+        trace: >-
+          P3-ESP3 (header pin 31, GPIO 23, right) -> P3-D4184-28 PWM/TRIG -> OUT- (Cool) -> CYKY
+          Cool- direct from top entry (4-core CCT) -> Q133-S | 1.01 Zádveří | Cool | 0.25 A / 6 W ->
+          Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
 terminations:
   noWago: true
   ptfixPlus24V: true
@@ -1333,7 +1635,7 @@ ptfix:
       w: 72.5
       h: 45.7
       d: 30.9
-    xMm: 104.9
+    xMm: 88.4
     yMm: 93.75
   minus:
     id: P3-PTFIX-N24
@@ -1342,28 +1644,28 @@ ptfix:
       w: 72.5
       h: 45.7
       d: 30.9
-    xMm: 187.4
+    xMm: 170.9
     yMm: 93.75
 circuits:
   - id: ckt-1
     kind: contact
-    label: ESP1 GPIO 32 <- 1.20 Koupelna WindowContact
+    label: ESP3 GPIO 24 <- 1.20 Koupelna WindowContact
     trace: >-
-      WindowContact | 1.20 Koupelna -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1 GPIO
-      32
+      WindowContact | 1.20 Koupelna -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP3 GPIO
+      24
     deviceId: C102-M
     wireClass: CONTACT
     ports:
-      esp: P3-ESP1-pin26
+      esp: P3-ESP3-pin19
       tb: null
-      ceiling: P3-ESP1-utp-exit
+      ceiling: P3-ESP3-utp-exit
   - id: ckt-2
     kind: pwm_drive
-    label: ESP1 GPIO 2 -> P3-D4184-01 Warm -> 1.20 Koupelna (0.25 A)
+    label: ESP1 GPIO 2 -> P3-D4184-01 Warm -> 1.20 Koupelna (0.25 A, 4-core CCT)
     trace: >-
       P3-ESP1 (header pin 15, GPIO 2, left) -> P3-D4184-01 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-      direct from top entry -> C103-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
+      direct from top entry (4-core CCT) -> C103-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C103-S
     wireClass: PWM_W
     ports:
@@ -1376,11 +1678,11 @@ circuits:
       relay: null
   - id: ckt-3
     kind: pwm_drive
-    label: ESP1 GPIO 20 -> P3-D4184-02 Cool -> 1.20 Koupelna (0.25 A)
+    label: ESP1 GPIO 20 -> P3-D4184-02 Cool -> 1.20 Koupelna (0.25 A, 4-core CCT)
     trace: >-
       P3-ESP1 (header pin 35, GPIO 20, right) -> P3-D4184-02 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
-      direct from top entry -> C103-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
+      direct from top entry (4-core CCT) -> C103-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C103-S
     wireClass: PWM_C
     ports:
@@ -1393,11 +1695,11 @@ circuits:
       relay: null
   - id: ckt-4
     kind: pwm_drive
-    label: ESP2 GPIO 2 -> P3-D4184-03 Warm -> 1.20 Koupelna (0.25 A)
+    label: ESP2 GPIO 2 -> P3-D4184-03 Warm -> 1.20 Koupelna (0.25 A, 4-core CCT)
     trace: >-
       P3-ESP2 (header pin 15, GPIO 2, left) -> P3-D4184-03 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-      direct from top entry -> C104-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
+      direct from top entry (4-core CCT) -> C104-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C104-S
     wireClass: PWM_W
     ports:
@@ -1410,11 +1712,11 @@ circuits:
       relay: null
   - id: ckt-5
     kind: pwm_drive
-    label: ESP2 GPIO 20 -> P3-D4184-04 Cool -> 1.20 Koupelna (0.25 A)
+    label: ESP2 GPIO 20 -> P3-D4184-04 Cool -> 1.20 Koupelna (0.25 A, 4-core CCT)
     trace: >-
       P3-ESP2 (header pin 35, GPIO 20, right) -> P3-D4184-04 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
-      direct from top entry -> C104-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
+      direct from top entry (4-core CCT) -> C104-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C104-S
     wireClass: PWM_C
     ports:
@@ -1427,11 +1729,11 @@ circuits:
       relay: null
   - id: ckt-6
     kind: pwm_drive
-    label: ESP3 GPIO 2 -> P3-D4184-05 Warm -> 1.20 Koupelna (0.25 A)
+    label: ESP3 GPIO 2 -> P3-D4184-05 Warm -> 1.20 Koupelna (0.25 A, 4-core CCT)
     trace: >-
       P3-ESP3 (header pin 15, GPIO 2, left) -> P3-D4184-05 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-      direct from top entry -> C105-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
+      direct from top entry (4-core CCT) -> C105-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C105-S
     wireClass: PWM_W
     ports:
@@ -1444,11 +1746,11 @@ circuits:
       relay: null
   - id: ckt-7
     kind: pwm_drive
-    label: ESP3 GPIO 20 -> P3-D4184-06 Cool -> 1.20 Koupelna (0.25 A)
+    label: ESP3 GPIO 20 -> P3-D4184-06 Cool -> 1.20 Koupelna (0.25 A, 4-core CCT)
     trace: >-
       P3-ESP3 (header pin 35, GPIO 20, right) -> P3-D4184-06 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
-      direct from top entry -> C105-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
+      direct from top entry (4-core CCT) -> C105-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C105-S
     wireClass: PWM_C
     ports:
@@ -1461,11 +1763,11 @@ circuits:
       relay: null
   - id: ckt-8
     kind: pwm_drive
-    label: ESP1 GPIO 3 -> P3-D4184-07 Warm -> 1.20 Koupelna (0.25 A)
+    label: ESP1 GPIO 3 -> P3-D4184-07 Warm -> 1.20 Koupelna (0.25 A, 4-core CCT)
     trace: >-
       P3-ESP1 (header pin 14, GPIO 3, left) -> P3-D4184-07 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-      direct from top entry -> C106-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
+      direct from top entry (4-core CCT) -> C106-S | 1.20 Koupelna | Warm | 0.25 A / 6 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C106-S
     wireClass: PWM_W
     ports:
@@ -1478,11 +1780,11 @@ circuits:
       relay: null
   - id: ckt-9
     kind: pwm_drive
-    label: ESP1 GPIO 21 -> P3-D4184-08 Cool -> 1.20 Koupelna (0.25 A)
+    label: ESP1 GPIO 21 -> P3-D4184-08 Cool -> 1.20 Koupelna (0.25 A, 4-core CCT)
     trace: >-
       P3-ESP1 (header pin 34, GPIO 21, right) -> P3-D4184-08 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
-      direct from top entry -> C106-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
+      direct from top entry (4-core CCT) -> C106-S | 1.20 Koupelna | Cool | 0.25 A / 6 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C106-S
     wireClass: PWM_C
     ports:
@@ -1495,93 +1797,93 @@ circuits:
       relay: null
   - id: ckt-10
     kind: switch
-    label: ESP1 GPIO 6 <- 1.17 Chodba rocker-1-1:up
+    label: ESP1 GPIO 7 <- 1.17 Chodba rocker-1-1:up
     trace: >-
       C107-2V | 1.17 Chodba | rocker-1-1:up -> UTP 23-24 AWG direct to ESP | exits panel top ->
-      P3-ESP1 screw terminal GPIO 6 (pin 10)
+      P3-ESP1 screw terminal GPIO 7 (pin 17)
     deviceId: C107-2V
     wireClass: SW
     ports:
-      esp: P3-ESP1-pin10
+      esp: P3-ESP1-pin17
       tb: null
       ceiling: P3-ESP1-utp-exit
   - id: ckt-11
     kind: switch
-    label: ESP1 GPIO 14 <- 1.17 Chodba rocker-1-1:down
+    label: ESP1 GPIO 8 <- 1.17 Chodba rocker-1-1:down
     trace: >-
       C107-2V | 1.17 Chodba | rocker-1-1:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
-      P3-ESP1 screw terminal GPIO 14 (pin 9)
+      P3-ESP1 screw terminal GPIO 8 (pin 16)
     deviceId: C107-2V
     wireClass: SW
     ports:
-      esp: P3-ESP1-pin9
+      esp: P3-ESP1-pin16
       tb: null
       ceiling: P3-ESP1-utp-exit
   - id: ckt-12
     kind: switch
-    label: ESP1 GPIO 15 <- 1.17 Chodba rocker-2-2:up
+    label: ESP1 GPIO 24 <- 1.17 Chodba rocker-2-2:up
     trace: >-
       C107-2V | 1.17 Chodba | rocker-2-2:up -> UTP 23-24 AWG direct to ESP | exits panel top ->
-      P3-ESP1 screw terminal GPIO 15 (pin 7)
+      P3-ESP1 screw terminal GPIO 24 (pin 19)
     deviceId: C107-2V
+    wireClass: SW
+    ports:
+      esp: P3-ESP1-pin19
+      tb: null
+      ceiling: P3-ESP1-utp-exit
+  - id: ckt-13
+    kind: switch
+    label: ESP1 GPIO 25 <- 1.17 Chodba rocker-2-2:down
+    trace: >-
+      C107-2V | 1.17 Chodba | rocker-2-2:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP1 screw terminal GPIO 25 (pin 20)
+    deviceId: C107-2V
+    wireClass: SW
+    ports:
+      esp: P3-ESP1-pin20
+      tb: null
+      ceiling: P3-ESP1-utp-exit
+  - id: ckt-14
+    kind: contact
+    label: ESP1 GPIO 14 <- 1.17 Chodba DoorContact
+    trace: DoorContact | 1.17 Chodba -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1 GPIO 14
+    deviceId: C107-M
+    wireClass: CONTACT
+    ports:
+      esp: P3-ESP1-pin9
+      tb: null
+      ceiling: P3-ESP1-utp-exit
+  - id: ckt-15
+    kind: switch
+    label: ESP1 GPIO 15 <- 1.17 Chodba rocker:up
+    trace: >-
+      C107-V | 1.17 Chodba | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
+      screw terminal GPIO 15 (pin 7)
+    deviceId: C107-V
     wireClass: SW
     ports:
       esp: P3-ESP1-pin7
       tb: null
       ceiling: P3-ESP1-utp-exit
-  - id: ckt-13
+  - id: ckt-16
     kind: switch
-    label: ESP1 GPIO 16 <- 1.17 Chodba rocker-2-2:down
+    label: ESP1 GPIO 16 <- 1.17 Chodba rocker:down
     trace: >-
-      C107-2V | 1.17 Chodba | rocker-2-2:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
-      P3-ESP1 screw terminal GPIO 16 (pin 6)
-    deviceId: C107-2V
+      C107-V | 1.17 Chodba | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
+      screw terminal GPIO 16 (pin 6)
+    deviceId: C107-V
     wireClass: SW
     ports:
       esp: P3-ESP1-pin6
       tb: null
       ceiling: P3-ESP1-utp-exit
-  - id: ckt-14
-    kind: contact
-    label: ESP1 GPIO 24 <- 1.17 Chodba DoorContact
-    trace: DoorContact | 1.17 Chodba -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1 GPIO 24
-    deviceId: C107-M
-    wireClass: CONTACT
-    ports:
-      esp: P3-ESP1-pin19
-      tb: null
-      ceiling: P3-ESP1-utp-exit
-  - id: ckt-15
-    kind: switch
-    label: ESP1 GPIO 17 <- 1.17 Chodba rocker:up
-    trace: >-
-      C107-V | 1.17 Chodba | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
-      screw terminal GPIO 17 (pin 5)
-    deviceId: C107-V
-    wireClass: SW
-    ports:
-      esp: P3-ESP1-pin5
-      tb: null
-      ceiling: P3-ESP1-utp-exit
-  - id: ckt-16
-    kind: switch
-    label: ESP1 GPIO 46 <- 1.17 Chodba rocker:down
-    trace: >-
-      C107-V | 1.17 Chodba | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
-      screw terminal GPIO 46 (pin 24)
-    deviceId: C107-V
-    wireClass: SW
-    ports:
-      esp: P3-ESP1-pin24
-      tb: null
-      ceiling: P3-ESP1-utp-exit
   - id: ckt-17
     kind: pwm_drive
-    label: ESP2 GPIO 3 -> P3-D4184-09 Warm -> 1.17 Chodba (0.25 A)
+    label: ESP2 GPIO 3 -> P3-D4184-09 Warm -> 1.17 Chodba (0.25 A, 4-core CCT)
     trace: >-
       P3-ESP2 (header pin 14, GPIO 3, left) -> P3-D4184-09 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-      direct from top entry -> C108-S | 1.17 Chodba | Warm | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
+      direct from top entry (4-core CCT) -> C108-S | 1.17 Chodba | Warm | 0.25 A / 6 W -> Module 24V
+      from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C108-S
     wireClass: PWM_W
     ports:
@@ -1594,11 +1896,11 @@ circuits:
       relay: null
   - id: ckt-18
     kind: pwm_drive
-    label: ESP2 GPIO 21 -> P3-D4184-10 Cool -> 1.17 Chodba (0.25 A)
+    label: ESP2 GPIO 21 -> P3-D4184-10 Cool -> 1.17 Chodba (0.25 A, 4-core CCT)
     trace: >-
       P3-ESP2 (header pin 34, GPIO 21, right) -> P3-D4184-10 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
-      direct from top entry -> C108-S | 1.17 Chodba | Cool | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
+      direct from top entry (4-core CCT) -> C108-S | 1.17 Chodba | Cool | 0.25 A / 6 W -> Module 24V
+      from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C108-S
     wireClass: PWM_C
     ports:
@@ -1611,11 +1913,11 @@ circuits:
       relay: null
   - id: ckt-19
     kind: pwm_drive
-    label: ESP3 GPIO 3 -> P3-D4184-11 Warm -> 1.17 Chodba (0.25 A)
+    label: ESP3 GPIO 3 -> P3-D4184-11 Warm -> 1.17 Chodba (0.25 A, 4-core CCT)
     trace: >-
       P3-ESP3 (header pin 14, GPIO 3, left) -> P3-D4184-11 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-      direct from top entry -> C109-S | 1.17 Chodba | Warm | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
+      direct from top entry (4-core CCT) -> C109-S | 1.17 Chodba | Warm | 0.25 A / 6 W -> Module 24V
+      from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C109-S
     wireClass: PWM_W
     ports:
@@ -1628,11 +1930,11 @@ circuits:
       relay: null
   - id: ckt-20
     kind: pwm_drive
-    label: ESP3 GPIO 21 -> P3-D4184-12 Cool -> 1.17 Chodba (0.25 A)
+    label: ESP3 GPIO 21 -> P3-D4184-12 Cool -> 1.17 Chodba (0.25 A, 4-core CCT)
     trace: >-
       P3-ESP3 (header pin 34, GPIO 21, right) -> P3-D4184-12 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
-      direct from top entry -> C109-S | 1.17 Chodba | Cool | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
+      direct from top entry (4-core CCT) -> C109-S | 1.17 Chodba | Cool | 0.25 A / 6 W -> Module 24V
+      from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C109-S
     wireClass: PWM_C
     ports:
@@ -1645,93 +1947,81 @@ circuits:
       relay: null
   - id: ckt-21
     kind: mmwave
-    label: ESP2 GPIO 5 <-> 1.16 Garáž mmWave mmwave-tx
+    label: ESP2 GPIO 14 <-> 1.16 Garáž mmWave mmwave-tx
     trace: >-
       mmWave | 1.16 Garáž | mmwave-tx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
-      GPIO 5
+      GPIO 14
     deviceId: C126-R
     wireClass: MMWAVE
-    ports:
-      esp: P3-ESP2-pin11
-      tb: null
-      ceiling: P3-ESP2-utp-exit
-  - id: ckt-22
-    kind: mmwave
-    label: ESP2 GPIO 6 <-> 1.16 Garáž mmWave mmwave-rx
-    trace: >-
-      mmWave | 1.16 Garáž | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
-      GPIO 6
-    deviceId: C126-R
-    wireClass: MMWAVE
-    ports:
-      esp: P3-ESP2-pin10
-      tb: null
-      ceiling: P3-ESP2-utp-exit
-  - id: ckt-23
-    kind: switch
-    label: ESP2 GPIO 14 <- 1.16 Garáž rocker-1-1:up
-    trace: >-
-      C128-2V | 1.16 Garáž | rocker-1-1:up -> UTP 23-24 AWG direct to ESP | exits panel top ->
-      P3-ESP2 screw terminal GPIO 14 (pin 9)
-    deviceId: C128-2V
-    wireClass: SW
     ports:
       esp: P3-ESP2-pin9
       tb: null
       ceiling: P3-ESP2-utp-exit
-  - id: ckt-24
-    kind: switch
-    label: ESP2 GPIO 15 <- 1.16 Garáž rocker-1-1:down
+  - id: ckt-22
+    kind: mmwave
+    label: ESP2 GPIO 15 <-> 1.16 Garáž mmWave mmwave-rx
     trace: >-
-      C128-2V | 1.16 Garáž | rocker-1-1:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
-      P3-ESP2 screw terminal GPIO 15 (pin 7)
-    deviceId: C128-2V
-    wireClass: SW
+      mmWave | 1.16 Garáž | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      GPIO 15
+    deviceId: C126-R
+    wireClass: MMWAVE
     ports:
       esp: P3-ESP2-pin7
       tb: null
       ceiling: P3-ESP2-utp-exit
+  - id: ckt-23
+    kind: switch
+    label: ESP1 GPIO 17 <- 1.16 Garáž rocker-1-1:up
+    trace: >-
+      C128-2V | 1.16 Garáž | rocker-1-1:up -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP1 screw terminal GPIO 17 (pin 5)
+    deviceId: C128-2V
+    wireClass: SW
+    ports:
+      esp: P3-ESP1-pin5
+      tb: null
+      ceiling: P3-ESP1-utp-exit
+  - id: ckt-24
+    kind: switch
+    label: ESP1 GPIO 18 <- 1.16 Garáž rocker-1-1:down
+    trace: >-
+      C128-2V | 1.16 Garáž | rocker-1-1:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP1 screw terminal GPIO 18 (pin 4)
+    deviceId: C128-2V
+    wireClass: SW
+    ports:
+      esp: P3-ESP1-pin4
+      tb: null
+      ceiling: P3-ESP1-utp-exit
   - id: ckt-25
     kind: switch
-    label: ESP2 GPIO 16 <- 1.16 Garáž rocker-2-2:up
+    label: ESP1 GPIO 19 <- 1.16 Garáž rocker-2-2:up
     trace: >-
       C128-2V | 1.16 Garáž | rocker-2-2:up -> UTP 23-24 AWG direct to ESP | exits panel top ->
-      P3-ESP2 screw terminal GPIO 16 (pin 6)
+      P3-ESP1 screw terminal GPIO 19 (pin 2)
     deviceId: C128-2V
     wireClass: SW
     ports:
-      esp: P3-ESP2-pin6
+      esp: P3-ESP1-pin2
       tb: null
-      ceiling: P3-ESP2-utp-exit
+      ceiling: P3-ESP1-utp-exit
   - id: ckt-26
     kind: switch
-    label: ESP2 GPIO 17 <- 1.16 Garáž rocker-2-2:down
+    label: ESP1 GPIO 27 <- 1.16 Garáž rocker-2-2:down
     trace: >-
       C128-2V | 1.16 Garáž | rocker-2-2:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
-      P3-ESP2 screw terminal GPIO 17 (pin 5)
+      P3-ESP1 screw terminal GPIO 27 (pin 27)
     deviceId: C128-2V
     wireClass: SW
     ports:
-      esp: P3-ESP2-pin5
+      esp: P3-ESP1-pin27
       tb: null
-      ceiling: P3-ESP2-utp-exit
+      ceiling: P3-ESP1-utp-exit
   - id: ckt-27
     kind: switch
-    label: ESP2 GPIO 18 <- 1.16 Garáž rocker:up
+    label: ESP2 GPIO 7 <- 1.16 Garáž rocker:up
     trace: >-
       C128-V | 1.16 Garáž | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
-      screw terminal GPIO 18 (pin 4)
-    deviceId: C128-V
-    wireClass: SW
-    ports:
-      esp: P3-ESP2-pin4
-      tb: null
-      ceiling: P3-ESP2-utp-exit
-  - id: ckt-28
-    kind: switch
-    label: ESP2 GPIO 7 <- 1.16 Garáž rocker:down
-    trace: >-
-      C128-V | 1.16 Garáž | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
       screw terminal GPIO 7 (pin 17)
     deviceId: C128-V
     wireClass: SW
@@ -1739,97 +2029,133 @@ circuits:
       esp: P3-ESP2-pin17
       tb: null
       ceiling: P3-ESP2-utp-exit
+  - id: ckt-28
+    kind: switch
+    label: ESP2 GPIO 8 <- 1.16 Garáž rocker:down
+    trace: >-
+      C128-V | 1.16 Garáž | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      screw terminal GPIO 8 (pin 16)
+    deviceId: C128-V
+    wireClass: SW
+    ports:
+      esp: P3-ESP2-pin16
+      tb: null
+      ceiling: P3-ESP2-utp-exit
   - id: ckt-29
     kind: mmwave
-    label: ESP1 GPIO 18 <-> 1.01 Zádveří mmWave mmwave-tx
+    label: ESP2 GPIO 16 <-> 1.01 Zádveří mmWave mmwave-tx
     trace: >-
-      mmWave | 1.01 Zádveří | mmwave-tx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
-      GPIO 18
+      mmWave | 1.01 Zádveří | mmwave-tx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      GPIO 16
     deviceId: C131-R
     wireClass: MMWAVE
     ports:
-      esp: P3-ESP1-pin4
+      esp: P3-ESP2-pin6
       tb: null
-      ceiling: P3-ESP1-utp-exit
+      ceiling: P3-ESP2-utp-exit
   - id: ckt-30
     kind: mmwave
-    label: ESP1 GPIO 19 <-> 1.01 Zádveří mmWave mmwave-rx
+    label: ESP2 GPIO 17 <-> 1.01 Zádveří mmWave mmwave-rx
     trace: >-
-      mmWave | 1.01 Zádveří | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
-      GPIO 19
+      mmWave | 1.01 Zádveří | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      GPIO 17
     deviceId: C131-R
     wireClass: MMWAVE
     ports:
-      esp: P3-ESP1-pin2
+      esp: P3-ESP2-pin5
       tb: null
-      ceiling: P3-ESP1-utp-exit
+      ceiling: P3-ESP2-utp-exit
   - id: ckt-31
     kind: contact
-    label: ESP1 GPIO 33 <- 1.20 Koupelna DoorContact
+    label: ESP3 GPIO 25 <- 1.20 Koupelna DoorContact
     trace: >-
-      DoorContact | 1.20 Koupelna -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1 GPIO
-      33
+      DoorContact | 1.20 Koupelna -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP3 GPIO
+      25
     deviceId: C132-M
     wireClass: CONTACT
+    ports:
+      esp: P3-ESP3-pin20
+      tb: null
+      ceiling: P3-ESP3-utp-exit
+  - id: ckt-32
+    kind: mmwave
+    label: ESP3 GPIO 14 <-> 1.20 Koupelna mmWave mmwave-tx
+    trace: >-
+      mmWave | 1.20 Koupelna | mmwave-tx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP3
+      GPIO 14
+    deviceId: C132-R
+    wireClass: MMWAVE
+    ports:
+      esp: P3-ESP3-pin9
+      tb: null
+      ceiling: P3-ESP3-utp-exit
+  - id: ckt-33
+    kind: mmwave
+    label: ESP3 GPIO 15 <-> 1.20 Koupelna mmWave mmwave-rx
+    trace: >-
+      mmWave | 1.20 Koupelna | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP3
+      GPIO 15
+    deviceId: C132-R
+    wireClass: MMWAVE
+    ports:
+      esp: P3-ESP3-pin7
+      tb: null
+      ceiling: P3-ESP3-utp-exit
+  - id: ckt-34
+    kind: switch
+    label: ESP3 GPIO 7 <- 1.20 Koupelna rocker:up
+    trace: >-
+      C132-V | 1.20 Koupelna | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP3
+      screw terminal GPIO 7 (pin 17)
+    deviceId: C132-V
+    wireClass: SW
+    ports:
+      esp: P3-ESP3-pin17
+      tb: null
+      ceiling: P3-ESP3-utp-exit
+  - id: ckt-35
+    kind: switch
+    label: ESP3 GPIO 8 <- 1.20 Koupelna rocker:down
+    trace: >-
+      C132-V | 1.20 Koupelna | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP3 screw terminal GPIO 8 (pin 16)
+    deviceId: C132-V
+    wireClass: SW
+    ports:
+      esp: P3-ESP3-pin16
+      tb: null
+      ceiling: P3-ESP3-utp-exit
+  - id: ckt-36
+    kind: switch
+    label: ESP1 GPIO 32 <- 1.17 Chodba rocker:up
+    trace: >-
+      C149-V | 1.17 Chodba | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
+      screw terminal GPIO 32 (pin 26)
+    deviceId: C149-V
+    wireClass: SW
+    ports:
+      esp: P3-ESP1-pin26
+      tb: null
+      ceiling: P3-ESP1-utp-exit
+  - id: ckt-37
+    kind: switch
+    label: ESP1 GPIO 33 <- 1.17 Chodba rocker:down
+    trace: >-
+      C149-V | 1.17 Chodba | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
+      screw terminal GPIO 33 (pin 25)
+    deviceId: C149-V
+    wireClass: SW
     ports:
       esp: P3-ESP1-pin25
       tb: null
       ceiling: P3-ESP1-utp-exit
-  - id: ckt-32
-    kind: mmwave
-    label: ESP1 GPIO 26 <-> 1.20 Koupelna mmWave mmwave-tx
-    trace: >-
-      mmWave | 1.20 Koupelna | mmwave-tx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
-      GPIO 26
-    deviceId: C132-R
-    wireClass: MMWAVE
-    ports:
-      esp: P3-ESP1-pin29
-      tb: null
-      ceiling: P3-ESP1-utp-exit
-  - id: ckt-33
-    kind: mmwave
-    label: ESP1 GPIO 27 <-> 1.20 Koupelna mmWave mmwave-rx
-    trace: >-
-      mmWave | 1.20 Koupelna | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
-      GPIO 27
-    deviceId: C132-R
-    wireClass: MMWAVE
-    ports:
-      esp: P3-ESP1-pin27
-      tb: null
-      ceiling: P3-ESP1-utp-exit
-  - id: ckt-34
-    kind: switch
-    label: ESP1 GPIO 47 <- 1.20 Koupelna rocker:up
-    trace: >-
-      C132-V | 1.20 Koupelna | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
-      screw terminal GPIO 47 (pin 22)
-    deviceId: C132-V
-    wireClass: SW
-    ports:
-      esp: P3-ESP1-pin22
-      tb: null
-      ceiling: P3-ESP1-utp-exit
-  - id: ckt-35
-    kind: switch
-    label: ESP1 GPIO 48 <- 1.20 Koupelna rocker:down
-    trace: >-
-      C132-V | 1.20 Koupelna | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
-      P3-ESP1 screw terminal GPIO 48 (pin 21)
-    deviceId: C132-V
-    wireClass: SW
-    ports:
-      esp: P3-ESP1-pin21
-      tb: null
-      ceiling: P3-ESP1-utp-exit
-  - id: ckt-36
+  - id: ckt-38
     kind: pwm_drive
-    label: ESP1 GPIO 4 -> P3-D4184-13 Warm -> 1.16 Garáž (1.042 A)
+    label: ESP1 GPIO 4 -> P3-D4184-13 Warm -> 1.16 Garáž (8.333 A, 4-core CCT)
     trace: >-
       P3-ESP1 (header pin 12, GPIO 4, left) -> P3-D4184-13 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-      direct from top entry -> C15-S | 1.16 Garáž | Warm | 1.042 A / 25 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
+      direct from top entry (4-core CCT) -> C15-S | 1.16 Garáž | Warm | 8.333 A / 200 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C15-S
     wireClass: PWM_W
     ports:
@@ -1840,13 +2166,13 @@ circuits:
       lightReturn: light-C15-S-W-
       tb: null
       relay: null
-  - id: ckt-37
+  - id: ckt-39
     kind: pwm_drive
-    label: ESP1 GPIO 22 -> P3-D4184-14 Cool -> 1.16 Garáž (1.042 A)
+    label: ESP1 GPIO 22 -> P3-D4184-14 Cool -> 1.16 Garáž (8.333 A, 4-core CCT)
     trace: >-
       P3-ESP1 (header pin 32, GPIO 22, right) -> P3-D4184-14 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
-      direct from top entry -> C15-S | 1.16 Garáž | Cool | 1.042 A / 25 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
+      direct from top entry (4-core CCT) -> C15-S | 1.16 Garáž | Cool | 8.333 A / 200 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
     deviceId: C15-S
     wireClass: PWM_C
     ports:
@@ -1857,263 +2183,459 @@ circuits:
       lightReturn: light-C15-S-C-
       tb: null
       relay: null
-  - id: ckt-38
-    kind: mmwave
-    label: ESP1 GPIO 25 <-> 1.02 Obývák mmWave mmwave-tx
-    trace: >-
-      mmWave | 1.02 Obývák | mmwave-tx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
-      GPIO 25
-    deviceId: C165-R
-    wireClass: MMWAVE
-    ports:
-      esp: P3-ESP1-pin20
-      tb: null
-      ceiling: P3-ESP1-utp-exit
-  - id: ckt-39
-    kind: mmwave
-    label: ESP1 GPIO 54 <-> 1.02 Obývák mmWave mmwave-rx
-    trace: >-
-      mmWave | 1.02 Obývák | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1
-      GPIO 54
-    deviceId: C165-R
-    wireClass: MMWAVE
-    ports:
-      esp: P3-ESP1-pin1
-      tb: null
-      ceiling: P3-ESP1-utp-exit
   - id: ckt-40
-    kind: contact
-    label: ESP1 GPIO 7 <- 1.01 Zádveří DoorContact
-    trace: DoorContact | 1.01 Zádveří -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1 GPIO 7
-    deviceId: C90-M-1
-    wireClass: CONTACT
+    kind: switch
+    label: ESP2 GPIO 24 <- 1.16 Garáž rocker-1-1:up
+    trace: >-
+      C150-2V | 1.16 Garáž | rocker-1-1:up -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP2 screw terminal GPIO 24 (pin 19)
+    deviceId: C150-2V
+    wireClass: SW
     ports:
-      esp: P3-ESP1-pin17
+      esp: P3-ESP2-pin19
       tb: null
-      ceiling: P3-ESP1-utp-exit
+      ceiling: P3-ESP2-utp-exit
   - id: ckt-41
-    kind: contact
-    label: ESP1 GPIO 8 <- 1.01 Zádveří DoorContact
-    trace: DoorContact | 1.01 Zádveří -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP1 GPIO 8
-    deviceId: C90-M-2
-    wireClass: CONTACT
+    kind: switch
+    label: ESP2 GPIO 25 <- 1.16 Garáž rocker-1-1:down
+    trace: >-
+      C150-2V | 1.16 Garáž | rocker-1-1:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP2 screw terminal GPIO 25 (pin 20)
+    deviceId: C150-2V
+    wireClass: SW
     ports:
-      esp: P3-ESP1-pin16
+      esp: P3-ESP2-pin20
       tb: null
-      ceiling: P3-ESP1-utp-exit
+      ceiling: P3-ESP2-utp-exit
   - id: ckt-42
     kind: switch
-    label: ESP2 GPIO 19 <- 1.01 Zádveří rocker:up
+    label: ESP2 GPIO 18 <- 1.16 Garáž rocker-2-2:up
     trace: >-
-      C90-V | 1.01 Zádveří | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
-      screw terminal GPIO 19 (pin 2)
-    deviceId: C90-V
+      C150-2V | 1.16 Garáž | rocker-2-2:up -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP2 screw terminal GPIO 18 (pin 4)
+    deviceId: C150-2V
+    wireClass: SW
+    ports:
+      esp: P3-ESP2-pin4
+      tb: null
+      ceiling: P3-ESP2-utp-exit
+  - id: ckt-43
+    kind: switch
+    label: ESP2 GPIO 19 <- 1.16 Garáž rocker-2-2:down
+    trace: >-
+      C150-2V | 1.16 Garáž | rocker-2-2:down -> UTP 23-24 AWG direct to ESP | exits panel top ->
+      P3-ESP2 screw terminal GPIO 19 (pin 2)
+    deviceId: C150-2V
     wireClass: SW
     ports:
       esp: P3-ESP2-pin2
       tb: null
       ceiling: P3-ESP2-utp-exit
-  - id: ckt-43
-    kind: switch
-    label: ESP2 GPIO 23 <- 1.01 Zádveří rocker:down
-    trace: >-
-      C90-V | 1.01 Zádveří | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
-      screw terminal GPIO 23 (pin 31)
-    deviceId: C90-V
-    wireClass: SW
-    ports:
-      esp: P3-ESP2-pin31
-      tb: null
-      ceiling: P3-ESP2-utp-exit
   - id: ckt-44
-    kind: switch
-    label: ESP2 GPIO 26 <- 1.01 Zádveří rocker:up
-    trace: >-
-      C91-V | 1.01 Zádveří | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
-      screw terminal GPIO 26 (pin 29)
-    deviceId: C91-V
-    wireClass: SW
-    ports:
-      esp: P3-ESP2-pin29
-      tb: null
-      ceiling: P3-ESP2-utp-exit
-  - id: ckt-45
-    kind: switch
-    label: ESP2 GPIO 27 <- 1.01 Zádveří rocker:down
-    trace: >-
-      C91-V | 1.01 Zádveří | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
-      screw terminal GPIO 27 (pin 27)
-    deviceId: C91-V
-    wireClass: SW
-    ports:
-      esp: P3-ESP2-pin27
-      tb: null
-      ceiling: P3-ESP2-utp-exit
-  - id: ckt-46
-    kind: contact
-    label: ESP2 GPIO 32 <- 1.19 WC DoorContact
-    trace: DoorContact | 1.19 WC -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2 GPIO 32
-    deviceId: C93-M
-    wireClass: CONTACT
-    ports:
-      esp: P3-ESP2-pin26
-      tb: null
-      ceiling: P3-ESP2-utp-exit
-  - id: ckt-47
-    kind: switch
-    label: ESP2 GPIO 33 <- 1.19 WC rocker:up
-    trace: >-
-      C93-V | 1.19 WC | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2 screw
-      terminal GPIO 33 (pin 25)
-    deviceId: C93-V
-    wireClass: SW
-    ports:
-      esp: P3-ESP2-pin25
-      tb: null
-      ceiling: P3-ESP2-utp-exit
-  - id: ckt-48
-    kind: switch
-    label: ESP2 GPIO 46 <- 1.19 WC rocker:down
-    trace: >-
-      C93-V | 1.19 WC | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
-      screw terminal GPIO 46 (pin 24)
-    deviceId: C93-V
-    wireClass: SW
-    ports:
-      esp: P3-ESP2-pin24
-      tb: null
-      ceiling: P3-ESP2-utp-exit
-  - id: ckt-49
     kind: pwm_drive
-    label: ESP2 GPIO 4 -> P3-D4184-15 Warm -> 1.19 WC (0.25 A)
+    label: ESP2 GPIO 4 -> P3-D4184-15 White -> 1.16 Garáž (2.083 A, 2-core)
     trace: >-
-      P3-ESP2 (header pin 12, GPIO 4, left) -> P3-D4184-15 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-      direct from top entry -> C94-S | 1.19 WC | Warm | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
-      light +24V cores on red PTFIX only
-    deviceId: C94-S
-    wireClass: PWM_W
+      P3-ESP2 (header pin 12, GPIO 4, left) -> P3-D4184-15 PWM/TRIG -> OUT- (White) -> CYKY L-
+      direct from top entry (2-core) -> C152-S | 1.16 Garáž | White | 2.083 A / 50 W -> Module 24V
+      from PTFIX/PSU pair; light +24V cores on red PTFIX only
+    deviceId: C152-S
+    wireClass: PWM_WHITE
     ports:
       esp: P3-ESP2-pin12
       ampIn: P3-D4184-15-PWM
       ampGnd: P3-D4184-15-GND
       ampOut: P3-D4184-15-OUT-
-      lightReturn: light-C94-S-W-
+      lightReturn: light-C152-S-L-
+      tb: null
+      relay: null
+  - id: ckt-45
+    kind: pwm_drive
+    label: ESP3 GPIO 4 -> P3-D4184-16 Warm -> 1.17 Chodba (1.042 A, 4-core CCT)
+    trace: >-
+      P3-ESP3 (header pin 12, GPIO 4, left) -> P3-D4184-16 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      direct from top entry (4-core CCT) -> C161-S | 1.17 Chodba | Warm | 1.042 A / 25 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+    deviceId: C161-S
+    wireClass: PWM_W
+    ports:
+      esp: P3-ESP3-pin12
+      ampIn: P3-D4184-16-PWM
+      ampGnd: P3-D4184-16-GND
+      ampOut: P3-D4184-16-OUT-
+      lightReturn: light-C161-S-W-
+      tb: null
+      relay: null
+  - id: ckt-46
+    kind: pwm_drive
+    label: ESP3 GPIO 22 -> P3-D4184-17 Cool -> 1.17 Chodba (1.042 A, 4-core CCT)
+    trace: >-
+      P3-ESP3 (header pin 32, GPIO 22, right) -> P3-D4184-17 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      direct from top entry (4-core CCT) -> C161-S | 1.17 Chodba | Cool | 1.042 A / 25 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+    deviceId: C161-S
+    wireClass: PWM_C
+    ports:
+      esp: P3-ESP3-pin32
+      ampIn: P3-D4184-17-PWM
+      ampGnd: P3-D4184-17-GND
+      ampOut: P3-D4184-17-OUT-
+      lightReturn: light-C161-S-C-
+      tb: null
+      relay: null
+  - id: ckt-47
+    kind: pwm_drive
+    label: ESP1 GPIO 5 -> P3-D4184-18 Warm -> 1.17 Chodba (1.042 A, 4-core CCT)
+    trace: >-
+      P3-ESP1 (header pin 11, GPIO 5, left) -> P3-D4184-18 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      direct from top entry (4-core CCT) -> C162-S | 1.17 Chodba | Warm | 1.042 A / 25 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+    deviceId: C162-S
+    wireClass: PWM_W
+    ports:
+      esp: P3-ESP1-pin11
+      ampIn: P3-D4184-18-PWM
+      ampGnd: P3-D4184-18-GND
+      ampOut: P3-D4184-18-OUT-
+      lightReturn: light-C162-S-W-
+      tb: null
+      relay: null
+  - id: ckt-48
+    kind: pwm_drive
+    label: ESP1 GPIO 23 -> P3-D4184-19 Cool -> 1.17 Chodba (1.042 A, 4-core CCT)
+    trace: >-
+      P3-ESP1 (header pin 31, GPIO 23, right) -> P3-D4184-19 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      direct from top entry (4-core CCT) -> C162-S | 1.17 Chodba | Cool | 1.042 A / 25 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+    deviceId: C162-S
+    wireClass: PWM_C
+    ports:
+      esp: P3-ESP1-pin31
+      ampIn: P3-D4184-19-PWM
+      ampGnd: P3-D4184-19-GND
+      ampOut: P3-D4184-19-OUT-
+      lightReturn: light-C162-S-C-
+      tb: null
+      relay: null
+  - id: ckt-49
+    kind: pwm_drive
+    label: ESP2 GPIO 5 -> P3-D4184-20 Warm -> 1.17 Chodba (1.042 A, 4-core CCT)
+    trace: >-
+      P3-ESP2 (header pin 11, GPIO 5, left) -> P3-D4184-20 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      direct from top entry (4-core CCT) -> C163-S | 1.17 Chodba | Warm | 1.042 A / 25 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+    deviceId: C163-S
+    wireClass: PWM_W
+    ports:
+      esp: P3-ESP2-pin11
+      ampIn: P3-D4184-20-PWM
+      ampGnd: P3-D4184-20-GND
+      ampOut: P3-D4184-20-OUT-
+      lightReturn: light-C163-S-W-
       tb: null
       relay: null
   - id: ckt-50
     kind: pwm_drive
-    label: ESP2 GPIO 22 -> P3-D4184-16 Cool -> 1.19 WC (0.25 A)
+    label: ESP2 GPIO 22 -> P3-D4184-21 Cool -> 1.17 Chodba (1.042 A, 4-core CCT)
     trace: >-
-      P3-ESP2 (header pin 32, GPIO 22, right) -> P3-D4184-16 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
-      direct from top entry -> C94-S | 1.19 WC | Cool | 0.25 A / 6 W -> Module 24V from PTFIX/NDR;
-      light +24V cores on red PTFIX only
-    deviceId: C94-S
+      P3-ESP2 (header pin 32, GPIO 22, right) -> P3-D4184-21 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      direct from top entry (4-core CCT) -> C163-S | 1.17 Chodba | Cool | 1.042 A / 25 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+    deviceId: C163-S
     wireClass: PWM_C
     ports:
       esp: P3-ESP2-pin32
-      ampIn: P3-D4184-16-PWM
-      ampGnd: P3-D4184-16-GND
-      ampOut: P3-D4184-16-OUT-
-      lightReturn: light-C94-S-C-
+      ampIn: P3-D4184-21-PWM
+      ampGnd: P3-D4184-21-GND
+      ampOut: P3-D4184-21-OUT-
+      lightReturn: light-C163-S-C-
       tb: null
       relay: null
   - id: ckt-51
     kind: mmwave
-    label: ESP2 GPIO 47 <-> 1.19 WC mmWave mmwave-tx
+    label: ESP3 GPIO 16 <-> 1.02 Obývák mmWave mmwave-tx
     trace: >-
-      mmWave | 1.19 WC | mmwave-tx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2 GPIO
-      47
-    deviceId: NC-1.19-R
+      mmWave | 1.02 Obývák | mmwave-tx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP3
+      GPIO 16
+    deviceId: C165-R
     wireClass: MMWAVE
+    ports:
+      esp: P3-ESP3-pin6
+      tb: null
+      ceiling: P3-ESP3-utp-exit
+  - id: ckt-52
+    kind: mmwave
+    label: ESP3 GPIO 17 <-> 1.02 Obývák mmWave mmwave-rx
+    trace: >-
+      mmWave | 1.02 Obývák | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP3
+      GPIO 17
+    deviceId: C165-R
+    wireClass: MMWAVE
+    ports:
+      esp: P3-ESP3-pin5
+      tb: null
+      ceiling: P3-ESP3-utp-exit
+  - id: ckt-53
+    kind: pwm_drive
+    label: ESP3 GPIO 5 -> P3-D4184-22 White -> 1.16 Garáž (2.083 A, 2-core)
+    trace: >-
+      P3-ESP3 (header pin 11, GPIO 5, left) -> P3-D4184-22 PWM/TRIG -> OUT- (White) -> CYKY L-
+      direct from top entry (2-core) -> C40-S | 1.16 Garáž | White | 2.083 A / 50 W -> Module 24V
+      from PTFIX/PSU pair; light +24V cores on red PTFIX only
+    deviceId: C40-S
+    wireClass: PWM_WHITE
+    ports:
+      esp: P3-ESP3-pin11
+      ampIn: P3-D4184-22-PWM
+      ampGnd: P3-D4184-22-GND
+      ampOut: P3-D4184-22-OUT-
+      lightReturn: light-C40-S-L-
+      tb: null
+      relay: null
+  - id: ckt-54
+    kind: contact
+    label: ESP2 GPIO 26 <- 1.01 Zádveří DoorContact
+    trace: DoorContact | 1.01 Zádveří -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2 GPIO 26
+    deviceId: C90-M-1
+    wireClass: CONTACT
+    ports:
+      esp: P3-ESP2-pin29
+      tb: null
+      ceiling: P3-ESP2-utp-exit
+  - id: ckt-55
+    kind: contact
+    label: ESP2 GPIO 27 <- 1.01 Zádveří DoorContact
+    trace: DoorContact | 1.01 Zádveří -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2 GPIO 27
+    deviceId: C90-M-2
+    wireClass: CONTACT
+    ports:
+      esp: P3-ESP2-pin27
+      tb: null
+      ceiling: P3-ESP2-utp-exit
+  - id: ckt-56
+    kind: switch
+    label: ESP2 GPIO 32 <- 1.01 Zádveří rocker:up
+    trace: >-
+      C90-V | 1.01 Zádveří | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      screw terminal GPIO 32 (pin 26)
+    deviceId: C90-V
+    wireClass: SW
+    ports:
+      esp: P3-ESP2-pin26
+      tb: null
+      ceiling: P3-ESP2-utp-exit
+  - id: ckt-57
+    kind: switch
+    label: ESP2 GPIO 33 <- 1.01 Zádveří rocker:down
+    trace: >-
+      C90-V | 1.01 Zádveří | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      screw terminal GPIO 33 (pin 25)
+    deviceId: C90-V
+    wireClass: SW
+    ports:
+      esp: P3-ESP2-pin25
+      tb: null
+      ceiling: P3-ESP2-utp-exit
+  - id: ckt-58
+    kind: switch
+    label: ESP2 GPIO 46 <- 1.01 Zádveří rocker:up
+    trace: >-
+      C91-V | 1.01 Zádveří | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      screw terminal GPIO 46 (pin 24)
+    deviceId: C91-V
+    wireClass: SW
+    ports:
+      esp: P3-ESP2-pin24
+      tb: null
+      ceiling: P3-ESP2-utp-exit
+  - id: ckt-59
+    kind: switch
+    label: ESP2 GPIO 47 <- 1.01 Zádveří rocker:down
+    trace: >-
+      C91-V | 1.01 Zádveří | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      screw terminal GPIO 47 (pin 22)
+    deviceId: C91-V
+    wireClass: SW
     ports:
       esp: P3-ESP2-pin22
       tb: null
       ceiling: P3-ESP2-utp-exit
-  - id: ckt-52
-    kind: mmwave
-    label: ESP2 GPIO 48 <-> 1.19 WC mmWave mmwave-rx
+  - id: ckt-60
+    kind: contact
+    label: ESP3 GPIO 18 <- 1.19 WC DoorContact
+    trace: DoorContact | 1.19 WC -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP3 GPIO 18
+    deviceId: C93-M
+    wireClass: CONTACT
+    ports:
+      esp: P3-ESP3-pin4
+      tb: null
+      ceiling: P3-ESP3-utp-exit
+  - id: ckt-61
+    kind: switch
+    label: ESP3 GPIO 19 <- 1.19 WC rocker:up
     trace: >-
-      mmWave | 1.19 WC | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2 GPIO
-      48
+      C93-V | 1.19 WC | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP3 screw
+      terminal GPIO 19 (pin 2)
+    deviceId: C93-V
+    wireClass: SW
+    ports:
+      esp: P3-ESP3-pin2
+      tb: null
+      ceiling: P3-ESP3-utp-exit
+  - id: ckt-62
+    kind: switch
+    label: ESP3 GPIO 26 <- 1.19 WC rocker:down
+    trace: >-
+      C93-V | 1.19 WC | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP3
+      screw terminal GPIO 26 (pin 29)
+    deviceId: C93-V
+    wireClass: SW
+    ports:
+      esp: P3-ESP3-pin29
+      tb: null
+      ceiling: P3-ESP3-utp-exit
+  - id: ckt-63
+    kind: pwm_drive
+    label: ESP1 GPIO 6 -> P3-D4184-23 Warm -> 1.19 WC (0.25 A, 4-core CCT)
+    trace: >-
+      P3-ESP1 (header pin 10, GPIO 6, left) -> P3-D4184-23 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      direct from top entry (4-core CCT) -> C94-S | 1.19 WC | Warm | 0.25 A / 6 W -> Module 24V from
+      PTFIX/PSU pair; light +24V cores on red PTFIX only
+    deviceId: C94-S
+    wireClass: PWM_W
+    ports:
+      esp: P3-ESP1-pin10
+      ampIn: P3-D4184-23-PWM
+      ampGnd: P3-D4184-23-GND
+      ampOut: P3-D4184-23-OUT-
+      lightReturn: light-C94-S-W-
+      tb: null
+      relay: null
+  - id: ckt-64
+    kind: pwm_drive
+    label: ESP1 GPIO 26 -> P3-D4184-24 Cool -> 1.19 WC (0.25 A, 4-core CCT)
+    trace: >-
+      P3-ESP1 (header pin 29, GPIO 26, right) -> P3-D4184-24 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      direct from top entry (4-core CCT) -> C94-S | 1.19 WC | Cool | 0.25 A / 6 W -> Module 24V from
+      PTFIX/PSU pair; light +24V cores on red PTFIX only
+    deviceId: C94-S
+    wireClass: PWM_C
+    ports:
+      esp: P3-ESP1-pin29
+      ampIn: P3-D4184-24-PWM
+      ampGnd: P3-D4184-24-GND
+      ampOut: P3-D4184-24-OUT-
+      lightReturn: light-C94-S-C-
+      tb: null
+      relay: null
+  - id: ckt-65
+    kind: mmwave
+    label: ESP3 GPIO 27 <-> 1.19 WC mmWave mmwave-tx
+    trace: >-
+      mmWave | 1.19 WC | mmwave-tx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP3 GPIO
+      27
     deviceId: NC-1.19-R
     wireClass: MMWAVE
+    ports:
+      esp: P3-ESP3-pin27
+      tb: null
+      ceiling: P3-ESP3-utp-exit
+  - id: ckt-66
+    kind: mmwave
+    label: ESP3 GPIO 32 <-> 1.19 WC mmWave mmwave-rx
+    trace: >-
+      mmWave | 1.19 WC | mmwave-rx -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP3 GPIO
+      32
+    deviceId: NC-1.19-R
+    wireClass: MMWAVE
+    ports:
+      esp: P3-ESP3-pin26
+      tb: null
+      ceiling: P3-ESP3-utp-exit
+  - id: ckt-67
+    kind: pwm_drive
+    label: ESP2 GPIO 6 -> P3-D4184-25 Warm -> 1.01 Zádveří (0.25 A, 4-core CCT)
+    trace: >-
+      P3-ESP2 (header pin 10, GPIO 6, left) -> P3-D4184-25 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      direct from top entry (4-core CCT) -> Q132-S | 1.01 Zádveří | Warm | 0.25 A / 6 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+    deviceId: Q132-S
+    wireClass: PWM_W
+    ports:
+      esp: P3-ESP2-pin10
+      ampIn: P3-D4184-25-PWM
+      ampGnd: P3-D4184-25-GND
+      ampOut: P3-D4184-25-OUT-
+      lightReturn: light-Q132-S-W-
+      tb: null
+      relay: null
+  - id: ckt-68
+    kind: pwm_drive
+    label: ESP2 GPIO 23 -> P3-D4184-26 Cool -> 1.01 Zádveří (0.25 A, 4-core CCT)
+    trace: >-
+      P3-ESP2 (header pin 31, GPIO 23, right) -> P3-D4184-26 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      direct from top entry (4-core CCT) -> Q132-S | 1.01 Zádveří | Cool | 0.25 A / 6 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+    deviceId: Q132-S
+    wireClass: PWM_C
+    ports:
+      esp: P3-ESP2-pin31
+      ampIn: P3-D4184-26-PWM
+      ampGnd: P3-D4184-26-GND
+      ampOut: P3-D4184-26-OUT-
+      lightReturn: light-Q132-S-C-
+      tb: null
+      relay: null
+  - id: ckt-69
+    kind: pwm_drive
+    label: ESP3 GPIO 6 -> P3-D4184-27 Warm -> 1.01 Zádveří (0.25 A, 4-core CCT)
+    trace: >-
+      P3-ESP3 (header pin 10, GPIO 6, left) -> P3-D4184-27 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
+      direct from top entry (4-core CCT) -> Q133-S | 1.01 Zádveří | Warm | 0.25 A / 6 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+    deviceId: Q133-S
+    wireClass: PWM_W
+    ports:
+      esp: P3-ESP3-pin10
+      ampIn: P3-D4184-27-PWM
+      ampGnd: P3-D4184-27-GND
+      ampOut: P3-D4184-27-OUT-
+      lightReturn: light-Q133-S-W-
+      tb: null
+      relay: null
+  - id: ckt-70
+    kind: pwm_drive
+    label: ESP3 GPIO 23 -> P3-D4184-28 Cool -> 1.01 Zádveří (0.25 A, 4-core CCT)
+    trace: >-
+      P3-ESP3 (header pin 31, GPIO 23, right) -> P3-D4184-28 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
+      direct from top entry (4-core CCT) -> Q133-S | 1.01 Zádveří | Cool | 0.25 A / 6 W -> Module
+      24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+    deviceId: Q133-S
+    wireClass: PWM_C
+    ports:
+      esp: P3-ESP3-pin31
+      ampIn: P3-D4184-28-PWM
+      ampGnd: P3-D4184-28-GND
+      ampOut: P3-D4184-28-OUT-
+      lightReturn: light-Q133-S-C-
+      tb: null
+      relay: null
+  - id: ckt-71
+    kind: switch
+    label: ESP2 GPIO 48 <- 1.01 Zádveří rocker:up
+    trace: >-
+      Q92-V | 1.01 Zádveří | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      screw terminal GPIO 48 (pin 21)
+    deviceId: Q92-V
+    wireClass: SW
     ports:
       esp: P3-ESP2-pin21
       tb: null
       ceiling: P3-ESP2-utp-exit
-  - id: ckt-53
-    kind: pwm_drive
-    label: ESP3 GPIO 4 -> P3-D4184-17 Warm -> 1.01 Zádveří (0.25 A)
-    trace: >-
-      P3-ESP3 (header pin 12, GPIO 4, left) -> P3-D4184-17 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-      direct from top entry -> Q132-S | 1.01 Zádveří | Warm | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
-    deviceId: Q132-S
-    wireClass: PWM_W
-    ports:
-      esp: P3-ESP3-pin12
-      ampIn: P3-D4184-17-PWM
-      ampGnd: P3-D4184-17-GND
-      ampOut: P3-D4184-17-OUT-
-      lightReturn: light-Q132-S-W-
-      tb: null
-      relay: null
-  - id: ckt-54
-    kind: pwm_drive
-    label: ESP3 GPIO 22 -> P3-D4184-18 Cool -> 1.01 Zádveří (0.25 A)
-    trace: >-
-      P3-ESP3 (header pin 32, GPIO 22, right) -> P3-D4184-18 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
-      direct from top entry -> Q132-S | 1.01 Zádveří | Cool | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
-    deviceId: Q132-S
-    wireClass: PWM_C
-    ports:
-      esp: P3-ESP3-pin32
-      ampIn: P3-D4184-18-PWM
-      ampGnd: P3-D4184-18-GND
-      ampOut: P3-D4184-18-OUT-
-      lightReturn: light-Q132-S-C-
-      tb: null
-      relay: null
-  - id: ckt-55
-    kind: pwm_drive
-    label: ESP1 GPIO 5 -> P3-D4184-19 Warm -> 1.01 Zádveří (0.25 A)
-    trace: >-
-      P3-ESP1 (header pin 11, GPIO 5, left) -> P3-D4184-19 PWM/TRIG -> OUT- (Warm) -> CYKY Warm-
-      direct from top entry -> Q133-S | 1.01 Zádveří | Warm | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
-    deviceId: Q133-S
-    wireClass: PWM_W
-    ports:
-      esp: P3-ESP1-pin11
-      ampIn: P3-D4184-19-PWM
-      ampGnd: P3-D4184-19-GND
-      ampOut: P3-D4184-19-OUT-
-      lightReturn: light-Q133-S-W-
-      tb: null
-      relay: null
-  - id: ckt-56
-    kind: pwm_drive
-    label: ESP1 GPIO 23 -> P3-D4184-20 Cool -> 1.01 Zádveří (0.25 A)
-    trace: >-
-      P3-ESP1 (header pin 31, GPIO 23, right) -> P3-D4184-20 PWM/TRIG -> OUT- (Cool) -> CYKY Cool-
-      direct from top entry -> Q133-S | 1.01 Zádveří | Cool | 0.25 A / 6 W -> Module 24V from
-      PTFIX/NDR; light +24V cores on red PTFIX only
-    deviceId: Q133-S
-    wireClass: PWM_C
-    ports:
-      esp: P3-ESP1-pin31
-      ampIn: P3-D4184-20-PWM
-      ampGnd: P3-D4184-20-GND
-      ampOut: P3-D4184-20-OUT-
-      lightReturn: light-Q133-S-C-
-      tb: null
-      relay: null
-  - id: ckt-57
+  - id: ckt-72
     kind: switch
-    label: ESP2 GPIO 54 <- 1.01 Zádveří rocker:up
+    label: ESP2 GPIO 54 <- 1.01 Zádveří rocker:down
     trace: >-
-      Q92-V | 1.01 Zádveří | rocker:up -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
+      Q92-V | 1.01 Zádveří | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
       screw terminal GPIO 54 (pin 1)
     deviceId: Q92-V
     wireClass: SW
@@ -2121,29 +2643,17 @@ circuits:
       esp: P3-ESP2-pin1
       tb: null
       ceiling: P3-ESP2-utp-exit
-  - id: ckt-58
-    kind: switch
-    label: ESP2 GPIO 8 <- 1.01 Zádveří rocker:down
-    trace: >-
-      Q92-V | 1.01 Zádveří | rocker:down -> UTP 23-24 AWG direct to ESP | exits panel top -> P3-ESP2
-      screw terminal GPIO 8 (pin 16)
-    deviceId: Q92-V
-    wireClass: SW
-    ports:
-      esp: P3-ESP2-pin16
-      tb: null
-      ceiling: P3-ESP2-utp-exit
   - id: ckt-mains-24
     kind: mains_power
-    label: 230 V -> RCBO -> NDR-240-24
-    trace: Mains L/N/PE (bottom entry) -> ABB DS201 B16 A30 -> Mean Well NDR-240-24 TB1 (FG, AC/N, AC/L)
+    label: 230 V -> ABB DS201 C16 A30 -> XDR-960E-24
+    trace: Mains L/N/PE (bottom entry) -> ABB DS201 C16 A30 -> Mean Well XDR-960E-24 TB1 (FG, AC/N, AC/L)
     deviceId: null
     wireClass: L
     ports: null
   - id: ckt-mains-5
     kind: mains_power
     label: 230 V -> RCBO -> HDR-30-5
-    trace: Mains L/N (bottom) -> ABB DS201 B16 A30 -> Mean Well HDR-30-5 (AC/L, AC/N)
+    trace: Mains L/N (bottom) -> ABB DS201 C16 A30 -> Mean Well HDR-30-5 (AC/L, AC/N)
     deviceId: null
     wireClass: L
     ports: null
@@ -2156,10 +2666,10 @@ circuits:
     ports: null
   - id: ckt-24v-dist
     kind: dc_power
-    label: Mean Well NDR-240-24 -> PTFIX +24V / -24V
+    label: Mean Well XDR-960E-24 -> PTFIX +24V / -24V (1 pair per PSU)
     trace: >-
-      Mean Well NDR-240-24 TB2 (+V/-V) -> red/black PTFIX feed-in; D4184 24V+/- from PTFIX; light
-      +24V cores on red PTFIX only
+      Mean Well XDR-960E-24 TB2 (+V/-V) -> matching red/black PTFIX feed-in; D4184 24V+/- from that
+      PTFIX pair; light +24V cores on red PTFIX only; independent supplies (no parallel)
     deviceId: null
     wireClass: V24
     ports: null
@@ -2182,16 +2692,23 @@ circuits:
       entry: eth-uplink-entry
       switch: unifi-P1
 summary:
-  fixtures: 30
-  lights: 10
-  switchDevices: 9
+  fixtures: 37
+  lights: 15
+  cctLights: 13
+  dimmableLights: 2
+  outdoorLamps: 3
+  switchDevices: 11
   blinds: 0
   sensors: 11
-  pwmChannels: 20
+  pwmChannels: 28
   espCount: 3
-  pwmAmps: 20
+  pwmAmps: 28
+  psuCount: 1
+  psuModel: Mean Well XDR-960E-24
+  ptfixPairs: 1
+  rcboCount: 1
   ptfixPorts: 24
-  dinModulesUsed: 22
+  dinModulesUsed: 24
   dinModulesCapacity: 30
   enclosure:
     widthMm: 600
@@ -2203,41 +2720,49 @@ summary:
       enclosureDepthMm: 300
       mountingPlateMm: 2
       dinRailMm: 7.5
-      deepestComponentMm: 113.5
-      deepestComponentLabel: Mean Well NDR-240-24
+      deepestComponentMm: 132
+      deepestComponentLabel: Mean Well XDR-960E-24
       frontDoorClearanceMm: 30
-      requiredMm: 153
+      requiredMm: 171.5
       ok: true
       seriesNote: Provisional Schrack Technik wall-mount steel enclosure, 600 × 800 × 300 mm class
   assumedBoardMm:
     width: 600
     height: 780.2
   sizeNote: >-
-    Panel 3 real hardware 600 x 780.2 x 300 mm (PTFIX / Flex Mini / Mean Well NDR-240-24 / Waveshare
-    / D4184 / Eaton Z-SD230-BS; provisional).
+    Panel 3 real hardware 600 x 780.2 x 300 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 /
+    Waveshare / D4184 / Eaton Z-SD230-BS; provisional).
   boardSynced: false
 checks:
   gpioConflicts: []
   overlaps: []
   overflows: []
   gpioRemapNotes:
-    - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 18) for C104-S pwm-warm
-    - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 19) for C104-S pwm-cool
-    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 20) for C105-S pwm-warm
-    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 21) for C105-S pwm-cool
-    - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 47) for C108-S pwm-warm
+    - PWM balanced onto P3-ESP1 (was P3-ESP2 GPIO 46) for C103-S pwm-warm
+    - PWM balanced onto P3-ESP1 (was P3-ESP2 GPIO 33) for C103-S pwm-cool
+    - PWM balanced onto P3-ESP1 (was P3-ESP3 GPIO 19) for C106-S pwm-warm
+    - PWM balanced onto P3-ESP1 (was P3-ESP3 GPIO 47) for C106-S pwm-cool
+    - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 54) for C108-S pwm-warm
     - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 48) for C108-S pwm-cool
-    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 54) for C109-S pwm-cool
-    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 6) for Q132-S pwm-warm
-    - Home GPIO 2 already used on P3-ESP1; overflow to P3-ESP2 for C90-V sw-up
-    - Home GPIO 3 already used on P3-ESP1; overflow to P3-ESP2 for C90-V sw-dn
-    - Home GPIO 4 already used on P3-ESP1; overflow to P3-ESP2 for C91-V sw-up
-    - Home GPIO 5 already used on P3-ESP1; overflow to P3-ESP2 for C91-V sw-dn
+    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 19) for C109-S pwm-warm
+    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 47) for C109-S pwm-cool
+    - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 14) for C152-S pwm-white
+    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 18) for C161-S pwm-warm
+    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 46) for C161-S pwm-cool
+    - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 16) for C163-S pwm-warm
+    - PWM balanced onto P3-ESP2 (was P3-ESP1 GPIO 32) for C163-S pwm-cool
+    - PWM balanced onto P3-ESP3 (was P3-ESP1 GPIO 26) for C40-S pwm-white
+    - PWM balanced onto P3-ESP1 (was P3-ESP3 GPIO 18) for C94-S pwm-warm
+    - PWM balanced onto P3-ESP1 (was P3-ESP3 GPIO 46) for C94-S pwm-cool
+    - PWM balanced onto P3-ESP3 (was P3-ESP2 GPIO 19) for Q133-S pwm-warm
+    - PWM balanced onto P3-ESP3 (was P3-ESP2 GPIO 47) for Q133-S pwm-cool
   allIndoorLightsWired: true
-  headerRemapCount: 52
+  headerRemapCount: 58
   hybridTerminations: true
   noWago: true
   noWago2002: true
   pwmOnInputOnlyGpios: []
   serviceSocket: true
   blindRelays: 0
+  independentPsus: true
+  parallelOperation: false
