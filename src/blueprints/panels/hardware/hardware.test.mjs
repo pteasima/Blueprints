@@ -56,6 +56,28 @@ assert.equal(svg.includes("Lite 8 PoE"), false, "no UniFi Lite 8");
 assert.ok(svg.includes('data-hardware="1"'), "hardware mode flag");
 assert.ok(svg.includes('id="canvas-bg"'), "explicit light canvas background");
 assert.match(svg, /^<\?xml version="1\.0"/);
+assert.ok(svg.includes('class="zone-pill"'), "zone labels have opaque pills");
+assert.ok(
+  svg.includes("No DIN field TB. +24V on red PTFIX."),
+  "summary footer line 1 wrapped",
+);
+assert.ok(
+  svg.includes("Warm-/Cool- direct to D4184 OUT-."),
+  "summary footer line 2 wrapped",
+);
+// D4184 top row stays clear of the duct above (header breathing room)
+{
+  const ductBottom =
+    layout.placement.zones.upper.y +
+    layout.placement.zones.upper.heightMm +
+    layout.placement.ductMm;
+  for (const pwm of layout.placement.pwms) {
+    assert.ok(
+      pwm.y - 2.5 >= ductBottom + 2,
+      `${pwm.id} D4184 header too close to duct (${pwm.y} vs duct ${ductBottom})`,
+    );
+  }
+}
 // Light-on-dark labels must use style= fill (CSS .label/.micro would otherwise win)
 assert.ok(
   /style="fill:#fff"/.test(svg) || /style="fill:#f1f5f9"/.test(svg),

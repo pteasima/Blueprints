@@ -715,7 +715,8 @@ function placeComponents(wiring, remapped, circuits) {
   }
 
   // --- Electronics: ESP groups packed across width ---
-  let elecY = oy + upperH + duct + 10;
+  // Extra clearance after upper duct so D4184 headers have ~3 mm breathing room
+  let elecY = oy + upperH + duct + 14;
   const placedEsps = [];
   const placedPwms = [];
   let ptfixOutIdx = 0;
@@ -786,14 +787,13 @@ function placeComponents(wiring, remapped, circuits) {
       placedEsps.push(espPos);
 
       const bankX = espX + carrier.w + pinCalloutRightMm + espPwmGutterMm;
+      // Keep D4184 header >=3 mm clear of the duct above (do not center upward into duct)
+      const bankTop = Math.max(rowY + 4, rowY + (carrier.h - bank.h) / 2);
       g.pwms.forEach((p, pi) => {
         const col = Math.floor(pi / 2);
         const rowIdx = pi % 2;
         const mx = bankX + col * (d4184Mm.w + d4184GapX);
-        const my =
-          rowY +
-          (carrier.h - bank.h) / 2 +
-          rowIdx * (d4184Mm.h + d4184GapY);
+        const my = bankTop + rowIdx * (d4184Mm.h + d4184GapY);
         const circ = p.circuit;
         const colorLabel = circ.color === "warm" ? "Warm" : "Cool";
         const pwmPos = {
@@ -814,29 +814,30 @@ function placeComponents(wiring, remapped, circuits) {
           pcb: cat.d4184.pcbMm,
           label: `${circ.roomName} | ${colorLabel}`,
         };
+        // Port Y must match drawD4184 pad positions (pcbY = my+6)
         ports[`${p.id}-PWM`] = {
-          x: mx + 3.5,
-          y: my + 16,
+          x: mx + 4,
+          y: my + 20,
           label: `${p.id} PWM/TRIG | GPIO ${circ.gpio}`,
         };
         ports[`${p.id}-GND`] = {
-          x: mx + 3.5,
-          y: my + 34,
+          x: mx + 4,
+          y: my + 36,
           label: `${p.id} GND`,
         };
         ports[`${p.id}-24V+`] = {
           x: mx + d4184Mm.w / 2 - 5,
-          y: my + 5,
+          y: my + 11,
           label: `${p.id} 24V+`,
         };
         ports[`${p.id}-24V-`] = {
           x: mx + d4184Mm.w / 2 + 5,
-          y: my + 5,
+          y: my + 11,
           label: `${p.id} 24V-`,
         };
         ports[`${p.id}-OUT-`] = {
-          x: mx + d4184Mm.w - 3.5,
-          y: my + d4184Mm.h / 2,
+          x: mx + d4184Mm.w - 4,
+          y: my + 28,
           label: `${p.id} OUT- | ${circ.roomName} ${colorLabel}`,
         };
         // Assign PTFIX outlet indices for module supply

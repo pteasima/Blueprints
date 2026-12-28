@@ -80,11 +80,13 @@ export function renderPanel3HardwareSvg(layout) {
   );
   parts.push(`<rect class="box" x="0" y="0" width="${W}" height="${H}" rx="3"/>`);
 
-  drawZones(parts, p);
+  drawZones(parts, p); // zone geometry (ducts / barrier) under wires
   drawWires(parts, p, layout);
   drawUpper(parts, p, layout);
   drawElectronics(parts, p, layout);
   drawMains(parts, p);
+  // Zone title pills last so left-channel wires cannot cover them
+  drawZoneLabels(parts, p);
 
   parts.push(`</g>`);
 
@@ -117,9 +119,6 @@ export function renderPanel3HardwareSvg(layout) {
 function drawZones(parts, p) {
   for (const [id, z] of Object.entries(p.zones)) {
     parts.push(`<g id="zone-${id}" data-zone="${id}">`);
-    parts.push(
-      `<text class="zone" x="8" y="${z.y - 3}">${esc(z.label)} | ${Math.round(z.heightMm)} mm</text>`,
-    );
     if (id === "barrier") {
       parts.push(
         `<rect class="barrier" x="25" y="${z.y}" width="${p.railWidthMm}" height="${z.heightMm}"/>`,
@@ -139,6 +138,31 @@ function drawZones(parts, p) {
       `<text class="micro" x="24" y="${ductY + 11}">slotted cable duct</text>`,
     );
   });
+}
+
+/** Opaque zone titles drawn above wires so left bundles cannot cover them. */
+function drawZoneLabels(parts, p) {
+  // Past the densest left vertical wire channel (~x 20-90)
+  const zoneLabelX = 110;
+  const shortZone = {
+    upper: "TOP | PTFIX + Flex Mini + PSUs",
+    electronics: "Electronics | ESP32-P4 + D4184",
+    barrier: "SELV / mains barrier",
+    mains: "BOTTOM | Mains 230 V",
+  };
+  parts.push(`<g id="zone-labels">`);
+  for (const [id, z] of Object.entries(p.zones)) {
+    const label = `${shortZone[id] || z.label} | ${Math.round(z.heightMm)} mm`;
+    const approxW = Math.min(260, 6.1 * label.length + 8);
+    const ly = z.y - 3;
+    parts.push(
+      `<rect class="zone-pill" x="${zoneLabelX - 4}" y="${ly - 9}" width="${approxW}" height="12" rx="2" fill="#ffffff" stroke="#c5c0b5" stroke-width="0.5"/>`,
+    );
+    parts.push(
+      `<text class="zone" x="${zoneLabelX}" y="${ly}">${esc(label)}</text>`,
+    );
+  }
+  parts.push(`</g>`);
 }
 
 function drawUpper(parts, p, layout) {
@@ -456,18 +480,18 @@ function drawD4184(parts, pwm, layout) {
   );
   // Dark PCB inset — internal labels are light-on-dark for contrast
   const pcbW = pwm.w - 4;
-  const pcbH = pwm.h - 12;
+  const pcbH = pwm.h - 10;
   const pcbX = pwm.x + 2;
-  const pcbY = pwm.y + 8;
+  const pcbY = pwm.y + 6;
   parts.push(
     `<rect x="${pcbX}" y="${pcbY}" width="${pcbW}" height="${pcbH}" fill="#1e293b" stroke="#64748b" stroke-width="0.3" rx="0.5"/>`,
   );
-  // Title above the holder (clear of 24V screws)
+  // Title above holder — layout leaves >=3 mm to duct; keep ~2.5 mm above card
   parts.push(
-    `<text class="micro" x="${pwm.x + pwm.w / 2}" y="${pwm.y - 1.2}" text-anchor="middle" fill="#334155">D4184</text>`,
+    `<text class="micro" x="${pwm.x + pwm.w / 2}" y="${pwm.y - 2.5}" text-anchor="middle" fill="#334155">D4184</text>`,
   );
 
-  // Screws first
+  // Five pads: 24V+/- top, PWM mid-left, GND low-left, OUT- mid-right
   const term = (key, x, y, fill, circuitId) => {
     parts.push(
       `<g class="hit" data-port="${esc(pwm.id)}-${esc(key)}" data-circuit="${esc(circuitId || circ?.id || "")}" data-search="${esc(`${pwm.id} ${key} ${search}`)}">`,
@@ -475,40 +499,43 @@ function drawD4184(parts, pwm, layout) {
     parts.push(`<circle class="screw" cx="${x}" cy="${y}" r="1.35" fill="${fill}"/>`);
     parts.push(`</g>`);
   };
-  const sxP = pwm.x + 4;
-  const sxG = pwm.x + 4;
+  const sxL = pwm.x + 4;
   const sxOut = pwm.x + pwm.w - 4;
   const sy24 = pcbY + 5;
-  const syP = pcbY + 15;
-  const syG = pcbY + 27;
-  const syOut = pcbY + pcbH / 2;
+  const syP = pcbY + 13;
+  const syOut = pcbY + 22;
+  const syG = pcbY + 31;
   term("24V+", pwm.x + pwm.w / 2 - 5, sy24, "#ef4444", "ckt-24v-dist");
   term("24V-", pwm.x + pwm.w / 2 + 5, sy24, "#94a3b8", "ckt-24v-dist");
-  term("PWM", sxP, syP, warm ? "#F9A825" : "#00ACC1");
-  term("GND", sxG, syG, "#cbd5e1");
+  term("PWM", sxL, syP, warm ? "#F9A825" : "#00ACC1");
+  term("GND", sxL, syG, "#cbd5e1");
   term("OUT-", sxOut, syOut, warm ? "#FF8F00" : "#38bdf8");
 
-  // High-contrast labels — inline style so CSS .micro dark fill cannot win
+  // Distinct columns (24 mm wide): +/− top; PWM above left pad; GND below left pad;
+  // OUT- stacked on the right pad. No shared x-span between PWM and OUT.
   parts.push(
-    `<text class="micro" x="${pwm.x + pwm.w / 2 - 5}" y="${sy24 - 3}" text-anchor="middle" style="fill:#fca5a5">+</text>`,
+    `<text class="micro" x="${pwm.x + pwm.w / 2 - 5}" y="${sy24 - 2.8}" text-anchor="middle" style="fill:#fca5a5">+</text>`,
   );
   parts.push(
-    `<text class="micro" x="${pwm.x + pwm.w / 2 + 5}" y="${sy24 - 3}" text-anchor="middle" style="fill:#e2e8f0">-</text>`,
+    `<text class="micro" x="${pwm.x + pwm.w / 2 + 5}" y="${sy24 - 2.8}" text-anchor="middle" style="fill:#e2e8f0">-</text>`,
   );
   parts.push(
-    `<text class="micro" x="${sxP + 4}" y="${syP + 1.2}" style="fill:#f1f5f9">PWM</text>`,
+    `<text class="micro" x="${sxL}" y="${syP - 2.6}" text-anchor="middle" style="fill:#f1f5f9">PWM</text>`,
   );
   parts.push(
-    `<text class="micro" x="${sxG + 4}" y="${syG + 1.2}" style="fill:#f1f5f9">GND</text>`,
+    `<text class="micro" x="${sxL}" y="${syG + 4.2}" text-anchor="middle" style="fill:#f1f5f9">GND</text>`,
   );
+  const outChars = ["O", "U", "T", "-"];
+  outChars.forEach((ch, i) => {
+    parts.push(
+      `<text class="micro" x="${sxOut}" y="${syOut - 4.8 + i * 3.5}" text-anchor="middle" style="fill:#bae6fd">${ch}</text>`,
+    );
+  });
   parts.push(
-    `<text class="micro" x="${sxOut - 3.5}" y="${syOut - 3}" text-anchor="end" style="fill:#bae6fd">OUT-</text>`,
-  );
-  parts.push(
-    `<text class="micro" x="${pwm.x + pwm.w / 2}" y="${pcbY + pcbH - 3}" text-anchor="middle" style="fill:#fde68a">${esc(colorLabel)}</text>`,
+    `<text class="micro" x="${pwm.x + pwm.w / 2 + 3}" y="${pcbY + pcbH - 2.2}" text-anchor="middle" style="fill:#fde68a">${esc(colorLabel)}</text>`,
   );
 
-  // Room/GPIO below holder — lands in the 14 mm inter-row gap
+  // Room/GPIO below holder — lands in the inter-row gap
   parts.push(
     `<text class="callout" x="${pwm.x + pwm.w / 2}" y="${pwm.y + pwm.h + 4.5}" text-anchor="middle">${esc(shortRoom(pwm.roomName))} GPIO${pwm.gpio}</text>`,
   );
@@ -742,9 +769,19 @@ function drawLegend(parts, layout, x, y0) {
     );
     y += 12;
   }
-  parts.push(
-    `<text class="sub" x="0" y="${y + 10}" style="font-size:8px">No DIN field TB. +24V on red PTFIX. Warm-/Cool- direct to D4184 OUT-. UTP on ESP screws. ETH to Flex Mini P1. 230V bottom.</text>`,
-  );
+  // Wrap footer so it stays inside the legend column (~340 px usable)
+  const footerLines = [
+    "No DIN field TB. +24V on red PTFIX.",
+    "Warm-/Cool- direct to D4184 OUT-.",
+    "UTP on ESP screws. ETH to Flex Mini P1. 230V bottom.",
+  ];
+  let fy = y + 10;
+  for (const line of footerLines) {
+    parts.push(
+      `<text class="sub" x="0" y="${fy}" style="font-size:8px">${esc(line)}</text>`,
+    );
+    fy += 11;
+  }
   parts.push(`</g>`);
 }
 
