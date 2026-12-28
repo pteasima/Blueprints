@@ -25,6 +25,7 @@
  * @property {number} fadeDownMs
  * @property {number} flashPulseMs
  * @property {number} flashCount
+ * @property {number} roomResetFlashCount
  * @property {number} blindsTravelMs
  * @property {number} brightnessRampMs
  * @property {number} flashLiftPct
@@ -41,7 +42,10 @@ export const DEFAULT_TIMING = Object.freeze({
   fadeUpMs: 150,
   fadeDownMs: 1400,
   flashPulseMs: 110,
-  flashCount: 2,
+  /** Default relative flash pulses (mode enter/exit, off→manual). Room reset uses 2. */
+  flashCount: 1,
+  /** Distinct double-pulse count for long-press Down room reset → autonomous. */
+  roomResetFlashCount: 2,
   blindsTravelMs: 2800,
   brightnessRampMs: 2500,
   /** Brighten this many points above the current level (ambient/task). */
@@ -145,7 +149,7 @@ export const GRAPH = Object.freeze({
     { from: "full", to: "task", trigger: "pressdown", label: "Up", edge: "up" },
     { from: "*", to: "off", trigger: "pressdown", label: "Down short", edge: "down" },
     { from: "off", to: "off_manual", trigger: "pressdown", label: "Down while off", edge: "down" },
-    { from: "*", to: "room_reset", trigger: "hold", label: "Down hold", edge: "down" },
+    { from: "*", to: "room_reset", trigger: "hold", label: "Down hold · 2× flash", edge: "down" },
     { from: "*", to: "brightness", trigger: "multi", label: "2× Down", edge: "down" },
     { from: "*", to: "reserved_3x", trigger: "multi", label: "3× Down", edge: "down" },
     { from: "*", to: "blinds_idle", trigger: "combo", label: "Down→Up", edge: "combo" },
@@ -272,6 +276,8 @@ export function createSwitchLabMachine(opts = {}) {
   let flashPeakCool = 0;
   let flashDip = false;
   let flashPhase = 0;
+  /** Active pulse count for the current flash (1 = single, 2 = room-reset double). */
+  let flashPulseCount = 0;
 
   /** @type {BlindMotion} */
   let blindMotion = "idle";
@@ -398,14 +404,22 @@ export function createSwitchLabMachine(opts = {}) {
     if (u >= 1) fading = false;
   }
 
-  function startFlash(fromWarm = warm, fromCool = cool) {
+  /**
+   * Start a relative feedback flash.
+   * @param {number} [fromWarm]
+   * @param {number} [fromCool]
+   * @param {{ count?: number }} [opts] — pulse count (default timing.flashCount = 1)
+   */
+  function startFlash(fromWarm = warm, fromCool = cool, opts = {}) {
     const targets = relativeFlashTargets(fromWarm, fromCool, timing);
     flashBaseWarm = targets.baseWarm;
     flashBaseCool = targets.baseCool;
     flashPeakWarm = targets.peakWarm;
     flashPeakCool = targets.peakCool;
     flashDip = targets.dip;
-    const total = timing.flashPulseMs * timing.flashCount * 2;
+    const count = Math.max(1, opts.count ?? timing.flashCount);
+    flashPulseCount = count;
+    const total = timing.flashPulseMs * count * 2;
     flashStartAt = nowFn();
     flashUntil = flashStartAt + total;
     flashPhase = 0;
@@ -413,6 +427,7 @@ export function createSwitchLabMachine(opts = {}) {
     emit("flash", {
       until: flashUntil,
       dip: flashDip,
+      count,
       peakWarm: flashPeakWarm,
       peakCool: flashPeakCool,
       baseWarm: flashBaseWarm,
@@ -425,7 +440,7 @@ export function createSwitchLabMachine(opts = {}) {
   }
 
   /**
-   * Triangle pulse 0→1→0 across each flashPulseMs*2 period, repeated flashCount times.
+   * Triangle pulse 0→1→0 across each flashPulseMs*2 period, repeated `count` times.
    * Peak means "away from baseline" (brighten, or dip when at full).
    */
   function flashEnvelope() {
@@ -725,6 +740,7 @@ export function createSwitchLabMachine(opts = {}) {
       flashPhase,
       flashEnvelope: flashActive() ? flashEnvelope() : 0,
       flashDip,
+      flashPulseCount: flashActive() ? flashPulseCount : 0,
       blindPos,
       blindMotion,
       brightMotion,
@@ -801,7 +817,7 @@ export function createSwitchLabMachine(opts = {}) {
         goScene("full", "hold", "Up hold → FULL");
       }
     } else if (side === "down") {
-      // Long-press Down → room reset
+      // Long-press Down → room reset (double relative flash — distinct from single confirmations)
       pendingOff = false;
       downArmed = false;
       comboOpenUntil = null;
@@ -811,10 +827,11 @@ export function createSwitchLabMachine(opts = {}) {
       pulseBadge("room_reset");
       setTransition(scene, "room_reset", "hold", "Down hold → reset");
       emit("room_reset", {});
-      // Stay visually off after reset.
+      // Stay visually off after reset; flash from dark so the double pulse is visible.
       scene = "off";
       targetScene = "off";
       brightnessPct = 0;
+      startFlash(0, 0, { count: timing.roomResetFlashCount });
       notify();
     }
   }
