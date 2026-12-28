@@ -522,8 +522,11 @@ function drawD4184(parts, pwm, layout) {
   parts.push(
     `<text class="micro" x="${sxPwm}" y="${syP - 2.6}" text-anchor="middle" style="fill:#f1f5f9">PWM</text>`,
   );
+  // Mirrored cards: keep GND tucked above its pad (PWM-style) so the wide
+  // "Warm" glyph can own the bottom-left of the PCB without "WarGND".
+  const gndLabelY = mirrored ? syG - 2.6 : syG + 4.2;
   parts.push(
-    `<text class="micro" x="${sxPwm}" y="${syG + 4.2}" text-anchor="middle" style="fill:#f1f5f9">GND</text>`,
+    `<text class="micro" x="${sxPwm}" y="${gndLabelY}" text-anchor="middle" style="fill:#f1f5f9">GND</text>`,
   );
   const outChars = ["O", "U", "T", "-"];
   outChars.forEach((ch, i) => {
@@ -531,8 +534,10 @@ function drawD4184(parts, pwm, layout) {
       `<text class="micro" x="${sxOut}" y="${syOut - 4.8 + i * 3.5}" text-anchor="middle" style="fill:#bae6fd">${ch}</text>`,
     );
   });
+  // Color label opposite the PWM/GND column. Mirrored Warm sits bottom-left.
+  const colorX = mirrored ? pcbX + 5 : pwm.x + pwm.w / 2 + 3;
   parts.push(
-    `<text class="micro" x="${pwm.x + pwm.w / 2 + 3}" y="${pcbY + pcbH - 2.2}" text-anchor="middle" style="fill:#fde68a">${esc(colorLabel)}</text>`,
+    `<text class="micro" x="${colorX}" y="${pcbY + pcbH - 2.2}" text-anchor="middle" style="fill:#fde68a">${esc(colorLabel)}</text>`,
   );
 
   // Room/GPIO below holder — lands in the inter-row gap
