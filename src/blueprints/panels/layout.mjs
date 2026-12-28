@@ -9,7 +9,7 @@
  */
 
 import {
-  ASSUMED_BOARD_MM,
+  LEGACY_BOARD_MM,
   COMPONENTS,
   ENCLOSURE_DEPTH_MM,
   END_MARGIN_MM,
@@ -358,8 +358,9 @@ function buildEspGroup(args) {
  * Place modules onto DIN rails of a given module capacity.
  * @param {{ id: string, widthMm: number, kind: string, meta?: object }[]} items
  * @param {number} capacityModules
+ * @param {string} [idPrefix]  unique per zone so SVG ids do not collide (`upper-R1`, …)
  */
-function packRails(items, capacityModules) {
+function packRails(items, capacityModules, idPrefix = "R") {
   const capacityMm = capacityModules * MODULE_MM;
   /** @type {{ id: string, index: number, capacityModules: number, usedMm: number, items: object[] }[]} */
   const rails = [];
@@ -367,7 +368,7 @@ function packRails(items, capacityModules) {
 
   const pushRail = () => {
     rail = {
-      id: `R${rails.length + 1}`,
+      id: `${idPrefix}-R${rails.length + 1}`,
       index: rails.length,
       capacityModules,
       usedMm: 0,
@@ -603,12 +604,14 @@ export function buildPanelLayout({ panelNumber, fixtures, board }) {
   const electronicsRails = packRails(
     electronicsItems.filter((it) => it.kind !== "gap" || it.widthMm > 0),
     railCapacity,
+    "elec",
   );
   const upperRails = packRails(
     upperItems.filter((it) => it.kind !== "gap"),
     railCapacity,
+    "upper",
   );
-  const mainsRails = packRails(mainsItems, railCapacity);
+  const mainsRails = packRails(mainsItems, railCapacity, "mains");
 
   const railWidthMm = railCapacity * MODULE_MM;
   const interiorWidthMm = railWidthMm;
@@ -642,13 +645,21 @@ export function buildPanelLayout({ panelNumber, fixtures, board }) {
     upperHeightMm + electronicsHeightMm + mainsHeightMm + INSULATION_BARRIER_MM;
   const exteriorHeightMm = interiorHeightMm + 2 * END_MARGIN_MM;
 
-  const assumed = ASSUMED_BOARD_MM;
-  const widthOk = exteriorWidthMm <= assumed.width + 0.5;
-  const heightOk = exteriorHeightMm <= assumed.height + 0.5;
-  const sizeNote =
-    widthOk && heightOk
-      ? `Fits assumed board ${assumed.width}×${assumed.height} mm`
-      : `Exceeds assumed board ${assumed.width}×${assumed.height} mm — enclosure ${exteriorWidthMm}×${exteriorHeightMm} mm is provisional; sync 3D board box`;
+  const legacy = LEGACY_BOARD_MM;
+  // Prefer matching the live board box (metres) when present; else compare
+  // against the old 550×900 guess for the sizeNote only.
+  let boardSynced = false;
+  if (board && Number(board.Width) > 0 && Number(board.Height) > 0) {
+    const bw = Math.round(Number(board.Width) * 1000);
+    const bh = Math.round(Number(board.Height) * 1000);
+    boardSynced =
+      Math.abs(bw - exteriorWidthMm) <= 1 && Math.abs(bh - exteriorHeightMm) <= 1;
+  }
+  const sizeNote = boardSynced
+    ? `Provisional DIN enclosure ${exteriorWidthMm}×${exteriorHeightMm}×${ENCLOSURE_DEPTH_MM} mm; 3D board box Width/Height synced (replaces legacy ${legacy.width}×${legacy.height} mm guess)`
+    : board
+      ? `Provisional DIN enclosure ${exteriorWidthMm}×${exteriorHeightMm}×${ENCLOSURE_DEPTH_MM} mm; 3D board box differs — re-sync cable-routes.yaml`
+      : `Provisional DIN enclosure ${exteriorWidthMm}×${exteriorHeightMm}×${ENCLOSURE_DEPTH_MM} mm (no wall board yet; legacy guess was ${legacy.width}×${legacy.height} mm)`;
 
   const dinModulesUsed = [...upperRails, ...electronicsRails, ...mainsRails].reduce(
     (s, r) => s + Math.ceil(r.usedMm / MODULE_MM),
@@ -701,7 +712,9 @@ export function buildPanelLayout({ panelNumber, fixtures, board }) {
           widthM: exteriorWidthMm / 1000,
           heightM: exteriorHeightMm / 1000,
           depthM: (board.Depth ?? ENCLOSURE_DEPTH_MM / 1000),
-          provisionalSize: !(widthOk && heightOk),
+          // Size remains provisional (BOM not final); boardSynced means 3D box matches mm.
+          provisionalSize: true,
+          boardSynced,
         }
       : {
           origin: null,
@@ -712,6 +725,7 @@ export function buildPanelLayout({ panelNumber, fixtures, board }) {
           heightM: exteriorHeightMm / 1000,
           depthM: ENCLOSURE_DEPTH_MM / 1000,
           provisionalSize: true,
+          boardSynced: false,
           open: "Wall coordinates not modelled yet (CableRoutes.md).",
         };
 
@@ -742,7 +756,8 @@ export function buildPanelLayout({ panelNumber, fixtures, board }) {
         interiorHeightMm,
       },
       sizeNote,
-      assumedBoardMm: assumed,
+      assumedBoardMm: legacy,
+      boardSynced,
     },
     zones: {
       upper: {

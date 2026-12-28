@@ -26,8 +26,15 @@ export const INSULATION_BARRIER_MM = 24;
 /** Depth of a typical surface DIN enclosure (mm). */
 export const ENCLOSURE_DEPTH_MM = 120;
 
-/** Assumed board size in ground_floor.cables.json (metres → mm). */
-export const ASSUMED_BOARD_MM = { width: 550, height: 900, depth: 120 };
+/**
+ * Legacy board size guess (550×900×120 mm) before the DIN generator.
+ * Kept only for docs / sizeNote comparison. Live RS-1/RS-2 boxes in
+ * `cable-routes.yaml` are synced to the computed enclosure millimetres.
+ */
+export const LEGACY_BOARD_MM = { width: 550, height: 900, depth: 120 };
+
+/** @deprecated Use LEGACY_BOARD_MM; alias kept for older call sites. */
+export const ASSUMED_BOARD_MM = LEGACY_BOARD_MM;
 
 /**
  * Catalogue of DIN / shelf components. Widths are real product families

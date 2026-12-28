@@ -17,8 +17,8 @@ Petr's review of the pilot (PR 126, 2026-11-19): "They're not the exact correct 
 
 | Board | Where | State |
 | --- | --- | --- |
-| RS-1 (panel 1) | 1.04 Technická místnost, north face of W-024 | Position from FixturePlan.pdf. **Size provisional** from DIN-rail layout (`scripts/generate_panels.mjs`); was 550×900 mm — see [design/panels.md](../design/panels.md). |
-| RS-2 (panel 2) | Corridor 1.05, west end, south face of W-022 | Same as RS-1: position from plan; size provisional from the generator. |
+| RS-1 (panel 1) | 1.04 Technická místnost, north face of W-024 | Origin `[16.077, 11.475]` centred on solid wall west of OP23 (~452 mm clear of corner & door). Size provisional from DIN generator — see [design/panels.md](../design/panels.md). |
+| RS-2 (panel 2) | Corridor 1.05, west end, south face of W-022 | Origin `[6.702, 10.025]` so the 914 mm box sits fully on W-022 (~100 mm clear of west corner / W-033). Size provisional from the generator. |
 | Panel 3, panel 4, irrigation board | East wing (plan squares at about x 34.8 / y 9.9, x 34.7 / y 5.4, x 26.0 / y 4.1) | 2D schematics generated; **open:** wall coordinates not modelled — confirm before east routing. |
 
 Open questions: [Questions.md](Questions.md#cable-routes-pilot-111-112) (board sizes, cable 9's way to the contact, cables 34, 100, 101 against Soupis, the 61/66 riser).

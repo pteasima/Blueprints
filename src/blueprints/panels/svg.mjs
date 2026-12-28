@@ -2,7 +2,7 @@
  * Render a panel layout to a true-scale SVG (1 user unit = 1 mm).
  */
 
-import { COMPONENTS, END_MARGIN_MM, MODULE_MM, SIDE_MARGIN_MM, SIGNAL_COLORS } from "./constants.mjs";
+import { COMPONENTS, END_MARGIN_MM, SIDE_MARGIN_MM, SIGNAL_COLORS } from "./constants.mjs";
 
 const KIND_FILL = {
   esp32_p4: "#1abc9c",
@@ -235,7 +235,21 @@ export function renderPanelSvg(layout) {
   parts.push(`</g>`);
 
   parts.push(`</svg>`);
-  return parts.join("\n");
+  return roundSvgNumbers(parts.join("\n"));
+}
+
+/**
+ * Collapse float noise in numeric SVG attributes / path coords (2 d.p.).
+ * @param {string} svg
+ */
+function roundSvgNumbers(svg) {
+  return svg.replace(/-?\d+\.\d+/g, (m) => {
+    const x = Number(m);
+    if (!Number.isFinite(x)) return m;
+    const r = Math.round(x * 100) / 100;
+    // Keep integers clean ("80" not "80.00") when the value is whole.
+    return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+  });
 }
 
 function dimLine(x1, y, x2, y2, label) {

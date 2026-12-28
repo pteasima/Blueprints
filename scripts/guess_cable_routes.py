@@ -49,14 +49,18 @@ def vault_z(y: float) -> float:
 
 
 # Distribution boards. Position from the purple squares on FixturePlan.pdf,
-# fitted to the walls (docs/electrical/CableRoutes.md). Size is an assumption.
-BOARD_W, BOARD_D, BOARD_H, BOARD_ELEV = 0.55, 0.12, 0.90, 1.20
+# fitted to the walls (docs/electrical/CableRoutes.md). Size is provisional
+# from scripts/generate_panels.mjs (DIN true-scale); Origins keep the box on
+# solid wall (RS-1 west of OP23, RS-2 inside W-022 east of W-033).
+# x is the board centre along the wall face (board_exit uses it).
+BOARD_W = {1: 1.022, 2: 0.914}
+BOARD_D, BOARD_H, BOARD_ELEV = 0.12, 0.804, 1.20
 BOARDS = {
     # step_y: where a ceiling cable leaves the wall above the board into the
     # void (None: it heads straight through the wall it rises in).
-    1: {"id": "RS-1", "x": 17.36, "face_y": 11.475, "facing": (0.0, 1.0), "room": "1.04",
-        "where": "north face of W-024, in 1.04 Technická místnost", "step_y": None},
-    2: {"id": "RS-2", "x": 6.10, "face_y": 10.025, "facing": (0.0, -1.0), "room": "1.05",
+    1: {"id": "RS-1", "x": 16.588, "face_y": 11.475, "facing": (0.0, 1.0), "room": "1.04",
+        "where": "north face of W-024, in 1.04 Technická místnost (west of OP23)", "step_y": None},
+    2: {"id": "RS-2", "x": 6.245, "face_y": 10.025, "facing": (0.0, -1.0), "room": "1.05",
         "where": "south face of W-022, the west end of corridor 1.05 by the bedroom door", "step_y": 9.90},
 }
 
@@ -70,7 +74,8 @@ def board_exit(panel: int, slot: int, top: bool) -> list[float]:
     """Where a cable leaves the board: along its top (data, 24 V) or bottom (230 V)."""
     b = BOARDS[panel]
     ref = board_ref(b["facing"])
-    along = -BOARD_W / 2 + 0.04 + 0.03 * slot
+    width = BOARD_W[panel] if isinstance(BOARD_W, dict) else BOARD_W
+    along = -width / 2 + 0.04 + 0.03 * slot
     x = b["x"] + ref[0] * along - b["facing"][0] * IN_WALL
     y = b["face_y"] + ref[1] * along - b["facing"][1] * IN_WALL
     z = BOARD_ELEV + BOARD_H if top else BOARD_ELEV
@@ -500,12 +505,13 @@ def main():
     boards = []
     for panel, b in BOARDS.items():
         ref = board_ref(b["facing"])
-        origin = [b["x"] - ref[0] * BOARD_W / 2, b["face_y"] - ref[1] * BOARD_W / 2]
+        width = BOARD_W[panel] if isinstance(BOARD_W, dict) else BOARD_W
+        origin = [b["x"] - ref[0] * width / 2, b["face_y"] - ref[1] * width / 2]
         boards.append({
             "id": b["id"], "Name": f"Rozvaděč {panel}", "Panel": panel, "Room": b["room"],
-            "Description": f"Panel {panel}, {b['where']}. Size and height assumed.",
+            "Description": f"Panel {panel}, {b['where']}. Size provisional (DIN generator).",
             "Origin": origin, "Elevation": BOARD_ELEV, "RefDirection": list(ref),
-            "Width": BOARD_W, "Depth": BOARD_D, "Height": BOARD_H,
+            "Width": width, "Depth": BOARD_D, "Height": BOARD_H,
         })
     OUT.write_text(dump_yaml({"boards": boards, "routes": ROUTES}), encoding="utf-8")
     print(f"wrote {OUT.relative_to(REPO)}: {len(ROUTES)} routes")

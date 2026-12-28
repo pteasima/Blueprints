@@ -74,6 +74,7 @@ for (const panelNumber of [1, 2, 3, 4]) {
     enclosureMm: { width: s.widthMm, height: s.heightMm, depth: s.depthMm },
     assumedBoardMm: layout.summary.assumedBoardMm,
     provisionalSize: Boolean(layout.placement.provisionalSize),
+    boardSynced: Boolean(layout.summary.boardSynced),
     sizeNote: layout.summary.sizeNote,
     placement: layout.placement,
     summary: {
