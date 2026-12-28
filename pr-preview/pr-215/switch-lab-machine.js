@@ -155,8 +155,8 @@ export const GRAPH = Object.freeze({
     { from: "blinds_idle", to: "jog_down", trigger: "hold", label: "Down hold", edge: "down" },
     { from: "blinds_idle", to: "*", trigger: "timeout", label: "10 s idle", edge: "timeout" },
     { from: "blinds_idle", to: "*", trigger: "combo", label: "Down→Up exit", edge: "combo" },
-    { from: "brightness", to: "bright_up", trigger: "pressdown", label: "Up ±10%/hold", edge: "up" },
-    { from: "brightness", to: "bright_down", trigger: "pressdown", label: "Down ±10%/hold", edge: "down" },
+    { from: "brightness", to: "bright_up", trigger: "release", label: "Up ±10%/hold", edge: "up" },
+    { from: "brightness", to: "bright_down", trigger: "release", label: "Down ±10%/hold", edge: "down" },
     { from: "brightness", to: "*", trigger: "timeout", label: "10 s idle", edge: "timeout" },
     { from: "brightness", to: "*", trigger: "multi", label: "2× Down exit", edge: "down" },
   ],
@@ -902,11 +902,25 @@ export function createSwitchLabMachine(opts = {}) {
     if (heldSide != null && heldSide !== side) {
       // Opposite side steals the hold — clear pending Up wait and swallow the
       // orphaned release so it cannot flip the scene after a deliberate steal.
+      // Also stop any continuous motion the stolen side was driving.
       if (heldSide === "up") {
         taskUpPending = false;
         swallowUpRelease = true;
       } else {
         swallowDownRelease = true;
+      }
+      if (brightMotion !== "idle") {
+        applyBrightProgress();
+        brightMotion = "idle";
+      }
+      if (
+        blindMotion === "jog_up" ||
+        blindMotion === "jog_down" ||
+        blindMotion === "auto_up" ||
+        blindMotion === "auto_down"
+      ) {
+        applyBlindProgress();
+        setBlindMotion("idle");
       }
     }
     heldSide = side;
@@ -1092,10 +1106,8 @@ export function createSwitchLabMachine(opts = {}) {
         startFlash(0, 0);
         setTransition("off", "off_manual", "pressdown", "Down → OFF MANUAL");
         emit("off_manual", {});
-      } else {
-        // Already manual off — still a down press (may start double-down).
-        emit("press", { side: "down", note: "already_off_manual" });
       }
+      // Already manual off: press was already emitted; may start double-down on release.
       notify();
       return snapshot();
     });
@@ -1169,10 +1181,12 @@ export function createSwitchLabMachine(opts = {}) {
 
       if (mode === "brightness") {
         bumpModeIdle();
+        // Always stop a ramp on any release (including short), so a prior
+        // opposite-button steal cannot leave brightMotion stuck climbing.
+        if (brightMotion !== "idle") applyBrightProgress();
+        brightMotion = "idle";
         if (side === "up") {
           if (wasLong) {
-            applyBrightProgress();
-            brightMotion = "idle";
             setTransition("bright_up", "brightness", "release", "Up release");
           } else {
             stepBrightness(10);
@@ -1180,8 +1194,6 @@ export function createSwitchLabMachine(opts = {}) {
           }
         } else if (side === "down") {
           if (wasLong) {
-            applyBrightProgress();
-            brightMotion = "idle";
             setTransition("bright_down", "brightness", "release", "Down release");
           } else {
             const multi = noteDownTap("brightness");
