@@ -126,15 +126,19 @@ try {
   if (!(midH < beforeH - 2)) {
     throw new Error(`blinds DOM height did not shrink (${beforeH} → ${midH})`);
   }
-  const focused = await page.evaluate(() =>
-    document.getElementById("room").classList.contains("blinds-focus"),
-  );
-  if (!focused) throw new Error("expected .blinds-focus on room while in blinds mode");
+  const focused = await page.evaluate(() => {
+    const stage = document.getElementById("window-stage");
+    return stage?.classList.contains("blinds-focus");
+  });
+  if (!focused) throw new Error("expected .blinds-focus on window-stage while in blinds mode");
   const bubbleGone = await page.evaluate(() => {
     const win = document.querySelector(".room-window");
-    if (!win) return false;
+    const stage = document.getElementById("window-stage");
+    if (!win || !stage) return false;
     const cs = getComputedStyle(win);
+    const stageCs = getComputedStyle(stage);
     const radius = parseFloat(cs.borderRadius) || 0;
+    const stageRadius = parseFloat(stageCs.borderRadius) || 0;
     const box = win.getBoundingClientRect();
     const switchBox = document.querySelector(".switch-body")?.getBoundingClientRect();
     const overlapsSwitch =
@@ -145,8 +149,13 @@ try {
         box.right <= switchBox.left ||
         switchBox.right <= box.left
       );
-    // Hard rectangle, never overlapping the rocker.
-    return radius === 0 && !overlapsSwitch && box.width / box.height > 1.4;
+    // Hard rectangle stage + window, never overlapping the rocker.
+    return (
+      radius === 0 &&
+      stageRadius === 0 &&
+      !overlapsSwitch &&
+      box.width / box.height > 1.4
+    );
   });
   if (!bubbleGone) {
     throw new Error("blinds window must be a non-overlapping rectangle (no bubble)");
@@ -158,6 +167,10 @@ try {
   if (!badgeVisible) throw new Error("expected blinds window badge while in blinds mode");
   await shot(page, "switch-lab-blinds-moving");
   await shot(page, "switch-lab-blinds-rect-window");
+  await page.locator("#window-stage").screenshot({
+    path: join(outDir, "switch-lab-blinds-window-closeup.png"),
+  });
+  results.push(join(outDir, "switch-lab-blinds-window-closeup.png"));
 
   // Exit blinds via Down→Up
   await page.evaluate(() => {

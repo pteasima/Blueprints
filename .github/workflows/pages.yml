@@ -13,9 +13,14 @@ permissions:
   pages: write
   id-token: write
 
+# Same group as pages-content: serialize Pages deploys. queue: max so a burst
+# of publishes does not cancel pending main/content runs (default queue:
+# single keeps only one pending). Cannot combine queue: max with
+# cancel-in-progress: true.
 concurrency:
   group: pages-site
   cancel-in-progress: false
+  queue: max
 
 jobs:
   deploy:

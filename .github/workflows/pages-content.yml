@@ -43,13 +43,18 @@ permissions:
   pages: write
   id-token: write
 
-# Main production deploys use their own concurrency group so a PR close /
-# preview cannot cancel a pending main push. GitHub cancels older *pending*
-# runs in a shared group even when cancel-in-progress is false — that is what
-# dropped the main deploy 1s after PR #215 merged.
+# Shared pages-site group serializes content pushes + deploys.
+# cancel-in-progress: false keeps an in-progress run alive, but the default
+# queue: single still cancels an older *pending* run when a newer one arrives
+# (that is what dropped main deploys ~49 times — e.g. PR #215 close 1s after
+# the main push). queue: max allows up to 100 pending runs instead.
+# FIFO order is not strictly guaranteed for near-simultaneous runs, so
+# production root publishes always rebuild from live origin/main (or refuse
+# to overwrite a newer stamped .main-sha).
 concurrency:
-  group: ${{ github.ref == 'refs/heads/main' && 'pages-site-main' || format('pages-site-preview-{0}', github.event.pull_request.number || github.ref) }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: pages-site
+  cancel-in-progress: false
+  queue: max
 
 jobs:
   update:
@@ -65,9 +70,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           # A closed, unmerged PR only needs scripts (the head branch may be gone).
-          # A merge still checks out the merge commit so close can refresh the
-          # production root as a belt-and-suspenders (main push is no longer
-          # cancelled by preview concurrency — see concurrency group above).
+          # A merge still checks out the merge commit; production root content
+          # is rebuilt from live origin/main at merge time (see below).
           lfs: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed' && !github.event.pull_request.merged) }}
           ref: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.pull_request.head.sha || github.sha }}
 
@@ -165,25 +169,79 @@ jobs:
               return 0
             fi
             echo "Seeding pages-site root from origin/main"
+            # Best-effort seed for first PR preview; production publishes use
+            # publish_production_root_from_origin_main (with .main-sha guard).
+            publish_production_root_from_origin_main || true
+          }
+
+          # Production root must track live origin/main. Concurrency FIFO is
+          # not guaranteed for near-simultaneous runs, so always re-fetch and
+          # rebuild from the tip (or refuse if pages-site already stamped a
+          # newer main SHA).
+          publish_production_root_from_origin_main() {
             git fetch --depth 1 origin main
-            rm -rf _main_seed
-            mkdir _main_seed
-            git archive origin/main | tar -C _main_seed -xf -
-            (cd _main_seed && python scripts/build-preview-hub.py)
-            python scripts/merge_pages_site.py root _main_seed/docs pages-site
+            local main_sha
+            main_sha="$(git rev-parse origin/main)"
+            local published=""
+            if [[ -f pages-site/.main-sha ]]; then
+              published="$(tr -d '[:space:]' < pages-site/.main-sha || true)"
+            fi
+            if [[ -n "$published" && "$published" != "$main_sha" ]]; then
+              if git cat-file -e "${published}^{commit}" 2>/dev/null \
+                && git merge-base --is-ancestor "$main_sha" "$published"; then
+                echo "Refusing production publish of ${main_sha}; pages-site already has newer ${published}"
+                echo "main_sha=${published}" >> "$GITHUB_OUTPUT"
+                echo "root_skipped=newer" >> "$GITHUB_OUTPUT"
+                return 1
+              fi
+            fi
+
+            local prod_docs="docs"
+            if [[ "$(git rev-parse HEAD)" != "$main_sha" ]]; then
+              echo "Checkout is not origin/main; building production docs from ${main_sha}"
+              rm -rf _main_prod
+              mkdir _main_prod
+              git archive "$main_sha" | tar -C _main_prod -xf -
+              # Reuse the already-installed viewer node_modules from this job.
+              if [[ -d src/blueprints/viewer/node_modules ]]; then
+                rm -rf _main_prod/src/blueprints/viewer/node_modules
+                cp -a src/blueprints/viewer/node_modules \
+                  _main_prod/src/blueprints/viewer/node_modules
+              fi
+              (
+                cd _main_prod/src/blueprints/viewer
+                if [[ ! -d node_modules ]]; then
+                  npm ci --no-audit --no-fund
+                fi
+                npm run build
+              )
+              (cd _main_prod && python scripts/build-preview-hub.py)
+              prod_docs="_main_prod/docs"
+            else
+              # Hub was built earlier in this job from the same tip.
+              if [[ ! -f docs/index.html ]]; then
+                python scripts/build-preview-hub.py
+              fi
+            fi
+
+            python scripts/merge_pages_site.py root "$prod_docs" pages-site
+            printf '%s\n' "$main_sha" > pages-site/.main-sha
+            echo "main_sha=${main_sha}" >> "$GITHUB_OUTPUT"
+            echo "root_skipped=" >> "$GITHUB_OUTPUT"
+            return 0
           }
 
           if [[ "$EVENT_NAME" == "pull_request" && "$EVENT_ACTION" == "closed" ]]; then
             python scripts/merge_pages_site.py remove pages-site "$PR_NUMBER"
-            # Main push uses pages-site-main and is no longer cancelled by this
-            # close. Still republish the production root on merge so a slow or
-            # failed main push does not leave the live site stale (push_pages_site
-            # retries on race if both write pages-site).
+            # With queue:max the main push is no longer cancelled by this close.
+            # Still refresh the production root from live origin/main on merge
+            # so a slow/failed main push cannot leave the live site stale.
             if [[ "$PR_MERGED" == "true" ]]; then
-              python scripts/build-preview-hub.py
-              seed_root_from_main_if_needed
-              python scripts/merge_pages_site.py root docs pages-site
-              echo "message=Publish production root and remove PR preview pr-${PR_NUMBER}" >> "$GITHUB_OUTPUT"
+              if publish_production_root_from_origin_main; then
+                echo "message=Publish production root and remove PR preview pr-${PR_NUMBER}" >> "$GITHUB_OUTPUT"
+              else
+                echo "message=Remove PR preview pr-${PR_NUMBER} (production root already newer)" >> "$GITHUB_OUTPUT"
+              fi
             else
               echo "message=Remove PR preview pr-${PR_NUMBER}" >> "$GITHUB_OUTPUT"
             fi
@@ -214,10 +272,17 @@ jobs:
             echo "pr=$PR_NUMBER" >> "$GITHUB_OUTPUT"
             echo "message=Publish PR preview pr-${PR_NUMBER}" >> "$GITHUB_OUTPUT"
           else
-            python scripts/merge_pages_site.py root docs pages-site
-            echo "mode=root" >> "$GITHUB_OUTPUT"
-            echo "pr=" >> "$GITHUB_OUTPUT"
-            echo "message=Publish production Pages root" >> "$GITHUB_OUTPUT"
+            if publish_production_root_from_origin_main; then
+              echo "mode=root" >> "$GITHUB_OUTPUT"
+              echo "pr=" >> "$GITHUB_OUTPUT"
+              echo "message=Publish production Pages root from origin/main" >> "$GITHUB_OUTPUT"
+            else
+              # Newer main already on pages-site — still deploy current tree
+              # (preview prune may have run) but do not rewrite the root.
+              echo "mode=root" >> "$GITHUB_OUTPUT"
+              echo "pr=" >> "$GITHUB_OUTPUT"
+              echo "message=Skip stale production root (pages-site already newer)" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
       # GitHub Pages has no incremental deploys: every run republishes the whole
@@ -292,7 +357,9 @@ jobs:
           rm -rf _deploy
           mkdir _deploy
           # Exclude .git from the Pages artifact.
-          tar -C pages-site --exclude .git -cf - . | tar -C _deploy -xf -
+          # .main-sha stamps which origin/main tip last wrote the root; keep it
+          # on the content branch but out of the public Pages artifact.
+          tar -C pages-site --exclude .git --exclude .main-sha -cf - . | tar -C _deploy -xf -
           echo "Deploy artifact size: $(du -sh _deploy | awk '{print $1}') ($(du -sb _deploy | awk '{print $1}') bytes)"
 
       - uses: actions/configure-pages@v6

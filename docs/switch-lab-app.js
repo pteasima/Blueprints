@@ -14,6 +14,7 @@ const downHalf = $("#half-down");
 const rocker = $("#rocker");
 const holdRing = $("#hold-ring");
 const roomEl = $("#room");
+const windowStage = $("#window-stage");
 const roomGlow = $("#room-glow");
 const blindsEl = $("#blinds");
 const windowBlindPct = $("#window-blind-pct");
@@ -105,6 +106,7 @@ function paintSnapshot(s) {
       ? `DIM ${Math.round(s.brightnessPct)}%`
       : s.scene.toUpperCase();
 
+  windowStage?.classList.toggle("blinds-focus", s.mode === "blinds");
   roomEl.classList.toggle("blinds-focus", s.mode === "blinds");
   roomEl.classList.toggle("brightness-focus", s.mode === "brightness");
 

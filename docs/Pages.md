@@ -11,6 +11,10 @@ PR previews: https://pteasima.github.io/Blueprints/pr-preview/pr-\<N\>/ (removed
 
 `pages-content` updates the `pages-site` content branch and deploys it: the site root on a `main` push, `pr-preview/pr-<N>/` when a PR opens or its branch is pushed, and deletion of that folder when the PR closes. A feature-branch push publishes the open PR even if the `pull_request` event never arrives. `workflow_dispatch` is not available to the cloud agent token. `pages` is only a manual redeploy of whatever is already on `pages-site`.
 
+### Concurrency (`pages-site` group)
+
+`pages-content.yml` and `pages.yml` share `concurrency.group: pages-site` with `cancel-in-progress: false` and **`queue: max`**. Without `queue: max`, GitHub’s default `queue: single` cancels an older *pending* run when a newer one joins the group — that is what cancelled `main` production deploys when a PR close fired about a second later (dozens of times historically). `queue: max` keeps up to 100 pending runs. FIFO order is not strictly guaranteed for near-simultaneous arrivals, so every production root publish re-fetches and rebuilds from live `origin/main`, stamps `pages-site/.main-sha`, and refuses to overwrite a newer stamped tip.
+
 ### Why preview size matters
 
 GitHub Pages has **no incremental deploys**: each `actions/deploy-pages` run republishes the entire `pages-site` tree (production hub plus every `pr-preview/pr-<N>/`, GLBs included). Deploy time tracks that publish size. Closed-PR folders that missed the close event used to stay forever and slow every later deploy.

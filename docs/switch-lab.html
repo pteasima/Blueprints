@@ -19,14 +19,17 @@
   <div class="layout">
     <section class="panel" aria-label="Switch and room">
       <h2>Room</h2>
-      <div class="room" id="room">
-        <div class="room-glow" id="room-glow"></div>
-        <div class="room-window" id="room-window" aria-hidden="true">
+      <!-- Hard-rectangle window above the switch — never a zoomed circular bubble. -->
+      <div class="window-stage" id="window-stage" aria-hidden="true">
+        <div class="room-window" id="room-window">
           <span class="room-window-badge" id="window-badge">
             Blinds <span class="pct" id="window-blind-pct">50%</span>
           </span>
           <div class="blinds" id="blinds"></div>
         </div>
+      </div>
+      <div class="room" id="room">
+        <div class="room-glow" id="room-glow"></div>
         <div class="room-meta">
           <span class="chip"><span class="dot warm"></span>Warm <b id="meta-warm">0%</b></span>
           <span class="chip"><span class="dot cool"></span>Cool <b id="meta-cool">0%</b></span>
