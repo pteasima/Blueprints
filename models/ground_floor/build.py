@@ -117,7 +117,7 @@ def build(
 
     rings_raw = footprints(doc)
     omitted = [wall["id"] for wall in walls if wall["id"] not in rings_raw]
-    # Close Bob's near-miss corner face gaps (50–125 mm) on the footprint
+    # Close Bob's near-miss corner face gaps (50–250 mm) on the footprint
     # polygons before extruding. Rough axis lengths in the YAML stay put;
     # only the missing corner strip is filled. docs/design/ground-floor.md.
     corner_gaps = wall_corner_gaps(doc, rings_raw)

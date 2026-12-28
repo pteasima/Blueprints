@@ -170,7 +170,12 @@ def _extrude_plan(points: list[tuple[float, float]], height: float):
 
 
 def _span_y(body, thickness: float) -> tuple[float, float]:
-    """Local Y extent the opening cutter has to cross."""
-    bounds = body.bounding_box()
+    """Local Y extent the opening cutter has to cross.
+
+    Use the nominal wall thickness only — not the body's full Y bounding box.
+    Corner-gap stubs extend the footprint sideways (outside ±half), and a
+    cutter that followed the expanded box would carve those stubs away when
+    an opening sits near the corner (W-050/OP24, W-056/…).
+    """
     half = thickness / 2.0
-    return min(float(bounds.min.Y), -half), max(float(bounds.max.Y), half)
+    return (-half, half)

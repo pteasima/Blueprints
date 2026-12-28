@@ -28,17 +28,22 @@ The builder extrudes every wall that has a thickness at yaml-ifc’s `DEFAULT_WA
 
 ## Wall-corner face gaps (closed in the builder)
 
-Bob’s silná-axis extraction left some perpendicular walls 50–125 mm short of
+Bob’s silná-axis extraction left some perpendicular walls 50–250 mm short of
 each other (unconnected near-misses; detect-connections’ half-thickness
-tolerance never snapped them). Seven face gaps are closed on the footprints
-(examples: W-018/W-033 ~100 mm at the bedroom/hallway L, W-002/W-049 ~50 mm
-at the south-west exterior corner, W-016/W-059 ~100 mm at the entrance L).
+tolerance never snapped them). The builder closes every face gap up to
+`CORNER_GAP_MAX_M` (300 mm, with a float epsilon) on the footprints —
+thirteen in total after the 150 mm float-edge and 200–250 mm corridors were
+included (examples: W-018/W-033 ~100 mm, W-002/W-049 ~50 mm, W-015/W-054
+~250 mm, W-020/W-050 and W-021/W-056 ~200 mm, W-013/W-033 ~150 mm).
 Pairwise near-misses already bridged by a third wall at a three-wall corner
-(W-007/W-066 via W-064, W-008/W-057 via W-009) are left alone. The YAML axes
-and rough room sizes stay put.
+(W-007/W-066 via W-064, W-008/W-057 via W-009, W-008/W-063 via W-061) are
+left alone. Intentional missing piers (~600 mm at W-051↔W-050 and
+W-055↔W-056) stay open; they are documented holes, not short-axis corners.
+The YAML axes and rough room sizes stay put.
 `models/ground_floor/geometry_audit.py` finds the face gaps; `build` unions
 the missing strip into one footprint before extruding. Regression:
-`tests/test_geometry_audit.py`. Petr, 2026-12-28.
+`tests/test_geometry_audit.py` (plan audit plus independent 3D mid-corridor
+probes). Petr, 2026-12-28.
 
 ## Door-to-wall see-through slivers (plastered jambs)
 

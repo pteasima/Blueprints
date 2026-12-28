@@ -4,7 +4,7 @@ Used by the ground-floor builder (to close defects) and by regression tests.
 Plan lengths are metres; solid checks use the built millimetre model.
 
 Corner gaps: Bob's silná-axis extraction left some perpendicular walls
-50–125 mm short of each other. Connected ``footprints`` already meet; these
+50–250 mm short of each other. Connected ``footprints`` already meet; these
 are the unconnected near-misses. Source: plan footprints vs construction
 practice (walls meet at L/T). Docs: docs/design/ground-floor.md.
 
@@ -22,14 +22,24 @@ from .constants import LEAF_GAP_MM, MM
 from .walls import _axis, _thickness_m, _void
 
 # Face-to-face plan gap that is clearly a broken corner, not a doorway and
-# not float noise. Doorways are ≥ ~0.7 m; float is ≪ 1 mm.
+# not float noise. Doorways are ≥ ~0.7 m; the largest Bob near-miss is
+# W-015/W-054 at 250 mm. Float noise on a 150 mm face is a few ulps.
 CORNER_GAP_MIN_M = 0.002
-CORNER_GAP_MAX_M = 0.150
+CORNER_GAP_MAX_M = 0.300
+CORNER_GAP_EPS_M = 1e-6
+# Corridor coverage by a third wall that counts as an already-bridged
+# three-wall corner (W-008/W-063 via W-061 covers ~28 %).
+CORNER_BRIDGE_AREA_FRAC = 0.25
 # Leaf-to-jamb clear operational gap kept empty (swing / pocket clearance).
 DOOR_CLEARANCE_MM = 3.0
 # Report a door sliver when either side jamb (void − leaf) / 2 exceeds this
 # after subtracting the intentional clearance.
 DOOR_SLIVER_MIN_MM = 5.0
+
+
+def _in_corner_gap_range(gap_m: float) -> bool:
+    """True when ``gap_m`` is a near-miss corner, with float slack on the max."""
+    return CORNER_GAP_MIN_M < gap_m <= CORNER_GAP_MAX_M + CORNER_GAP_EPS_M
 
 
 def _polygon(wall: dict, rings: dict[str, list]):
@@ -112,21 +122,13 @@ def wall_corner_gaps(doc: dict, rings: dict[str, list] | None = None) -> list[di
                 continue
             pa, pb = polys[a], polys[b]
             gap = float(pa.distance(pb))
-            if not (CORNER_GAP_MIN_M < gap <= CORNER_GAP_MAX_M):
+            if not _in_corner_gap_range(gap):
                 continue
             p1, p2 = nearest_points(pa, pb)
             # Skip when a third wall already covers the gap strip (three-wall
             # corner: the pairwise faces are apart but the joint is filled).
             corridor = sg.LineString([p1, p2]).buffer(max(gap / 2.0, 0.01), cap_style=2)
-            bridged = False
-            for other_id, other in polys.items():
-                if other_id in (a, b):
-                    continue
-                covered = corridor.intersection(other)
-                if not covered.is_empty and covered.area >= corridor.area * 0.5:
-                    bridged = True
-                    break
-            if bridged:
+            if _corridor_bridged(corridor, polys, a, b):
                 continue
             found.append(
                 {
@@ -139,6 +141,62 @@ def wall_corner_gaps(doc: dict, rings: dict[str, list] | None = None) -> list[di
             )
     found.sort(key=lambda row: -row["gap_m"])
     return found
+
+
+def _corridor_bridged(corridor, polys: dict[str, Any], a: str, b: str) -> bool:
+    """True when a third wall fills the gap corridor (three-wall corner)."""
+    if corridor.is_empty or corridor.area < 1e-12:
+        return False
+    for other_id, other in polys.items():
+        if other_id in (a, b):
+            continue
+        covered = corridor.intersection(other)
+        if covered.is_empty:
+            continue
+        if covered.area >= corridor.area * CORNER_BRIDGE_AREA_FRAC:
+            return True
+    return False
+
+
+def corner_corridor_probes(
+    doc: dict,
+    rings: dict[str, list] | None = None,
+    *,
+    z_mm: tuple[float, ...] = (500.0, 1500.0, 2500.0),
+) -> list[dict[str, Any]]:
+    """Independent 3D probe points along each raw corner-gap corridor.
+
+    Does not use the closer's output — only the detector — so a regression
+    test can assert the *built* solids fill every mid-corridor sample.
+    Each hit is ``{a, b, gap_m, points_mm: [(x,y,z), ...]}``.
+    """
+    import shapely.geometry as sg
+    from shapely.ops import nearest_points
+
+    gaps = wall_corner_gaps(doc, rings)
+    out: list[dict[str, Any]] = []
+    for hit in gaps:
+        x0, y0 = hit["nearest_a"]
+        x1, y1 = hit["nearest_b"]
+        # Midpoint of the face-to-face gap, plus 1/4 and 3/4 samples.
+        samples = [
+            (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)
+            for t in (0.25, 0.5, 0.75)
+        ]
+        points = [
+            (sx * MM, sy * MM, z)
+            for sx, sy in samples
+            for z in z_mm
+        ]
+        out.append(
+            {
+                "a": hit["a"],
+                "b": hit["b"],
+                "gap_m": hit["gap_m"],
+                "points_mm": points,
+            }
+        )
+    return out
 
 
 def _leaf_size_mm(filler: dict, void_width_mm: float, void_height_mm: float) -> tuple[float, float]:
