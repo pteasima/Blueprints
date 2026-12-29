@@ -31,8 +31,8 @@ Hinge sides are named by compass jamb. "Inward" means into the room the door ser
 | D-OP38 | 1.01 Zádveří → 1.17 Chodba (runs on into the garage, no door between) | Hinged | Hinge on the south jamb; opens toward the garage (east, into 1.17); leaf flush with the zádveří face of W-059 | 2.45 = OP39b head (2.50 until 2026-11-29) | Head: Petr 2026-11-12 (11:17); lowered with the tall windows, Petr 2026-11-29 (see Window head below). Hinge and swing: Petr's 11:43 sketch (purple arcs on the PR 106 preview); the DWG agrees. Replaces the earlier relayed "flip the hinge" (north jamb). A "2500" text sits beside it in the DWG. Flush side assumed: both sides are circulation, so the entrance hall 1.01 |
 | D-OP39a | 1.01 main entrance | Hinged | Unchanged | 2.45 = OP39b head (2.50 from 2026-11-12, 2.15 before) | Petr 2026-11-12 ("same as the window directly beside it"); lowered with the tall windows, Petr 2026-11-29 (see Window head below) |
 | D-OP40 | 1.22 garzonka → 1.21 bathroom | Hinged | Hinge flipped to the east jamb; still opens inward, into 1.21; leaf flush with the 1.22 face of W-008 | 2.10 | Petr 2026-11-12; DWG agrees. Flush side assumed (no hallway): the garzonka, the room you come from |
-| D-OP49 (D6) | 1.16 Garáž, east | Sectional overhead (`USERDEFINED` / `SECTIONAL_OVERHEAD`) | Rises into the garage ceiling; tap toggles, up/down arrow | 2.25 (TODO) | Petr 2026-11-12; marks D6 in DWG POHLED SEVEROVÝCHODNÍ |
-| D-OP50 (D5) | 1.16 Garáž, east | Sectional overhead | As D-OP49 | 2.25 (TODO) | As D-OP49; mark D5 |
+| D-OP49 (D6) | 1.16 Garáž, east | Sectional overhead (`USERDEFINED` / `SECTIONAL_OVERHEAD`) | Rises into the garage ceiling; tap toggles, up/down arrow | 2.25 (DWG) | Petr 2026-11-12; marks D6 in DWG POHLED SEVEROVÝCHODNÍ. Height from the DWG elevation, locked in YAML |
+| D-OP50 (D5) | 1.16 Garáž, east | Sectional overhead | As D-OP49 | 2.25 (DWG) | As D-OP49; mark D5 |
 
 ## Windows
 
@@ -45,7 +45,7 @@ Hinge sides are named by compass jamb. "Inward" means into the room the door ser
 | WIN-OP21 (O1) | 1.15 Pracovna south | Mirrored: east half slides west | Petr 2026-11-12 (#105); DWG agrees |
 | WIN-OP35 (O10) | 1.23 garzonka south | As OP05 | Petr 2026-11-12 (#105, "unsure"); DWG decides |
 | WIN-OP28 (O11) | 1.02 south, middle | Fixed | Petr 2026-11-12 |
-| WIN-OP27 | 1.02 south, west part of O11 | Slides east 2.315 m to the middle of OP28. Cut 2.45 m high, sill 0 | Petr 2026-11-12 ("the two sides slide toward the middle and meet"). Height assumed equal to OP28 (the source gives only the head) |
+| WIN-OP27 | 1.02 south, west part of O11 | Slides east 2.315 m to the middle of OP28. Cut 2.45 m high, sill 0 | Petr 2026-11-12 ("the two sides slide toward the middle and meet"). Height locked to OP28 / tall-window head 2.45 (source gave only the head; YAML matches) |
 | WIN-OP29 | 1.02 south, east part of O11 | Slides west 2.315 m, meets OP27 | As OP27 |
 | WIN-OP26 | 1.05 Chodba west, tall | Fixed | Petr 2026-11-12 |
 | WIN-OP39b | 1.01, beside the main entrance | Fixed | Petr 2026-11-12; DWG draws fixed glazing |
@@ -108,11 +108,16 @@ Not changed, pending Petr:
 - **D-OP32**, the glazed terrace door (head 2.50). It is a door, not a window, so it is unchanged; open whether it got the same insulation.
 - Blind motors (bottom 2.32) and the 1.11 curtain rails (2.48) are fixed heights, not derived from the window, so they stay.
 
+## Model defaults (locked until Petr says otherwise)
+
+These were listed as open TODOs; the model already encodes them. They stay here so a later Petr call can overturn them without hunting code comments.
+
+- [x] **Garage doors D5/D6 height (D-OP50, D-OP49):** 2.25 m from the DWG elevation, in `inputs/ground_floor/ground-floor.yaml` (`Height` / `OverallHeight`). Not a guess — it is the vendored drawing value until Petr picks a product height.
+- [x] **Sectional track geometry:** four panels (`SECTIONAL_SECTIONS`) and a 0.3 m bend (`SECTIONAL_BEND_MM` in `models/ground_floor/doors.py`). Documented as a simplified viewer animation, not a chosen product track (`src/blueprints/viewer/README.md`, Sectional doors).
+- [x] **OP27 / OP29 height:** 2.45 m, sill 0 — same as OP28 and the tall-window head (Petr 2026-11-29). YAML opening and window heights match; the original call gave only the head.
+- [x] Pocket doors OP24 and OP25: the real pocket is the 190 mm pre-wall in front of the 250 mm masonry W-050, not a second leaf inside the masonry. The original drawing `220103 - D.1.1.03` shows a 250 mm wall and no partition. Petr, t1108u. The leaf is centred in the 120 mm cassette (`guess:`; `open:` the exact slot). OP33 is on W-056 and is not this pre-wall.
+
 ## TODO (waiting on Petr)
 
-- [ ] Height of the garage doors D5/D6 (D-OP50, D-OP49). The model keeps the DWG's 2.25 m.
-- [ ] Sectional track: 4 sections and a 0.3 m bend are a simplified animation, not a chosen product.
-- [ ] OP27/OP29 height: assumed 2.45 m, sill 0 (same as OP28).
 - [ ] Head of the sill-1.75 high windows and of D-OP32 (still 2.50; the tall windows are 2.45, see Window head).
-- [x] Pocket doors OP24 and OP25: the real pocket is the 190 mm pre-wall in front of the 250 mm masonry W-050, not a second leaf inside the masonry. The original drawing `220103 - D.1.1.03` shows a 250 mm wall and no partition. Petr, t1108u. The leaf is centred in the 120 mm cassette (`guess:`; `open:` the exact slot). OP33 is on W-056 and is not this pre-wall.
 - [ ] Pocket door OP33: the leaf still runs in W-056's centre plane; the DWG draws it parked on the living-room face. Which is the real pocket?
