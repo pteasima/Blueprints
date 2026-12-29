@@ -1533,11 +1533,12 @@ def rigips_left_slope(parts, p, g, yc):
         (s0 - 20, g.t_nh_left + 0.5 * p.sdk_t, -60, -10, f"1× GKF {_mm(p.sdk_t, 1)}"),
         (s0 + 22, g.t_nh_left + p.sdk_t + 0.5 * p.cd_t, 58, -16, f"R-CD {_mm(p.cd_w)}/{_mm(p.cd_t)}"),
         (s0 + 40, g.t_foil_outer_left - 0.5, 58, 12, "parozábrana"),
-        (s_na - 2, 0.5 * (t_tr0 + t_tr1), -70, -25,
+        # Pin 5 on the right of the strip so it does not collide with the x dim on the left.
+        (s_na + 2, 0.5 * (t_tr0 + t_tr1), 55, -30,
          f"stavěcí třmen {_mm(p.trmen_len)} KB510144"),
-        (s_na, t_na_tip, 75, 5,
+        (s_na, t_na_tip, 80, 15,
          f"nástavec {_mm(p.nastavec_len)} KB515237"),
-        (s0 + 35, g.t_left + 0.45 * p.rafter_t, 55, 30,
+        (s0 + 40, g.t_left + 0.45 * p.rafter_t, 50, 28,
          f"krokev {_mm(p.rafter_w)}/{_mm(p.rafter_t)} C24"),
     ]
     legend = []
@@ -1546,18 +1547,18 @@ def rigips_left_slope(parts, p, g, yc):
         legend.append(f"{i}. {txt}")
 
     # Dims on disjoint t spans. No separate "třmen" dim — pin 5 already names it.
-    # x text sits near the top of its span so the foil line does not strike through it.
+    # x text below the foil so neither the foil nor pin 5 crosses it.
     _dim_t(
-        ax, g.t_gkf_attic_left, t_na0, s0 - 150,
-        f"x = {_mm(p.nastavec_x)} — ověřit", right=True, fontsize=9, text_dx=16,
-        text_t=t_na0 - 12,
+        ax, g.t_gkf_attic_left, t_na0, s0 - 160,
+        f"x = {_mm(p.nastavec_x)} — ověřit", right=True, fontsize=9, text_dx=14,
+        text_t=g.t_gkf_attic_left + 22,
     )
     _dim_t(
-        ax, t_na0, g.t_left, s0 + 150,
+        ax, t_na0, g.t_left, s0 + 155,
         f"p ≈ {_mm(hf['p'])} mm", right=True, fontsize=9, text_dx=18,
     )
     _dim_t(
-        ax, g.t_left, t_na1, s0 + 210,
+        ax, g.t_left, t_na1, s0 + 215,
         f"překrytí ≈ {_mm(hf['overlap'])}", right=True, fontsize=8.5, text_dx=18,
     )
 
