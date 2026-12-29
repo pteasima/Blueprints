@@ -23,6 +23,6 @@ Generování: `python scripts/render_obyvak_contractor.py --rigips`.
    která visí na deskách OSB/3 22 š. 400 mm připevněných ke krokvi; ne přímo na krokvi.
 3. **Víko kastlíku** — OSB leží na pozednici, je kotvené do falešných krokví;
    1× GKF je šroubované přímo zespodu (bez závěsů); GKF pravé šikminy dosedá na víko.
-   Tloušťka OSB 18 mm — ověřit. GKF přímo na OSB je proti technologii Rigips.
+   Není katalogový detail Rigips. Tloušťka OSB 18 mm — ověřit.
 
 Odhadnuté hodnoty jsou v popiscích označené „ověřit“.
