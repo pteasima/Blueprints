@@ -62,7 +62,6 @@ import numpy as np
 from blueprints.acoustics.layers import (
     C0,
     FIELD_THETA_DEG,
-    RHO0,
     Z0,
     surface_impedance_kx,
 )

@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
-from blueprints.acoustics.roomwave.geometry import Shape, load_shape
+from blueprints.acoustics.roomwave.geometry import Box, Shape, load_shape
 from blueprints.acoustics.roomwave.rays import room_facets
 
 ROOT = Path(__file__).resolve().parents[4]

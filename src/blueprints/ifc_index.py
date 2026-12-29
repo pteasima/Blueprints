@@ -76,7 +76,7 @@ def merge_indexes(indexes: list[dict]) -> dict[str, Any]:
     return {"elements": elements, "roots": roots, "groups": groups}
 
 
-def index_model(model) -> dict[str, Any]:
+def index_model(model: Any) -> dict[str, Any]:
     """Flat element map plus project roots and a groups list.
 
     Children of the spatial tree come only from aggregates, nests and

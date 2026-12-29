@@ -34,7 +34,6 @@ from blueprints.acoustics.roomwave.boundaries import (
     sofa_alpha,
 )
 from blueprints.acoustics.roomwave.geometry import Fill, Q_SUB, Variant, load_shape
-from blueprints.acoustics.roomwave.helmholtz import beta_from_impedance
 from blueprints.acoustics.roomwave.mesh import Mesh, mesh_room
 
 # Third octaves used for the evenness score and the tables.

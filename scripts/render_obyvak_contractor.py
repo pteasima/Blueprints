@@ -511,7 +511,7 @@ def render_overall(parts, p, g, yc):
         f"L1. StoSilent + NH {_mm(p.naturheld_left)} + 1× RF {_mm(p.sdk_t, 1)}",
         f"L2. R-CD @ {_mm(p.cd_spacing)} + Jutafol",
         f"L3. Vata {_mm(g.wool_left)} mm pod krokví + {_mm(p.rafter_t)} v poli",
-        f"L4. Nástavec/třmen 4.70.19",
+        "L4. Nástavec/třmen 4.70.19",
         f"L5. Krokev {_mm(p.rafter_w)}/{_mm(p.rafter_t)}",
     ]
     right_list = [
@@ -672,7 +672,7 @@ def render_cutaway_3d(parts, p, g, yc):
         (peeled_pt(g.x_false + 900, 40, peel["slope_naturheld_140"], right=True),
          f"6 NaturHeld {_mm(p.naturheld_right)} + 2× RF"),
         (peeled_pt(g.x_false + 1100, g.t_gkf_attic_right + 10, peel["slope_cd"], right=True),
-         f"7 R-CD + 4.70.14"),
+         "7 R-CD + 4.70.14"),
         (peeled_pt(g.x_false + 1300, g.t_foil_outer_right + 0.5 * p.false_rafter_h, peel["false_rafter"], right=True),
          f"8 podkrokevnice {_mm(p.false_rafter_b)}/{_mm(p.false_rafter_h)}"),
         (peeled_pt(g.subframe_plate_xs()[0], g.t_foil_outer_right + p.false_rafter_h + 30, peel["subframe_plate"], right=True),

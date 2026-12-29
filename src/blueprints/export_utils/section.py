@@ -19,7 +19,7 @@ from .layers import SECTION_LAYER_ORDER, SECTION_LAYERS, SECTION_LINE_WEIGHT, SE
 from .paths import ensure_export_dir
 
 
-def _write_png(svg_path: Path, png_path: Path, *, width: int = 1400) -> None:
+def _write_png(svg_path: Path, png_path: Path, *, width: int = SECTION_PNG_WIDTH) -> None:
     try:
         import cairosvg
     except ImportError as exc:  # pragma: no cover

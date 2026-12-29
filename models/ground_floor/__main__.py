@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from blueprints.export_utils import export_shape, summarize_params, write_lazy_layers
-from blueprints.scenes import write_doors_json
+from blueprints.scenes import write_motion_sidecars
 
 from . import (
     MODEL_LABEL,
@@ -22,19 +22,8 @@ paths = export_shape(
     label=MODEL_LABEL,
     ifc_index=ifc_index(),
 )
-motions = meta.get("door_motions") or []
 repo = Path(__file__).resolve().parents[2]
-write_doors_json(MODEL_NAME, motions, repo / "docs" / "models" / f"{MODEL_NAME}.doors.json")
-write_doors_json(
-    MODEL_NAME,
-    meta.get("window_motions") or [],
-    repo / "docs" / "models" / f"{MODEL_NAME}.windows.json",
-)
-write_doors_json(
-    MODEL_NAME,
-    meta.get("blind_motions") or [],
-    repo / "docs" / "models" / f"{MODEL_NAME}.blinds.json",
-)
+write_motion_sidecars(MODEL_NAME, meta, repo / "docs" / "models")
 write_lazy_layers(MODEL_NAME, meta.get("lazy_layers") or {}, repo / "docs" / "models")
 print(f"Built {MODEL_NAME}: {summarize_params(meta['derived'])}")
 if meta["openings_skipped"]:
