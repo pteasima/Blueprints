@@ -258,7 +258,7 @@ export function buildHardwareLayout(panelNumber, wiring) {
         depthCheck: enclosure.depthCheck,
       },
       assumedBoardMm: { width: enclosure.widthMm, height: enclosure.heightMm },
-      sizeNote: sizeNote(panelNumber, enclosure, cfg),
+      sizeNote: sizeNote(panelNumber, enclosure, cfg, blinds.length),
       boardSynced: panelNumber === 1 || panelNumber === 2,
     },
     placementMeta: {
@@ -287,11 +287,13 @@ export function buildHardwareLayout(panelNumber, wiring) {
   };
 }
 
-function sizeNote(panelNumber, enclosure, cfg) {
+function sizeNote(panelNumber, enclosure, cfg, blindsCount = 0) {
   const psu = HARDWARE[cfg.psuKey].model;
+  const blindBit =
+    blindsCount > 0 ? " / M457V blinds" : "";
   return (
     `Panel ${panelNumber} real hardware ${enclosure.widthMm} x ${enclosure.heightMm} x ${enclosure.depthMm} mm ` +
-    `(PTFIX / Flex Mini / ${psu} / Waveshare / D4184 / M457V blinds / Eaton Z-SD230-BS; provisional)` +
+    `(PTFIX / Flex Mini / ${psu} / Waveshare / D4184${blindBit} / Eaton Z-SD230-BS; provisional)` +
     (panelNumber === 1 || panelNumber === 2
       ? "; 3D board box Width/Height/Depth synced"
       : "") +
@@ -1041,24 +1043,47 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
     );
   }
 
-  // Estimate free width on the primary mains rail after RCBO(s), 230 V inlet,
-  // service socket, and optional WAGO 221. Matches placeComponents cursor math.
-  // RS-2: ~287 mm free; 2× M457V need 294 mm (+ gaps) → second DIN rail.
-  const primaryMainsUsedEstimate =
+  // Primary mains packing. WAGO 221 is AC-only and stays in the mains zone,
+  // but when several M457Vs would not fit after RCBO/inlet/socket/WAGO, defer
+  // WAGO to the tail of the same rail (still below the SELV barrier) so the
+  // modules share one DIN row. Packed 2× M457V = 2×147 + 8 mm gap = 302 mm.
+  const m457vGap = 8;
+  const m457vRowW = (n) =>
+    n <= 0 ? 0 : n * m457vMm.w + Math.max(0, n - 1) * m457vGap;
+  const packedM457vW = m457vRowW(m457vCount);
+  const usedBeforeSocket =
     10 +
     cfg.rcboCount * (cat.abb_ds201_b16_a30.mm.w + 8) +
     12 +
     54 + // mains inlet block
     12 +
-    socketMm.w +
-    (cfg.psuCount > 1 ? 12 + wagoCarrier.w : 0) +
-    22;
-  const freeOnPrimaryMains = railWidthMm - primaryMainsUsedEstimate;
-  const m457vGap = 8;
-  const m457vRowW = (n) =>
-    n <= 0 ? 0 : n * m457vMm.w + Math.max(0, n - 1) * m457vGap;
+    socketMm.w;
+  // Gap socket → first M457V (tighten to 8 mm when WAGO is deferred to the tail).
+  let gapSocketToRelays = 22;
+  const wagoInline =
+    cfg.psuCount > 1 ? 12 + wagoCarrier.w : 0;
+  const freeWithInlineWago =
+    railWidthMm - (usedBeforeSocket + wagoInline + gapSocketToRelays);
+  let deferWagoAfterM457v = false;
+  if (m457vCount > 0 && packedM457vW > freeWithInlineWago + 0.5) {
+    // Try deferring WAGO: socket → M457Vs → WAGO on the same rail.
+    gapSocketToRelays = 8;
+    const freeDeferred =
+      railWidthMm - (usedBeforeSocket + gapSocketToRelays);
+    const wagoTail = cfg.psuCount > 1 ? m457vGap + wagoCarrier.w : 0;
+    if (packedM457vW + wagoTail <= freeDeferred + 0.5) {
+      deferWagoAfterM457v = true;
+    }
+  }
+  const freeOnPrimaryMains = deferWagoAfterM457v
+    ? railWidthMm - (usedBeforeSocket + gapSocketToRelays)
+    : railWidthMm - (usedBeforeSocket + wagoInline + gapSocketToRelays);
   let m457vOnPrimary = 0;
   let remaining = freeOnPrimaryMains;
+  // When WAGO is deferred, reserve its tail width so modules do not steal it.
+  if (deferWagoAfterM457v && cfg.psuCount > 1) {
+    remaining -= m457vGap + wagoCarrier.w;
+  }
   for (let i = 0; i < m457vCount; i++) {
     const need = m457vMm.w + (m457vOnPrimary > 0 ? m457vGap : 0);
     if (need <= remaining + 0.5) {
@@ -1644,31 +1669,6 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
     label: "Socket PE",
   };
 
-  let wago221 = null;
-  if (cfg.psuCount > 1) {
-    wago221 = {
-      id: `${prefix}-WAGO221`,
-      x: socket.x + socket.w + 12,
-      y: mainsY + 8,
-      ...wagoCarrier,
-    };
-    ports["wago221-L"] = {
-      x: wago221.x + 12,
-      y: wago221.y + 16,
-      label: "WAGO 221 L",
-    };
-    ports["wago221-N"] = {
-      x: wago221.x + 27,
-      y: wago221.y + 16,
-      label: "WAGO 221 N",
-    };
-    ports["wago221-PE"] = {
-      x: wago221.x + 42,
-      y: wago221.y + 16,
-      label: "WAGO 221 PE",
-    };
-  }
-
   // Assign blinds to M457V modules: 4 blinds (8 channels) per module.
   // Prefer packing blinds that share an ESP onto the same module.
   const blindIds = blinds.map((b) => b.blueprintsId);
@@ -1713,10 +1713,42 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
     });
   }
 
+  // WAGO 221 stays in the mains zone. Default: after the socket. When both
+  // M457Vs would not fit, place modules first and park WAGO at the rail tail.
+  let wago221 = null;
+  function placeWago221(x) {
+    wago221 = {
+      id: `${prefix}-WAGO221`,
+      x,
+      y: mainsY + 8,
+      ...wagoCarrier,
+    };
+    ports["wago221-L"] = {
+      x: wago221.x + 12,
+      y: wago221.y + 16,
+      label: "WAGO 221 L",
+    };
+    ports["wago221-N"] = {
+      x: wago221.x + 27,
+      y: wago221.y + 16,
+      label: "WAGO 221 N",
+    };
+    ports["wago221-PE"] = {
+      x: wago221.x + 42,
+      y: wago221.y + 16,
+      label: "WAGO 221 PE",
+    };
+  }
+  if (cfg.psuCount > 1 && !deferWagoAfterM457v) {
+    placeWago221(socket.x + socket.w + 12);
+  }
+
   // Physical placement: fill primary mains rail first; overflow to a second
-  // DIN rail above the RCBO/socket row (still inside the mains zone).
-  const primaryStartX =
-    (wago221 ? wago221.x + wago221.w : socket.x + socket.w) + 22;
+  // DIN rail below the RCBO/socket row (still inside the mains zone).
+  const primaryStartX = deferWagoAfterM457v
+    ? socket.x + socket.w + gapSocketToRelays
+    : (wago221 ? wago221.x + wago221.w : socket.x + socket.w) +
+      gapSocketToRelays;
   let rx = primaryStartX;
   let secondaryRx = ox + 10;
   const primaryRailY = mainsY + (rcbo.h - m457vMm.h) / 2;
@@ -1766,6 +1798,19 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
         };
       }
     }
+  }
+
+  if (cfg.psuCount > 1 && deferWagoAfterM457v) {
+    // Trim the trailing module gap, then park WAGO at the rail tail.
+    const afterMods = placedOnPrimary > 0 ? rx - m457vGap : primaryStartX;
+    placeWago221(afterMods + m457vGap);
+    if (wago221.x + wago221.w > ox + railWidthMm + 1) {
+      throw new Error(
+        `Panel ${panelNumber}: deferred WAGO 221 does not fit after M457V ` +
+          `(x=${wago221.x} w=${wago221.w} railEnd=${ox + railWidthMm})`,
+      );
+    }
+    rx = Math.max(rx, wago221.x + wago221.w);
   }
 
   // Wire blind circuits to module IN channels; enforce same-ESP invariant.

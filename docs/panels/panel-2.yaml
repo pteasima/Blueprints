@@ -18,10 +18,10 @@ meta:
 sizingWatts24V: 1260.564
 enclosureMm:
   width: 600
-  height: 1380.9
+  height: 1267.9
   depth: 300
   interiorWidth: 550
-  interiorHeight: 1300.9
+  interiorHeight: 1187.9
 depthCheck:
   enclosureDepthMm: 300
   mountingPlateMm: 2
@@ -3412,7 +3412,7 @@ blindRelayModules:
         MOVE: 7
         DIR: 8
     rail: primary
-    xMm: 288
+    xMm: 208
     yMm: 1134.9
     mm:
       w: 147
@@ -3427,9 +3427,9 @@ blindRelayModules:
       C66-B:
         MOVE: 1
         DIR: 2
-    rail: secondary
-    xMm: 35
-    yMm: 1235.9
+    rail: primary
+    xMm: 363
+    yMm: 1134.9
     mm:
       w: 147
       h: 85
@@ -5570,14 +5570,14 @@ summary:
   ptfixPairs: 2
   rcboCount: 1
   ptfixPorts: 48
-  dinModulesUsed: 27
+  dinModulesUsed: 30
   dinModulesCapacity: 30
   enclosure:
     widthMm: 600
-    heightMm: 1380.9
+    heightMm: 1267.9
     depthMm: 300
     interiorWidthMm: 550
-    interiorHeightMm: 1300.9
+    interiorHeightMm: 1187.9
     depthCheck:
       enclosureDepthMm: 300
       mountingPlateMm: 2
@@ -5592,9 +5592,9 @@ summary:
         (full-height wardrobe; height sized to DIN stack)
   assumedBoardMm:
     width: 600
-    height: 1380.9
+    height: 1267.9
   sizeNote: >-
-    Panel 2 real hardware 600 x 1380.9 x 300 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 /
+    Panel 2 real hardware 600 x 1267.9 x 300 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 /
     Waveshare / D4184 / M457V blinds / Eaton Z-SD230-BS; provisional); 3D board box
     Width/Height/Depth synced.
   boardSynced: true

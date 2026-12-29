@@ -440,15 +440,22 @@ for (const panelNumber of [1, 2, 3, 4]) {
     const mods = L.placement.relays || [];
     const primary = mods.filter((r) => r.rail === "primary");
     const secondary = mods.filter((r) => r.rail === "secondary");
-    assert.equal(primary.length, 1, "RS-2: one M457V on primary mains rail");
-    assert.equal(secondary.length, 1, "RS-2: one M457V on secondary mains rail");
+    assert.equal(primary.length, 2, "RS-2: both M457Vs on primary mains rail");
+    assert.equal(secondary.length, 0, "RS-2: no secondary mains rail");
+    assert.ok(L.placement.wago221, "RS-2 keeps WAGO 221 in mains zone");
+    const lastMod = primary[primary.length - 1];
     assert.ok(
-      secondary[0].y > primary[0].y + primary[0].h - 1,
-      "RS-2 secondary M457V sits above primary row (no overlap)",
+      L.placement.wago221.x + 1 >= lastMod.x + lastMod.w,
+      "RS-2 WAGO 221 sits after both M457Vs on the same rail",
     );
     assert.ok(
-      L.placement.zones.mains.heightMm > 120,
-      "RS-2 mains zone expanded for second DIN rail",
+      L.placement.zones.mains.heightMm <= 120,
+      "RS-2 mains zone stays single-rail height",
+    );
+    assert.equal(
+      L.summary.enclosure.heightMm,
+      1267.9,
+      "RS-2 enclosure height restored with deferred WAGO",
     );
   }
   const z = L.placement.zones;

@@ -57,13 +57,12 @@ other slim-relay options are removed.
 | RS-2 | 2× M457V | C16-B, C18-B, C46-B, C61-B, C66-B |
 | RS-4 | 1× M457V | C130-B (provisional) |
 
-RS-2: ~287 mm free on the primary mains rail after RCBO / socket / WAGO 221,
-but 2× M457V need 294 mm (+ gaps). The first module sits on the primary 230 V
-rail; the second sits on a second DIN rail inside the expanded mains zone
-(still below the SELV barrier). That grows the enclosure to **1380.9 mm**;
-board elevation on W-022 drops from 1.200 m to **1.110 m** so the box still
-fits under the 2.5 m wall. Firmware blind dead time between direction
-changes is **500 ms** (was 150 ms).
+RS-2: ~287 mm free on the primary mains rail after RCBO / inlet / socket /
+WAGO 221 mid-rail, but 2× M457V pack to **302 mm** (147 + 8 mm gap + 147).
+Deferring the WAGO 221 AC-feed carrier to the rail tail (still in the 230 V
+mains zone below the SELV barrier, after both M457Vs) frees enough for both
+modules on one DIN row; enclosure stays **1267.9 mm** at elev. **1.200 m**.
+Firmware blind dead time between direction changes is **500 ms** (was 150 ms).
 
 ## Panel 3 real-hardware mode (2026-12-28)
 
@@ -145,7 +144,7 @@ node src/blueprints/panels/panels-transform.test.mjs
 | **TOP · Upper** | PTFIX +24 V / −24 V busbars (1 pair per PSU) + UniFi Flex Mini + Mean Well XDR-960E-24 / NDR-480-24 + HDR-30-5 |
 | **Electronics** | **Stacked DIN-rail rows** — one centered `ESP32-P4-ETH` carrier per row; left-header `D4184`s (Warm / White) on the **left**, right-header `D4184`s (Cool) on the **right** |
 | **Barrier** | Explicit insulation strip between SELV and mains |
-| **BOTTOM · Mains** | 230 V inlet + ABB DS201 only |
+| **BOTTOM · Mains** | 230 V inlet + ABB DS201 + Hadex M457V (blind relays) + Eaton Z-SD230-BS service socket (+ WAGO 221-415 on multi-PSU panels) |
 
 ### Glitch-free GPIO rule (ESP32-P4-ETH)
 
@@ -197,7 +196,7 @@ and marked provisional.
 | Panel | Board | Room / wall | Origin (provisional) | 3D placement |
 | --- | --- | --- | --- | --- |
 | 1 | RS-1 | 1.04 Technická místnost, north face of W-024 | `[16.077, 11.475]` · centred west of OP23 (~452 mm to corner & door) | Yes |
-| 2 | RS-2 | 1.05 Chodba, south face of W-022 | `[6.702, 10.025]` · elev. **1.110 m** · ~100 mm clear of W-033 / west end | Yes |
+| 2 | RS-2 | 1.05 Chodba, south face of W-022 | `[6.702, 10.025]` · elev. **1.200 m** · ~100 mm clear of W-033 / west end | Yes |
 | 3 | — | East wing (~x 34.8 / y 9.9) | — | **open:** no wall coordinates yet |
 | 4 | — | East wing (~x 34.7 / y 5.4) | — | **open:** no wall coordinates yet |
 
