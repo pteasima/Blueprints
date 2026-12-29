@@ -4,6 +4,11 @@
 # production bundle in headless Chromium (lazy chunk mount + switch
 # inspector + Switch Lab playground). Playwright needs Chromium; still no
 # apt Cairo stack (AGENTS.md, Tests). First part of docs/TestSuitePlan.md item 2.
+#
+# Wall-clock: one job with serial Playwright smokes. Four Chromiums in
+# parallel on one runner (PR #229 first cut) contended and made the smoke
+# phase no faster while stretching the job; stay serial and keep the
+# selective LFS pull instead.
 name: viewer-js
 
 on:
@@ -67,6 +72,11 @@ on:
 permissions:
   contents: read
 
+# Cancel superseded PR / branch runs; never share the pages-site group.
+concurrency:
+  group: viewer-js-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -76,8 +86,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # ground_floor.glb for the Playwright smoke (scripts/smoke-switch-inspector.mjs).
-          lfs: true
+          # Selective LFS below — full `lfs: true` also smudges obyvak.glb and
+          # unused fixture meshes, which only inflate checkout time.
+          lfs: false
+
+      - name: Pull smoke GLBs from LFS
+        working-directory: .
+        run: |
+          git lfs pull --include="docs/models/ground_floor.glb,docs/models/ground_floor.gridfinity.glb,docs/models/ground_floor.blind.glb"
 
       - uses: actions/setup-node@v7
         with:
@@ -92,7 +108,7 @@ jobs:
         run: node scripts/home_core_pin.mjs verify
 
       - name: Install viewer dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       # The bundle is not committed (build.mjs); this proves it builds.
       - name: Build the viewer bundle
