@@ -25,10 +25,16 @@ def test_fingerprint_is_stable_and_changes_with_a_source_file(tmp_path, monkeypa
     repo = tmp_path / "repo"
     (repo / "models").mkdir(parents=True)
     (repo / "src" / "blueprints").mkdir(parents=True)
+    (repo / "src" / "blueprints" / "panels").mkdir(parents=True)
+    (repo / "src" / "blueprints" / "viewer").mkdir(parents=True)
     (repo / "inputs").mkdir()
     (repo / "scripts").mkdir()
     (repo / "models" / "demo.py").write_text("VALUE = 1\n", encoding="utf-8")
     (repo / "src" / "blueprints" / "export.py").write_text("x = 1\n", encoding="utf-8")
+    (repo / "src" / "blueprints" / "viewer" / "main.js").write_text("export {}\n", encoding="utf-8")
+    (repo / "src" / "blueprints" / "viewer" / "main.test.mjs").write_text("ok\n", encoding="utf-8")
+    (repo / "src" / "blueprints" / "panels" / "svg.mjs").write_text("export {}\n", encoding="utf-8")
+    (repo / "scripts" / "generate_panels.mjs").write_text("// panels\n", encoding="utf-8")
     (repo / "inputs" / "note.txt").write_text("hello\n", encoding="utf-8")
     (repo / "pyproject.toml").write_text("[project]\nname = 'demo'\n", encoding="utf-8")
     # Noise that must not be part of the key.
@@ -49,6 +55,34 @@ def test_fingerprint_is_stable_and_changes_with_a_source_file(tmp_path, monkeypa
 
     (repo / "models" / "demo.py").write_text("VALUE = 1\n", encoding="utf-8")
     (repo / "inputs" / "note.txt").write_text("hello world\n", encoding="utf-8")
+    assert source_fingerprint(repo) != first
+
+
+def test_fingerprint_ignores_scripts_panels_and_viewer_tests(tmp_path):
+    """Panel/SVG tooling and viewer unit tests must not bust the export cache."""
+    repo = tmp_path / "repo"
+    (repo / "models").mkdir(parents=True)
+    (repo / "src" / "blueprints" / "panels").mkdir(parents=True)
+    (repo / "src" / "blueprints" / "viewer").mkdir(parents=True)
+    (repo / "inputs").mkdir()
+    (repo / "scripts").mkdir()
+    (repo / "models" / "demo.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (repo / "src" / "blueprints" / "export.py").write_text("x = 1\n", encoding="utf-8")
+    (repo / "src" / "blueprints" / "viewer" / "main.js").write_text("export {}\n", encoding="utf-8")
+    (repo / "src" / "blueprints" / "viewer" / "main.test.mjs").write_text("ok\n", encoding="utf-8")
+    (repo / "src" / "blueprints" / "panels" / "svg.mjs").write_text("export {}\n", encoding="utf-8")
+    (repo / "scripts" / "generate_panels.mjs").write_text("// panels\n", encoding="utf-8")
+    (repo / "inputs" / "note.txt").write_text("hello\n", encoding="utf-8")
+    (repo / "pyproject.toml").write_text("[project]\nname = 'demo'\n", encoding="utf-8")
+
+    first = source_fingerprint(repo)
+    (repo / "scripts" / "generate_panels.mjs").write_text("// changed\n", encoding="utf-8")
+    (repo / "src" / "blueprints" / "panels" / "svg.mjs").write_text("export { changed }\n", encoding="utf-8")
+    (repo / "src" / "blueprints" / "viewer" / "main.test.mjs").write_text("changed\n", encoding="utf-8")
+    assert source_fingerprint(repo) == first
+
+    # Viewer runtime sources still bust the key (offline HTML embeds the IIFE).
+    (repo / "src" / "blueprints" / "viewer" / "main.js").write_text("export { changed }\n", encoding="utf-8")
     assert source_fingerprint(repo) != first
 
 
@@ -140,8 +174,10 @@ def test_help_documents_cache_flags(capsys):
     assert exc.value.code == 0
     out = capsys.readouterr().out
     assert "--no-cache" in out
+    assert "--skip-step" in out
     assert "--profile" in out
     assert "BLUEPRINTS_NO_CACHE" in out
+    assert "BLUEPRINTS_SKIP_STEP" in out
 
 
 def test_republish_after_restore_does_not_copy_glb_onto_itself(tmp_path, monkeypatch):

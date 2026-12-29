@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import os
 import sys
 import time
 from pathlib import Path
@@ -14,6 +15,11 @@ def _ensure_models_on_path() -> None:
     models = str(repo / "models")
     if models not in sys.path:
         sys.path.insert(0, models)
+
+
+def _env_flag(name: str) -> bool:
+    raw = os.environ.get(name, "").strip().lower()
+    return raw in {"1", "true", "yes", "on"}
 
 
 def _print_paths(model_name: str, summary: str, paths: dict[str, Path], *, cached: str | None = None) -> None:
@@ -65,6 +71,14 @@ def main(argv: list[str] | None = None) -> int:
         "--no-cache",
         action="store_true",
         help="Bypass the content-addressed export cache (also: BLUEPRINTS_NO_CACHE=1).",
+    )
+    parser.add_argument(
+        "--skip-step",
+        action="store_true",
+        help=(
+            "Skip writing the STEP file (also: BLUEPRINTS_SKIP_STEP=1). "
+            "STL/GLB/HTML and the Pages copy still run; default remains STEP+STL."
+        ),
     )
     parser.add_argument(
         "--profile",
@@ -145,10 +159,13 @@ def main(argv: list[str] | None = None) -> int:
         if callable(annot):
             annot(paths["svg"], paths.get("dxf"), paths.get("png"))
     else:
+        skip_step = args.skip_step or _env_flag("BLUEPRINTS_SKIP_STEP")
+        formats = ("stl",) if skip_step else ("step", "stl")
         with stage("export_shape"):
             paths = export_shape(
                 shape,
                 model_name,
+                formats=formats,
                 scenes=scenes,
                 part_groups=part_groups,
                 label=getattr(mod, "MODEL_LABEL", None),

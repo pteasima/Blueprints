@@ -5,6 +5,11 @@ yaml-ifc, ``inputs/``, and ``pyproject.toml``. On a hit, the previous
 STEP/STL/GLB/HTML and viewer sidecars are copied back so a no-change
 re-export skips the CAD build, IFC index, and tessellation.
 
+Not hashed (they cannot change export bytes): ``scripts/`` (panels
+generator, smokes, budgets), ``src/blueprints/panels/``, and viewer
+``*.test.mjs``. Bumping ``CACHE_VERSION`` invalidates every entry when
+that policy changes.
+
 Bypass with ``--no-cache`` or ``BLUEPRINTS_NO_CACHE=1``. The default
 directory is ``.cache/export/`` at the repo root (gitignored). Override
 with ``BLUEPRINTS_EXPORT_CACHE_DIR``.
@@ -21,7 +26,8 @@ from typing import Iterable
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CACHE_VERSION = "export-cache-v1"
+# v2: drop scripts/, panels/, and viewer *.test.mjs from the fingerprint.
+CACHE_VERSION = "export-cache-v2"
 
 # Sidecars written next to the Pages GLB. ``manifest.json`` and ``index.html``
 # are rebuilt on restore so they stay in sync with the rest of the hub.
@@ -70,13 +76,32 @@ def cache_enabled(*, no_cache: bool = False) -> bool:
     return raw not in {"1", "true", "yes", "on"}
 
 
+def _is_export_source(path: Path, root: Path) -> bool:
+    """True when ``path`` can change CAD / mesh / embedded-viewer export bytes."""
+    try:
+        rel_parts = path.relative_to(root).parts
+    except ValueError:
+        return False
+    if not rel_parts:
+        return False
+    # Panel schematics are generated from committed ifc.json; they are not
+    # inputs to ``python -m blueprints.export``.
+    if len(rel_parts) >= 3 and rel_parts[:3] == ("src", "blueprints", "panels"):
+        return False
+    # Unit tests for the viewer never ship in the offline HTML IIFE.
+    if path.name.endswith(".test.mjs"):
+        return False
+    return True
+
+
 def _iter_source_files(root: Path) -> Iterable[Path]:
+    # Intentionally omit ``scripts/``: generate_panels, smokes, budgets and
+    # render helpers do not feed export_shape / ifc_index.
     trees = (
         root / "models",
         root / "src" / "blueprints",
         root / "vendor" / "yaml-ifc",
         root / "inputs",
-        root / "scripts",
     )
     for tree in trees:
         if not tree.exists():
@@ -87,6 +112,8 @@ def _iter_source_files(root: Path) -> Iterable[Path]:
             if any(part in _SKIP_DIR_NAMES for part in path.parts):
                 continue
             if path.name in _SKIP_FILE_NAMES or path.suffix in _SKIP_FILE_SUFFIXES:
+                continue
+            if not _is_export_source(path, root):
                 continue
             yield path
     pyproject = root / "pyproject.toml"
