@@ -25,6 +25,9 @@ on:
       - "scripts/smoke-switch-lab.mjs"
       - "scripts/smoke-panels.mjs"
       - "scripts/smoke-pages-hub.mjs"
+      - "scripts/visual_goldens.mjs"
+      - "scripts/visual_diff.py"
+      - "tests/goldens/visual/**"
       - "scripts/generate_panels.mjs"
       - "scripts/check_panel_goldens.mjs"
       - "scripts/compare-panel-svg-render.mjs"
@@ -54,6 +57,9 @@ on:
       - "scripts/smoke-switch-lab.mjs"
       - "scripts/smoke-panels.mjs"
       - "scripts/smoke-pages-hub.mjs"
+      - "scripts/visual_goldens.mjs"
+      - "scripts/visual_diff.py"
+      - "tests/goldens/visual/**"
       - "scripts/generate_panels.mjs"
       - "scripts/check_panel_goldens.mjs"
       - "scripts/compare-panel-svg-render.mjs"
@@ -204,3 +210,9 @@ jobs:
         if: matrix.lane == 'pages'
         working-directory: .
         run: node scripts/smoke-pages-hub.mjs
+
+      - name: Visual goldens (hub, panels, switch lab, viewer)
+        working-directory: .
+        run: |
+          python3 -m pip install --quiet pillow
+          node scripts/visual_goldens.mjs

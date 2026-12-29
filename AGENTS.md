@@ -157,6 +157,7 @@ source .venv/bin/activate
 python -m pytest
 python -m blueprints.goldens check          # regenerate committed sidecars and compare
 python -m blueprints.goldens update         # intentional snapshot refresh
+node scripts/visual_goldens.mjs             # Pages screenshot goldens
 ```
 
 GitHub Actions runs the pytest suite on pull requests, on pushes to `main`, and on `workflow_dispatch`, with a read-only token (`permissions: contents: read`). The workflow (`.github/workflows/tests.yml`) has its own concurrency group (`tests-${{ github.ref }}`) and never shares the `pages-site` group, so it cannot block or cancel PR previews or production deploys.

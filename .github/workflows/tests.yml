@@ -77,7 +77,7 @@ jobs:
       # catalogue read docs/models/ground_floor.glb (LFS). Without this
       # pull the file is a pointer and json.loads of the JSON chunk fails.
       - name: Pull the ground-floor GLBs from LFS
-        run: git lfs pull --include="docs/models/ground_floor.glb,docs/models/ground_floor.gridfinity.glb,docs/models/ground_floor.blind.glb"
+        run: git lfs pull --include="docs/models/*.glb"
 
       - uses: actions/setup-python@v7
         with:
