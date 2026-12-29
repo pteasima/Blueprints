@@ -173,16 +173,16 @@
       "yaml": "panels/panel-2.yaml",
       "enclosureMm": {
         "width": 600,
-        "height": 1380.9,
+        "height": 1267.9,
         "depth": 300
       },
       "assumedBoardMm": {
         "width": 600,
-        "height": 1380.9
+        "height": 1267.9
       },
       "provisionalSize": true,
       "boardSynced": true,
-      "sizeNote": "Panel 2 real hardware 600 x 1380.9 x 300 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 / Waveshare / D4184 / M457V blinds / Eaton Z-SD230-BS; provisional); 3D board box Width/Height/Depth synced.",
+      "sizeNote": "Panel 2 real hardware 600 x 1267.9 x 300 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 / Waveshare / D4184 / M457V blinds / Eaton Z-SD230-BS; provisional); 3D board box Width/Height/Depth synced.",
       "placement": {
         "open": false,
         "provisionalSize": true
@@ -196,7 +196,7 @@
         "pwmChannels": 67,
         "espCount": 6,
         "pwmAmps": 67,
-        "dinModulesUsed": 27,
+        "dinModulesUsed": 30,
         "dinModulesCapacity": 30
       },
       "checks": {
@@ -308,7 +308,7 @@
       },
       "provisionalSize": true,
       "boardSynced": false,
-      "sizeNote": "Panel 3 real hardware 600 x 780.2 x 300 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 / Waveshare / D4184 / M457V blinds / Eaton Z-SD230-BS; provisional).",
+      "sizeNote": "Panel 3 real hardware 600 x 780.2 x 300 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 / Waveshare / D4184 / Eaton Z-SD230-BS; provisional).",
       "placement": {
         "open": true,
         "provisionalSize": true

@@ -2734,7 +2734,7 @@ summary:
     height: 780.2
   sizeNote: >-
     Panel 3 real hardware 600 x 780.2 x 300 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 /
-    Waveshare / D4184 / M457V blinds / Eaton Z-SD230-BS; provisional).
+    Waveshare / D4184 / Eaton Z-SD230-BS; provisional).
   boardSynced: false
 checks:
   gpioConflicts: []
