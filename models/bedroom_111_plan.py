@@ -207,7 +207,7 @@ def _opening_rects() -> list[tuple[str, float, float, float, float]]:
         x0, y0, x1, y1 = rect[1:]
         if x1 < _VIEW[0] or x0 > _VIEW[2] or y1 < _VIEW[1] or y0 > _VIEW[3]:
             continue
-        if opening["VoidsElement"] in {"W-002", "W-030", "W-031", "W-013", "W-018", "W-033"}:
+        if op["VoidsElement"] in {"W-002", "W-030", "W-031", "W-013", "W-018", "W-033"}:
             rects.append(rect)
     return rects
 
