@@ -110,6 +110,7 @@ from .openings import (
     _pocket_door_cutters,
 )
 from .parts import (
+    _PARTS_CACHE,
     _add_ties_and_lights,
     _compound,
     _cut_strict,
@@ -117,6 +118,7 @@ from .parts import (
     _meta,
     _parts,
     build,
+    cached_parts,
 )
 from .scenes import (
     _bass_drawing_scenes,
@@ -128,7 +130,6 @@ from .scenes import (
     scenes,
 )
 from .slices import (
-    _PARTS_CACHE,
     _elevation_outline,
     _labeled_slices,
     _xz_at,

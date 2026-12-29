@@ -137,6 +137,23 @@ def _guard_ducts_clear_column_heads(
             )
 
 
+# Default-parameter solids are expensive (~100 s in CI). ``build()``,
+# drawing cuts, and ``model_parts()`` all need the same list; rebuild only
+# when the parameter set changes.
+_PARTS_CACHE: dict = {}
+
+
+def cached_parts(p: ObyvakParams, g: ObyvakLayout | None = None) -> list:
+    """The 3D solids for ``p``, cached per parameter set."""
+    key = tuple(sorted(asdict(p).items()))
+    if key not in _PARTS_CACHE:
+        _PARTS_CACHE.clear()
+        _PARTS_CACHE[key] = _parts(p, g or ObyvakLayout(p))
+    # Copy the list so a caller that appends cannot poison the cache. The
+    # solids themselves stay shared; tests must not mutate them.
+    return list(_PARTS_CACHE[key])
+
+
 def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     gap = FACE_GAP
     # Room-clear eave run: gable plaster owns y∈[-plaster,0] and [L, L+plaster].
@@ -1136,4 +1153,4 @@ def _meta(p: ObyvakParams, g: ObyvakLayout) -> dict:
 def build(params: ObyvakParams | None = None):
     p = params or ObyvakParams()
     g = ObyvakLayout(p)
-    return _compound(_parts(p, g)), _meta(p, g)
+    return _compound(cached_parts(p, g)), _meta(p, g)

@@ -5,10 +5,10 @@
 # inspector + Switch Lab playground). Playwright needs Chromium; still no
 # apt Cairo stack (AGENTS.md, Tests). First part of docs/TestSuitePlan.md item 2.
 #
-# Wall-clock: one job with serial Playwright smokes. Four Chromiums in
-# parallel on one runner (PR #229 first cut) contended and made the smoke
-# phase no faster while stretching the job; stay serial and keep the
-# selective LFS pull instead.
+# Wall-clock: matrix lanes, one Chromium per runner. Four Chromiums in
+# parallel on one runner (PR #229 first cut) contended (111 s → 143 s).
+# The switch-inspector smoke alone is ~70 s; giving it its own runner
+# keeps wall-clock near setup + that smoke instead of the serial sum.
 name: viewer-js
 
 on:
@@ -80,6 +80,10 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [unit, inspector, home, pages]
     defaults:
       run:
         working-directory: src/blueprints/viewer
@@ -91,6 +95,7 @@ jobs:
           lfs: false
 
       - name: Pull smoke GLBs from LFS
+        if: matrix.lane != 'unit'
         working-directory: .
         run: |
           git lfs pull --include="docs/models/ground_floor.glb,docs/models/ground_floor.gridfinity.glb,docs/models/ground_floor.blind.glb"
@@ -104,6 +109,7 @@ jobs:
       # Local SHA-256 check of vendor/home-core (docs/Home.md). Does not fetch
       # from the private Home repo; public CI must not hold a Home token.
       - name: Verify the Home core pin
+        if: matrix.lane == 'unit'
         working-directory: .
         run: node scripts/home_core_pin.mjs verify
 
@@ -115,6 +121,7 @@ jobs:
         run: npm run build -- --meta
 
       - name: Bundle size budget
+        if: matrix.lane == 'unit'
         working-directory: .
         run: |
           node scripts/bundle_budget.test.mjs
@@ -123,6 +130,7 @@ jobs:
       # Runs every file and fails at the end, so one broken test does not hide
       # the others.
       - name: Run viewer tests
+        if: matrix.lane == 'unit'
         run: |
           set -uo pipefail
           failed=()
@@ -140,35 +148,45 @@ jobs:
       # a real browser (PR #197: Node tests stayed green while switchMachine
       # died with ReferenceError: ctx is not defined).
       - name: Cache Playwright browsers
+        if: matrix.lane != 'unit'
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('src/blueprints/viewer/package-lock.json') }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
 
       - name: Install Playwright Chromium
+        if: matrix.lane != 'unit'
         run: npx playwright install chromium --with-deps
 
       - name: Publish viewer shell into docs/
+        if: matrix.lane != 'unit'
         working-directory: .
         run: python3 scripts/build-preview-hub.py
 
       - name: Smoke switch inspector (production bundle)
+        if: matrix.lane == 'inspector'
         working-directory: .
         run: node scripts/smoke-switch-inspector.mjs
 
       - name: Smoke live Home against mock server (production bundle)
+        if: matrix.lane == 'home'
         working-directory: .
         run: node scripts/smoke-home-live.mjs
 
       - name: Smoke Switch Lab playground
+        if: matrix.lane == 'pages'
         working-directory: .
         run: node scripts/smoke-switch-lab.mjs
 
       - name: Panel goldens (regenerate vs committed)
+        if: matrix.lane == 'pages'
         working-directory: .
         run: node scripts/check_panel_goldens.mjs
 
       - name: Smoke panel schematics page
+        if: matrix.lane == 'pages'
         working-directory: .
         run: |
           node scripts/generate_panels.mjs
@@ -178,5 +196,6 @@ jobs:
           node scripts/smoke-panels.mjs
 
       - name: Smoke Pages hub + static lab pages
+        if: matrix.lane == 'pages'
         working-directory: .
         run: node scripts/smoke-pages-hub.mjs

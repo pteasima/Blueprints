@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict
-
 from build123d import Axis, Compound, Location, Plane
 
 from obyvak_geom import LABEL_TIE_ROD, ObyvakLayout, ObyvakParams, xz_face
 
-from .parts import _compound, _meta, _parts
+from .parts import _compound, _meta, cached_parts
 from .solids import FACE_GAP, MODEL_NAME
 
 
@@ -32,7 +30,7 @@ def build_section_slice(params: ObyvakParams | None = None):
     y_target = p.room_length / 2.0
     stations = g.rafter_y_stations(FACE_GAP, p.room_length - FACE_GAP)
     y_mid = min(stations, key=lambda y: abs(y - y_target)) if stations else y_target
-    faces = _labeled_slices(_parts(p, g), Plane.XZ.offset(-y_mid))
+    faces = _labeled_slices(cached_parts(p, g), Plane.XZ.offset(-y_mid))
     moved = []
     for face in faces:
         placed = face.moved(Location((0.0, -y_mid, 0.0)))
@@ -76,7 +74,7 @@ def build_elevation_slice(params: ObyvakParams | None = None):
     """YZ slice at the ridge, remapped to XZ (drawing X = world Y) like panel B."""
     p = params or ObyvakParams()
     g = ObyvakLayout(p)
-    faces = _labeled_slices(_parts(p, g), Plane.YZ.offset(g.x_ridge))
+    faces = _labeled_slices(cached_parts(p, g), Plane.YZ.offset(g.x_ridge))
     mapped = []
     for face in faces:
         placed = face.moved(Location((-g.x_ridge, 0.0, 0.0))).rotate(Axis.Z, -90)
@@ -90,17 +88,10 @@ def build_elevation_slice(params: ObyvakParams | None = None):
     return _compound(mapped, label=f"{MODEL_NAME}_slice_elevation"), meta
 
 
-_PARTS_CACHE: dict = {}
-
-
 def model_parts(params: ObyvakParams | None = None) -> list:
     """The 3D solids (same list as the GLB), cached per parameter set."""
     p = params or ObyvakParams()
-    key = tuple(sorted(asdict(p).items()))
-    if key not in _PARTS_CACHE:
-        _PARTS_CACHE.clear()
-        _PARTS_CACHE[key] = _parts(p, ObyvakLayout(p))
-    return _PARTS_CACHE[key]
+    return cached_parts(p)
 
 
 def section_y(params: ObyvakParams | None = None) -> float:

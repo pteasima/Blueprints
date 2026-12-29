@@ -8,11 +8,13 @@
 # installed (some tests export PNG, and gmsh needs libglu1-mesa) with apt
 # package caching and retries so Ubuntu mirror flakes do not fail the run.
 #
-# Wall-clock: parallel shards (see `shard` matrix). Measured on PR #229
-# (run 52529848795): a single obyvak shard spent ~703 s in pytest; the four
-# slowest tests in that file are now their own shards so the wait tracks the
-# heaviest one (~250 s of test time) instead of their sum. Every test still
-# runs on every PR.
+# Wall-clock: parallel shards (see `shard` matrix). ``obyvak.build()`` now
+# reuses the cached solids, so slices/BOM no longer rebuild the room. The
+# remaining long pole is the pairwise clash test (~130 s of OCC booleans
+# after the ~100 s fixture). Keep every obyvak-family file that shares that
+# fixture on one process except the clash test, which gets its own shard.
+# Four shards beat the 7-shard queue on run 52534214020.
+# Every test still runs on every PR.
 name: tests
 
 on:
@@ -36,26 +38,22 @@ jobs:
       matrix:
         # Keep shard ids stable; CI summary and JUnit artifacts key on them.
         shard:
-          # Split the four long poles in test_obyvak.py (run 52529848795):
-          # exports ~252 s, interpenetrate ~193 s, mass-match ~124 s,
-          # tie-rods ~120 s. Remaining obyvak tests are <10 s combined.
-          - id: obyvak-exports
-            pytest_args: "tests/test_obyvak.py -k test_obyvak_3d_exports"
-          - id: obyvak-interpenetrate
+          # Pairwise OCC clash: fixture + ~130 s of booleans. Isolated so the
+          # rest of the obyvak family can finish beside it.
+          - id: obyvak-clash
             pytest_args: "tests/test_obyvak.py -k test_3d_parts_do_not_interpenetrate"
-          - id: obyvak-mass
-            pytest_args: "tests/test_obyvak.py -k test_3d_matches_section_and_elevation_masses"
-          - id: obyvak-tie-rods
-            pytest_args: "tests/test_obyvak.py -k test_tie_rods_and_slope_lights"
-          - id: obyvak-rest
+          # Remaining living-room tests share one cached build: geometry,
+          # exports (slices reuse the cache), hood shelf, BOM, 2D drawings.
+          - id: obyvak
             pytest_args: >-
               tests/test_obyvak.py
-              -k "not test_obyvak_3d_exports and not test_3d_parts_do_not_interpenetrate and not test_3d_matches_section_and_elevation_masses and not test_tie_rods_and_slope_lights"
-          - id: heavy
-            # Next slow modules: hood shelf, skladba export, acoustics, kitchen.
-            pytest_args: >-
               tests/test_hood_shelf.py
               tests/test_export_obyvak_skladba.py
+              tests/test_obyvak_section.py
+              tests/test_obyvak_elevation.py
+              -k "not test_3d_parts_do_not_interpenetrate"
+          - id: study
+            pytest_args: >-
               tests/test_acoustics.py
               tests/test_kitchen_cabinet.py
           - id: rest
@@ -66,6 +64,8 @@ jobs:
               --ignore=tests/test_obyvak.py
               --ignore=tests/test_hood_shelf.py
               --ignore=tests/test_export_obyvak_skladba.py
+              --ignore=tests/test_obyvak_section.py
+              --ignore=tests/test_obyvak_elevation.py
               --ignore=tests/test_acoustics.py
               --ignore=tests/test_kitchen_cabinet.py
     steps:
@@ -135,9 +135,11 @@ jobs:
       - name: Install project dependencies
         run: python -m pip install -e ".[dev]"
 
-      # Fast goldens once per shard (cheap; surfaces drifted sidecars early).
-      # docs/Testing.md — panel goldens live in viewer-js.
+      # Fast goldens on the rest shard only (once per workflow). Repeating
+      # them on every shard added ~8–11 s each on run 52534214020 without
+      # extra coverage. docs/Testing.md — panel goldens live in viewer-js.
       - name: Check fast goldens
+        if: matrix.shard.id == 'rest'
         run: python -m blueprints.goldens check --skip-panels
 
       - name: Run tests (${{ matrix.shard.id }})
