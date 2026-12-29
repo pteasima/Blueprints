@@ -443,14 +443,41 @@ def _dim_s(ax, s0, s1, t, text, *, above=True, fontsize=8.5):
     )
 
 
-def _trim_png_whitespace(path: Path, *, pad: int = 10, white: int = 248):
-    """Crop large empty margins (matplotlib 3D leaves a blank ridge-side slab)."""
+def _trim_png_whitespace(path: Path, *, pad: int = 10, white: int = 248, collapse_gap: int = 0):
+    """Crop empty margins; optionally collapse a tall white band between drawing and legend."""
     from PIL import Image
     import numpy as np
 
     im = Image.open(path).convert("RGB")
     arr = np.asarray(im)
     ink = np.any(arr < white, axis=2)
+    if collapse_gap > 0:
+        # Rows with almost no ink — collapse long internal white runs to ``collapse_gap``.
+        # 0.025 catches near-empty rows between axis ticks and the legend box.
+        sparse = ink.mean(axis=1) < 0.025
+        runs: list[tuple[int, int]] = []
+        i, n = 0, len(sparse)
+        while i < n:
+            if not sparse[i]:
+                i += 1
+                continue
+            j = i
+            while j < n and sparse[j]:
+                j += 1
+            # Skip edge runs (outer margins handled below).
+            if i > 40 and j < n - 40 and (j - i) > collapse_gap + 6:
+                runs.append((i, j))
+            i = j
+        if runs:
+            # Prefer the gap in the lower half (axis ticks ↔ legend), not a
+            # whitespace run under the title.
+            lower = [ab for ab in runs if ab[0] > 0.45 * n]
+            pick = lower if lower else runs
+            i, j = max(pick, key=lambda ab: ab[1] - ab[0])
+            keep_lo = i + collapse_gap // 2
+            keep_hi = j - (collapse_gap - collapse_gap // 2)
+            arr = np.concatenate([arr[:keep_lo], arr[keep_hi:]], axis=0)
+            ink = np.any(arr < white, axis=2)
     rows = np.where(ink.any(axis=1))[0]
     cols = np.where(ink.any(axis=0))[0]
     if len(rows) == 0 or len(cols) == 0:
@@ -462,11 +489,11 @@ def _trim_png_whitespace(path: Path, *, pad: int = 10, white: int = 248):
     Image.fromarray(arr[r0:r1, c0:c1]).save(path)
 
 
-def _rigips_save(fig, path: Path, *, trim: bool = False):
-    fig.savefig(path, bbox_inches="tight", pad_inches=0.15, facecolor="white")
+def _rigips_save(fig, path: Path, *, trim: bool = False, collapse_gap: int = 0):
+    fig.savefig(path, bbox_inches="tight", pad_inches=0.12, facecolor="white")
     plt.close(fig)
     if trim:
-        _trim_png_whitespace(path)
+        _trim_png_whitespace(path, collapse_gap=collapse_gap)
     print("wrote", path.relative_to(ROOT))
 
 
@@ -1275,10 +1302,10 @@ def rigips_right_slope(parts, p, g, yc, yc_plate):
 
 def rigips_right_bay_3d(parts, p, g, stations):
     """obr. 3 — one bay: two rafters/FR, both plate rows, hangers, CD clipped to bay."""
-    fig = plt.figure(figsize=(11.2, 8.8), dpi=140)
+    fig = plt.figure(figsize=(11.2, 8.2), dpi=140)
     ax = fig.add_subplot(111, projection="3d")
-    # Deep bottom margin: 3D tick labels must not collide with the legend box.
-    fig.subplots_adjust(left=0.0, right=1.0, top=0.92, bottom=0.44)
+    # Bottom margin for the legend; leftover white band is collapsed in PNG trim.
+    fig.subplots_adjust(left=0.0, right=1.0, top=0.93, bottom=0.30)
     _figure_banner(fig, "obr. 3", RIGIPS_FIGURES[2][2], y=0.97)
 
     y_a, y_b = stations[6], stations[7]
@@ -1290,7 +1317,9 @@ def rigips_right_bay_3d(parts, p, g, stations):
     s_hi = max(p.subframe_plate_s) + 0.5 * p.subframe_plate_w + 20
     x0 = g.x_false + s_lo * g.cos
     x1 = g.x_false + s_hi * g.cos
-    z0 = g.plane_z(x1, g.t_gkf_attic_right - 10, right=True)
+    # Start Z at the CD / hanger band so the room-side void does not leave a
+    # tall empty slab above the legend.
+    z0 = g.plane_z(x1, g.t_gkf_attic_right + 5, right=True)
     z1 = g.plane_z(x0, g.t_right + p.rafter_t, right=True) + 20
     clip_box = Pos(0.5 * (x0 + x1), 0.5 * (y0 + y1), 0.5 * (z0 + z1)) * Box(
         (x1 - x0) + 8, (y1 - y0) + 8, (z1 - z0) + 8
@@ -1405,7 +1434,7 @@ def rigips_right_bay_3d(parts, p, g, stations):
         fig,
         [
             f"OSB/3: š. {_mm(p.subframe_plate_w)} mm po sklonu · výška ≈ {_mm(plate_h)} mm · "
-            f"dvě řady s = {_mm(s_pl0)} / {_mm(s_pl1)} · závěsy (červený obrys) na −Y líci FR · CD oříznuté na pole",
+            f"dvě řady s = {_mm(s_pl0)} / {_mm(s_pl1)} · závěsy (červený obrys) na −Y líci falešné krokve · CD oříznuté na pole",
         ]
         + legend
         + [
@@ -1415,7 +1444,7 @@ def rigips_right_bay_3d(parts, p, g, stations):
         fontsize=8.2,
         y=0.012,
     )
-    _rigips_save(fig, OUT / RIGIPS_FIGURES[2][0], trim=True)
+    _rigips_save(fig, OUT / RIGIPS_FIGURES[2][0], trim=True, collapse_gap=10)
 
 
 def rigips_soffit(parts, p, g, yc):
@@ -1565,7 +1594,7 @@ def rigips_left_slope(parts, p, g, yc):
     ax.text(
         s0 - 40, g.t_left + p.rafter_t + 12,
         f"Rigips 4.70.19 · D ≈ {_mm(hf['d_left'])} mm · "
-        f"x {_mm(p.nastavec_x)} — ověřit · p ≈ {_mm(hf['p'])} · overlap ≈ {_mm(hf['overlap'])}",
+        f"x {_mm(p.nastavec_x)} — ověřit · p ≈ {_mm(hf['p'])} · překrytí ≈ {_mm(hf['overlap'])}",
         ha="center", va="bottom", fontsize=9.5,
         bbox=dict(boxstyle="round,pad=0.25", facecolor="#fff8c8", edgecolor="#555", lw=0.6),
     )
