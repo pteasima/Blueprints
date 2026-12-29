@@ -54,5 +54,7 @@ def test_rigips_readme_mentions_catalogue_departures():
     assert "falešn" in text.lower()  # falešná / falešné krokve…
     assert "ověřit" in text
     assert "Knauf" not in text
+    assert "Příručka" not in text  # no unquoted handbook claim on the figures
+    assert "katalogový detail" in text or "mimo katalog" in text.lower()
     for fname, _obr, _title in mod.RIGIPS_FIGURES:
         assert fname in text
