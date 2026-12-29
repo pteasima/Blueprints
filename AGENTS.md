@@ -149,9 +149,14 @@ Author USDZ in **metres** (`metersPerUnit = 1`) with the mesh sitting on Y=0. Re
 
 ## Tests
 
+How to run and update the suite and goldens: [docs/Testing.md](docs/Testing.md).
+Design history: [docs/TestSuitePlan.md](docs/TestSuitePlan.md).
+
 ```bash
 source .venv/bin/activate
 python -m pytest
+python -m blueprints.goldens check          # regenerate committed sidecars and compare
+python -m blueprints.goldens update         # intentional snapshot refresh
 ```
 
 GitHub Actions runs the pytest suite on pull requests, on pushes to `main`, and on `workflow_dispatch`, with a read-only token (`permissions: contents: read`). The workflow (`.github/workflows/tests.yml`) has its own concurrency group (`tests-${{ github.ref }}`) and never shares the `pages-site` group, so it cannot block or cancel PR previews or production deploys.
@@ -160,11 +165,9 @@ This pytest lane is asynchronous and non-blocking. A pull request is done once i
 
 The suite was paused on 2026-11-11 (`gh workflow disable tests.yml`) after Ubuntu apt mirrors failed the Cairo install. `cairosvg` is lazy-imported; the Cairo/GLU apt step is now retried and cached so those flakes do not fail the run. The workflow file is on `main` again as this non-blocking lane; if GitHub still has it disabled, enable it with `gh workflow enable tests.yml`.
 
-The viewer's JS tests (`src/blueprints/viewer/*.test.mjs`) run in the separate `viewer-js` workflow, which needs only Node. It also builds the viewer bundle, checks its size budget (`scripts/bundle_budget.mjs`, [docs/viewer/Performance.md](docs/viewer/Performance.md#bundle-size-and-code-splitting)), and verifies the vendored Home core pin (`scripts/home_core_pin.mjs verify`, [docs/Home.md](docs/Home.md)). That workflow, and `model-budget`, are the fast checks; they are not the pytest lane.
+The viewer's JS tests (`src/blueprints/viewer/*.test.mjs`) run in the separate `viewer-js` workflow, which needs only Node. It also builds the viewer bundle, checks its size budget (`scripts/bundle_budget.mjs`, [docs/viewer/Performance.md](docs/viewer/Performance.md#bundle-size-and-code-splitting)), verifies the vendored Home core pin (`scripts/home_core_pin.mjs verify`, [docs/Home.md](docs/Home.md)), checks panel goldens (`scripts/check_panel_goldens.mjs`), and smokes the hub / panels / switch-lab pages. That workflow, and `model-budget`, are the fast checks; they are not the pytest lane.
 
 The viewer bundle is built, never committed: `npm ci && npm run build` in `src/blueprints/viewer` (the install script does it) writes `dist/` for the Pages site and `viewer.iife.js` for the offline HTML export, and `pages-content` builds it in CI. Rebuild after editing viewer JS before a local preview or export.
-
-Test-suite design (session fixtures, YAML round-trip, overlap errors, invariant-only design-decision tests, this async CI lane): [docs/TestSuitePlan.md](docs/TestSuitePlan.md).
 
 Default to **asking the human to test UI changes manually** (especially phone / Safari / Quick Look). Do **not** start `computerUse` / GUI walkthroughs unless the human asks for that, or a non-UI bug needs interactive reproduction after automated checks fail. Prefer `pytest`, export smoke, and the live Pages URL for verification. The agent desktop cannot stand in for a phone, Safari, or Quick Look.
 

@@ -92,6 +92,11 @@ jobs:
       - name: Install project dependencies
         run: python -m pip install -e ".[dev]"
 
+      # Fast goldens (cables / scenes / parts / IFC / hub) before the full suite
+      # so a drifted sidecar shows up early in the log. docs/Testing.md
+      - name: Check fast goldens
+        run: python -m blueprints.goldens check --skip-panels
+
       - name: Run tests
         run: |
           set +e

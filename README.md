@@ -39,6 +39,7 @@ Generated artifacts: `STEP`/`STL` (desktop CAD), `GLB` (Git LFS under `docs/mode
 | [docs/materials/README.md](docs/materials/README.md) | Realistic-mode material catalogue |
 | [docs/Home.md](docs/Home.md) | Split with the Home repo (model and IFC stay here) |
 | [docs/Roadmap.md](docs/Roadmap.md) | Long-term plans |
+| [docs/Testing.md](docs/Testing.md) | How to run tests and update goldens |
 | [docs/TestSuitePlan.md](docs/TestSuitePlan.md) | Test-suite design (session fixtures, async CI lane) |
 | [docs/OpenQuestions.md](docs/OpenQuestions.md) | Index of open questions across design and electrical docs |
 | [docs/Pages.md](docs/Pages.md) | Pages hub layout and enablement |

@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+/**
+ * Lightweight headless smoke for the Pages hub and static lab pages.
+ *
+ * Loads docs/index.html (must be generated first via
+ * scripts/build-preview-hub.py), panels.html, switch-lab.html, and the
+ * viewer shell. Checks that key elements render and the page console stays
+ * clean of errors. Does not wait for GLB parse (viewer boot is covered by
+ * smoke-switch-inspector.mjs).
+ *
+ *   python3 scripts/build-preview-hub.py
+ *   node scripts/smoke-pages-hub.mjs
+ */
+import { createServer } from "node:http";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { extname, join } from "node:path";
+
+const repoRoot = process.cwd();
+const require = createRequire(join(repoRoot, "src/blueprints/viewer/package.json"));
+const { chromium } = require("playwright");
+
+const root = join(repoRoot, "docs");
+const outDir = existsSync("/opt/cursor/artifacts")
+  ? "/opt/cursor/artifacts"
+  : join(repoRoot, ".cache/smoke-pages-hub");
+mkdirSync(outDir, { recursive: true });
+
+const required = [
+  "index.html",
+  "panels.html",
+  "switch-lab.html",
+  "models/manifest.json",
+  "viewer/index.html",
+];
+for (const f of required) {
+  if (!existsSync(join(root, f))) {
+    throw new Error(
+      `missing docs/${f} — run: python3 scripts/build-preview-hub.py`,
+    );
+  }
+}
+
+const mime = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".mjs": "text/javascript",
+  ".css": "text/css",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".glb": "model/gltf-binary",
+  ".png": "image/png",
+  ".md": "text/markdown",
+};
+
+const server = createServer((req, res) => {
+  let path = decodeURIComponent(new URL(req.url || "/", "http://127.0.0.1").pathname);
+  if (path.endsWith("/")) path += "index.html";
+  const file = join(root, path);
+  try {
+    if (!statSync(file).isFile()) throw new Error("missing");
+    res.writeHead(200, {
+      "content-type": mime[extname(file)] || "application/octet-stream",
+      "cache-control": "no-store",
+    });
+    res.end(readFileSync(file));
+  } catch {
+    res.writeHead(404);
+    res.end("missing");
+  }
+});
+
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const base = `http://127.0.0.1:${server.address().port}`;
+
+const browser = await chromium.launch();
+const pageErrors = [];
+const results = [];
+
+try {
+  const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
+  page.on("pageerror", (err) => pageErrors.push(String(err)));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") pageErrors.push(`console.error: ${msg.text()}`);
+  });
+
+  // --- Hub ---
+  await page.goto(`${base}/`, { waitUntil: "networkidle" });
+  const hubLinks = await page.locator("a.web").count();
+  if (hubLinks < 2) throw new Error(`hub expected ≥2 model links, got ${hubLinks}`);
+  const hubText = await page.locator("body").innerText();
+  if (!/Obyvak|ground_floor|1\.NP|Šíma/i.test(hubText)) {
+    throw new Error("hub body missing expected model labels");
+  }
+  const hubShot = join(outDir, "pages-hub.png");
+  await page.screenshot({ path: hubShot, fullPage: true });
+  results.push(hubShot);
+
+  // --- Panels page (SVG stage) ---
+  pageErrors.length = 0;
+  await page.goto(`${base}/panels.html`, { waitUntil: "networkidle" });
+  await page.waitForFunction(() => window.__panelsApp?.activeId, null, { timeout: 15000 });
+  const panelCount = await page.evaluate(() => window.__panelsApp.panels().length);
+  if (panelCount !== 4) throw new Error(`panels expected 4, got ${panelCount}`);
+  const hasSvg = await page.evaluate(() => !!document.querySelector("#canvas svg"));
+  if (!hasSvg) throw new Error("panels page has no SVG");
+  if (pageErrors.length) throw new Error(`panels console errors:\n${pageErrors.join("\n")}`);
+
+  // --- Switch lab ---
+  pageErrors.length = 0;
+  await page.goto(`${base}/switch-lab.html`, { waitUntil: "networkidle" });
+  await page.waitForFunction(() => window.__switchLab?.snapshot, null, { timeout: 15000 });
+  const snap = await page.evaluate(() => window.__switchLab.snapshot());
+  if (!snap || typeof snap.scene !== "string") {
+    throw new Error("switch-lab snapshot missing scene");
+  }
+  if (pageErrors.length) throw new Error(`switch-lab console errors:\n${pageErrors.join("\n")}`);
+
+  // --- Viewer shell (no GLB wait; home off) ---
+  pageErrors.length = 0;
+  await page.goto(`${base}/viewer/?m=obyvak&home=off`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#sheet", { timeout: 15000 });
+  const sheet = await page.locator("#sheet").count();
+  if (!sheet) throw new Error("viewer sheet missing");
+  // Allow WebGL / asset noise briefly; fail only on pageerror-class exceptions.
+  const hard = pageErrors.filter((e) => !/Failed to load|net::|404/.test(e));
+  if (hard.length) throw new Error(`viewer page errors:\n${hard.join("\n")}`);
+
+  writeFileSync(
+    join(outDir, "pages-hub-smoke.log"),
+    `ok hub_links=${hubLinks} panels=${panelCount} switch_lab=${snap.scene}\n`,
+    "utf8",
+  );
+  console.log(`smoke-pages-hub ok → ${outDir}`);
+} finally {
+  await browser.close();
+  server.close();
+}
