@@ -25,9 +25,10 @@ sys.path.insert(0, str(REPO / "vendor" / "yaml-ifc"))
 
 from yaml_ifc.yamlio import load as load_yaml_ifc  # noqa: E402
 
+from blueprints.fixture_overrides import DEVICE_LISTS  # noqa: E402
+
 INPUTS = REPO / "inputs" / "ground_floor"
 OUT = INPUTS / "cable-routes.yaml"
-DEVICE_LISTS = ("lightFixtures", "switchingDevices", "sensors", "outlets", "actuators")
 
 # --- house facts (docs/electrical/CableRoutes.md) ---
 CORRIDOR_CEILING = 2.50  # 1.05 Chodba, the 1.11 north band (ground-floor.yaml header)
@@ -255,7 +256,7 @@ def room_112():
             add(f"C{cable}", cable, fid, r.pts, frm=BOARDS[panel]["id"], kind="data", spec=spec, room=room,
                 note="Drops inside W-013 from the corridor void; the door wall carries the box.")
             continue
-        z112 = via_112(r, k, x_cross)
+        via_112(r, k, x_cross)
         if fid == "C34-S":
             # Strip under the bed; it is fed at its north end, by W-013.
             path = props(fid)["Path"].split(";")
@@ -281,7 +282,7 @@ def room_112():
     # the facade under the insulation (Soupis: "1.12 na pudu, ven nad pozednici").
     cable, panel, spec = cable_meta("C140-S")
     r, k, zc = ceiling_route(panel, slot(panel, True), "corridor")
-    z112 = via_112(r, k, 6.64)
+    via_112(r, k, 6.64)  # mutates r into the 1.12 attic void
     end = attach("C140-S")
     # Down in the insulation layer (y 2.90), then into the lamp box.
     r.to(x=end[0]).to(y=3.09).to(y=2.90).to(z=end[2]).to(y=end[1])
@@ -315,7 +316,6 @@ def room_111():
     # through the 1.12 attic void and drop inside W-031.
     bed = props("BED-1.11")
     strip3_end = [float(bed["X1"]) - 0.02, float(bed["Y1"]) - 0.02, 0.03]
-    rail = props("C7-S")
     for fid, x_cross in (("C1-2V", 5.80), ("C2-S", 5.87), ("C4-2V", 5.94), ("C5-S", 6.01), ("C3-S", 6.08)):
         cable, panel, spec = cable_meta(fid)
         r, k, zc = ceiling_route(panel, slot(panel, True), "corridor")

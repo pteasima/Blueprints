@@ -14,7 +14,6 @@ layout described for this study.
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 
 from blueprints.acoustics.layers import C0

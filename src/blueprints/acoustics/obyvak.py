@@ -1249,19 +1249,10 @@ def _sweep_table(
                 for freq in _ROOM_BANDS
                 if abs(cover_times[freq] - as_times[freq]) > 0.05 * as_times[freq]
             ]
-            if moved:
-                shown = cover_times
-                wool_note = (
-                    "with the coverage wool, because that split moves "
-                    + ", ".join(f"{_hz(freq)} Hz" for freq in moved)
-                    + " by more than 5%"
-                )
-            else:
-                shown = as_times
-                wool_note = (
-                    "with the as-built wool. The coverage wool stays inside 5% "
-                    "on 31.5, 63 and 125 Hz, so the thickness is left as built"
-                )
+            # wool_note was previously computed here (coverage vs as-built wording)
+            # but never interpolated into built_default — dead assignment removed.
+            # Call out if restoring: wire the note into the Room-decay sentence.
+            shown = cover_times if moved else as_times
             built_default = (
                 "The built gables are both 625 vertical CW studs, "
                 "kitchen CW 50 and living CW 125. That is the model default. "

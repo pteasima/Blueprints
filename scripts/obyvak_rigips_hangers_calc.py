@@ -110,7 +110,7 @@ P("== Hanger fit LEFT, Rigips 4.70.19 (x = nastavec underside -> board back, des
 fit19("left, rafter 100/160", RAF_H, T_ROOM_RAF_L - T_BOARD_BACK_L)
 d_fn = 4.8   # guess: the FN screw is "vrut do svislych zavesu" 4.8 x 35, KB515707 (katalog 2025)
 a4t = 7 * d_fn; a4c = 5 * d_fn    # EN 1995-1-1 Tab 8.2: loaded edge (underside) 7d, unloaded edge 5d
-P(f"  nastavec screws (2 x FN 4.8x35): Rigips minima lower >= 20, upper >= 40 above the lower, strap overlap >= 70 (p.29 drawing, min 20 / min 40 / min 70).")
+P("  nastavec screws (2 x FN 4.8x35): Rigips minima lower >= 20, upper >= 40 above the lower, strap overlap >= 70 (p.29 drawing, min 20 / min 40 / min 70).")
 P(f"  EN 1995 Tab 8.2 for d = 4.8: loaded edge a4,t = 7d = {a4t:.1f}; top edge a4,c = 5d = {a4c:.1f}")
 
 # ---- RIGHT: Rigips 4.70.14 fit ----
@@ -459,7 +459,7 @@ pass
 Z_ON_RAFTER = [a_foot(x, 'R') for x in X_PLATES]
 R_NORM = FRRES['plates only'][0]
 H_EACH = T_TOT / N_HANG
-P(f"\n== Rafter with FR plate reactions (lid through the FR) ==")
+P("\n== Rafter with FR plate reactions (lid through the FR) ==")
 P(f"  stations from the rafter foot: {[round(z) for z in Z_ON_RAFTER]} mm")
 P(f"  normal reactions {[round(r) for r in R_NORM]} N; along-slope share {H_EACH:.0f} N each")
 lin_on_fr = sum(LIN['R'].values()) + FR_SELF / 0.875
@@ -541,9 +541,9 @@ for side, nm in (('R', 'right'), ('L', 'left')):
 qkFR = qG_R * 1000 / 1000 * COS + s_plan * COS * COS * B_RAF / 1000   # N/mm normal, characteristic G + S
 span_max = max(np.diff(S_PL))
 sig_FR = qkFR * span_max**2 / 8 / W_FR
-P(f"\n== Supporting-member condition (S: Rigips pozarni katalog 3/2025 p.97: bending stress <= 9 MPa, width >= 40 mm) ==")
+P("\n== Supporting-member condition (S: Rigips pozarni katalog 3/2025 p.97: bending stress <= 9 MPa, width >= 40 mm) ==")
 P(f"  false rafter 100/{FR_H:.0f}: characteristic G+S bending stress, simple span {span_max:.0f} mm: {sig_FR:.2f} MPa; rafter {sig_k:.1f} MPa")
-ut(f"False rafter characteristic bending stress vs 9 MPa", sig_FR / 9, "simple span between plates, G+S")
+ut("False rafter characteristic bending stress vs 9 MPa", sig_FR / 9, "simple span between plates, G+S")
 
 P("\n== Thermal / dew point ==")
 P("  Foil plane and room faces unchanged: the foil stays 41 mm above the board back (right t 170 / left t 157.5), so under-rafter wool is unchanged: left 147, right 423.75 mm. R-CD 27 mm sits below the foil (13 mm to spare).")

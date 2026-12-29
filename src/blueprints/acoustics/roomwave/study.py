@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from blueprints.acoustics.layers import C0, field_absorption
+from blueprints.acoustics.layers import field_absorption
 from blueprints.acoustics.obyvak import (
     FLOOR_ALPHA,
     FURNITURE_ALPHA,
@@ -31,7 +31,6 @@ from blueprints.acoustics.roomwave.boundaries import (
     normal_alpha,
 )
 from blueprints.acoustics.roomwave.geometry import (
-    JND,
     PLEASANT_HI,
     PLEASANT_LO,
     Variant,
@@ -150,9 +149,9 @@ def _solve_mesh(payload: dict) -> list[dict]:
 
 
 def impedance_beta(label: str, freq: float, variant: Variant) -> complex:
-    from blueprints.acoustics.roomwave.helmholtz import beta_from_impedance
+    from blueprints.acoustics.roomwave.boundaries import betas
 
-    return beta_from_impedance(impedance(label, freq, variant))
+    return betas((label,), freq, variant)[label]
 
 
 def _mode_slices(field, freqs, rms, fields, grid) -> list[dict]:
