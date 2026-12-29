@@ -16,6 +16,7 @@ on:
       - "inputs/materials/**"
       - "src/blueprints/viewer/**"
       - "src/blueprints/preview_hub.py"
+      - "src/blueprints/preview_stamp.py"
       - "scripts/build-preview-hub.py"
       - "scripts/merge_pages_site.py"
       - "scripts/checkout_pages_site.sh"
