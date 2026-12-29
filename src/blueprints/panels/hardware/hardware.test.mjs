@@ -13,10 +13,15 @@ import {
   INPUT_ONLY_GPIOS,
   PREFERRED_FIELD_GPIOS,
   PWM_SAFE_GPIOS,
+  BLIND_SAFE_GPIOS,
   gpioHeaderSide,
 } from "./catalogue.mjs";
 import { PANEL_ENCLOSURE_OUTER_WIDTH_MM } from "../constants.mjs";
-import { buildHardwareLayout, buildPanel3HardwareLayout } from "./hardwareLayout.mjs";
+import {
+  buildHardwareLayout,
+  buildPanel3HardwareLayout,
+  M457V_COUNT_BY_PANEL,
+} from "./hardwareLayout.mjs";
 import { renderHardwareSvg, renderPanel3HardwareSvg } from "./hardwareSvg.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -274,24 +279,26 @@ const expected = {
   1: {
     width: 800,
     blinds: 2,
-    relays: 4,
+    relays: 1,
     psu: "XDR-960E-24",
     flex: 2,
     wago221: true,
     psuCount: 3,
     rcboCount: 2,
     d4184Min: 114,
+    d4184Exact: 114,
   },
   2: {
     width: 600,
     blinds: 5,
-    relays: 10,
+    relays: 2,
     psu: "XDR-960E-24",
     flex: 2,
     wago221: true,
     psuCount: 2,
     rcboCount: 1,
     d4184Min: 67,
+    d4184Exact: 67,
   },
   3: {
     width: 600,
@@ -303,17 +310,19 @@ const expected = {
     psuCount: 1,
     rcboCount: 1,
     d4184Min: 28,
+    d4184Exact: 28,
   },
   4: {
     width: 600,
     blinds: 1,
-    relays: 2,
+    relays: 1,
     psu: "NDR-480-24",
     flex: 1,
     wago221: false,
     psuCount: 1,
     rcboCount: 1,
     d4184Min: 26,
+    d4184Exact: 26,
   },
 };
 
@@ -333,6 +342,10 @@ for (const panelNumber of [1, 2, 3, 4]) {
   assert.equal(L.summary.enclosure.widthMm, PANEL_ENCLOSURE_OUTER_WIDTH_MM[panelNumber]);
   assert.equal(L.summary.blinds, exp.blinds);
   assert.equal((L.placement.relays || []).length, exp.relays);
+  assert.equal(
+    (L.placement.relays || []).length,
+    M457V_COUNT_BY_PANEL[panelNumber],
+  );
   assert.equal((L.placement.unifis || []).length, exp.flex);
   assert.equal(Boolean(L.placement.wago221), exp.wago221);
   assert.equal((L.placement.ndrs || []).length, exp.psuCount);
@@ -344,6 +357,15 @@ for (const panelNumber of [1, 2, 3, 4]) {
     L.placement.pwms.length >= exp.d4184Min,
     `panel ${panelNumber} D4184 count ${L.placement.pwms.length}`,
   );
+  assert.equal(
+    L.placement.pwms.length,
+    exp.d4184Exact,
+    `panel ${panelNumber} D4184 exact (lighting only, no blind coil drivers)`,
+  );
+  assert.ok(
+    L.placement.pwms.every((p) => p.kind === "pwm_drive"),
+    `panel ${panelNumber}: no blind D4184 modules`,
+  );
   assert.ok(L.placement.socket, `panel ${panelNumber} socket`);
   assert.equal(L.placement.tbs.length, 0);
   assert.equal(L.checks.noWago, true);
@@ -354,6 +376,7 @@ for (const panelNumber of [1, 2, 3, 4]) {
   assert.ok(L.summary.enclosure.depthCheck.ok);
   assert.equal(S.includes("WAGO 2002"), false);
   assert.equal(S.includes("wago-slice"), false);
+  assert.equal(S.includes("PLC-RSC"), false, "PLC-RSC removed");
   assert.ok(S.includes("Z-SD230-BS"));
   assert.ok(S.includes(exp.psu));
   assert.ok(S.includes("C16"));
@@ -361,11 +384,44 @@ for (const panelNumber of [1, 2, 3, 4]) {
   assert.match(S, /^<\?xml version="1\.0"/);
   const bad = /[→←↔−–—×·…□]/;
   assert.equal(bad.test(S), false, `panel ${panelNumber} SVG ASCII labels`);
-  for (const c of L.circuits.filter(
-    (x) => x.kind === "pwm_drive" || x.kind === "blind_coil",
-  )) {
-    assert.ok(PWM_SAFE_GPIOS.includes(c.gpio), `P${panelNumber} out GPIO ${c.gpio}`);
+  for (const c of L.circuits.filter((x) => x.kind === "pwm_drive")) {
+    assert.ok(PWM_SAFE_GPIOS.includes(c.gpio), `P${panelNumber} PWM GPIO ${c.gpio}`);
     assert.equal(INPUT_ONLY_GPIOS.includes(c.gpio), false);
+  }
+  const blindCoils = L.circuits.filter((x) => x.kind === "blind_coil");
+  for (const c of blindCoils) {
+    assert.ok(
+      BLIND_SAFE_GPIOS.includes(c.gpio),
+      `P${panelNumber} blind GPIO ${c.gpio} must be blind-safe`,
+    );
+    assert.notEqual(c.gpio, 2, `P${panelNumber} blind must not use GPIO2`);
+    assert.equal(INPUT_ONLY_GPIOS.includes(c.gpio), false);
+    assert.ok(c.relayModule, `${c.id} has M457V module`);
+    assert.ok(c.relayChannel >= 1 && c.relayChannel <= 8, `${c.id} channel`);
+  }
+  // Each blind's MOVE+DIR share one ESP and one M457V module; adjacent channels.
+  const byBlind = new Map();
+  for (const c of blindCoils) {
+    if (!byBlind.has(c.deviceId)) byBlind.set(c.deviceId, {});
+    byBlind.get(c.deviceId)[c.coil] = c;
+  }
+  for (const [blindId, pair] of byBlind) {
+    assert.ok(pair.MOVE && pair.DIR, `${blindId} has MOVE+DIR`);
+    assert.equal(
+      pair.MOVE.esp32,
+      pair.DIR.esp32,
+      `${blindId} MOVE+DIR must share ESP`,
+    );
+    assert.equal(
+      pair.MOVE.relayModule,
+      pair.DIR.relayModule,
+      `${blindId} MOVE+DIR must share M457V module`,
+    );
+    assert.equal(
+      pair.DIR.relayChannel,
+      pair.MOVE.relayChannel + 1,
+      `${blindId} DIR must be adjacent channel after MOVE`,
+    );
   }
   const whites = L.circuits.filter(
     (c) => c.kind === "pwm_drive" && c.color === "white",
@@ -376,8 +432,31 @@ for (const panelNumber of [1, 2, 3, 4]) {
     assert.ok(S.includes("White") || S.includes("2c"));
   }
   if (exp.relays) {
-    assert.ok(S.includes("PLC-RSC") || S.includes("MOVE"));
+    assert.ok(S.includes("M457V"), `panel ${panelNumber} draws M457V`);
+    assert.ok(S.includes("pending bench test"));
     assert.ok(S.includes("NC=DN / NO=UP"));
+  }
+  if (panelNumber === 2) {
+    const mods = L.placement.relays || [];
+    const primary = mods.filter((r) => r.rail === "primary");
+    const secondary = mods.filter((r) => r.rail === "secondary");
+    assert.equal(primary.length, 2, "RS-2: both M457Vs on primary mains rail");
+    assert.equal(secondary.length, 0, "RS-2: no secondary mains rail");
+    assert.ok(L.placement.wago221, "RS-2 keeps WAGO 221 in mains zone");
+    const lastMod = primary[primary.length - 1];
+    assert.ok(
+      L.placement.wago221.x + 1 >= lastMod.x + lastMod.w,
+      "RS-2 WAGO 221 sits after both M457Vs on the same rail",
+    );
+    assert.ok(
+      L.placement.zones.mains.heightMm <= 120,
+      "RS-2 mains zone stays single-rail height",
+    );
+    assert.equal(
+      L.summary.enclosure.heightMm,
+      1267.9,
+      "RS-2 enclosure height restored with deferred WAGO",
+    );
   }
   const z = L.placement.zones;
   assert.ok(!z.field);
@@ -392,7 +471,17 @@ for (const panelNumber of [1, 2, 3, 4]) {
   }
   console.log(
     `panel-${panelNumber} hardware ok · ${L.placement.esps.length} ESP · ` +
-      `${L.placement.pwms.length} D4184 · ${exp.psuCount}x ${exp.psu} · ` +
+      `${L.placement.pwms.length} D4184 · ${exp.relays}x M457V · ${exp.psuCount}x ${exp.psu} · ` +
       `${L.summary.enclosure.widthMm}x${L.summary.enclosure.heightMm} mm`,
   );
 }
+
+// Catalogue: M457V present; PLC-RSC gone
+assert.ok(HARDWARE.hadex_m457v);
+assert.equal(HARDWARE.hadex_m457v.mm.w, 147);
+assert.equal(HARDWARE.hadex_m457v.mm.h, 85);
+assert.equal(HARDWARE.hadex_m457v.mm.d, 43);
+assert.ok(HARDWARE.hadex_m457v.pendingBenchTest);
+assert.equal(HARDWARE.plc_rsc_24dc_21, undefined);
+assert.ok(!BLIND_SAFE_GPIOS.includes(2));
+assert.ok(PWM_SAFE_GPIOS.includes(2), "GPIO2 still OK for lighting PWM");

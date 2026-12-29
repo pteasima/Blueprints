@@ -4,13 +4,18 @@
  * Zoning: TOP PTFIX / Flex Mini / Mean Well → stacked ESP rows with
  * left-header D4184s on the left and right-header D4184s on the right →
  * 24 mm SELV barrier → bottom 230 V (C16 RCBO(s), inlet, Eaton service
- * socket, optional Somfy relays).
+ * socket, Hadex M457V blind relays).
  *
  * Confirmed PSU plan (independent Mean Well supplies, no parallel, no extra
  * 20% headroom): RS-1 3× XDR-960E-24 + 2× C16; RS-2 2× XDR-960E-24 + 1× C16;
  * RS-3 1× XDR-960E-24 + 1× C16; RS-4 1× NDR-480-24 + 1× C16. One PTFIX RD/BK
  * pair per PSU. CCT lights use Warm (left) + Cool (right); outdoor
  * DimmableLight uses a single White channel on the left header (2-core).
+ *
+ * Blind relays (2026-12-28): Hadex M457V only (8-ch SPDT). ESP 3.3 V GPIO →
+ * module IN (active-HIGH, S/S to GND). No D4184 coil drivers, no PLC-RSC.
+ * Each blind's MOVE+DIR share one ESP and one module (adjacent channels).
+ * GPIO2 never drives blinds. Counts: RS-1 1×, RS-2 2×, RS-4 1×.
  *
  * No WAGO 2002 field terminals. Multi-PSU panels use WAGO 221-415 lever
  * blocks in a DIN carrier on the 230 V rail so one dead PSU can be isolated.
@@ -20,6 +25,7 @@ import {
   HARDWARE,
   INPUT_ONLY_GPIOS,
   PWM_SAFE_GPIOS,
+  BLIND_SAFE_GPIOS,
   PREFERRED_FIELD_GPIOS,
   WIRE_COLORS,
   gpioHeaderSide,
@@ -40,6 +46,15 @@ const HEADER_SET = new Set(HARDWARE.esp32_p4_eth.headerGpios);
 const INPUT_ONLY_SET = new Set(INPUT_ONLY_GPIOS);
 const LEFT_PWM_GPIOS = PWM_SAFE_GPIOS.filter((g) => gpioHeaderSide(g) === "left");
 const RIGHT_PWM_GPIOS = PWM_SAFE_GPIOS.filter((g) => gpioHeaderSide(g) === "right");
+const LEFT_BLIND_GPIOS = BLIND_SAFE_GPIOS.filter(
+  (g) => gpioHeaderSide(g) === "left",
+);
+const RIGHT_BLIND_GPIOS = BLIND_SAFE_GPIOS.filter(
+  (g) => gpioHeaderSide(g) === "right",
+);
+
+/** Owner-approved M457V counts per panel (2026-12-28). */
+export const M457V_COUNT_BY_PANEL = { 1: 1, 2: 2, 3: 0, 4: 1 };
 
 /** Fallback per-panel hardware sizing when wiring.psuPlan is absent. */
 export const PANEL_HW = {
@@ -243,7 +258,7 @@ export function buildHardwareLayout(panelNumber, wiring) {
         depthCheck: enclosure.depthCheck,
       },
       assumedBoardMm: { width: enclosure.widthMm, height: enclosure.heightMm },
-      sizeNote: sizeNote(panelNumber, enclosure, cfg),
+      sizeNote: sizeNote(panelNumber, enclosure, cfg, blinds.length),
       boardSynced: panelNumber === 1 || panelNumber === 2,
     },
     placementMeta: {
@@ -263,6 +278,7 @@ export function buildHardwareLayout(panelNumber, wiring) {
       pwmOnInputOnlyGpios: remapped.pwmOnInputOnly,
       serviceSocket: Boolean(placement.socket),
       blindRelays: (placement.relays || []).length,
+      m457vModules: (placement.relays || []).length,
       independentPsus: cfg.independent,
       parallelOperation: cfg.parallelOperation,
     },
@@ -271,11 +287,13 @@ export function buildHardwareLayout(panelNumber, wiring) {
   };
 }
 
-function sizeNote(panelNumber, enclosure, cfg) {
+function sizeNote(panelNumber, enclosure, cfg, blindsCount = 0) {
   const psu = HARDWARE[cfg.psuKey].model;
+  const blindBit =
+    blindsCount > 0 ? " / M457V blinds" : "";
   return (
     `Panel ${panelNumber} real hardware ${enclosure.widthMm} x ${enclosure.heightMm} x ${enclosure.depthMm} mm ` +
-    `(PTFIX / Flex Mini / ${psu} / Waveshare / D4184 / Eaton Z-SD230-BS; provisional)` +
+    `(PTFIX / Flex Mini / ${psu} / Waveshare / D4184${blindBit} / Eaton Z-SD230-BS; provisional)` +
     (panelNumber === 1 || panelNumber === 2
       ? "; 3D board box Width/Height/Depth synced"
       : "") +
@@ -449,32 +467,82 @@ function remapGpios(panelNumber, devices, cfg) {
     }
   }
 
-  // Blind coil outputs: MOVE (from blind-up) then DIR (from blind-dn).
+  // Blind relay outputs: MOVE + DIR must share one ESP (never split) and
+  // never use GPIO2. Lighting PWM pins are already taken; blinds use leftovers.
   const blinds = [
     ...new Map(
       outputJobs.map((j) => [j.device.blueprintsId, j.device]),
     ).values(),
   ];
+
+  function freeBlindCount(espId) {
+    const set = used.get(espId);
+    if (!set) return 0;
+    return BLIND_SAFE_GPIOS.filter((g) => !set.has(g)).length;
+  }
+
+  function takeBlindGpio(espId, preferSide) {
+    const set = used.get(espId);
+    const primary =
+      preferSide === "left" ? LEFT_BLIND_GPIOS : RIGHT_BLIND_GPIOS;
+    const secondary =
+      preferSide === "left" ? RIGHT_BLIND_GPIOS : LEFT_BLIND_GPIOS;
+    for (const list of [primary, secondary]) {
+      for (const gpio of list) {
+        if (!set.has(gpio)) {
+          return { gpio, side: gpioHeaderSide(gpio) };
+        }
+      }
+    }
+    return null;
+  }
+
+  function pickBlindEsp(preferredEsp) {
+    const order = [
+      preferredEsp,
+      ...ESP_ORDER.filter((e) => e !== preferredEsp),
+    ];
+    for (const esp of order) {
+      if (freeBlindCount(esp) >= 2) return esp;
+    }
+    return null;
+  }
+
   blinds.forEach((blind, bi) => {
-    const esp = ESP_ORDER[bi % ESP_ORDER.length];
+    const preferredEsp = ESP_ORDER[bi % ESP_ORDER.length];
+    const useEsp = pickBlindEsp(preferredEsp);
     const jobs = outputJobs.filter(
       (j) => j.device.blueprintsId === blind.blueprintsId,
     );
-    for (const job of jobs) {
+    if (!useEsp) {
+      for (const job of jobs) {
+        conflicts.push(
+          `${job.key}: no ESP with two free blind-safe GPIOs for ${blind.blueprintsId}`,
+        );
+      }
+      return;
+    }
+    // MOVE first, then DIR — both locked to useEsp.
+    const ordered = [...jobs].sort((a, b) => {
+      const aMove =
+        a.pin.signal === "blind-up" || a.pin.role === "blind-up" ? 0 : 1;
+      const bMove =
+        b.pin.signal === "blind-up" || b.pin.role === "blind-up" ? 0 : 1;
+      return aMove - bMove;
+    });
+    for (const job of ordered) {
       const isMove =
         job.pin.signal === "blind-up" || job.pin.role === "blind-up";
       const preferSide = isMove ? "left" : "right";
-      let slot = takeSideGpio(esp, preferSide);
-      let useEsp = esp;
+      const slot = takeBlindGpio(useEsp, preferSide);
       if (!slot) {
-        const any = nextFreeFrom(PWM_SAFE_GPIOS, esp);
-        if (any) {
-          slot = { gpio: any.gpio, side: gpioHeaderSide(any.gpio) };
-          useEsp = any.esp;
-        }
+        conflicts.push(
+          `${job.key}: no free blind-safe GPIO on ${useEsp} (MOVE+DIR must share ESP)`,
+        );
+        continue;
       }
-      if (!slot) {
-        conflicts.push(`${job.key}: no free PWM-safe GPIO for blind coil`);
+      if (slot.gpio === 2) {
+        conflicts.push(`${job.key}: GPIO2 forbidden for blind outputs`);
         continue;
       }
       if (INPUT_ONLY_SET.has(slot.gpio)) {
@@ -483,7 +551,7 @@ function remapGpios(panelNumber, devices, cfg) {
       const coil = isMove ? "MOVE" : "DIR";
       let reason = "kept";
       if (job.homeEsp !== useEsp || job.homeGpio !== slot.gpio) {
-        reason = `Blind coil ${coil} remapped onto glitch-free GPIO ${slot.gpio} (${useEsp})`;
+        reason = `Blind ${coil} on ${useEsp} GPIO ${slot.gpio} (M457V IN; same ESP as pair)`;
         overflowNotes.push(`${reason} for ${blind.blueprintsId}`);
       }
       recordMap(job, useEsp, slot.gpio, reason === "kept" ? "kept" : reason);
@@ -633,8 +701,6 @@ function buildCircuits(panelNumber, devices, remapped, cfg) {
         if (!map) continue;
         const isMove = pin.signal === "blind-up" || pin.role === "blind-up";
         const coil = isMove ? "MOVE" : "DIR";
-        d4184Seq += 1;
-        const moduleId = `${prefix}-D4184-${String(d4184Seq).padStart(2, "0")}`;
         circuits.push({
           id: `ckt-${++n}`,
           kind: "blind_coil",
@@ -652,16 +718,19 @@ function buildCircuits(panelNumber, devices, remapped, cfg) {
           homeEsp: map.homeEsp,
           homeGpio: map.homeGpio,
           remapped: map.remapped,
-          pwmModule: moduleId,
-          amps: 0.01,
-          watts: 0.24,
+          // Filled in placeComponents once M457V channel slots are assigned.
+          relayModule: null,
+          relayChannel: null,
+          pwmModule: null,
+          amps: 0.0012,
+          watts: 0.004,
           wireClass: isMove ? "BLIND_UP" : "BLIND_DN",
           outClass: "V24",
-          label: `${map.esp32.replace(`${prefix}-`, "")} GPIO ${map.gpio} -> ${moduleId} ${coil} -> ${dev.roomName} ${dev.blueprintsId}`,
+          label: `${map.esp32.replace(`${prefix}-`, "")} GPIO ${map.gpio} -> M457V ${coil} -> ${dev.roomName} ${dev.blueprintsId}`,
           trace: [
             `${map.esp32} GPIO ${map.gpio} (pin ${map.headerPin})`,
-            `${moduleId} active-HIGH driver -> PLC-RSC ${coil} coil`,
-            `${dev.blueprintsId} | ${dev.roomName} | ${coil} | NC=DN / NO=UP on DIR`,
+            `M457V IN ${coil} (active-HIGH 3.3 V, pending bench test)`,
+            `${dev.blueprintsId} | ${dev.roomName} | ${coil} | MOVE NO->DIR COM | NC=DN / NO=UP`,
           ].join(" -> "),
         });
       }
@@ -839,24 +908,10 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
     };
   });
 
-  const driveCircuits = circuits.filter(
-    (c) => c.kind === "pwm_drive" || c.kind === "blind_coil",
-  );
+  // Lighting PWM only — blinds drive M457V IN directly (no D4184 coil drivers).
+  const driveCircuits = circuits.filter((c) => c.kind === "pwm_drive");
   const pwms = driveCircuits.map((c, i) => {
-    const mem =
-      c.kind === "pwm_drive"
-        ? membership.byLight.get(c.deviceId) || null
-        : membership.supplies[0]
-          ? {
-              psuId: membership.supplies[0].id,
-              psuIndex: membership.supplies[0].index || 1,
-              pairIndex: membership.supplies[0].index || 1,
-              ptfixPairId:
-                membership.supplies[0].ptfixPairId ||
-                `${prefix}-PTFIX-${membership.supplies[0].index || 1}`,
-              rcboIndex: membership.supplies[0].rcboIndex || 1,
-            }
-          : { psuIndex: 1, pairIndex: 1, rcboIndex: 1 };
+    const mem = membership.byLight.get(c.deviceId) || null;
     return {
       id: c.pwmModule,
       index: i + 1,
@@ -875,7 +930,7 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
       headerSide: c.headerSide || gpioHeaderSide(c.gpio),
       cableNumber: c.cableNumber,
       kind: c.kind,
-      coil: c.coil || null,
+      coil: null,
       psuGroup: mem,
     };
   });
@@ -903,8 +958,9 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
   const ndr = cat[cfg.psuKey].mm;
   const hdr = cat.hdr_30_5.mm;
   const socketMm = cat.eaton_z_sd230_bs.mm;
-  const relayMm = cat.plc_rsc_24dc_21.mm;
+  const m457vMm = cat.hadex_m457v.mm;
   const wagoCarrier = cat.wago_221_din_carrier.mm;
+  const m457vCount = M457V_COUNT_BY_PANEL[panelNumber] || 0;
 
   const pinCalloutLeftMm = panelNumber === 3 ? 52 : 58;
   const pinCalloutRightMm = panelNumber === 3 ? 52 : 58;
@@ -987,17 +1043,75 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
     );
   }
 
+  // Primary mains packing. WAGO 221 is AC-only and stays in the mains zone,
+  // but when several M457Vs would not fit after RCBO/inlet/socket/WAGO, defer
+  // WAGO to the tail of the same rail (still below the SELV barrier) so the
+  // modules share one DIN row. Packed 2× M457V = 2×147 + 8 mm gap = 302 mm.
+  const m457vGap = 8;
+  const m457vRowW = (n) =>
+    n <= 0 ? 0 : n * m457vMm.w + Math.max(0, n - 1) * m457vGap;
+  const packedM457vW = m457vRowW(m457vCount);
+  const usedBeforeSocket =
+    10 +
+    cfg.rcboCount * (cat.abb_ds201_b16_a30.mm.w + 8) +
+    12 +
+    54 + // mains inlet block
+    12 +
+    socketMm.w;
+  // Gap socket → first M457V (tighten to 8 mm when WAGO is deferred to the tail).
+  let gapSocketToRelays = 22;
+  const wagoInline =
+    cfg.psuCount > 1 ? 12 + wagoCarrier.w : 0;
+  const freeWithInlineWago =
+    railWidthMm - (usedBeforeSocket + wagoInline + gapSocketToRelays);
+  let deferWagoAfterM457v = false;
+  if (m457vCount > 0 && packedM457vW > freeWithInlineWago + 0.5) {
+    // Try deferring WAGO: socket → M457Vs → WAGO on the same rail.
+    gapSocketToRelays = 8;
+    const freeDeferred =
+      railWidthMm - (usedBeforeSocket + gapSocketToRelays);
+    const wagoTail = cfg.psuCount > 1 ? m457vGap + wagoCarrier.w : 0;
+    if (packedM457vW + wagoTail <= freeDeferred + 0.5) {
+      deferWagoAfterM457v = true;
+    }
+  }
+  const freeOnPrimaryMains = deferWagoAfterM457v
+    ? railWidthMm - (usedBeforeSocket + gapSocketToRelays)
+    : railWidthMm - (usedBeforeSocket + wagoInline + gapSocketToRelays);
+  let m457vOnPrimary = 0;
+  let remaining = freeOnPrimaryMains;
+  // When WAGO is deferred, reserve its tail width so modules do not steal it.
+  if (deferWagoAfterM457v && cfg.psuCount > 1) {
+    remaining -= m457vGap + wagoCarrier.w;
+  }
+  for (let i = 0; i < m457vCount; i++) {
+    const need = m457vMm.w + (m457vOnPrimary > 0 ? m457vGap : 0);
+    if (need <= remaining + 0.5) {
+      m457vOnPrimary += 1;
+      remaining -= need;
+    } else break;
+  }
+  const m457vOnSecondary = m457vCount - m457vOnPrimary;
+  const needsM457vSecondaryRail = m457vOnSecondary > 0;
+
   const mainsContentH = Math.max(
     cat.abb_ds201_b16_a30.mm.h,
     socketMm.h,
-    blinds.length ? relayMm.h : 0,
+    m457vCount ? m457vMm.h : 0,
     cfg.psuCount > 1 ? wagoCarrier.h : 0,
   );
   // Panel 3 keeps the approved 99 mm mains band (socket 75 mm fits).
+  // RS-2 (and any panel that cannot fit all M457Vs on one rail) gets a second
+  // DIN row inside the mains zone for the overflow module(s).
   const mainsH =
     panelNumber === 3
       ? Math.max(95, cat.abb_ds201_b16_a30.mm.h + 14)
-      : Math.max(95, mainsContentH + 16);
+      : needsM457vSecondaryRail
+        ? Math.max(
+            95,
+            mainsContentH + 16 + duct + m457vMm.h + 12,
+          )
+        : Math.max(95, mainsContentH + 16);
   const barrierH = INSULATION_BARRIER_MM;
   const interiorHeightMm = upperH + duct + elecH + duct + barrierH + mainsH;
   const heightMm = interiorHeightMm + 2 * END_MARGIN_MM;
@@ -1308,10 +1422,7 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
       const mx = bankX + col * (d4184Mm.w + d4184GapX);
       const my = bankTop + rowIdx * (d4184Mm.h + d4184GapY);
       const circ = p.circuit;
-      const colorLabel =
-        circ.kind === "blind_coil"
-          ? circ.coil
-          : pwmColorLabel(circ.color);
+      const colorLabel = pwmColorLabel(circ.color);
       const group = p.psuGroup;
       const pairIndex = group?.pairIndex || 1;
       const pwmPos = {
@@ -1331,7 +1442,7 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
         drivenByEsp: espId,
         mirrored,
         kind: circ.kind,
-        coil: circ.coil || null,
+        coil: null,
         psuGroup: group,
         loadGroup: pairIndex,
         x: mx,
@@ -1558,11 +1669,57 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
     label: "Socket PE",
   };
 
+  // Assign blinds to M457V modules: 4 blinds (8 channels) per module.
+  // Prefer packing blinds that share an ESP onto the same module.
+  const blindIds = blinds.map((b) => b.blueprintsId);
+  const blindEsp = new Map();
+  for (const id of blindIds) {
+    const moveC = circuits.find(
+      (c) => c.kind === "blind_coil" && c.deviceId === id && c.coil === "MOVE",
+    );
+    blindEsp.set(id, moveC?.esp32 || null);
+  }
+  const sortedBlindIds = [...blindIds].sort((a, b) => {
+    const ea = blindEsp.get(a) || "";
+    const eb = blindEsp.get(b) || "";
+    if (ea !== eb) return ea.localeCompare(eb);
+    return a.localeCompare(b);
+  });
+  if (m457vCount > 0 && sortedBlindIds.length > m457vCount * 4) {
+    throw new Error(
+      `Panel ${panelNumber}: ${sortedBlindIds.length} blinds need more than ${m457vCount}x M457V`,
+    );
+  }
+
+  /** @type {Array<object>} */
+  const relayModules = [];
+  for (let mi = 0; mi < m457vCount; mi++) {
+    const slice = sortedBlindIds.slice(mi * 4, mi * 4 + 4);
+    const channels = {};
+    let ch = 1;
+    for (const blindId of slice) {
+      channels[blindId] = { MOVE: ch, DIR: ch + 1 };
+      ch += 2;
+    }
+    relayModules.push({
+      id: `${prefix}-M457V-${mi + 1}`,
+      index: mi + 1,
+      model: cat.hadex_m457v.model,
+      label: `M457V #${mi + 1}`,
+      blinds: slice,
+      channels,
+      pendingBenchTest: cat.hadex_m457v.pendingBenchTest,
+      ...m457vMm,
+    });
+  }
+
+  // WAGO 221 stays in the mains zone. Default: after the socket. When both
+  // M457Vs would not fit, place modules first and park WAGO at the rail tail.
   let wago221 = null;
-  if (cfg.psuCount > 1) {
+  function placeWago221(x) {
     wago221 = {
       id: `${prefix}-WAGO221`,
-      x: socket.x + socket.w + 12,
+      x,
       y: mainsY + 8,
       ...wagoCarrier,
     };
@@ -1582,93 +1739,172 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
       label: "WAGO 221 PE",
     };
   }
+  if (cfg.psuCount > 1 && !deferWagoAfterM457v) {
+    placeWago221(socket.x + socket.w + 12);
+  }
 
-  const relays = [];
-  let rx = (wago221 ? wago221.x + wago221.w : socket.x + socket.w) + 22;
-  blinds.forEach((blind, bi) => {
-    const name = `${blind.blueprintsId}`;
-    const move = {
-      id: `${prefix}-REL-${blind.blueprintsId}-MOVE`,
-      role: "MOVE",
-      blindId: blind.blueprintsId,
-      roomName: blind.roomName,
-      label: `${name} MOVE`,
-      x: rx,
-      y: mainsY + (rcbo.h - relayMm.h) / 2,
-      ...relayMm,
-    };
-    rx += relayMm.w + 1.2;
-    const dir = {
-      id: `${prefix}-REL-${blind.blueprintsId}-DIR`,
-      role: "DIR",
-      blindId: blind.blueprintsId,
-      roomName: blind.roomName,
-      label: `${name} DIR`,
-      sub: "NC=DN / NO=UP",
-      x: rx,
-      y: mainsY + (rcbo.h - relayMm.h) / 2,
-      ...relayMm,
-    };
-    rx += relayMm.w + 4;
-    relays.push(move, dir);
-    const coilC = circuits.find(
-      (c) => c.kind === "blind_coil" && c.deviceId === blind.blueprintsId && c.coil === "MOVE",
-    );
-    const dirC = circuits.find(
-      (c) => c.kind === "blind_coil" && c.deviceId === blind.blueprintsId && c.coil === "DIR",
-    );
-    ports[`${move.id}-A1`] = {
-      x: move.x + move.w / 2,
-      y: move.y + 6,
-      label: `${move.label} coil +`,
-    };
-    ports[`${dir.id}-A1`] = {
-      x: dir.x + dir.w / 2,
-      y: dir.y + 6,
-      label: `${dir.label} coil +`,
-    };
-    if (coilC) {
-      coilC.relayId = move.id;
-      coilC.ports = {
-        ...(coilC.ports || {}),
-        relay: `${move.id}-A1`,
-      };
-    }
-    if (dirC) {
-      dirC.relayId = dir.id;
-    }
-  });
+  // Physical placement: fill primary mains rail first; overflow to a second
+  // DIN rail below the RCBO/socket row (still inside the mains zone).
+  const primaryStartX = deferWagoAfterM457v
+    ? socket.x + socket.w + gapSocketToRelays
+    : (wago221 ? wago221.x + wago221.w : socket.x + socket.w) +
+      gapSocketToRelays;
+  let rx = primaryStartX;
+  let secondaryRx = ox + 10;
+  const primaryRailY = mainsY + (rcbo.h - m457vMm.h) / 2;
+  const secondaryRailY = mainsY + Math.max(rcbo.h, socketMm.h) + duct;
+  let placedOnPrimary = 0;
 
-  const mainsUsed = rx - (ox + 10);
-  if (mainsUsed > railWidthMm + 8) {
+  for (const mod of relayModules) {
+    const onPrimary =
+      placedOnPrimary < m457vOnPrimary &&
+      rx + mod.w <= ox + railWidthMm + 0.5;
+    if (onPrimary) {
+      mod.x = rx;
+      mod.y = primaryRailY;
+      mod.rail = "primary";
+      rx += mod.w + m457vGap;
+      placedOnPrimary += 1;
+    } else {
+      if (!needsM457vSecondaryRail) {
+        throw new Error(
+          `Panel ${panelNumber}: ${mod.id} needs a second mains rail but mains zone was not expanded`,
+        );
+      }
+      mod.x = secondaryRx;
+      mod.y = secondaryRailY;
+      mod.rail = "secondary";
+      secondaryRx += mod.w + m457vGap;
+    }
+    ports[`${mod.id}-24V+`] = {
+      x: mod.x + 12,
+      y: mod.y + 8,
+      label: `${mod.id} +24 V`,
+    };
+    ports[`${mod.id}-24V-`] = {
+      x: mod.x + 28,
+      y: mod.y + 8,
+      label: `${mod.id} GND / S/S`,
+    };
+    for (const [blindId, pair] of Object.entries(mod.channels)) {
+      for (const [coil, channel] of Object.entries(pair)) {
+        const key = `${mod.id}-IN${channel}`;
+        const col = (channel - 1) % 4;
+        const row = Math.floor((channel - 1) / 4);
+        ports[key] = {
+          x: mod.x + 40 + col * 24,
+          y: mod.y + 28 + row * 28,
+          label: `${mod.id} IN${channel} ${blindId} ${coil}`,
+        };
+      }
+    }
+  }
+
+  if (cfg.psuCount > 1 && deferWagoAfterM457v) {
+    // Trim the trailing module gap, then park WAGO at the rail tail.
+    const afterMods = placedOnPrimary > 0 ? rx - m457vGap : primaryStartX;
+    placeWago221(afterMods + m457vGap);
+    if (wago221.x + wago221.w > ox + railWidthMm + 1) {
+      throw new Error(
+        `Panel ${panelNumber}: deferred WAGO 221 does not fit after M457V ` +
+          `(x=${wago221.x} w=${wago221.w} railEnd=${ox + railWidthMm})`,
+      );
+    }
+    rx = Math.max(rx, wago221.x + wago221.w);
+  }
+
+  // Wire blind circuits to module IN channels; enforce same-ESP invariant.
+  for (const mod of relayModules) {
+    for (const blindId of mod.blinds) {
+      const pair = mod.channels[blindId];
+      for (const coil of ["MOVE", "DIR"]) {
+        const c = circuits.find(
+          (x) =>
+            x.kind === "blind_coil" &&
+            x.deviceId === blindId &&
+            x.coil === coil,
+        );
+        if (!c) continue;
+        c.relayModule = mod.id;
+        c.relayChannel = pair[coil];
+        c.relayId = mod.id;
+        c.label = `${c.esp32.replace(`${prefix}-`, "")} GPIO ${c.gpio} -> ${mod.id} IN${pair[coil]} ${coil} -> ${c.roomName} ${blindId}`;
+        c.trace = [
+          `${c.esp32} GPIO ${c.gpio} (pin ${c.headerPin})`,
+          `${mod.id} IN${pair[coil]} ${coil} (active-HIGH 3.3 V, pending bench test)`,
+          `${blindId} | ${c.roomName} | MOVE NO->DIR COM | NC=DN / NO=UP`,
+        ].join(" -> ");
+      }
+      const moveC = circuits.find(
+        (x) =>
+          x.kind === "blind_coil" &&
+          x.deviceId === blindId &&
+          x.coil === "MOVE",
+      );
+      const dirC = circuits.find(
+        (x) =>
+          x.kind === "blind_coil" &&
+          x.deviceId === blindId &&
+          x.coil === "DIR",
+      );
+      if (moveC && dirC && moveC.esp32 !== dirC.esp32) {
+        throw new Error(
+          `Blind ${blindId} MOVE/DIR split across ${moveC.esp32} and ${dirC.esp32}`,
+        );
+      }
+      if (moveC && dirC && moveC.relayModule !== dirC.relayModule) {
+        throw new Error(
+          `Blind ${blindId} MOVE/DIR split across modules ${moveC.relayModule} / ${dirC.relayModule}`,
+        );
+      }
+    }
+  }
+
+  const relays = relayModules;
+  const mainsUsed = Math.max(
+    rx - (ox + 10),
+    secondaryRx - (ox + 10),
+    primaryStartX - (ox + 10),
+  );
+  if (mainsUsed > railWidthMm + 8 && !needsM457vSecondaryRail) {
     throw new Error(
       `Panel ${panelNumber} mains rail overflow ${mainsUsed} > ${railWidthMm}`,
     );
   }
+  for (const mod of relayModules) {
+    if (mod.x + mod.w > ox + railWidthMm + 1) {
+      throw new Error(
+        `Panel ${panelNumber}: ${mod.id} does not fit on rail (x=${mod.x} w=${mod.w})`,
+      );
+    }
+  }
 
   for (const c of circuits) {
-    if (c.kind === "pwm_drive" || c.kind === "blind_coil") {
+    if (c.kind === "pwm_drive") {
       c.ports = {
         esp: `${c.esp32}-pin${c.headerPin}`,
         ampIn: `${c.pwmModule}-PWM`,
         ampGnd: `${c.pwmModule}-GND`,
         ampOut: `${c.pwmModule}-OUT-`,
-        lightReturn:
-          c.kind === "pwm_drive"
-            ? `light-${c.deviceId}-${
-                c.color === "cool" ? "C-" : c.color === "white" ? "L-" : "W-"
-              }`
-            : null,
+        lightReturn: `light-${c.deviceId}-${
+          c.color === "cool" ? "C-" : c.color === "white" ? "L-" : "W-"
+        }`,
         tb: null,
-        relay: c.relayId ? `${c.relayId}-A1` : c.ports?.relay || null,
+        relay: null,
       };
-      if (c.kind === "blind_coil" && !c.ports.relay) {
-        const role = c.coil;
-        const rel = relays.find(
-          (r) => r.blindId === c.deviceId && r.role === role,
-        );
-        if (rel) c.ports.relay = `${rel.id}-A1`;
-      }
+    } else if (c.kind === "blind_coil") {
+      c.ports = {
+        esp: `${c.esp32}-pin${c.headerPin}`,
+        ampIn: null,
+        ampGnd: null,
+        ampOut: null,
+        lightReturn: null,
+        tb: null,
+        relay:
+          c.relayModule && c.relayChannel
+            ? `${c.relayModule}-IN${c.relayChannel}`
+            : null,
+      };
     } else if (
       c.kind === "switch" ||
       c.kind === "contact" ||
@@ -1684,16 +1920,13 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
     }
   }
 
-  const deepest = Math.max(ndr.d, socketMm.d, blinds.length ? relayMm.d : 0);
+  const deepest = Math.max(ndr.d, socketMm.d, m457vCount ? m457vMm.d : 0);
   const depthCheck = {
     enclosureDepthMm: depthMm,
     mountingPlateMm: 2,
     dinRailMm: 7.5,
     deepestComponentMm: deepest,
-    deepestComponentLabel:
-      deepest === relayMm.d && blinds.length
-        ? cat.plc_rsc_24dc_21.model
-        : cat[cfg.psuKey].model,
+    deepestComponentLabel: cat[cfg.psuKey].model,
     frontDoorClearanceMm: 30,
     requiredMm: 2 + 7.5 + deepest + 30,
     ok: depthMm >= 2 + 7.5 + deepest + 30,
@@ -1736,7 +1969,9 @@ function placeComponents(panelNumber, wiring, remapped, circuits, cfg) {
         y: barrierY + barrierH,
         heightMm: mainsH,
         label: blinds.length
-          ? "BOTTOM | Mains 230 V + Somfy blind relays + service socket"
+          ? needsM457vSecondaryRail
+            ? "BOTTOM | Mains 230 V + M457V blind relays (2 DIN rails) + service socket"
+            : "BOTTOM | Mains 230 V + M457V blind relays + service socket"
           : "BOTTOM | Mains 230 V + service socket",
       },
     },

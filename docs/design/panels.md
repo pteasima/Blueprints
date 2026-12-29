@@ -24,18 +24,45 @@ channel 2-core (White, left-header D4184); CCT stays Warm left / Cool right.
 
 | Panel | Enclosure (provisional) | 24 V PSUs (independent) | RCBO | Flex Mini | Blinds |
 | --- | --- | --- | --- | --- | --- |
-| 1 RS-1 | **800 mm** wide × 450 mm deep tall cabinet | **3× XDR-960E-24** (894 / 887 / 892 W of 2673 W) | **2× C16** | 2 (PoE + USB-C) | 2 → 4× PLC-RSC |
-| 2 RS-2 | **600 mm** × 300 mm wardrobe cabinet | **2× XDR-960E-24** (626 / 634 W of 1261 W) | 1× C16 | 2 | 5 → 10× PLC-RSC |
+| 1 RS-1 | **800 mm** wide × 450 mm deep tall cabinet | **3× XDR-960E-24** (894 / 887 / 892 W of 2673 W) | **2× C16** | 2 (PoE + USB-C) | 2 → **1× Hadex M457V** |
+| 2 RS-2 | **600 mm** × 300 mm wardrobe cabinet | **2× XDR-960E-24** (626 / 634 W of 1261 W) | 1× C16 | 2 | 5 → **2× Hadex M457V** |
 | 3 RS-3 | **600 × ~780 × 300 mm** | **1× XDR-960E-24** (758 W) | 1× C16 | 1 | 0 |
-| 4 RS-4 | **600 mm** × 300 mm class | **1× NDR-480-24** (416 W) | 1× C16 | 1 | 1 → 2× PLC-RSC |
+| 4 RS-4 | **600 mm** × 300 mm class | **1× NDR-480-24** (416 W) | 1× C16 | 1 | 1 → **1× Hadex M457V** (provisional) |
 
 Every panel has **1× Eaton Z-SD230-BS (266876)** DIN service socket on the
 bottom 230 V rail, fed from the panel C16 RCBO. Mean Well 24 V / 5 V PSUs stay
 hardwired to that RCBO (not via the socket). Multi-PSU Panels 1–2 fan AC through
 **WAGO 221-415** lever blocks in a DIN carrier so one dead PSU can be isolated.
 
-Blind actuators use two **PLC-RSC-24DC/21 (2966171)** relays (MOVE + DIR)
-with a hardware interlock: MOVE NO → DIR COM; DIR NC = Down, DIR NO = Up.
+### Exterior-blind relays (owner-approved 2026-12-28)
+
+Blind actuators use **Hadex M457V** only — 8-channel SPDT DIN-rail module
+(Hongfa HF3FF 10 A / 250 V AC contacts, 24 V DC supply, optically isolated
+inputs, 147 × 85 × 43 mm). With S/S tied to GND (−24 V / PTFIX BK) the module
+is active-HIGH; logic 1 is 3–24 V on IN, so ESP32-P4 3.3 V GPIOs drive IN
+directly (ESP and 24 V grounds common). Marked **pending bench test at 3.3 V**
+in the schematic/BOM (manufacturer states 3 V; ~1.2 mA estimated; not yet
+bench-tested). Source:
+[hadex.cz/m457v…](https://hadex.cz/m457v-modul-rele-8x-high-low-spoust-napaj-24v-kontakt-230v10a-na-din/).
+
+Hardware interlock on the contacts: MOVE NO → DIR COM; DIR NC = Down, DIR NO =
+Up. Each motor takes two adjacent channels (MOVE + DIR) on the **same module**,
+driven by the **same ESP32**. **GPIO2** is never a blind output. D4184 MOSFET
+modules stay for lighting PWM only — not for blind coils. Earlier PLC-RSC /
+other slim-relay options are removed.
+
+| Panel | Modules | Blinds |
+| --- | --- | --- |
+| RS-1 | 1× M457V | C92-B, C95-B |
+| RS-2 | 2× M457V | C16-B, C18-B, C46-B, C61-B, C66-B |
+| RS-4 | 1× M457V | C130-B (provisional) |
+
+RS-2: ~287 mm free on the primary mains rail after RCBO / inlet / socket /
+WAGO 221 mid-rail, but 2× M457V pack to **302 mm** (147 + 8 mm gap + 147).
+Deferring the WAGO 221 AC-feed carrier to the rail tail (still in the 230 V
+mains zone below the SELV barrier, after both M457Vs) frees enough for both
+modules on one DIN row; enclosure stays **1267.9 mm** at elev. **1.200 m**.
+Firmware blind dead time between direction changes is **500 ms** (was 150 ms).
 
 ## Panel 3 real-hardware mode (2026-12-28)
 
@@ -56,7 +83,8 @@ D4184 `OUT−`. Field UTP and rack ETH enter from the top.
 | 24 V PSU (RS-1..3) | Mean Well XDR-960E-24 | 96 × 125.2 × 132 · 40 A / 960 W · independent load groups | [XDR-960E-SPEC](https://www.meanwell.com/Upload/PDF/XDR-960E/XDR-960E-SPEC.pdf) |
 | 24 V PSU (RS-4) | Mean Well NDR-480-24 | 85.5 × 125.2 × 128.5 · 20 A / 480 W | [NDR-480-SPEC](https://www.meanwell.com/Upload/PDF/NDR-480/NDR-480-SPEC.PDF) |
 | 5 V PSU | Mean Well HDR-30-5 | 35 × 90 × 54.5 | [HDR-30-SPEC](https://www.meanwell.com/Upload/PDF/HDR-30/HDR-30-SPEC.PDF) |
-| 1-ch PWM amp | D4184 / AOD4184 MOSFET | PCB **34 × 17**; DIN holder **24 × 48** · terminals PWM/TRIG, GND, 24V+/DC+, 24V−/DC−, OUT−/LOAD− | [ProtoSupplies](https://protosupplies.com/product/high-power-dual-mosfet-switch-module/), [Mokxi](https://mokxi.com/docs/parts/d4184module) |
+| 1-ch PWM amp | D4184 / AOD4184 MOSFET | PCB **34 × 17**; DIN holder **24 × 48** · terminals PWM/TRIG, GND, 24V+/DC+, 24V−/DC−, OUT−/LOAD− · **lighting only** | [ProtoSupplies](https://protosupplies.com/product/high-power-dual-mosfet-switch-module/), [Mokxi](https://mokxi.com/docs/parts/d4184module) |
+| Blind relay | Hadex M457V | **147 × 85 × 43** · 8× SPDT 10 A / 250 V AC · 24 V supply · pending bench test @ 3.3 V | [Hadex M457V](https://hadex.cz/m457v-modul-rele-8x-high-low-spoust-napaj-24v-kontakt-230v10a-na-din/) |
 | Network switch | UniFi Flex Mini (`USW-Flex-Mini`) | **107.2 × 70.2 × 21.2** · 5× GbE · PoE-*powered* on Port 1 · **no PoE out** | [datasheet](https://dl.ui.com/ds/usw-flex-mini.pdf), [techspecs](https://techspecs.ui.com/unifi/switching/usw-flex-mini) |
 | RCBO | ABB DS201 B16 A30 | 35 × 85 × 69 | [ABB DS201](https://library.e.abb.com/public/ee672d02f9644080bc5a5aa802532118/9AKK107492A1718_Tech%20Datasheet_DS201_rev2.pdf) |
 | +24 V / −24 V bus | Phoenix Contact PTFIX | **PTFIX 6/18X2,5-NS35A** (56.5 × 45.7) + **PTFIX 6X2,5-NS35A** (16 × 45.7) snapped = **72.5 × 45.7**, 24 ports · RD / BK | [PTFIX 6/18 RD](https://www.phoenixcontact.com/en-pc/products/distribution-block-ptfix-6-18x25-ns35a-rd-3273246) |
@@ -104,6 +132,7 @@ Regenerate after fixture or board changes:
 
 ```bash
 node scripts/generate_panels.mjs
+node src/blueprints/panels/hardware/hardware.test.mjs
 node src/blueprints/panels/panels.test.mjs
 node src/blueprints/panels/panels-transform.test.mjs
 ```
@@ -115,14 +144,14 @@ node src/blueprints/panels/panels-transform.test.mjs
 | **TOP · Upper** | PTFIX +24 V / −24 V busbars (1 pair per PSU) + UniFi Flex Mini + Mean Well XDR-960E-24 / NDR-480-24 + HDR-30-5 |
 | **Electronics** | **Stacked DIN-rail rows** — one centered `ESP32-P4-ETH` carrier per row; left-header `D4184`s (Warm / White) on the **left**, right-header `D4184`s (Cool) on the **right** |
 | **Barrier** | Explicit insulation strip between SELV and mains |
-| **BOTTOM · Mains** | 230 V inlet + ABB DS201 only |
+| **BOTTOM · Mains** | 230 V inlet + ABB DS201 + Hadex M457V (blind relays) + Eaton Z-SD230-BS service socket (+ WAGO 221-415 on multi-PSU panels) |
 
 ### Glitch-free GPIO rule (ESP32-P4-ETH)
 
 `GPIO7` / `GPIO8` (onboard I2C pull-ups to 3.3 V) and `GPIO24` / `GPIO25`
-(default USB-JTAG) are **inputs only** — never `D4184` PWM. All 20 PWM
-channels use the remaining header GPIOs (`GPIO2–6`, `14–23`, `26–27`,
-`32–33`, `46–48`, `54`; GPIO45 is not on the Waveshare header).
+(default USB-JTAG) are **inputs only** — never `D4184` PWM or blind outs.
+Never GPIO45, GPIO9–13, GPIO53. Lighting PWM may use `GPIO2–6`, `14–23`,
+`26–27`, `32–33`, `46–48`, `54`. **Blind M457V drive never uses GPIO2.**
 
 ## Scale
 
@@ -167,7 +196,7 @@ and marked provisional.
 | Panel | Board | Room / wall | Origin (provisional) | 3D placement |
 | --- | --- | --- | --- | --- |
 | 1 | RS-1 | 1.04 Technická místnost, north face of W-024 | `[16.077, 11.475]` · centred west of OP23 (~452 mm to corner & door) | Yes |
-| 2 | RS-2 | 1.05 Chodba, south face of W-022 | `[6.702, 10.025]` · ~100 mm clear of W-033 / west end | Yes |
+| 2 | RS-2 | 1.05 Chodba, south face of W-022 | `[6.702, 10.025]` · elev. **1.200 m** · ~100 mm clear of W-033 / west end | Yes |
 | 3 | — | East wing (~x 34.8 / y 9.9) | — | **open:** no wall coordinates yet |
 | 4 | — | East wing (~x 34.7 / y 5.4) | — | **open:** no wall coordinates yet |
 

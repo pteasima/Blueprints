@@ -200,17 +200,18 @@ catalogue:
     note: >-
       DIN-rail 230 V / 16 A service socket, Czech Type E earth pin + shutters, IP20. Fed from the
       panel RCBO on the bottom 230 V rail.
-  plc_rsc_24dc_21:
-    model: Phoenix Contact PLC-RSC-24DC/21 (2966171)
+  hadex_m457v:
+    model: Hadex M457V
     mm:
-      w: 6.2
-      h: 80
-      d: 94
+      w: 147
+      h: 85
+      d: 43
     sources:
-      - https://www.phoenixcontact.com/en-pc/products/relay-module-plc-rsc-24dc-21-2966171
+      - https://hadex.cz/m457v-modul-rele-8x-high-low-spoust-napaj-24v-kontakt-230v10a-na-din/
     note: >-
-      Slim DIN relay. Two per Somfy blind: MOVE (power) + DIR (direction). MOVE NO feeds DIR COM;
-      DIR NC = Down, DIR NO = Up — Up and Down cannot energize together.
+      8-channel SPDT DIN relay. Blind interlock: MOVE NO -> DIR COM; DIR NC = Down, DIR NO = Up. Two
+      adjacent channels per motor (MOVE + DIR) on the same module and same ESP32. 24 V supply shares
+      GND with ESP. Pending bench test at 3.3 V.
   cable_duct:
     model: Slotted wiring duct 25×40
     mm:
@@ -1618,12 +1619,14 @@ pwmAmps:
           P3-ESP3 (header pin 31, GPIO 23, right) -> P3-D4184-28 PWM/TRIG -> OUT- (Cool) -> CYKY
           Cool- direct from top entry (4-core CCT) -> Q133-S | 1.01 Zádveří | Cool | 0.25 A / 6 W ->
           Module 24V from PTFIX/PSU pair; light +24V cores on red PTFIX only
+blindRelayModules: []
 terminations:
   noWago: true
   ptfixPlus24V: true
   ptfixMinus24V: true
   lightPlus24OnPtfix: true
   warmCoolDirectToD4184: true
+  blindsDirectToM457v: true
   fieldUtpDirectToEsp: true
   rackEthToFlexMiniPort1: true
   mainsBottomOnly: true
@@ -2764,5 +2767,6 @@ checks:
   pwmOnInputOnlyGpios: []
   serviceSocket: true
   blindRelays: 0
+  m457vModules: 0
   independentPsus: true
   parallelOperation: false
