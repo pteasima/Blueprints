@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 from ifcopenshell.util.placement import get_local_placement
-from yaml_ifc.supported import FURNISHINGS, PSET_NAME
+from yaml_ifc.supported import FURNISHINGS
 from yaml_ifc.to_ifc import build_ifc
 from yaml_ifc import validation_errors
 from build123d import Align, Box, Plane, Pos
 
+from blueprints.ifc_helpers import _body_extrusion, _corner_size, _yaml_id
 from blueprints.scenes import cad_mm_to_gltf_m
 from living_geometry import OAK_TYPES, living_detail
 import ceiling_line
@@ -33,47 +34,6 @@ from .constants import (
 from .document import load_furnishings
 from .kitchen import _kitchen_run_parts
 from .paint import _mm, _paint, _tag
-
-
-def _yaml_id(product) -> str:
-    for rel in product.IsDefinedBy or []:
-        if not rel.is_a("IfcRelDefinesByProperties"):
-            continue
-        pset = rel.RelatingPropertyDefinition
-        if getattr(pset, "Name", None) != PSET_NAME:
-            continue
-        for prop in pset.HasProperties or []:
-            if prop.Name == "id" and prop.NominalValue is not None:
-                return str(prop.NominalValue.wrappedValue)
-    return str(product.Name)
-
-
-def _body_extrusion(product):
-    representation = product.Representation
-    if representation is None:
-        return None
-    for shape in representation.Representations or []:
-        if shape.RepresentationIdentifier != "Body":
-            continue
-        for item in shape.Items or []:
-            if item.is_a("IfcExtrudedAreaSolid"):
-                return item
-    return None
-
-
-def _corner_size(product, solid) -> tuple[float, float, float]:
-    """Width, depth, height in metres, from a corner-origin rectangle."""
-    profile = solid.SweptArea
-    if profile is None or not profile.is_a("IfcRectangleProfileDef"):
-        raise ValueError(f"{product.Name} body is not a rectangular box")
-    width, depth = float(profile.XDim), float(profile.YDim)
-    centre = profile.Position.Location.Coordinates
-    if abs(float(centre[0]) - width / 2.0) > 1e-4 or abs(float(centre[1]) - depth / 2.0) > 1e-4:
-        raise ValueError(f"{product.Name} box is not placed on its minimum corner")
-    location = solid.Position.Location.Coordinates
-    if any(abs(float(value)) > 1e-4 for value in location):
-        raise ValueError(f"{product.Name} extrusion is not at the placement origin")
-    return width, depth, float(solid.Depth)
 
 
 def _solid_from_product(product, label: str, list_key: str, element: dict | None, motions=None):
