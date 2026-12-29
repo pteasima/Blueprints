@@ -392,7 +392,18 @@ def _y_cuts_for_station(p: ObyvakParams, yc_axis: float) -> dict[str, float]:
     }
 
 
-def _dim_t(ax, t0, t1, s, text, *, right=True, fontsize=8.5, text_dx: float | None = None):
+def _dim_t(
+    ax,
+    t0,
+    t1,
+    s,
+    text,
+    *,
+    right=True,
+    fontsize=8.5,
+    text_dx: float | None = None,
+    text_t: float | None = None,
+):
     """Dimension along the slope normal (vertical in an s–t plot)."""
     ax.annotate(
         "",
@@ -403,7 +414,7 @@ def _dim_t(ax, t0, t1, s, text, *, right=True, fontsize=8.5, text_dx: float | No
     dx = text_dx if text_dx is not None else (18 if right else -18)
     ax.text(
         s + dx,
-        0.5 * (t0 + t1),
+        text_t if text_t is not None else 0.5 * (t0 + t1),
         text,
         ha="left" if right else "right",
         va="center",
@@ -1534,11 +1545,12 @@ def rigips_left_slope(parts, p, g, yc):
         _pin(ax, (ss, tt), i, (ss + dx, tt + dz), fontsize=11)
         legend.append(f"{i}. {txt}")
 
-    # Dims on disjoint t spans. No separate "třmen" dim — pin 5 already names it,
-    # and a second label collided with x / leader 5.
+    # Dims on disjoint t spans. No separate "třmen" dim — pin 5 already names it.
+    # x text sits near the top of its span so the foil line does not strike through it.
     _dim_t(
         ax, g.t_gkf_attic_left, t_na0, s0 - 150,
         f"x = {_mm(p.nastavec_x)} — ověřit", right=True, fontsize=9, text_dx=16,
+        text_t=t_na0 - 12,
     )
     _dim_t(
         ax, t_na0, g.t_left, s0 + 150,
