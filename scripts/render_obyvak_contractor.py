@@ -1301,8 +1301,8 @@ def rigips_right_slope(parts, p, g, yc, yc_plate):
 
 
 def rigips_right_bay_3d(parts, p, g, stations):
-    """obr. 3 — one bay: two rafters/FR, both plate rows, hangers, CD clipped to bay."""
-    fig = plt.figure(figsize=(11.2, 8.2), dpi=140)
+    """obr. 3 — one bay: plate pairs at both rows, ridge splice, hangers, CD."""
+    fig = plt.figure(figsize=(12.0, 8.4), dpi=140)
     ax = fig.add_subplot(111, projection="3d")
     # Bottom margin for the legend; leftover white band is collapsed in PNG trim.
     fig.subplots_adjust(left=0.0, right=1.0, top=0.93, bottom=0.30)
@@ -1312,15 +1312,13 @@ def rigips_right_bay_3d(parts, p, g, stations):
     # Include hanger straps (−Y) and +Y plates on both rafters.
     y0 = y_a - p.rafter_w * 0.5 - p.plate_t - 4
     y1 = y_b + p.rafter_w * 0.5 + p.plate_t + 4
-    # Tight crop around both plate rows (drop the empty ridge-side third).
-    s_lo = min(p.subframe_plate_s) - 0.5 * p.subframe_plate_w + 10
+    # Past the false ridge: FR cut on the left-rafter underside + splice plates.
+    joint_xs = [pt[0] for pt in g.top_joint_plate_quad()]
     s_hi = max(p.subframe_plate_s) + 0.5 * p.subframe_plate_w + 20
-    x0 = g.x_false + s_lo * g.cos
+    x0 = min(joint_xs) - 40
     x1 = g.x_false + s_hi * g.cos
-    # Start Z at the CD / hanger band so the room-side void does not leave a
-    # tall empty slab above the legend.
     z0 = g.plane_z(x1, g.t_gkf_attic_right + 5, right=True)
-    z1 = g.plane_z(x0, g.t_right + p.rafter_t, right=True) + 20
+    z1 = max(pt[1] for pt in g.top_joint_plate_quad()) + 80
     clip_box = Pos(0.5 * (x0 + x1), 0.5 * (y0 + y1), 0.5 * (z0 + z1)) * Box(
         (x1 - x0) + 8, (y1 - y0) + 8, (z1 - z0) + 8
     )
@@ -1329,6 +1327,7 @@ def rigips_right_bay_3d(parts, p, g, stations):
         "rafters": "#8b4513",
         "false_rafter": "#d7782a",
         "subframe_plate": "#c9a46b",
+        "top_joint_plate": "#e8c27a",
         "slope_zaves_krokvovy": "#222222",
         "slope_cd": "#4a4a4a",
     }
@@ -1336,10 +1335,17 @@ def rigips_right_bay_3d(parts, p, g, stations):
         "slope_cd": 5.0,
         "slope_zaves_krokvovy": 2.5,
         "false_rafter": 5.0,
-        "subframe_plate": 6.0,
+        "subframe_plate": 5.0,
+        "top_joint_plate": 3.0,
         "rafters": 8.0,
     }
+    # Draw order: timber first, then plates on top so both side faces read.
+    draw_order = (
+        "rafters", "false_rafter", "slope_cd", "slope_zaves_krokvovy",
+        "subframe_plate", "top_joint_plate",
+    )
     drawn = {lab: 0 for lab in show}
+    by_label: dict[str, list] = {lab: [] for lab in show}
     for sld in parts:
         lab = getattr(sld, "label", None)
         if lab not in show:
@@ -1349,31 +1355,40 @@ def rigips_right_bay_3d(parts, p, g, stations):
             continue
         if bb.max.Z < z0 or bb.min.Z > z1:
             continue
-        # Boolean-clip every solid to the bay so large triangles are not dropped.
-        try:
-            solid = sld & clip_box
-        except Exception:
-            solid = sld
-        try:
-            verts, tris = solid.tessellate(tess.get(lab, 6.0))
-        except Exception:
-            continue
-        polys = []
-        for tri in tris:
-            pts = [(verts[i].X, verts[i].Y, verts[i].Z) for i in tri]
-            cx = sum(pt[0] for pt in pts) / 3.0
-            cy = sum(pt[1] for pt in pts) / 3.0
-            cz = sum(pt[2] for pt in pts) / 3.0
-            if x0 - 5 <= cx <= x1 + 5 and y0 - 5 <= cy <= y1 + 5 and z0 - 5 <= cz <= z1 + 5:
-                polys.append(pts)
-        if polys:
+        by_label[lab].append(sld)
+
+    for lab in draw_order:
+        for sld in by_label[lab]:
+            try:
+                solid = sld & clip_box
+            except Exception:
+                solid = sld
+            try:
+                verts, tris = solid.tessellate(tess.get(lab, 6.0))
+            except Exception:
+                continue
+            polys = []
+            for tri in tris:
+                pts = [(verts[i].X, verts[i].Y, verts[i].Z) for i in tri]
+                cx = sum(pt[0] for pt in pts) / 3.0
+                cy = sum(pt[1] for pt in pts) / 3.0
+                cz = sum(pt[2] for pt in pts) / 3.0
+                if x0 - 5 <= cx <= x1 + 5 and y0 - 5 <= cy <= y1 + 5 and z0 - 5 <= cz <= z1 + 5:
+                    polys.append(pts)
+            if not polys:
+                continue
             drawn[lab] += len(polys)
-            lw = 0.6 if lab == "slope_zaves_krokvovy" else 0.08
-            ec = "#c62828" if lab == "slope_zaves_krokvovy" else "#333"
+            if lab == "slope_zaves_krokvovy":
+                lw, ec, alpha = 0.6, "#c62828", 0.96
+            elif lab in {"subframe_plate", "top_joint_plate"}:
+                # Slight transparency so the far-side plate of a pair stays readable.
+                lw, ec, alpha = 0.35, "#5a3a10", 0.82
+            else:
+                lw, ec, alpha = 0.08, "#333", 0.96
             ax.add_collection3d(
                 Poly3DCollection(
                     polys, facecolors=show[lab], edgecolors=ec,
-                    linewidths=lw, alpha=0.96,
+                    linewidths=lw, alpha=alpha,
                 )
             )
     print("  obr.3 polys", drawn)
@@ -1382,8 +1397,8 @@ def rigips_right_bay_3d(parts, p, g, stations):
     ax.set_ylim(y0, y1)
     ax.set_zlim(z0, z1)
     ax.set_box_aspect((x1 - x0, y1 - y0, z1 - z0))
-    # From −Y / slightly above so the bay fills the frame (no empty ridge-side third).
-    ax.view_init(elev=18, azim=-55)
+    # Look into the bay from below/−Y so both side-face plates of each row read.
+    ax.view_init(elev=28, azim=-38)
     ax.set_xlabel("X [mm]", fontsize=7, labelpad=0)
     ax.set_ylabel("Y [mm]", fontsize=7, labelpad=0)
     ax.set_zlabel("Z [mm]", fontsize=7, labelpad=0)
@@ -1394,12 +1409,14 @@ def rigips_right_bay_3d(parts, p, g, stations):
 
     s_pl0, s_pl1 = p.subframe_plate_s
     x_pl0 = g.x_false + s_pl0 * g.cos
-    # "1" mid-bay on orange FR (s≈1700) — keep clear of hangers at s=1090 and of both plates.
-    s_fr_lab = s_pl0 + 0.68 * (s_pl1 - s_pl0)
+    x_pl1 = g.x_false + s_pl1 * g.cos
+    s_fr_lab = s_pl0 + 0.55 * (s_pl1 - s_pl0)
     x_fr = g.x_false + s_fr_lab * g.cos
-    y_fr_face = y_a - 10  # on the FR body (same Y span as the rafter station)
+    y_fr_face = y_a - 10
     z_fr = g.plane_z(x_fr, g.t_foil_outer_right + 0.6 * p.false_rafter_h, right=True)
-    z_pl = g.plane_z(x_pl0, g.t_foil_outer_right + p.false_rafter_h + 90, right=True)
+    # Label both plate rows: −Y face at s=350 and +Y face at s=2350 (pair visible).
+    z_pl0 = g.plane_z(x_pl0, g.t_foil_outer_right + p.false_rafter_h + 90, right=True)
+    z_pl1 = g.plane_z(x_pl1, g.t_foil_outer_right + p.false_rafter_h + 90, right=True)
     x_hz = g.x_false + (p.cd_first_inset + 2 * p.cd_spacing) * g.cos
     z_hz = g.plane_z(x_hz, g.t_gkf_attic_right + 20, right=True)
     x_cd = g.x_false + (p.cd_first_inset + 4 * p.cd_spacing) * g.cos
@@ -1408,40 +1425,52 @@ def rigips_right_bay_3d(parts, p, g, stations):
     z_rf = g.plane_z(x_rf, g.t_right + 0.7 * p.rafter_t, right=True)
     y_hang = y_a - p.rafter_w * 0.5 - 1.0
     y_mid = 0.5 * (y_a + y_b)
+    y_pl_plus = y_a + p.rafter_w * 0.5 + 0.5 * p.plate_t  # +Y plate on near rafter
+    # Splice plate at the FR / left-rafter cut — float the pin clear of timber
+    # toward −Y (camera) and above the joint so it is not buried in the solid.
+    (x_cut0, z_cut0), (x_cut1, z_cut1) = g.false_rafter_cut()
+    x_sp = 0.5 * (x_cut0 + x_cut1)
+    z_sp = max(z_cut0, z_cut1) + 55
+    y_sp = y0 + 25  # just inside the −Y face of the view box
 
-    # Exactly one bubble per number — no duplicate "1".
     labels_3d = [
         (x_fr, y_fr_face, z_fr, "1", f"falešná krokev {_mm(p.false_rafter_b)}/{_mm(p.false_rafter_h)}"),
-        (x_pl0, y_hang - 15, z_pl, "2", f"OSB/3 {_mm(p.plate_t)} š. {_mm(p.subframe_plate_w)} (s {_mm(s_pl0)}/{_mm(s_pl1)})"),
+        (x_pl0, y_hang - 12, z_pl0, "2", f"OSB/3 {_mm(p.plate_t)} š. {_mm(p.subframe_plate_w)} (s {_mm(s_pl0)}/{_mm(s_pl1)}, oba boky)"),
         (x_hz, y_hang - 2, z_hz, "3", f"závěs {_mm(p.zaves_len)} KB510181"),
         (x_cd, y_mid, z_cd - 25, "4", f"R-CD {_mm(p.cd_w)}/{_mm(p.cd_t)} po {_mm(p.cd_spacing)}"),
         (x_rf, y_b - 20, z_rf, "5", f"krokev {_mm(p.rafter_w)}/{_mm(p.rafter_t)}"),
+        (x_sp, y_sp, z_sp, "6", "spojovací pásek OSB k levé krokvi"),
+        # Second plate-row cue on the +Y face so both sides of the pair read.
+        (x_pl1, y_pl_plus, z_pl1, "2", f"OSB/3 (s {_mm(s_pl1)}, +Y)"),
     ]
     legend = []
+    seen: set[str] = set()
     for x, y, z, n, txt in labels_3d:
         ax.text(x, y, z, f" {n} ", color="#111", fontsize=12, fontweight="bold",
                 bbox=dict(boxstyle="circle,pad=0.2", facecolor="#fff8c8", edgecolor="#222", lw=0.9),
                 zorder=30)
-        legend.append(f"{n}. {txt.split('(')[0].strip()}")
+        if n not in seen:
+            legend.append(f"{n}. {txt.split('(')[0].strip()}")
+            seen.add(n)
 
     plate_h = g.t_right + p.rafter_t - 10.0 - g.t_foil_outer_right
     ax.set_title(
-        f"Jedno pole Y {_mm(y_a)}…{_mm(y_b)} · dvě příložky · pohled zespodu od −Y",
+        f"Jedno pole Y {_mm(y_a)}…{_mm(y_b)} · příložky oboustranně · spoj u falešného hřebene",
         fontsize=10, pad=2,
     )
-    # OSB note lives in the bottom legend — never over axis tick labels.
     _legend_below(
         fig,
         [
-            f"OSB/3: š. {_mm(p.subframe_plate_w)} mm po sklonu · výška ≈ {_mm(plate_h)} mm · "
-            f"dvě řady s = {_mm(s_pl0)} / {_mm(s_pl1)} · závěsy (červený obrys) na −Y líci falešné krokve · CD oříznuté na pole",
+            f"OSB/3 příložky: š. {_mm(p.subframe_plate_w)} mm · výška ≈ {_mm(plate_h)} mm · "
+            f"řady s = {_mm(s_pl0)} / {_mm(s_pl1)} · na obou bocích krokve/FR · "
+            f"závěsy (červený obrys) na −Y líci falešné krokve · CD oříznuté na pole",
         ]
         + legend
         + [
             "Obklad skryt — viz obr. 2",
             "Mimo katalog: ① přitížení ≈ 19,5 kg/m² vs 5  ·  ② závěsy na falešné krokvi (OSB → krokev)",
         ],
-        fontsize=8.2,
+        fontsize=8.1,
         y=0.012,
     )
     _rigips_save(fig, OUT / RIGIPS_FIGURES[2][0], trim=True, collapse_gap=10)
@@ -1707,6 +1736,12 @@ def main(argv: list[str] | None = None):
         action="store_true",
         help="Write the five Rigips technical-support figures to docs/previews/obyvak-rigips/",
     )
+    parser.add_argument(
+        "--only",
+        type=int,
+        choices=(1, 2, 3, 4, 5),
+        help="With --rigips, render only this figure number (obr. N).",
+    )
     args = parser.parse_args(argv)
 
     p = ObyvakParams()
@@ -1721,7 +1756,21 @@ def main(argv: list[str] | None = None):
     print(f"n_parts={len(parts)}")
 
     if args.rigips:
-        main_rigips(parts, p, g, yc, stations)
+        if args.only is None:
+            main_rigips(parts, p, g, yc, stations)
+        else:
+            global OUT
+            OUT = OUT_RIGIPS
+            OUT.mkdir(parents=True, exist_ok=True)
+            cuts = _y_cuts_for_station(p, yc)
+            print(f"Y cuts axis={cuts['axis']:.1f} hanger={cuts['hanger']:.1f} plate={cuts['plate']:.1f}")
+            {
+                1: lambda: rigips_overall(parts, p, g, yc),
+                2: lambda: rigips_right_slope(parts, p, g, yc, cuts["plate"]),
+                3: lambda: rigips_right_bay_3d(parts, p, g, stations),
+                4: lambda: rigips_soffit(parts, p, g, yc),
+                5: lambda: rigips_left_slope(parts, p, g, yc),
+            }[args.only]()
         print("done →", OUT_RIGIPS)
     else:
         OUT = OUT_CONTRACTOR
