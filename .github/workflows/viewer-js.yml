@@ -19,8 +19,12 @@ on:
       - "scripts/smoke-home-live.mjs"
       - "scripts/smoke-switch-lab.mjs"
       - "scripts/smoke-panels.mjs"
+      - "scripts/smoke-pages-hub.mjs"
       - "scripts/generate_panels.mjs"
+      - "scripts/check_panel_goldens.mjs"
       - "scripts/build-preview-hub.py"
+      - "src/blueprints/goldens.py"
+      - "docs/Testing.md"
       - "src/blueprints/preview_hub.py"
       - "src/blueprints/panels/**"
       - "docs/switch-lab*"
@@ -28,6 +32,8 @@ on:
       - "docs/panels/**"
       - "docs/models/ground_floor.glb"
       - "docs/models/ground_floor.ifc.json"
+      - "docs/models/ground_floor.cables.json"
+      - "docs/models/manifest.json"
       - "vendor/home-core/**"
       - ".github/workflows/viewer-js.yml"
   push:
@@ -40,8 +46,12 @@ on:
       - "scripts/smoke-home-live.mjs"
       - "scripts/smoke-switch-lab.mjs"
       - "scripts/smoke-panels.mjs"
+      - "scripts/smoke-pages-hub.mjs"
       - "scripts/generate_panels.mjs"
+      - "scripts/check_panel_goldens.mjs"
       - "scripts/build-preview-hub.py"
+      - "src/blueprints/goldens.py"
+      - "docs/Testing.md"
       - "src/blueprints/preview_hub.py"
       - "src/blueprints/panels/**"
       - "docs/switch-lab*"
@@ -49,6 +59,8 @@ on:
       - "docs/panels/**"
       - "docs/models/ground_floor.glb"
       - "docs/models/ground_floor.ifc.json"
+      - "docs/models/ground_floor.cables.json"
+      - "docs/models/manifest.json"
       - "vendor/home-core/**"
       - ".github/workflows/viewer-js.yml"
 
@@ -136,6 +148,10 @@ jobs:
         working-directory: .
         run: node scripts/smoke-switch-lab.mjs
 
+      - name: Panel goldens (regenerate vs committed)
+        working-directory: .
+        run: node scripts/check_panel_goldens.mjs
+
       - name: Smoke panel schematics page
         working-directory: .
         run: |
@@ -144,3 +160,7 @@ jobs:
           node src/blueprints/panels/panels.test.mjs
           node src/blueprints/panels/panels-transform.test.mjs
           node scripts/smoke-panels.mjs
+
+      - name: Smoke Pages hub + static lab pages
+        working-directory: .
+        run: node scripts/smoke-pages-hub.mjs

@@ -52,5 +52,5 @@ Tests should check logic and invariants that would catch a real mistake. They sh
 
 ## Open questions
 
-- The golden-file checks (`ground_floor.doors.json`, the published bedroom SVG) are fine if regenerating is one documented command. No such command was found; document or add one.
+- ~~The golden-file checks (`ground_floor.doors.json`, the published bedroom SVG) are fine if regenerating is one documented command. No such command was found; document or add one.~~ Done (2026-12-29): `python -m blueprints.goldens check|update` plus `scripts/check_panel_goldens.mjs`; see [Testing.md](Testing.md).
 - The vendored `yaml-ifc` has no tests of its own. Step 5 covers it indirectly.
