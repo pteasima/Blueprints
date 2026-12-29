@@ -87,7 +87,9 @@ not the zip bytes. House USDZ files are not committed; the digest is covered by
 `scripts/visual_goldens.mjs` screenshots the hub, `panels.html` at phone
 (390×844) and desktop (1280×800), Switch Lab, and the obyvak viewer. Compare
 allows a 12-level channel delta and at most 0.4% mismatched pixels (2% for the
-WebGL viewer). Update with `--update` after an intentional UI change.
+WebGL viewer). The viewer shot waits until the GLB has parsed, so
+`docs/models/obyvak.glb` must be a real LFS object, not a pointer. Update with
+`--update` after an intentional UI change.
 
 ## Updating goldens
 
