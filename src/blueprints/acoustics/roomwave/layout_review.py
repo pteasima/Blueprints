@@ -13,9 +13,9 @@ from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 from blueprints.acoustics.roomwave.geometry import Box, Shape, load_shape
 from blueprints.acoustics.roomwave.rays import room_facets
+from blueprints.repo_paths import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parents[4]
-OUT = ROOT / "docs" / "acoustics"
+OUT = REPO_ROOT / "docs" / "acoustics"
 
 _FILL = {
     "sofa": "#d7c4a3",
@@ -534,7 +534,7 @@ def _orthographic(shape: Shape, out: Path) -> list[Path]:
     """Side-by-side and a 50% overlay, both in the reference's pixel frame."""
     from PIL import Image, ImageDraw
 
-    ref_path = ROOT / "docs" / "acoustics" / "reference.jpg"
+    ref_path = REPO_ROOT / "docs" / "acoustics" / "reference.jpg"
     ref = Image.open(ref_path).convert("RGBA")
     model = Image.new("RGBA", ref.size, (255, 255, 255, 255))
     _draw_elevation(shape, model, labels=True, shell_fill=True)

@@ -25,10 +25,10 @@ from typing import Any, Iterable
 
 from yaml_ifc.ids import derived_global_id, global_id
 
-from blueprints.fixture_overrides import DEVICE_LISTS, load_fixture_document
+from blueprints.fixture_overrides import DEVICE_LISTS, load_fixture_document, pset_yaml_ifc_props
+from blueprints.repo_paths import INPUTS_GROUND_FLOOR, REPO_ROOT
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-INPUTS = REPO_ROOT / "inputs" / "ground_floor"
+INPUTS = INPUTS_GROUND_FLOOR
 SNAPSHOT_PATH = INPUTS / "electrical_global_ids.json"
 
 # Gutter heating and similar live in electricAppliances on some room files.
@@ -97,14 +97,6 @@ def device_source_paths() -> list[Path]:
     return paths
 
 
-def _pset_props(element: dict) -> dict:
-    found: dict[str, Any] = {}
-    for group in element.get("PropertySets") or []:
-        if group.get("Name") == "Pset_YamlIfc":
-            found.update(group.get("Properties") or {})
-    return found
-
-
 def _parse_controls(raw: Any) -> tuple[str, ...]:
     if raw is None:
         return ()
@@ -118,7 +110,7 @@ def iter_fixtures(paths: Iterable[Path] | None = None) -> list[Fixture]:
         doc = load_fixture_document(path)
         for list_name in INVENTORY_LISTS:
             for element in doc.get(list_name) or []:
-                props = _pset_props(element)
+                props = pset_yaml_ifc_props(element)
                 yaml_id = str(element.get("id") or "").strip()
                 explicit = element.get("GlobalId")
                 explicit_text = str(explicit).strip() if explicit else None
