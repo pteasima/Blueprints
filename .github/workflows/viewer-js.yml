@@ -157,6 +157,8 @@ jobs:
         run: |
           node scripts/generate_panels.mjs
           node src/blueprints/panels/hardware/hardware.test.mjs
+          node src/blueprints/panels/hardware/hardware.golden.test.mjs
+          node scripts/panel-goldens.mjs --check --check-committed
           node src/blueprints/panels/panels.test.mjs
           node src/blueprints/panels/panels-transform.test.mjs
           node scripts/smoke-panels.mjs
