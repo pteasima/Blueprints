@@ -24,7 +24,7 @@ from .hardware import (
     TOL,
 )
 from .props import _prop
-from .types import Bay, Frame, Hob, HobVent, Part, Void, _unit
+from .types import Bay, Frame, Hob, HobVent, Part, Run, Void, _unit
 
 
 def _worktop_label(material) -> str:

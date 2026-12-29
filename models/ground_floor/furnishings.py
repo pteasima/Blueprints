@@ -31,7 +31,6 @@ from .constants import (
     SOFA_TYPES,
     STONE_TYPES,
 )
-from .document import load_furnishings
 from .kitchen import _kitchen_run_parts
 from .paint import _mm, _paint, _tag
 

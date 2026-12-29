@@ -8,7 +8,7 @@ from .fronts import _hinge_a
 from .geometry import _near
 from .hardware import PSET_BUILTIN, PSET_FRONTS, SINK_CUTOUT_INSET_MM, TOL
 from .props import _prop
-from .types import Bay, Leaf, LiftJoint, Part, Zone
+from .types import Bay, Drawer, Leaf, LiftJoint, Part, Zone
 
 
 class _AppliancesMixin:

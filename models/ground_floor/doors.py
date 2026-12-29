@@ -8,15 +8,14 @@ from build123d import Align, Box, Compound, Pos
 from blueprints.scenes import cad_mm_to_gltf_m
 
 from .constants import (
-    DOOR_LEAF_MM,
     GLAZED_DOOR_FRAME_MM,
     GLAZED_DOOR_GLASS_MM,
     LABEL_DOOR,
     LABEL_GLAZING,
     MM,
 )
-from .paint import _color, _mm, _paint
-from .walls import _place, _solids
+from .paint import _color, _mm
+from .walls import _place
 
 
 # A single swing leaf. Wider panels are pocket or sliding leaves modelled as

@@ -15,7 +15,6 @@ from obyvak_geom import (
     LABEL_FALSE_RAFTER,
     LABEL_SEAT_BEARER,
     LABEL_SLOPE_CD,
-    LABEL_SLOPE_DIRECT,
     LABEL_SLOPE_FOIL,
     LABEL_SLOPE_NASTAVEC,
     LABEL_SLOPE_TRMEN,
@@ -24,7 +23,6 @@ from obyvak_geom import (
     LABEL_TOP_JOINT_PLATE,
     LABEL_SLOPE_GKF,
     LABEL_SLOPE_NH,
-    LABEL_SLOPE_NONIUS,
     LABEL_SOFFIT_CD,
     LABEL_SOFFIT_DUCT,
     LABEL_SOFFIT_GKF,
@@ -263,18 +261,12 @@ def _sikmina_plates(p: ObyvakParams, g: ObyvakLayout) -> list[dict]:
     cd_b = cd[2] if len(cd) > 2 else cd[min(1, len(cd) - 1)]
 
     nh_l = f"{p.naturheld_left:g}"
-    nh_r = f"{p.naturheld_right:g}"
     sdk_mm = f"{p.sdk_t:g}".replace(".", ",")
     finish_mm = f"{p.finish_t:g}"
     basic_mm = f"{p.basic_t:g}"
-    cd_w = f"{p.cd_w:g}"
-    cd_t = f"{p.cd_t:g}"
-    cd_sp = f"{p.cd_spacing:g}"
     strap_w = f"{p.strap_w:g}"
     strap_t = f"{p.strap_t:g}"
     wool_l = f"{g.wool_left:.0f}"
-    wool_r = f"{g.wool_right:.0f}"
-    raf_w = f"{p.rafter_w:g}"
     raf_t = f"{p.rafter_t:g}"
 
     # Head-on: look along the attic normal, up along the slope.

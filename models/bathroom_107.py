@@ -1221,8 +1221,8 @@ def _svg_plan(info: dict) -> str:
     room_east = _room_east(info)
     xs = [p[0] for p in level] + [room_east]
     ys = [p[1] for p in level]
-    min_x, max_x = min(xs), max(xs)
-    min_y, max_y = min(ys), max(ys)
+    min_x, _max_x = min(xs), max(xs)
+    min_y, _max_y = min(ys), max(ys)
     scale = 280.0
     origin_x, origin_y = 180.0, 1180.0
 

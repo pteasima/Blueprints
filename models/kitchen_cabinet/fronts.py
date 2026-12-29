@@ -7,7 +7,6 @@ from dataclasses import replace
 from .drawers import (
     _drawer,
     bin_clearance,
-    drawer_box_length,
     drawer_boxes,
     drawer_system,
     gridfinity_baseplate,

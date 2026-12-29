@@ -125,7 +125,7 @@ class _CarcassMixin:
 
     def _block(self, kind, rows_in, z0, z1):
         run, p = self.run, self.p
-        t, tf, bt = p["BoardThickness"], p["FrontThickness"], p["BackThickness"]
+        t, tf, _bt = p["BoardThickness"], p["FrontThickness"], p["BackThickness"]
         a_lo = rows_in[0][0].a0
         a_hi = rows_in[0][-1].a1
         multi = len([1 for r in _rows(run.bays) for _ in _segments(r)]) > 1 and kind == "single"

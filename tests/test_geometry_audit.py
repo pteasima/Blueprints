@@ -102,8 +102,8 @@ def _hit_masonry(wall_parts: dict[str, list], pt) -> bool:
 
 def test_built_model_closes_corners_and_plasters_door_jambs(ground_floor_model):
     """Builder fills corner gaps and plastered jambs; audit of the solid is clean."""
-    from ground_floor import LABEL_DOOR, LABEL_GLAZING, LABEL_MASONRY
-    from ground_floor.walls import _axis, _thickness_m, _void
+    from ground_floor import LABEL_GLAZING, LABEL_MASONRY
+    from ground_floor.walls import _axis, _void
     from ground_floor.constants import MM
     from yaml_ifc import footprints
 

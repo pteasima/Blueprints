@@ -289,7 +289,6 @@ def _bass_section_scene(
     y_wool = y_wall + toward * wool
     y_gkb_back = y_wall + toward * (depth - gkb)
     y_room = y_wall + toward * depth
-    y_stud_back = y_gkb_back - toward * cw
     y_mas0 = y_wall - toward * p.wall_plaster
     y_mas1 = y_mas0 - toward * p.wall_mason
 

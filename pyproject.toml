@@ -66,8 +66,11 @@ select = [
 # whole tree; leave them off until a dedicated format pass.
 
 [tool.ruff.lint.per-file-ignores]
-# Barrel re-exports are intentional; see __all__ in that file.
+# Barrel re-exports are intentional; see __all__ / package public surface.
 "src/blueprints/export_utils/__init__.py" = ["F401"]
+"models/ground_floor/__init__.py" = ["F401"]
+"models/kitchen_cabinet/__init__.py" = ["F401"]
+"models/obyvak/__init__.py" = ["F401"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["blueprints"]

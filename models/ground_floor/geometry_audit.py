@@ -170,8 +170,6 @@ def corner_corridor_probes(
     test can assert the *built* solids fill every mid-corridor sample.
     Each hit is ``{a, b, gap_m, points_mm: [(x,y,z), ...]}``.
     """
-    import shapely.geometry as sg
-    from shapely.ops import nearest_points
 
     gaps = wall_corner_gaps(doc, rings)
     out: list[dict[str, Any]] = []
@@ -436,7 +434,7 @@ def jamb_fill_boxes(
 
     bb = leaf.bounding_box()
     lx0, lx1 = float(bb.min.X), float(bb.max.X)
-    lz0, lz1 = float(bb.min.Z), float(bb.max.Z)
+    _lz0, lz1 = float(bb.min.Z), float(bb.max.Z)
     clear = DOOR_CLEARANCE_MM
     x0, x1 = along, along + width
     z0, z1 = sill, sill + oheight

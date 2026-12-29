@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 import json
-import os
 import sys
 
 import pytest
@@ -125,7 +124,6 @@ def test_no_cache_flag_and_env(monkeypatch):
 
 def test_cli_accepts_no_cache_and_profile():
     from blueprints.export import main
-    import argparse
 
     # Parse errors should mention the flags; a missing module still fails later.
     with pytest.raises(SystemExit):

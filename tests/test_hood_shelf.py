@@ -41,7 +41,6 @@ def test_default_position_and_reported_clearances(obyvak_layout):
     A tie-rod clearance of zero or less does fail.
     """
     from obyvak.hood_shelf import (
-        HOOD_SHELF_CASING_D,
         HOOD_SHELF_DEPTH,
         HOOD_SHELF_HEIGHT,
         HOOD_SHELF_LENGTH,
