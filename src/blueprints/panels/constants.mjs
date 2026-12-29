@@ -8,9 +8,6 @@
 /** One DIN module (1M / 1TE) in millimetres. */
 export const MODULE_MM = 18;
 
-/** TH35 DIN-rail profile height (mm). */
-export const DIN_RAIL_PROFILE_MM = 35;
-
 /** Centre-to-centre pitch between DIN-rail rows (mm). Typical 125–150. */
 export const RAIL_PITCH_MM = 140;
 
@@ -97,9 +94,6 @@ export const PANEL_ENCLOSURE_SERIES = {
  */
 export const LEGACY_BOARD_MM = { width: 550, height: 900, depth: 120 };
 
-/** @deprecated Use LEGACY_BOARD_MM; alias kept for older call sites. */
-export const ASSUMED_BOARD_MM = LEGACY_BOARD_MM;
-
 /**
  * Catalogue of DIN / shelf components. Widths are real product families
  * rounded to whole millimetres (and usually to a whole number of modules).
@@ -172,9 +166,6 @@ export const ESP32_P4_PINS = {
 
 /** Max PWM signal outputs driven by one ESP (matches pwmGpios length). */
 export const ESP_MAX_PWM_CHANNELS = ESP32_P4_PINS.pwmGpios.length;
-
-/** Prefer packing two 8-ch amps per ESP when channel count allows. */
-export const ESP_PREFERRED_AMP_CHANNELS = 16;
 
 export const PANEL_META = {
   1: {
