@@ -194,6 +194,14 @@ def _draw_png_callouts(path: Path, pins_px, *, radius: int = 16):
         bxi = min(max(bxi, margin), w - margin)
         byi = min(max(byi, margin), h - margin)
         draw.line([(txi, tyi), (bxi, byi)], fill=(34, 34, 34, 230), width=2)
+        # Small tip marker so the leader end is readable on thin hangers.
+        tip_r = 4
+        draw.ellipse(
+            [txi - tip_r, tyi - tip_r, txi + tip_r, tyi + tip_r],
+            fill=(34, 34, 34, 255),
+            outline=(34, 34, 34, 255),
+            width=1,
+        )
         draw.ellipse(
             [bxi - radius, byi - radius, bxi + radius, byi + radius],
             fill=(255, 248, 200, 255),
@@ -1353,10 +1361,10 @@ def rigips_right_slope(parts, p, g, yc, yc_plate):
 
 def rigips_right_bay_3d(parts, p, g, stations):
     """obr. 3 — one bay: plate pairs at both rows, ridge splice, hangers, CD."""
-    fig = plt.figure(figsize=(12.4, 8.6), dpi=140)
+    fig = plt.figure(figsize=(11.8, 8.4), dpi=140)
     ax = fig.add_subplot(111, projection="3d")
-    # Room for axis labels and legend; inset sits top-left.
-    fig.subplots_adjust(left=0.04, right=0.90, top=0.90, bottom=0.30)
+    # Fill the frame with the 3D bay; legend sits in the bottom margin.
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.91, bottom=0.28)
     _figure_banner(fig, "obr. 3", RIGIPS_FIGURES[2][2], y=0.97)
 
     y_a, y_b = stations[6], stations[7]
@@ -1453,16 +1461,18 @@ def rigips_right_bay_3d(parts, p, g, stations):
     ax.set_zlim(z0, z1)
     ax.set_box_aspect((x1 - x0, y1 - y0, z1 - z0))
     # Look into the bay from below/−Y so both side-face plates of each row read.
-    ax.view_init(elev=28, azim=-38)
-    # Axis titles as figure text — Axes3D Y-label sits at the near corner and
-    # was clipped by tight bbox / PNG trim.
+    ax.view_init(elev=26, azim=-42)
+    # Pull the camera in so the bay fills the axes box (less empty right margin).
+    try:
+        ax.set_box_aspect((x1 - x0, y1 - y0, z1 - z0), zoom=1.35)
+    except TypeError:
+        ax.dist = 7.2  # older matplotlib: smaller = closer
+    # Tick numbers only — Axes3D axis titles float far from the box and waste
+    # the right margin. Units live in the plot title.
     ax.set_xlabel("")
     ax.set_ylabel("")
     ax.set_zlabel("")
     ax.tick_params(labelsize=6, pad=1)
-    fig.text(0.22, 0.31, "X [mm]", fontsize=7, ha="center", va="top")
-    fig.text(0.80, 0.48, "Y [mm]", fontsize=7, ha="left", va="center")
-    fig.text(0.90, 0.66, "Z [mm]", fontsize=7, ha="left", va="center", rotation=90)
     ax.xaxis.pane.fill = False
     ax.yaxis.pane.fill = False
     ax.zaxis.pane.fill = False
@@ -1475,8 +1485,6 @@ def rigips_right_bay_3d(parts, p, g, stations):
     z_fr = g.plane_z(x_fr, g.t_foil_outer_right + 0.6 * p.false_rafter_h, right=True)
     z_pl0 = g.plane_z(x_pl0, g.t_foil_outer_right + p.false_rafter_h + 90, right=True)
     z_pl1 = g.plane_z(x_pl1, g.t_foil_outer_right + p.false_rafter_h + 40, right=True)
-    x_hz = g.x_false + (p.cd_first_inset + 2 * p.cd_spacing) * g.cos
-    z_hz = g.plane_z(x_hz, g.t_gkf_attic_right + 20, right=True)
     x_cd = g.x_false + (p.cd_first_inset + 4 * p.cd_spacing) * g.cos
     z_cd = g.plane_z(x_cd, g.t_gkf_attic_right + 0.5 * p.cd_t, right=True)
     x_rf = g.x_false + (s_fr_lab + 120) * g.cos
@@ -1484,8 +1492,41 @@ def rigips_right_bay_3d(parts, p, g, stations):
     y_hang = y_a - p.rafter_w * 0.5 - 1.0
     y_mid = 0.5 * (y_a + y_b)
     y_pl_plus = y_a + p.rafter_w * 0.5 + 0.5 * p.plate_t
+    # Tip 3 on a real −Y hanger solid (not empty space beside the strap).
+    hangers_near = []
+    for sld in by_label["slope_zaves_krokvovy"]:
+        bb = sld.bounding_box()
+        if bb.max.X < x0 or bb.min.X > x1:
+            continue
+        if bb.max.Y < y_a - 80 or bb.min.Y > y_a + 5:
+            continue
+        hangers_near.append(
+            (
+                0.5 * (bb.min.X + bb.max.X),
+                0.5 * (bb.min.Y + bb.max.Y),
+                0.5 * (bb.min.Z + bb.max.Z),
+            )
+        )
+    hangers_near.sort(key=lambda t: t[0])
+    # Station-6 hanger: tip on the outer (−Y) face near the CD end, where the
+    # red outline reads left of the FR in this view (not on the timber face).
+    if hangers_near:
+        x_hz, _y_mid, _z_mid = hangers_near[1 if len(hangers_near) > 1 else 0]
+        y_hz, z_hz = _y_mid, _z_mid
+        for sld in by_label["slope_zaves_krokvovy"]:
+            bb = sld.bounding_box()
+            if abs(0.5 * (bb.min.X + bb.max.X) - x_hz) > 2:
+                continue
+            x_hz = 0.5 * (bb.min.X + bb.max.X)
+            y_hz = bb.min.Y - 1.5
+            z_hz = bb.min.Z + 18.0
+            break
+        print(f"  obr.3 hanger tip ({x_hz:.0f},{y_hz:.0f},{z_hz:.0f})")
+    else:
+        x_hz = g.x_false + (p.cd_first_inset + 2 * p.cd_spacing) * g.cos
+        y_hz = y_hang
+        z_hz = g.plane_z(x_hz, g.t_gkf_attic_right + 20, right=True)
     # Splice plate centroid on the −Y face of the near rafter station.
-    (x_cut0, z_cut0), (x_cut1, z_cut1) = g.false_rafter_cut()
     x_sp = sum(pt[0] for pt in joint_quad) / 4.0
     z_sp = sum(pt[1] for pt in joint_quad) / 4.0
     y_sp = y_a - p.rafter_w * 0.5 - 0.5 * p.plate_t
@@ -1502,73 +1543,18 @@ def rigips_right_bay_3d(parts, p, g, stations):
 
     plate_h = g.t_right + p.rafter_t - 10.0 - g.t_foil_outer_right
     ax.set_title(
-        f"Jedno pole Y {_mm(y_a)}…{_mm(y_b)} · příložky oboustranně · spoj u falešného hřebene",
-        fontsize=10, pad=2,
-    )
-
-    # Ridge-joint inset (XZ): FR end cut on left-rafter underside + splice plate.
-    ax_in = fig.add_axes([0.015, 0.58, 0.26, 0.28])
-    fr_poly = g.false_rafter_quad()
-    # Clip FR outline to the ridge neighbourhood for the zoom.
-    fr_xs = [pt[0] for pt in fr_poly]
-    fr_zs = [pt[1] for pt in fr_poly]
-    ax_in.fill(
-        [pt[0] for pt in joint_quad],
-        [pt[1] for pt in joint_quad],
-        facecolor=show["top_joint_plate"],
-        edgecolor="#004d40",
-        linewidth=1.1,
-        alpha=0.92,
-        zorder=3,
-        label="pásek",
-    )
-    ax_in.fill(
-        fr_xs,
-        fr_zs,
-        facecolor="#d7782a",
-        edgecolor="#8a4a10",
-        linewidth=0.8,
-        alpha=0.55,
-        zorder=2,
-    )
-    # Left-rafter underside (meeting plane) through the cut.
-    x_line = [x_cut0 - 80, x_cut1 + 120]
-    z_line = [g.z_raf(xx) for xx in x_line]
-    ax_in.plot(x_line, z_line, color="#5d4037", lw=1.6, zorder=4)
-    ax_in.plot(
-        [x_cut0, x_cut1],
-        [z_cut0, z_cut1],
-        color="#bf360c",
-        lw=1.8,
-        zorder=5,
-    )
-    ax_in.set_xlim(min(joint_xs) - 60, max(joint_xs) + 80)
-    ax_in.set_ylim(min(pt[1] for pt in joint_quad) - 60, max(pt[1] for pt in joint_quad) + 60)
-    ax_in.set_aspect("equal")
-    ax_in.set_xticks([])
-    ax_in.set_yticks([])
-    ax_in.set_title("spoj u hřebene — pásek na obou bocích", fontsize=7.5, pad=2)
-    ax_in.set_facecolor("#f7faf8")
-    for spine in ax_in.spines.values():
-        spine.set_color("#555")
-        spine.set_linewidth(0.7)
-    ax_in.text(
-        0.02,
-        0.04,
-        "6",
-        transform=ax_in.transAxes,
-        fontsize=11,
-        fontweight="bold",
-        bbox=dict(boxstyle="circle,pad=0.18", facecolor="#fff8c8", edgecolor="#222", lw=0.8),
+        f"Jedno pole Y {_mm(y_a)}…{_mm(y_b)} · příložky oboustranně · spoj u falešného hřebene\n"
+        f"souřadnice X / Y / Z [mm]",
+        fontsize=9.5, pad=2,
     )
 
     _legend_below(
         fig,
         [
             f"OSB/3 příložky: š. {_mm(p.subframe_plate_w)} mm · výška ≈ {_mm(plate_h)} mm · "
-            f"řady s = {_mm(s_pl0)} / {_mm(s_pl1)} · na obou bocích krokve a falešné krokve · "
-            f"závěsy (červený obrys) na −Y líci falešné krokve · CD oříznuté na pole · "
-            f"spojovací pásek (tyrkys) u falešného hřebene",
+            f"řady s = {_mm(s_pl0)} / {_mm(s_pl1)}",
+            "na obou bocích krokve a falešné krokve · závěsy (červený obrys) na −Y líci falešné krokve",
+            "CD oříznuté na pole · spojovací pásek (tyrkys) u falešného hřebene",
         ]
         + legend
         + [
@@ -1582,14 +1568,14 @@ def rigips_right_bay_3d(parts, p, g, stations):
     # Project tips while the figure is live, save without tight-bbox (so pixel
     # coords match), then paint bubbles onto the PNG above the 3D composite.
     pin_spec = [
-        # Tips on the named parts; bubbles in clear sky/grid with leaders.
-        (x_fr, y_a - 25, z_fr + 35, "1", -0.08, 0.15),
-        (x_pl0, y_hang - 8, z_pl0, "2", -0.09, 0.07),
-        (x_pl1, y_pl_plus, z_pl1, "2", 0.14, 0.00),
-        (x_hz, y_hang - 20, z_hz, "3", -0.13, 0.02),
-        (x_cd, y_mid, z_cd - 15, "4", -0.02, -0.13),
-        (x_rf, y_b - 15, z_rf, "5", 0.09, 0.07),
-        (x_sp, y_sp, z_sp, "6", -0.07, 0.12),
+        (x_fr, y_a - 25, z_fr + 35, "1", -0.06, 0.12),
+        (x_pl0, y_hang - 8, z_pl0, "2", -0.08, 0.06),
+        (x_pl1, y_pl_plus, z_pl1, "2", 0.12, 0.00),
+        # Tip on the hanger −Y face (red outline); short leader to the left.
+        (x_hz, y_hz, z_hz, "3", -0.07, 0.02),
+        (x_cd, y_mid, z_cd - 15, "4", -0.02, -0.11),
+        (x_rf, y_b - 15, z_rf, "5", 0.08, 0.06),
+        (x_sp, y_sp, z_sp, "6", -0.06, 0.11),
     ]
     pins_px = _project_3d_pins(fig, ax, pin_spec)
     path = OUT / RIGIPS_FIGURES[2][0]
