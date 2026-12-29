@@ -27,7 +27,7 @@
       },
       "provisionalSize": true,
       "boardSynced": true,
-      "sizeNote": "Panel 1 real hardware 800 x 1403.9 x 450 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 / Waveshare / D4184 / Eaton Z-SD230-BS; provisional); 3D board box Width/Height/Depth synced.",
+      "sizeNote": "Panel 1 real hardware 800 x 1403.9 x 450 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 / Waveshare / D4184 / M457V blinds / Eaton Z-SD230-BS; provisional); 3D board box Width/Height/Depth synced.",
       "placement": {
         "open": false,
         "provisionalSize": true
@@ -40,7 +40,7 @@
         "sensors": 20,
         "pwmChannels": 114,
         "espCount": 7,
-        "pwmAmps": 118,
+        "pwmAmps": 114,
         "dinModulesUsed": 33,
         "dinModulesCapacity": 41
       },
@@ -138,10 +138,10 @@
           "PWM balanced onto P1-ESP2 (was P1-ESP6 GPIO 48) for NC-1.07-S pwm-cool",
           "PWM balanced onto P1-ESP3 (was P1-ESP4 GPIO 16) for NC-1.15-S pwm-warm",
           "PWM balanced onto P1-ESP3 (was P1-ESP4 GPIO 33) for NC-1.15-S pwm-cool",
-          "Blind coil MOVE remapped onto glitch-free GPIO 18 (P1-ESP1) for C92-B",
-          "Blind coil DIR remapped onto glitch-free GPIO 46 (P1-ESP1) for C92-B",
-          "Blind coil MOVE remapped onto glitch-free GPIO 18 (P1-ESP2) for C95-B",
-          "Blind coil DIR remapped onto glitch-free GPIO 46 (P1-ESP2) for C95-B",
+          "Blind MOVE on P1-ESP1 GPIO 18 (M457V IN; same ESP as pair) for C92-B",
+          "Blind DIR on P1-ESP1 GPIO 46 (M457V IN; same ESP as pair) for C92-B",
+          "Blind MOVE on P1-ESP2 GPIO 18 (M457V IN; same ESP as pair) for C95-B",
+          "Blind DIR on P1-ESP2 GPIO 46 (M457V IN; same ESP as pair) for C95-B",
           "Home GPIO 7 already used on P1-ESP6; overflow to P1-ESP1 for C67-V sw-up",
           "Home GPIO 8 already used on P1-ESP6; overflow to P1-ESP1 for C67-V sw-dn",
           "Home GPIO 21 already used on P1-ESP3; overflow to P1-ESP1 for C89-V-1 sw-dn"
@@ -153,7 +153,8 @@
         "noWago2002": true,
         "pwmOnInputOnlyGpios": [],
         "serviceSocket": true,
-        "blindRelays": 4,
+        "blindRelays": 1,
+        "m457vModules": 1,
         "independentPsus": true,
         "parallelOperation": false
       }
@@ -181,7 +182,7 @@
       },
       "provisionalSize": true,
       "boardSynced": true,
-      "sizeNote": "Panel 2 real hardware 600 x 1267.9 x 300 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 / Waveshare / D4184 / Eaton Z-SD230-BS; provisional); 3D board box Width/Height/Depth synced.",
+      "sizeNote": "Panel 2 real hardware 600 x 1267.9 x 300 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 / Waveshare / D4184 / M457V blinds / Eaton Z-SD230-BS; provisional); 3D board box Width/Height/Depth synced.",
       "placement": {
         "open": false,
         "provisionalSize": true
@@ -194,8 +195,8 @@
         "sensors": 18,
         "pwmChannels": 67,
         "espCount": 6,
-        "pwmAmps": 77,
-        "dinModulesUsed": 27,
+        "pwmAmps": 67,
+        "dinModulesUsed": 30,
         "dinModulesCapacity": 30
       },
       "checks": {
@@ -256,16 +257,16 @@
           "PWM balanced onto P2-ESP6 (was P2-ESP4 GPIO 33) for Q64-S pwm-cool",
           "PWM balanced onto P2-ESP1 (was P2-ESP4 GPIO 16) for Q65-S pwm-warm",
           "PWM balanced onto P2-ESP1 (was P2-ESP4 GPIO 32) for Q65-S pwm-cool",
-          "Blind coil MOVE remapped onto glitch-free GPIO 16 (P2-ESP1) for C16-B",
-          "Blind coil DIR remapped onto glitch-free GPIO 27 (P2-ESP1) for C16-B",
-          "Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP2) for C18-B",
-          "Blind coil DIR remapped onto glitch-free GPIO 27 (P2-ESP2) for C18-B",
-          "Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP3) for C46-B",
-          "Blind coil DIR remapped onto glitch-free GPIO 32 (P2-ESP3) for C46-B",
-          "Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP4) for C61-B",
-          "Blind coil DIR remapped onto glitch-free GPIO 27 (P2-ESP4) for C61-B",
-          "Blind coil MOVE remapped onto glitch-free GPIO 15 (P2-ESP5) for C66-B",
-          "Blind coil DIR remapped onto glitch-free GPIO 26 (P2-ESP5) for C66-B",
+          "Blind MOVE on P2-ESP1 GPIO 16 (M457V IN; same ESP as pair) for C16-B",
+          "Blind DIR on P2-ESP1 GPIO 27 (M457V IN; same ESP as pair) for C16-B",
+          "Blind MOVE on P2-ESP2 GPIO 15 (M457V IN; same ESP as pair) for C18-B",
+          "Blind DIR on P2-ESP2 GPIO 27 (M457V IN; same ESP as pair) for C18-B",
+          "Blind MOVE on P2-ESP3 GPIO 15 (M457V IN; same ESP as pair) for C46-B",
+          "Blind DIR on P2-ESP3 GPIO 32 (M457V IN; same ESP as pair) for C46-B",
+          "Blind MOVE on P2-ESP4 GPIO 15 (M457V IN; same ESP as pair) for C61-B",
+          "Blind DIR on P2-ESP4 GPIO 27 (M457V IN; same ESP as pair) for C61-B",
+          "Blind MOVE on P2-ESP5 GPIO 15 (M457V IN; same ESP as pair) for C66-B",
+          "Blind DIR on P2-ESP5 GPIO 26 (M457V IN; same ESP as pair) for C66-B",
           "Home GPIO 24 already used on P2-ESP3; overflow to P2-ESP1 for C35-V sw-up",
           "Home GPIO 25 already used on P2-ESP3; overflow to P2-ESP1 for C35-V sw-dn",
           "Home GPIO 19 already used on P2-ESP2; overflow to P2-ESP1 for C9-R mmwave-tx",
@@ -278,7 +279,8 @@
         "noWago2002": true,
         "pwmOnInputOnlyGpios": [],
         "serviceSocket": true,
-        "blindRelays": 10,
+        "blindRelays": 2,
+        "m457vModules": 2,
         "independentPsus": true,
         "parallelOperation": false
       }
@@ -355,6 +357,7 @@
         "pwmOnInputOnlyGpios": [],
         "serviceSocket": true,
         "blindRelays": 0,
+        "m457vModules": 0,
         "independentPsus": true,
         "parallelOperation": false
       }
@@ -382,7 +385,7 @@
       },
       "provisionalSize": true,
       "boardSynced": false,
-      "sizeNote": "Panel 4 real hardware 600 x 782.2 x 300 mm (PTFIX / Flex Mini / Mean Well NDR-480-24 / Waveshare / D4184 / Eaton Z-SD230-BS; provisional).",
+      "sizeNote": "Panel 4 real hardware 600 x 782.2 x 300 mm (PTFIX / Flex Mini / Mean Well NDR-480-24 / Waveshare / D4184 / M457V blinds / Eaton Z-SD230-BS; provisional).",
       "placement": {
         "open": true,
         "provisionalSize": true
@@ -395,7 +398,7 @@
         "sensors": 6,
         "pwmChannels": 26,
         "espCount": 3,
-        "pwmAmps": 28,
+        "pwmAmps": 26,
         "dinModulesUsed": 23,
         "dinModulesCapacity": 30
       },
@@ -422,8 +425,8 @@
           "PWM balanced onto P4-ESP2 (was P4-ESP1 GPIO 33) for C160-S pwm-white",
           "PWM balanced onto P4-ESP3 (was P4-ESP2 GPIO 19) for Q125-S pwm-warm",
           "PWM balanced onto P4-ESP3 (was P4-ESP2 GPIO 47) for Q125-S pwm-cool",
-          "Blind coil MOVE remapped onto glitch-free GPIO 14 (P4-ESP1) for C130-B",
-          "Blind coil DIR remapped onto glitch-free GPIO 23 (P4-ESP1) for C130-B"
+          "Blind MOVE on P4-ESP1 GPIO 14 (M457V IN; same ESP as pair) for C130-B",
+          "Blind DIR on P4-ESP1 GPIO 23 (M457V IN; same ESP as pair) for C130-B"
         ],
         "allIndoorLightsWired": true,
         "headerRemapCount": 47,
@@ -432,7 +435,8 @@
         "noWago2002": true,
         "pwmOnInputOnlyGpios": [],
         "serviceSocket": true,
-        "blindRelays": 2,
+        "blindRelays": 1,
+        "m457vModules": 1,
         "independentPsus": true,
         "parallelOperation": false
       }
