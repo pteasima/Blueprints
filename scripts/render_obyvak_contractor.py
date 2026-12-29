@@ -8,6 +8,10 @@ Czech labels are build instructions only. Numbers come from ``ObyvakParams`` /
     python scripts/render_obyvak_contractor.py
 
 Writes ``docs/previews/obyvak-contractor/*.png``.
+
+Saint-Gobain / Rigips explanatory set (Obr. 1…N, catalogue !N callouts) reuses
+these helpers via ``scripts/render_obyvak_saint_gobain.py`` →
+``docs/previews/obyvak-saint-gobain/``.
 """
 from __future__ import annotations
 
