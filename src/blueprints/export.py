@@ -119,25 +119,9 @@ def main(argv: list[str] | None = None) -> int:
         scenes = scenes_fn() if callable(scenes_fn) else None
         parts_fn = getattr(mod, "part_groups", None)
         part_groups = parts_fn() if callable(parts_fn) else None
-    motions = meta.get("door_motions")
-    if isinstance(motions, list):
-        from blueprints.scenes import write_doors_json
+    from blueprints.scenes import write_motion_sidecars
 
-        write_doors_json(model_name, motions, repo / "docs" / "models" / f"{model_name}.doors.json")
-    window_motions = meta.get("window_motions")
-    if isinstance(window_motions, list):
-        from blueprints.scenes import write_doors_json
-
-        write_doors_json(
-            model_name, window_motions, repo / "docs" / "models" / f"{model_name}.windows.json"
-        )
-    blind_motions = meta.get("blind_motions")
-    if isinstance(blind_motions, list):
-        from blueprints.scenes import write_doors_json
-
-        write_doors_json(
-            model_name, blind_motions, repo / "docs" / "models" / f"{model_name}.blinds.json"
-        )
+    write_motion_sidecars(model_name, meta, repo / "docs" / "models")
     # Cable routes (docs/electrical/CableRoutes.md): the model names the file.
     if getattr(mod, "CABLE_ROUTES", False):
         from blueprints.cable_routes import write_viewer_json
