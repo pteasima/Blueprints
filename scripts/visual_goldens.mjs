@@ -82,7 +82,9 @@ const views = [
   { id: "viewer-obyvak-desktop", path: "/viewer/?m=obyvak&home=off", width: 1280, height: 800, wait: "viewer" },
 ];
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  args: ["--disable-lcd-text", "--font-render-hinting=none"],
+});
 let failed = 0;
 
 try {

@@ -135,6 +135,10 @@ jobs:
       - name: Install project dependencies
         run: python -m pip install -e ".[dev]"
 
+      - name: Check USD bindings
+        if: matrix.shard.id == 'rest'
+        run: python -c "from pxr import Usd"
+
       # Fast goldens on the rest shard only (once per workflow). Repeating
       # them on every shard added ~8–11 s each on run 52534214020 without
       # extra coverage. docs/Testing.md — panel goldens live in viewer-js.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from build123d import Box, export_step, export_stl
 
 from blueprints.mesh_digest import digest_glb, digest_step, digest_stl, digest_usdz
@@ -42,6 +43,7 @@ def test_stl_digest_counts_box_triangles(tmp_path):
 
 
 def test_usdz_digest_reads_mesh_stats(tmp_path):
+    pytest.importorskip("pxr")
     from pxr import Usd, UsdGeom, UsdUtils
 
     stage_path = tmp_path / "box.usda"
