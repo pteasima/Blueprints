@@ -1,7 +1,6 @@
 """Ground-floor viewer scenes, part groups, and the IFC index."""
 from __future__ import annotations
 
-from pathlib import Path
 
 from blueprints.scenes import cad_mm_to_gltf_m
 from bathroom_107 import scenes as bathroom_107_scenes

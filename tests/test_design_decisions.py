@@ -263,7 +263,6 @@ def test_maker_limits_blum_stops_merivobox_fronts_and_miele_niches(furnishings_d
     assert hanging == []
     assert short == []
 
-    by_id = _by_id(furnishings_doc)
     niches = []
     for item in furnishings_doc.get("electricAppliances") or []:
         props = {}

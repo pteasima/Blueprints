@@ -26,7 +26,6 @@ from obyvak_geom import (
     LABEL_RAFTERS,
     LABEL_ROOFING,
     LABEL_FALSE_RAFTER,
-    LABEL_SEAT_BEARER,
     LABEL_SLOPE_CD,
     LABEL_SLOPE_NASTAVEC,
     LABEL_SLOPE_TRMEN,
@@ -679,7 +678,6 @@ def _parts(p: ObyvakParams, g: ObyvakLayout) -> list:
     # → bottom CD into the wall UD. The wall angle is a brace only.
     # Lid edge: continuous steel cleat on the plate cheek. Not a hang point.
     # Ducts are already anchored to the wall. This box only keeps them clear.
-    t = g.t_soffit_face
     x_duct0, x_duct1 = g.soffit_duct_x_extent()
     lat_end = g.x_nh_inner + p.cd_t
     if x_duct0 < lat_end + 8.0:

@@ -14,7 +14,7 @@ from yaml_ifc import footprints
 from yaml_ifc.yamlio import load as load_yaml
 
 from bedroom_111 import SOURCE_PATH, WALLS_PATH, device_records, load_document
-from bedroom_111_geometry import FRAME_PITCH_MM, bounds, opening, polygon
+from bedroom_111_geometry import bounds, opening, polygon
 
 
 PLAN_SVG = (
@@ -187,27 +187,27 @@ def _opening_rects() -> list[tuple[str, float, float, float, float]]:
     doc = load_yaml(WALLS_PATH)
     walls = {wall["id"]: wall for wall in doc["walls"]}
     rects = []
-    for opening in doc["openings"]:
-        if opening.get("Height") is None:
+    for op in doc["openings"]:
+        if op.get("Height") is None:
             continue
-        wall = walls.get(opening["VoidsElement"])
+        wall = walls.get(op["VoidsElement"])
         if wall is None or wall.get("Thickness") is None:
             continue
         start = wall["Axis"]["Start"]
         end = wall["Axis"]["End"]
         thickness = float(wall["Thickness"])
         horizontal = abs(end[0] - start[0]) >= abs(end[1] - start[1])
-        near, far = _opening_span(opening["id"])
+        near, far = _opening_span(op["id"])
         if horizontal:
             y = float(start[1])
-            rect = (opening["id"], near, y - thickness / 2.0, far, y + thickness / 2.0)
+            rect = (op["id"], near, y - thickness / 2.0, far, y + thickness / 2.0)
         else:
             x = float(start[0])
-            rect = (opening["id"], x - thickness / 2.0, near, x + thickness / 2.0, far)
+            rect = (op["id"], x - thickness / 2.0, near, x + thickness / 2.0, far)
         x0, y0, x1, y1 = rect[1:]
         if x1 < _VIEW[0] or x0 > _VIEW[2] or y1 < _VIEW[1] or y0 > _VIEW[3]:
             continue
-        if opening["VoidsElement"] in {"W-002", "W-030", "W-031", "W-013", "W-018", "W-033"}:
+        if op["VoidsElement"] in {"W-002", "W-030", "W-031", "W-013", "W-018", "W-033"}:
             rects.append(rect)
     return rects
 

@@ -36,7 +36,7 @@ class _Builder(_CarcassMixin, _FrontsMixin, _AppliancesMixin, _WorktopMixin):
 
     def build(self):
         run, p = self.run, self.p
-        t, tf = p["BoardThickness"], p["FrontThickness"]
+        t, _tf = p["BoardThickness"], p["FrontThickness"]
         cabinets = [b for b in run.bays if not b.niche]
         if not cabinets:
             raise ValueError(f"{run.id} has no cabinet bays")

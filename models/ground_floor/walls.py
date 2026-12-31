@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from build123d import Align, Box, Face, Polygon, Pos, Rot, Solid, Vector, Wire
+from build123d import Align, Box, Face, Pos, Rot, Solid, Vector, Wire
 
 from .constants import (
     CUT_PAD_MM,

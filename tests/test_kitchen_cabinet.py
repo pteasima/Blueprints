@@ -723,7 +723,6 @@ def test_hob_ventilation_in_sf_i600b():
     channel, Miele rear cut-out; no fillets, plinth duct, baffle or
     south-end grille."""
     run = _runs()["KR-ISL"]
-    bay = run.bay("SF-I600b")
     d1_part = run.part("SF-I600b-D1")
     d1 = d1_part.drawer
     assert d1_part.props.get("NominalLength") in (0.5, 500, "0.5") or d1.inside[1] == pytest.approx(458.0)
@@ -753,10 +752,6 @@ def test_hob_ventilation_in_sf_i600b():
     cb = central.boxes[0]
     # Channel: distance from back outer (max c of SF-I600b-BACK, front_low)
     # to the nearer face of the central back.
-    back_outer = max(c0, c1)
-    central_inner = min(cb[2], cb[3]) if abs(min(cb[2], cb[3]) - back_outer) < 200 else max(cb[2], cb[3])
-    # More reliably: the gap between the two parts along c.
-    gap = min(abs(c0 - cb[2]), abs(c0 - cb[3]), abs(c1 - cb[2]), abs(c1 - cb[3]))
     # That's the distance between nearest faces... actually min of those
     # could be small if they nearly touch. They should be 82 mm apart.
     # Distance between intervals (c0,c1) and (cb[2],cb[3]):

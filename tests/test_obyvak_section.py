@@ -5,22 +5,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "models"))
 
 from obyvak_geom import (  # noqa: E402
-    LABEL_FLOOR,
     LABEL_PLENUM_WOOL,
-    LABEL_RACKING_STRAP,
     LABEL_RAFTERS,
     LABEL_ROOFING,
     LABEL_SLOPE_CD,
     LABEL_SLOPE_FOIL,
     LABEL_SLOPE_GKF,
     LABEL_SLOPE_NH,
-    LABEL_SLOPE_NONIUS,
-    LABEL_SOFFIT_CD,
-    LABEL_SOFFIT_UD,
     LABEL_SOFFIT_WOOL,
     LABEL_SOFFIT_GKF,
     LABEL_SOFFIT_NH,
-    LABEL_SOFFIT_NONIUS,
 )
 from blueprints.export_utils import export_section  # noqa: E402
 

@@ -1,5 +1,4 @@
 from pathlib import Path
-import math
 import sys
 
 import pytest
@@ -66,7 +65,7 @@ from obyvak_geom import (  # noqa: E402
     TIE_LIGHT_PAIR,
 )
 from blueprints.export_utils import export_shape  # noqa: E402
-from blueprints.scenes import cad_mm_to_gltf_m, write_scenes_json  # noqa: E402
+from blueprints.scenes import write_scenes_json  # noqa: E402
 
 
 def _labeled(shape, name: str):

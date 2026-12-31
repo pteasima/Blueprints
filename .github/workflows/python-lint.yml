@@ -44,8 +44,5 @@ jobs:
       - name: Install ruff
         run: pip install "ruff>=0.8"
 
-      # models/ and tests/ still have known F401/F841 noise (package barrels,
-      # unused locals); clean those in a follow-up. This lane guards the
-      # library + scripts surface cleaned in the same PR series.
       - name: Ruff check
-        run: ruff check src/blueprints scripts
+        run: ruff check src/blueprints scripts models tests

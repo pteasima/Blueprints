@@ -4,7 +4,7 @@ from __future__ import annotations
 from build123d import Color
 
 from blueprints.export_utils import SECTION_LAYERS
-from blueprints.ifc_helpers import _paint
+from blueprints.ifc_helpers import _paint as _paint
 
 from .constants import MM
 

@@ -43,8 +43,7 @@ def build(params: ObyvakParams | None = None):
 
 
 def notes(p: ObyvakParams | None = None):
-    g = build_layout(p or ObyvakParams())
-    zl = g.z_soffit_lid
+    _g = build_layout(p or ObyvakParams())
     return [
         (4500, 2920, "Víko podhledu se rozšiřuje, až dosedne na sníženou šikminu"),
         (4500, 2902, "volný spoj, napojení nechané otevřené"),

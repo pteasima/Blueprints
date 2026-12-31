@@ -21,7 +21,6 @@ from build123d import (
 from blueprints.scenes import cad_mm_to_gltf_m
 
 from .constants import (
-    GRIDFINITY_ON_DEMAND,
     LABEL_APPLIANCE,
     LABEL_CABINET,
     LABEL_GRIDFINITY,

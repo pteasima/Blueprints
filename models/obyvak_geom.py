@@ -911,7 +911,6 @@ class ObyvakLayout:
         The lid Z is fixed on the pozednice. A thicker plenum drops the slope,
         so the foil and the wool end here instead of running through the lid.
         """
-        p = self.p
         # Joint angle on the lid: 1 mm seat + 2 mm strip + 1 mm clearance.
         z_clear = self.z_soffit_cd_bot + 4.0
         if self.z_slope_offset(self.x_furn, t_perp) >= z_clear:
@@ -1760,7 +1759,6 @@ class ObyvakLayout:
 
     def soffit_sdk_lid_pts(self) -> list[tuple[float, float]]:
         """RF 12.5 screwed to the OSB underside. Stops at the plate's room face."""
-        p = self.p
         x0 = self.x_gkf_kink
         x1 = self.poz_r0
         return [
