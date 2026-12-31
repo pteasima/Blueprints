@@ -7,6 +7,14 @@
 # or production deploys. cairosvg is lazy-imported; Cairo/GLU are still
 # installed (some tests export PNG, and gmsh needs libglu1-mesa) with apt
 # package caching and retries so Ubuntu mirror flakes do not fail the run.
+#
+# Wall-clock: parallel shards (see `shard` matrix). ``obyvak.build()`` now
+# reuses the cached solids, so slices/BOM no longer rebuild the room. The
+# remaining long pole is the pairwise clash test (~130 s of OCC booleans
+# after the ~100 s fixture). Keep every obyvak-family file that shares that
+# fixture on one process except the clash test, which gets its own shard.
+# Four shards beat the 7-shard queue on run 52534214020.
+# Every test still runs on every PR.
 name: tests
 
 on:
@@ -25,6 +33,41 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep shard ids stable; CI summary and JUnit artifacts key on them.
+        shard:
+          # Pairwise OCC clash: fixture + ~130 s of booleans. Isolated so the
+          # rest of the obyvak family can finish beside it.
+          - id: obyvak-clash
+            pytest_args: "tests/test_obyvak.py -k test_3d_parts_do_not_interpenetrate"
+          # Remaining living-room tests share one cached build: geometry,
+          # exports (slices reuse the cache), hood shelf, BOM, 2D drawings.
+          - id: obyvak
+            pytest_args: >-
+              tests/test_obyvak.py
+              tests/test_hood_shelf.py
+              tests/test_export_obyvak_skladba.py
+              tests/test_obyvak_section.py
+              tests/test_obyvak_elevation.py
+              -k "not test_3d_parts_do_not_interpenetrate"
+          - id: study
+            pytest_args: >-
+              tests/test_acoustics.py
+              tests/test_kitchen_cabinet.py
+          - id: rest
+            # Everything else. Ignore files owned by other shards so a rename
+            # cannot silently drop coverage.
+            pytest_args: >-
+              tests
+              --ignore=tests/test_obyvak.py
+              --ignore=tests/test_hood_shelf.py
+              --ignore=tests/test_export_obyvak_skladba.py
+              --ignore=tests/test_obyvak_section.py
+              --ignore=tests/test_obyvak_elevation.py
+              --ignore=tests/test_acoustics.py
+              --ignore=tests/test_kitchen_cabinet.py
     steps:
       - uses: actions/checkout@v7
         with:
@@ -92,16 +135,18 @@ jobs:
       - name: Install project dependencies
         run: python -m pip install -e ".[dev]"
 
-      # Fast goldens (cables / scenes / parts / IFC / hub) before the full suite
-      # so a drifted sidecar shows up early in the log. docs/Testing.md
+      # Fast goldens on the rest shard only (once per workflow). Repeating
+      # them on every shard added ~8–11 s each on run 52534214020 without
+      # extra coverage. docs/Testing.md — panel goldens live in viewer-js.
       - name: Check fast goldens
+        if: matrix.shard.id == 'rest'
         run: python -m blueprints.goldens check --skip-panels
 
-      - name: Run tests
+      - name: Run tests (${{ matrix.shard.id }})
         run: |
           set +e
           mkdir -p test-results
-          python -m pytest --junitxml=test-results/pytest.xml
+          python -m pytest ${{ matrix.shard.pytest_args }} --junitxml=test-results/pytest-${{ matrix.shard.id }}.xml
           status=$?
           python - <<'PY' >> "${GITHUB_STEP_SUMMARY}"
           import os
@@ -109,8 +154,9 @@ jobs:
           import xml.etree.ElementTree as ET
           from pathlib import Path
 
-          path = Path("test-results/pytest.xml")
-          print("## Pytest")
+          shard = os.environ.get("SHARD_ID", "?")
+          path = Path(f"test-results/pytest-{shard}.xml")
+          print(f"## Pytest (`{shard}`)")
           if not path.exists():
               print()
               print("No JUnit file was written.")
@@ -154,11 +200,13 @@ jobs:
               print("All tests passed.")
           PY
           exit "${status}"
+        env:
+          SHARD_ID: ${{ matrix.shard.id }}
 
       - name: Upload JUnit results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pytest-junit
-          path: test-results/pytest.xml
+          name: pytest-junit-${{ matrix.shard.id }}
+          path: test-results/pytest-${{ matrix.shard.id }}.xml
           if-no-files-found: ignore

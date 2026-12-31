@@ -20,13 +20,27 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: model-budget-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   budget:
     runs-on: ubuntu-latest
     steps:
+      # Sparse checkout: only the budget script + the two GLBs it reads. A
+      # full clone still downloads every LFS pointer; sparse skips the rest of
+      # the working tree (docs/, models/, exports/) from the checkout blob.
       - uses: actions/checkout@v7
         with:
           lfs: false
+          sparse-checkout: |
+            scripts/model_budget.mjs
+            scripts/model_budget.test.mjs
+            docs/models/ground_floor.glb
+            docs/models/ground_floor.gridfinity.glb
+            docs/models/ground_floor.blind.glb
+          sparse-checkout-cone-mode: false
 
       - name: Pull the ground-floor GLBs from LFS
         run: git lfs pull --include="docs/models/ground_floor.glb,docs/models/ground_floor.gridfinity.glb,docs/models/ground_floor.blind.glb"
