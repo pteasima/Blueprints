@@ -27,6 +27,7 @@ on:
       - "scripts/smoke-pages-hub.mjs"
       - "scripts/generate_panels.mjs"
       - "scripts/check_panel_goldens.mjs"
+      - "scripts/compare-panel-svg-render.mjs"
       - "scripts/build-preview-hub.py"
       - "src/blueprints/goldens.py"
       - "docs/Testing.md"
@@ -54,6 +55,7 @@ on:
       - "scripts/smoke-pages-hub.mjs"
       - "scripts/generate_panels.mjs"
       - "scripts/check_panel_goldens.mjs"
+      - "scripts/compare-panel-svg-render.mjs"
       - "scripts/build-preview-hub.py"
       - "src/blueprints/goldens.py"
       - "docs/Testing.md"
@@ -191,6 +193,7 @@ jobs:
         run: |
           node scripts/generate_panels.mjs
           node src/blueprints/panels/hardware/hardware.test.mjs
+          node src/blueprints/panels/hardware/svg-encode.test.mjs
           node src/blueprints/panels/panels.test.mjs
           node src/blueprints/panels/panels-transform.test.mjs
           node scripts/smoke-panels.mjs

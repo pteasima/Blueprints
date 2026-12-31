@@ -1,4 +1,4 @@
-import { esc, screwTerminal } from "./util.mjs";
+import { esc, screwTerminal, textOpen } from "./util.mjs";
 
 export function drawMains(parts, p) {
   parts.push(`<g id="zone-mains-content">`);
@@ -130,7 +130,7 @@ export function drawMains(parts, p) {
       `<text class="micro" x="${mod.x + mod.w / 2}" y="${mod.y + 42}" text-anchor="middle">MOVE+DIR | NC=DN / NO=UP</text>`,
     );
     parts.push(
-      `<text class="micro" x="${mod.x + mod.w / 2}" y="${mod.y + 54}" text-anchor="middle" style="fill:#b45309">pending bench test @ 3.3 V</text>`,
+      textOpen("micro", "#b45309", `x="${mod.x + mod.w / 2}" y="${mod.y + 54}" text-anchor="middle"`) + `pending bench test @ 3.3 V</text>`,
     );
     parts.push(
       `<text class="micro" x="${mod.x + mod.w / 2}" y="${mod.y + mod.h - 6}" text-anchor="middle">${mod.w} x ${mod.h} x ${mod.d} mm${mod.rail === "secondary" ? " | 2nd rail" : ""}</text>`,

@@ -43,7 +43,9 @@ export function drawWires(parts, p, layout) {
     lane += 1;
     const trace = traceById.get(circuitId) || circuitId;
     parts.push(
-      `<path class="wire hit ${extraClass}" data-circuit="${esc(circuitId)}" data-trace="${esc(trace)}" data-wire-class="${esc(wireClass)}" data-search="${esc(trace)}" stroke="${col}" d="${path}"/>`,
+      // data-search used to repeat data-trace verbatim (~150–370 KB per panel).
+      // Search/trace UI fall back to data-trace (docs/panels-app.js).
+      `<path class="wire hit ${extraClass}" data-circuit="${esc(circuitId)}" data-trace="${esc(trace)}" data-wire-class="${esc(wireClass)}" stroke="${col}" d="${path}"/>`,
     );
   }
 

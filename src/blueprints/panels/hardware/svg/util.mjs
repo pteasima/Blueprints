@@ -47,5 +47,44 @@ export function roundSvgNumbers(svg) {
       ? String(r)
       : r.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
   });
-  return head + rounded;
+  // Encoding-only: drop inter-tag whitespace. Attribute values and text
+  // content are unchanged (no leading/trailing space inside tags).
+  const compact = rounded.replace(/>\s+</g, "><");
+  return head + compact;
+}
+
+/** Map a known fill colour to a CSS class; fall back to an inline style. */
+function fillAttr(color) {
+  const c = String(color || "").toLowerCase();
+  const known = {
+    "#f1f5f9": "f-f1f5f9",
+    "#cbd5e1": "f-cbd5e1",
+    "#94a3b8": "f-94a3b8",
+    "#bae6fd": "f-bae6fd",
+    "#fca5a5": "f-fca5a5",
+    "#e2e8f0": "f-e2e8f0",
+    "#fde68a": "f-fde68a",
+    "#a5d6a7": "f-a5d6a7",
+    "#b45309": "f-b45309",
+    "#fff": "f-fff",
+    "#ffffff": "f-fff",
+    "#7f0000": "f-7f0000",
+    "#111": "f-111",
+    "#111111": "f-111",
+    "#dcedc8": "f-dcedc8",
+  };
+  const cls = known[c];
+  if (cls) return { classSuffix: ` ${cls}`, style: "" };
+  return { classSuffix: "", style: ` style="fill:${color}"` };
+}
+
+/**
+ * @param {string} baseClass e.g. "label" or "micro"
+ * @param {string} color hex fill
+ * @param {string} [extraAttrs] other attributes (x, y, text-anchor, …)
+ */
+export function textOpen(baseClass, color, extraAttrs = "") {
+  const { classSuffix, style } = fillAttr(color);
+  const attrs = extraAttrs ? ` ${extraAttrs}` : "";
+  return `<text class="${baseClass}${classSuffix}"${attrs}${style}>`;
 }
