@@ -4,6 +4,7 @@ from __future__ import annotations
 from build123d import Color
 
 from blueprints.export_utils import SECTION_LAYERS
+from blueprints.ifc_helpers import _paint
 
 from .constants import MM
 
@@ -11,12 +12,6 @@ from .constants import MM
 def _color(label: str) -> Color:
     rgb = SECTION_LAYERS[label]["fill"]
     return Color(rgb[0] / 255.0, rgb[1] / 255.0, rgb[2] / 255.0)
-
-
-def _paint(shape, label: str):
-    shape.label = label
-    shape.color = _color(label)
-    return shape
 
 
 def _mm(metres: float) -> float:
