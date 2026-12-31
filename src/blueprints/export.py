@@ -90,9 +90,11 @@ def main(argv: list[str] | None = None) -> int:
     from blueprints.export_cache import cache_enabled, source_fingerprint
 
     name = args.module.removeprefix("models.")
+    skip_step = args.skip_step or _env_flag("BLUEPRINTS_SKIP_STEP")
     use_cache = cache_enabled(no_cache=args.no_cache)
     fingerprint = source_fingerprint() if use_cache else None
-    if use_cache and fingerprint and _try_cache_hit(name, fingerprint, profile=args.profile):
+    cache_key = f"{fingerprint}-nostep" if (fingerprint and skip_step) else fingerprint
+    if use_cache and cache_key and _try_cache_hit(name, cache_key, profile=args.profile):
         return 0
 
     def stage(label: str):
@@ -159,7 +161,6 @@ def main(argv: list[str] | None = None) -> int:
         if callable(annot):
             annot(paths["svg"], paths.get("dxf"), paths.get("png"))
     else:
-        skip_step = args.skip_step or _env_flag("BLUEPRINTS_SKIP_STEP")
         formats = ("stl",) if skip_step else ("step", "stl")
         with stage("export_shape"):
             paths = export_shape(
@@ -175,8 +176,8 @@ def main(argv: list[str] | None = None) -> int:
     params = meta.get("derived") or getattr(mod, "PARAMS", meta.get("params", {}))
     summary = summarize_params(params) if params else "(no params)"
     _print_paths(model_name, summary, paths)
-    if use_cache and fingerprint:
-        _store_cache(name, fingerprint, model_name, summary, paths)
+    if use_cache and cache_key:
+        _store_cache(name, cache_key, model_name, summary, paths)
     if args.profile:
         print(f"{time.perf_counter() - t_all:8.3f}s  TOTAL")
     return 0

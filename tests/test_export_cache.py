@@ -217,3 +217,23 @@ def test_republish_after_restore_does_not_copy_glb_onto_itself(tmp_path, monkeyp
     hub = ec.republish_preview("demo", hit["files"])
     assert hub is not None
     assert docs_glb.read_bytes() == b"glb-bytes"
+
+
+def test_skip_step_uses_distinct_cache_key(tmp_path, monkeypatch):
+    """A --skip-step run must not poison a subsequent default STEP+STL cache lookup."""
+    from blueprints import export as export_mod
+    from blueprints import export_cache
+
+    monkeypatch.setenv("BLUEPRINTS_EXPORT_CACHE_DIR", str(tmp_path / "cache"))
+    seen_keys: list[str] = []
+
+    def fake_try(name, fingerprint, *, profile=False):
+        seen_keys.append(fingerprint)
+        return True
+
+    monkeypatch.setattr(export_cache, "source_fingerprint", lambda: "abc123")
+    monkeypatch.setattr(export_mod, "_try_cache_hit", fake_try)
+
+    assert export_mod.main(["demo"]) == 0
+    assert export_mod.main(["demo", "--skip-step"]) == 0
+    assert seen_keys == ["abc123", "abc123-nostep"]
