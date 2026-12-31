@@ -34,12 +34,12 @@ from typing import Any
 import yaml
 
 from blueprints.fixture_overrides import DEVICE_LISTS, load_overrides
+from blueprints.repo_paths import DOCS_MODELS, INPUTS_GROUND_FLOOR, REPO_ROOT
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-INPUTS = REPO_ROOT / "inputs" / "ground_floor"
+INPUTS = INPUTS_GROUND_FLOOR
 ROUTES_PATH = INPUTS / "cable-routes.yaml"
 MODEL_ID = "ground_floor"
-VIEWER_JSON = REPO_ROOT / "docs" / "models" / f"{MODEL_ID}.cables.json"
+VIEWER_JSON = DOCS_MODELS / f"{MODEL_ID}.cables.json"
 # A modelled length further off the schedule than this is flagged.
 FLAG_ABS_M = 2.0
 FLAG_REL = 0.25

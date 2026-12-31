@@ -41,8 +41,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-OVERRIDES_PATH = REPO_ROOT / "inputs" / "ground_floor" / "fixture_overrides.json"
+from blueprints.repo_paths import INPUTS_GROUND_FLOOR, REPO_ROOT
+
+OVERRIDES_PATH = INPUTS_GROUND_FLOOR / "fixture_overrides.json"
 PSET = "Pset_YamlIfc"
 
 # yaml-ifc lists that hold fixtures (furnishing lights plus the electrical lists).
@@ -90,6 +91,15 @@ def load_overrides(path: Path | None = None) -> dict[str, Any]:
     if not isinstance(cables, dict):
         raise ValueError(f"{source}: 'cables' must be an object keyed by route id")
     return {"version": VERSION, "fixtures": fixtures, "cables": cables}
+
+
+def pset_yaml_ifc_props(element: dict) -> dict[str, Any]:
+    """Read-only merge of every ``Pset_YamlIfc`` property group on ``element``."""
+    found: dict[str, Any] = {}
+    for group in element.get("PropertySets") or []:
+        if group.get("Name") == PSET:
+            found.update(group.get("Properties") or {})
+    return found
 
 
 def _pset(element: dict) -> dict:

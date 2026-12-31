@@ -5,11 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+# Re-export so `from blueprints.export_utils.paths import EXPORTS_DIR` still works.
+from blueprints.repo_paths import EXPORTS_DIR as EXPORTS_DIR, REPO_ROOT as REPO_ROOT
+
 # This file lives at src/blueprints/export_utils/paths.py.
-_PACKAGE_DIR = Path(__file__).resolve().parent
-_BLUEPRINTS_DIR = _PACKAGE_DIR.parent
-REPO_ROOT = _BLUEPRINTS_DIR.parent.parent
-EXPORTS_DIR = REPO_ROOT / "exports"
+_BLUEPRINTS_DIR = Path(__file__).resolve().parent.parent
 VIEWER_DIR = _BLUEPRINTS_DIR / "viewer"
 VIEWER_IIFE_PATH = VIEWER_DIR / "viewer.iife.js"
 

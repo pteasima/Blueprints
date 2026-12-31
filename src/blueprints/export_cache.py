@@ -24,8 +24,8 @@ import shutil
 from pathlib import Path
 from typing import Iterable
 
+from blueprints.repo_paths import REPO_ROOT
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
 # v2: drop scripts/, panels/, and viewer *.test.mjs from the fingerprint.
 CACHE_VERSION = "export-cache-v2"
 

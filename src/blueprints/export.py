@@ -9,9 +9,11 @@ import sys
 import time
 from pathlib import Path
 
+from blueprints.repo_paths import DOCS_MODELS, REPO_ROOT
+
 
 def _ensure_models_on_path() -> None:
-    repo = Path(__file__).resolve().parents[2]
+    repo = REPO_ROOT
     models = str(repo / "models")
     if models not in sys.path:
         sys.path.insert(0, models)
@@ -129,7 +131,6 @@ def main(argv: list[str] | None = None) -> int:
 
     model_name = getattr(mod, "MODEL_NAME", name)
     kind = meta.get("kind") or getattr(mod, "EXPORT_KIND", "solid")
-    repo = Path(__file__).resolve().parents[2]
     with stage("scenes_and_parts"):
         scenes_fn = getattr(mod, "scenes", None)
         scenes = scenes_fn() if callable(scenes_fn) else None
@@ -137,20 +138,20 @@ def main(argv: list[str] | None = None) -> int:
         part_groups = parts_fn() if callable(parts_fn) else None
     from blueprints.scenes import write_motion_sidecars
 
-    write_motion_sidecars(model_name, meta, repo / "docs" / "models")
+    write_motion_sidecars(model_name, meta, DOCS_MODELS)
     # Cable routes (docs/electrical/CableRoutes.md): the model names the file.
     if getattr(mod, "CABLE_ROUTES", False):
         from blueprints.cable_routes import write_viewer_json
 
         with stage("cables"):
-            write_viewer_json(repo / "docs" / "models" / f"{model_name}.cables.json")
+            write_viewer_json(DOCS_MODELS / f"{model_name}.cables.json")
     # On-demand viewer layers (ground_floor's Gridfinity baseplates).
     lazy_layers = meta.get("lazy_layers")
     if isinstance(lazy_layers, dict):
         from blueprints.export_utils import write_lazy_layers
 
         with stage("gridfinity_layer"):
-            write_lazy_layers(model_name, lazy_layers, repo / "docs" / "models")
+            write_lazy_layers(model_name, lazy_layers, DOCS_MODELS)
     ifc_fn = getattr(mod, "ifc_index", None)
     with stage("ifc_index"):
         ifc_index = ifc_fn() if callable(ifc_fn) else None
