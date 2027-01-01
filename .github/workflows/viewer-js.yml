@@ -172,9 +172,99 @@ jobs:
           restore-keys: |
             playwright-${{ runner.os }}-
 
+      # The browser cache above already restores Chromium, but --with-deps
+      # still ran apt-get update and installed 9 font packages on every run
+      # (11-40 s). Cache those packages' files and put them back on a hit.
+      # The key adds the Playwright version, the runner image and the system
+      # packages Playwright requires. The env context only holds variables
+      # declared in the workflow, so the shell reads the runner's image.
+      - name: Read Playwright cache inputs
+        if: matrix.lane != 'unit'
+        id: pw-version
+        run: |
+          set -euo pipefail
+          : "${ImageOS:?ImageOS is empty}" "${ImageVersion:?ImageVersion is empty}"
+          version=$(node -p "require('playwright/package.json').version")
+          cli=$(node -p "require('path').dirname(require.resolve('playwright/package.json')) + '/cli.js'")
+          # Playwright's dry run normally prints only the packages missing on
+          # this runner. Record the complete list it passes to apt-get instead,
+          # so the hash changes whenever its required system packages change.
+          capture=$(mktemp -d "$RUNNER_TEMP/pw-deps.XXXXXX")
+          trap 'rm -rf "$capture"' EXIT
+          cat > "$capture/apt-get" <<'EOF'
+          #!/bin/sh
+          printf '%s\n' "$@" > "$(dirname "$0")/list"
+          EOF
+          chmod +x "$capture/apt-get"
+          PATH="$capture:$PATH" node "$cli" install-deps --dry-run chromium >/dev/null
+          test -s "$capture/list"
+          system_deps=$(sha256sum "$capture/list" | cut -c1-16)
+          {
+            echo "version=$version"
+            echo "image=$ImageOS-$ImageVersion"
+            echo "system_deps=$system_deps"
+          } >> "$GITHUB_OUTPUT"
+          echo "Playwright $version, image $ImageOS $ImageVersion, system dependencies $system_deps"
+
+      - name: Cache Playwright system dependencies
+        if: matrix.lane != 'unit'
+        id: pw-deps
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/playwright-deps
+          key: playwright-deps-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.pw-version.outputs.image }}-${{ steps.pw-version.outputs.version }}-${{ steps.pw-version.outputs.system_deps }}
+
       - name: Install Playwright Chromium
         if: matrix.lane != 'unit'
-        run: npx playwright install chromium --with-deps
+        env:
+          PW_DEPS_HIT: ${{ steps.pw-deps.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          deps="$HOME/.cache/playwright-deps"
+          restored=false
+          if [ "$PW_DEPS_HIT" = "true" ] && [ -f "$deps/.ready" ] && [ -f "$deps/rootfs.tar" ]; then
+            if sudo tar -xf "$deps/rootfs.tar" -C / && sudo ldconfig; then
+              sudo fc-cache -f >/dev/null 2>&1 || true
+              restored=true
+              echo "Restored cached Playwright system dependencies:"
+              cat "$deps/packages.txt"
+            else
+              echo "::warning::Could not restore cached Playwright system dependencies; installing them with apt"
+            fi
+          fi
+          if [ "$restored" = "true" ]; then
+            npx playwright install chromium
+          else
+            packages() {
+              dpkg-query -W -f='${binary:Package}\t${Version}\t${db:Status-Status}\n'
+            }
+            snapshot=$(mktemp -d "$RUNNER_TEMP/pw-install.XXXXXX")
+            trap 'rm -rf "$snapshot"' EXIT
+            packages > "$snapshot/before"
+            npx playwright install chromium --with-deps
+            packages > "$snapshot/after"
+            # Save the files of every package --with-deps added or upgraded,
+            # including library updates such as Pango, so a hit matches a miss.
+            rm -rf "$deps"
+            mkdir -p "$deps"
+            awk -F'\t' '
+              NR == FNR { before[$1] = $2 "\t" $3; next }
+              $3 == "installed" && (!($1 in before) || before[$1] != $2 "\t" $3) { print $1 }
+            ' "$snapshot/before" "$snapshot/after" > "$deps/packages.txt"
+            echo "Caching Playwright system dependencies:"
+            cat "$deps/packages.txt"
+            : > "$deps/files.txt"
+            while IFS= read -r pkg; do
+              { dpkg -L "$pkg" 2>/dev/null || true; } | while IFS= read -r f; do
+                if [ -f "$f" ] || [ -L "$f" ]; then echo ".$f"; fi
+              done >> "$deps/files.txt"
+            done < "$deps/packages.txt"
+            if [ -s "$deps/files.txt" ]; then
+              sudo tar -cf "$deps/rootfs.tar" -C / --files-from="$deps/files.txt"
+              sudo chown -R "$(id -u):$(id -g)" "$deps"
+              touch "$deps/.ready"
+            fi
+          fi
 
       - name: Publish viewer shell into docs/
         if: matrix.lane != 'unit'
