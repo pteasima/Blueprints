@@ -126,6 +126,75 @@ try {
   const hard = pageErrors.filter((e) => !/Failed to load|net::|404/.test(e));
   if (hard.length) throw new Error(`viewer page errors:\n${hard.join("\n")}`);
 
+  // --- Phone tap targets (390x844, touch) ---
+  // Every visible link/button/summary on the hub (expandable lists open) and
+  // the back-to-hub link on each subpage must be at least 44px tall.
+  {
+    const phone = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+      deviceScaleFactor: 2,
+    });
+    const MIN = 44;
+    const measure = (selector) =>
+      phone.$$eval(selector, (els) =>
+        els
+          .map((el) => {
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            const visible =
+              r.width > 0 && r.height > 0 && cs.visibility !== "hidden" &&
+              cs.display !== "none" && !el.closest("[hidden]");
+            const label = (el.textContent || el.getAttribute("aria-label") || "")
+              .trim().replace(/\s+/g, " ").slice(0, 40);
+            return { visible, h: r.height, w: r.width, label, tag: el.tagName.toLowerCase() };
+          })
+          .filter((m) => m.visible),
+      );
+    const problems = [];
+    const summary = [];
+    await phone.goto(`${base}/`, { waitUntil: "networkidle" });
+    await phone.$$eval("details", (ds) => ds.forEach((d) => (d.open = true)));
+    const hub = await measure("a[href], button, summary");
+    if (hub.length < 10) problems.push(`hub: only ${hub.length} interactive elements found`);
+    for (const m of hub) {
+      if (m.h < MIN - 0.01) problems.push(`hub <${m.tag}> "${m.label}" is ${m.h.toFixed(1)}px tall`);
+    }
+    summary.push(`hub=${hub.length} min=${Math.min(...hub.map((m) => m.h)).toFixed(1)}`);
+    await phone.screenshot({ path: join(outDir, "pages-hub-phone-open.png"), fullPage: true });
+
+    const backs = [
+      ["skladba.html", "p.back a"],
+      ["electrical/1.11.html", "p.back a"],
+      ["panels.html", ".top .links a[href='./']"],
+      ["switch-lab.html", ".top .links a[href='./']"],
+      ["viewer/?m=ground_floor&home=off", "#home"],
+    ];
+    for (const [path, selector] of backs) {
+      await phone.goto(`${base}/${path}`, { waitUntil: "domcontentloaded" });
+      await phone.waitForSelector(selector, { timeout: 15000 });
+      if (path.startsWith("viewer")) await phone.waitForTimeout(1500);
+      const found = await measure(selector);
+      if (!found.length) {
+        problems.push(`${path}: back link ${selector} not visible`);
+        continue;
+      }
+      for (const m of found) {
+        if (m.h < MIN - 0.01 || m.w < MIN - 0.01) {
+          problems.push(`${path} back link is ${m.w.toFixed(1)}x${m.h.toFixed(1)}px`);
+        }
+      }
+      summary.push(`${path}=${found[0].w.toFixed(1)}x${found[0].h.toFixed(1)}`);
+    }
+    await phone.close();
+    if (problems.length) {
+      throw new Error(`tap targets under ${MIN}px at 390x844:\n${problems.join("\n")}`);
+    }
+    results.push(`tap targets ok: ${summary.join(" ")}`);
+    console.log(`tap targets ok: ${summary.join(" ")}`);
+  }
+
   writeFileSync(
     join(outDir, "pages-hub-smoke.log"),
     `ok hub_links=${hubLinks} panels=${panelCount} switch_lab=${snap.scene}\n`,
