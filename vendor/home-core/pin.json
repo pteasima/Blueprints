@@ -1,8 +1,8 @@
 {
   "repo": "pteasima/Home",
-  "ref": "781f5d0dfe96510df970a66d05cced9ebb12ed0c",
+  "ref": "a8c05409ac6265ad8697e496214eac0bcfbe044d",
   "files": {
-    "HomeCore.wasm": "e05342558af7c9f0c6c20ea830de15bcce92c2670e8b201ea68401063bb8a6cd",
+    "HomeCore.wasm": "826e6f90bb7a869ece51e03158ef0b54a9c84764b94b754993942e9f647b2700",
     "HomeCore.mjs": "be864f802d591a1ea0139550b9be4e3c574ed9a92185490fb6fee38f64ca18f3",
     "HomeCore.d.mts": "c58ddd3d9c1e71921ca60c41e10e2686db09bd8297a3eb0a856492e3d4660ffa",
     "SwitchBindings.json": "cf295af1af725d9ab646087108b6f28859e24e5c5fbd17ff8a981aeb9438a63f",

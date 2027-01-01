@@ -838,14 +838,14 @@ export function mountIfcInspector(opts) {
           ev.stopPropagation();
           if (holding) return;
           holding = true;
-          action.onHoldStart();
+          action.onHoldStart(ev);
         };
         const end = (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
           if (!holding) return;
           holding = false;
-          action.onHoldEnd();
+          action.onHoldEnd(ev);
           opts.onVisibility();
           render();
         };

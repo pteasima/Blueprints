@@ -217,7 +217,8 @@ export async function createSwitchRuntime(opts) {
       if (!entry.node.alive) continue;
       const d = entry.node.nextDeadline();
       if (d == null || d > at) continue;
-      applyHandle(key, entry, entry.node.handle("TICK", at), { tick: true });
+      const t = clampNodeTime(entry, at);
+      applyHandle(key, entry, entry.node.handle("TICK", t), { tick: true });
     }
     scheduleTick();
   }
@@ -346,6 +347,9 @@ export async function createSwitchRuntime(opts) {
     const pos = Number(output?.blind_pos_pct);
     const motion = Number(output?.blind_motion) || 0;
     if (!Number.isFinite(pos)) return;
+    const key = `${Math.round(pos * 10)}/${motion}`;
+    if (entry._appliedBlind === key) return;
+    entry._appliedBlind = key;
     opts.applyBlinds(blinds, pos, motion, output);
   }
 
@@ -486,12 +490,20 @@ export async function createSwitchRuntime(opts) {
    * @param {RockerPosition} position
    * @param {number} [at]
    */
+  function clampNodeTime(entry, at) {
+    const t = Number.isFinite(at) ? at : nowFn();
+    const clamped = entry._lastAt != null && t < entry._lastAt ? entry._lastAt : t;
+    entry._lastAt = clamped;
+    return clamped;
+  }
+
   function press(globalId, rocker, position, at = nowFn()) {
     const entry = ensureEntry(globalId, rocker, at);
-    entry.heldSince = at;
+    const t = clampNodeTime(entry, at);
+    entry.heldSince = t;
     entry.heldPosition = position;
-    noteModeActivity(entry, at);
-    return applyHandle(nodeKey(globalId, rocker), entry, entry.node.handle(inputName(position, "press"), at));
+    noteModeActivity(entry, t);
+    return applyHandle(nodeKey(globalId, rocker), entry, entry.node.handle(inputName(position, "press"), t));
   }
 
   /**
@@ -504,13 +516,14 @@ export async function createSwitchRuntime(opts) {
     const key = nodeKey(globalId, rocker);
     const entry = nodes.get(key);
     if (!entry) return null;
+    const t = clampNodeTime(entry, at);
     const pos = position || entry.heldPosition || "up";
     entry.heldSince = null;
     entry.heldPosition = null;
-    const result = applyHandle(key, entry, entry.node.handle(inputName(pos, "release"), at));
+    const result = applyHandle(key, entry, entry.node.handle(inputName(pos, "release"), t));
     // The release itself may have entered the mode or acted inside it.
     if (isModeIdleState(entry._state)) {
-      entry._blindIdleSince = at;
+      entry._blindIdleSince = t;
     }
     return result;
   }
@@ -547,6 +560,17 @@ export async function createSwitchRuntime(opts) {
     release,
     tap,
     tickDue,
+    isAnimating() {
+      const now = nowFn();
+      for (const entry of nodes.values()) {
+        if (!entry.node.alive) continue;
+        const out = entry.node.output();
+        if (Number(out?.blind_motion) !== 0) return true;
+        const d = entry.node.nextDeadline();
+        if (d != null && d - now <= 60) return true;
+      }
+      return false;
+    },
     snapshot,
     harvestOutbox,
     syncPeersFrom,
@@ -579,7 +603,6 @@ export async function mountSwitchMachine(ctx) {
     now: () => performance.now(),
     onChange: (key, snap) => {
       for (const fn of listeners) fn(key, snap);
-      ctx.viewDirty = true;
       ctx.switchUi?.refresh?.(snap);
       // Live: push coalesced state to Home asynchronously (PR E).
       drain?.kick();

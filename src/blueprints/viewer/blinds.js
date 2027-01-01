@@ -139,18 +139,25 @@ export function createBlindControls(records, opts) {
    * Recomputed after every scale.y so catalogue tile V = 0.09 m stays constant
    * (a one-shot Realistic bake would stretch with the pivot scale).
    */
+  const _uvTmp = new THREE.Vector3();
   function applyBlindClothUv(mesh) {
     const geo = mesh.geometry;
     const pos = geo?.getAttribute("position");
     if (!pos) return;
     mesh.updateWorldMatrix(true, false);
-    const p = new THREE.Vector3();
-    const uv = new Float32Array(pos.count * 2);
+    const prev = geo.userData.bpBlindClothUv ? geo.userData.bpWorldUv : null;
+    const reuse = prev && prev.count === pos.count && prev.array instanceof Float32Array;
+    const uv = reuse ? prev.array : new Float32Array(pos.count * 2);
     for (let i = 0; i < pos.count; i++) {
-      p.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+      _uvTmp.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
       // Horizontal along the larger of X/Z; V is always world up (slats).
-      uv[i * 2] = Math.abs(p.x) >= Math.abs(p.z) ? p.z : p.x;
-      uv[i * 2 + 1] = p.y;
+      uv[i * 2] = Math.abs(_uvTmp.x) >= Math.abs(_uvTmp.z) ? _uvTmp.z : _uvTmp.x;
+      uv[i * 2 + 1] = _uvTmp.y;
+    }
+    if (reuse) {
+      prev.needsUpdate = true;
+      if (geo.getAttribute("uv") !== prev) geo.setAttribute("uv", prev);
+      return;
     }
     const attr = new THREE.BufferAttribute(uv, 2);
     if (!("bpModelUv" in geo.userData)) geo.userData.bpModelUv = geo.getAttribute("uv") || null;
@@ -287,8 +294,17 @@ export function createBlindControls(records, opts) {
     }
   }
 
+  function isAnimating() {
+    if (raf != null) return true;
+    for (const entry of byCloth.values()) {
+      if (entry.motion && !travelAtEnd(entry.motion, samplePct(entry))) return true;
+    }
+    return false;
+  }
+
   return {
     records: list,
+    isAnimating,
     setCloth,
     setActuator,
     setActuators,
