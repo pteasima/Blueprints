@@ -9,11 +9,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from yaml_ifc.to_ifc import build_ifc, validation_errors
-from yaml_ifc.yamlio import load as load_yaml_ifc
+from yaml_ifc.yamlio import load as load_document
 
-
-def load_document(path: Path | None, default: Path) -> dict:
-    return load_yaml_ifc(path or default)
+MM = 1000.0  # Storey metres to solid millimetres.
 
 
 def by_id(rows) -> dict:
@@ -32,12 +30,13 @@ def paint(shape, label: str, room_id: str, color, element_id: str | None = None)
     return shape
 
 
-def validate(doc: dict | None, load) -> list[str]:
-    model = build_ifc(doc if doc is not None else load())
+def validate(doc: dict | None, source_path: Path) -> list[str]:
+    model = build_ifc(doc if doc is not None else load_document(source_path))
     return validation_errors(model)
 
 
 def plate(shown: dict, labels: tuple[str, ...], annotation_color: str) -> dict:
+    """Line plates: no mesh edges, and only the parts named in ``shown``."""
     opacity = {label: 0 for label in labels}
     opacity.update(shown)
     return {
@@ -49,10 +48,11 @@ def plate(shown: dict, labels: tuple[str, ...], annotation_color: str) -> dict:
 
 
 def wall_cuts(frame, tile_thickness_mm: float) -> list[dict]:
+    """Keep only the tile thickness, so the floor and the far wall stay out."""
     nx, ny = (float(v) for v in frame["normal"])
     length = float(frame["length"])
-    mx = (frame["start"][0] + frame["dx"] * length / 2.0) * 1000.0
-    my = (frame["start"][1] + frame["dy"] * length / 2.0) * 1000.0
+    mx = (frame["start"][0] + frame["dx"] * length / 2.0) * MM
+    my = (frame["start"][1] + frame["dy"] * length / 2.0) * MM
     room = tile_thickness_mm + 1.0
     return [
         {"normal": [-nx, 0.0, ny], "anchor": [mx + nx * room, my + ny * room, 1200.0]},
@@ -60,10 +60,10 @@ def wall_cuts(frame, tile_thickness_mm: float) -> list[dict]:
     ]
 
 
-def station(frame, s_m: float, z_mm: float, mm: float = 1000.0) -> tuple[float, float, float]:
+def station(frame, s_m: float, z_mm: float) -> tuple[float, float, float]:
     return (
-        (frame["start"][0] + frame["dx"] * s_m) * mm,
-        (frame["start"][1] + frame["dy"] * s_m) * mm,
+        (frame["start"][0] + frame["dx"] * s_m) * MM,
+        (frame["start"][1] + frame["dy"] * s_m) * MM,
         z_mm,
     )
 

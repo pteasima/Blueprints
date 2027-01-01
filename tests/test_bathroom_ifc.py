@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "models"))
 
 import bathroom_107  # noqa: E402
 import bathroom_120  # noqa: E402
+from bathroom_common import load_document  # noqa: E402
 
 ROOMS = (
     (bathroom_120, "SP-1.20"),
@@ -36,7 +37,7 @@ def _products(doc: dict) -> dict:
 
 @pytest.mark.parametrize("module,space", ROOMS)
 def test_every_bathroom_solid_has_an_element_in_its_space(module, space):
-    products = _products(module.load_document())
+    products = _products(load_document(module.SOURCE_PATH))
     for solid in module.parts():
         element_id = getattr(solid, "element_id", None)
         assert element_id, solid.label
@@ -46,8 +47,8 @@ def test_every_bathroom_solid_has_an_element_in_its_space(module, space):
 
 def test_bathroom_ids_are_unique_across_both_rooms():
     """The viewer keys meshes, and yaml-ifc keys GlobalIds, by yaml id."""
-    ids_120 = set(_products(bathroom_120.load_document())) - SHARED - {"SP-1.20"}
-    ids_107 = set(_products(bathroom_107.load_document())) - SHARED - {"SP-1.07"}
+    ids_120 = set(_products(load_document(bathroom_120.SOURCE_PATH))) - SHARED - {"SP-1.20"}
+    ids_107 = set(_products(load_document(bathroom_107.SOURCE_PATH))) - SHARED - {"SP-1.07"}
     assert not ids_120 & ids_107
 
 

@@ -39,9 +39,10 @@ from bathroom_120 import (
     _wall_solid,
 )
 from bathroom_common import (
+    MM,
     append_wall_tiles,
     by_id,
-    load_document as load_bathroom_document,
+    load_document,
     paint,
     plate,
     station,
@@ -60,13 +61,13 @@ LABEL_FLOOR = "floor_tile"
 LABEL_WALL = "wall_tile"
 LABEL_GROUT = "grout"
 LABEL_DRAIN = "drain"
+PLATE_LABELS = (LABEL_FLOOR, LABEL_WALL, LABEL_GROUT, LABEL_DRAIN)
 LABEL_FIXTURE = "fixture"
 LABEL_PREWALL = "prewall"
 LABEL_SCREEN = "screen"
 LABEL_PROFILE = "profile"
 LABEL_VANITY = "vanity"
 
-MM = 1000.0
 # Bottom to top, finished floor at 0. The 8 mm membrane closes the 250 mm sum.
 BUILDUP_MM = 250.0
 WATERPROOF_MM = 8.0
@@ -98,20 +99,12 @@ PROJECT = "RD Šíma 1.NP"
 PLATE_WALLS = ("CLAD-PW", "CLAD-E-1.07", "CLAD-S-1.07", "CLAD-W-1.07")
 
 
-def load_document(path: Path | None = None) -> dict:
-    return load_bathroom_document(path, SOURCE_PATH)
-
-
-def _by_id(rows) -> dict:
-    return by_id(rows)
-
-
 def _plane(doc: dict, slab_id: str) -> dict:
-    return _by_id(doc["slabs"])[slab_id]["Plane"]
+    return by_id(doc["slabs"])[slab_id]["Plane"]
 
 
 def _covering(doc: dict, covering_id: str) -> dict:
-    return _by_id(doc["coverings"])[covering_id]
+    return by_id(doc["coverings"])[covering_id]
 
 
 def _props(row: dict) -> dict:
@@ -128,12 +121,12 @@ def screed_at_zero_mm() -> float:
 
 def layout(doc: dict | None = None) -> dict:
     """Tile rings in storey metres, and the shared course lines."""
-    doc = doc if doc is not None else load_document()
+    doc = doc if doc is not None else load_document(SOURCE_PATH)
     level_plane = _plane(doc, "SLAB-LEVEL")
     shower_plane = _plane(doc, "SLAB-SHOWER")
     level = _covering(doc, "FLR-LEVEL")["TileLayout"]
     shower = _covering(doc, "FLR-SHOWER")["TileLayout"]
-    shower_fp = _by_id(doc["slabs"])["SLAB-SHOWER"]["Footprint"]
+    shower_fp = by_id(doc["slabs"])["SLAB-SHOWER"]["Footprint"]
     z_min = min(plane_elevation(shower_plane, x, y) for x, y in shower_fp)
     z_north = plane_elevation(shower_plane, shower_fp[0][0], max(p[1] for p in shower_fp))
     level_laid = floor_layout(
@@ -219,7 +212,7 @@ def layout(doc: dict | None = None) -> dict:
         "z_north": z_north,
         "walls": walls,
         "levels": full["result"]["levels"],
-        "shower_props": _props(_by_id(doc["slabs"])["SLAB-SHOWER"]),
+        "shower_props": _props(by_id(doc["slabs"])["SLAB-SHOWER"]),
     }
 
 
@@ -579,7 +572,7 @@ def _drain_solids(info: dict) -> list:
     The slot top is at height 0, where the wall tiles start. The body hangs
     the catalog installation height below that, inside the pre-wall.
     """
-    drain = _by_id(info["doc"]["wasteTerminals"])["DRAIN-1.07"]
+    drain = by_id(info["doc"]["wasteTerminals"])["DRAIN-1.07"]
     ox, oy = (float(v) for v in drain["Origin"])
     length = float(drain["Width"])
     # The face is the south side of the pre-wall. Depth in the file is the
@@ -628,7 +621,7 @@ def _edge_profiles(info: dict) -> list:
 
 
 def validate(doc: dict | None = None) -> list[str]:
-    return validate_bathroom(doc, load_document)
+    return validate_bathroom(doc, SOURCE_PATH)
 
 
 def _floor_z(info: dict, x: float, y: float) -> float:
@@ -664,14 +657,14 @@ def figures(info: dict | None = None) -> dict:
     screed0 = screed_at_zero_mm()
     screed_drain = screed0 - drop_mm
     joints = info["joints_shower"]
-    glass = _by_id(info["doc"]["furniture"])["GLASS-1.07"]
+    glass = by_id(info["doc"]["furniture"])["GLASS-1.07"]
     glass_west = float(glass["Origin"][0])
     glass_east = glass_west + float(glass["Width"])
     # The shower footprint stops on the east tile face. Subtracting the tile
     # thickness again would shrink the clear opening.
     tile_face = east
     glass_north = float(glass["Origin"][1]) + float(glass["Depth"])
-    prewall = _by_id(info["doc"]["furniture"])["PW-SHOWER"]
+    prewall = by_id(info["doc"]["furniture"])["PW-SHOWER"]
     cheek_mm = (glass_west - float(prewall["Origin"][0])) * MM
     return {
         "drop_mm": drop_mm,
@@ -719,10 +712,6 @@ def _mm_text(mm: float, digits: int = 3, signed: bool = False) -> str:
     if signed and mm > 0:
         text = "+" + text
     return text
-
-
-def _plate(shown: dict) -> dict:
-    return plate(shown, (LABEL_FLOOR, LABEL_WALL, LABEL_GROUT, LABEL_DRAIN), ANNOTATION_BLUE)
 
 
 def _segment(a, b) -> dict:
@@ -887,16 +876,8 @@ def _plan_drawing(info: dict) -> dict:
             *notes,
         ],
     }
-    spec.update(_plate({LABEL_FLOOR: 1, LABEL_DRAIN: 1}))
+    spec.update(plate({LABEL_FLOOR: 1, LABEL_DRAIN: 1}, PLATE_LABELS, ANNOTATION_BLUE))
     return spec
-
-
-def _wall_cuts(frame) -> list[dict]:
-    return wall_cuts(frame, TILE_THICKNESS_MM)
-
-
-def _station(frame, s_m: float, z_mm: float) -> tuple[float, float, float]:
-    return station(frame, s_m, z_mm, MM)
 
 
 def _elevation_drawing(info: dict, wall_ids: tuple[str, ...], scene_id: str, name_en: str, name_cs: str, look) -> dict:
@@ -908,12 +889,12 @@ def _elevation_drawing(info: dict, wall_ids: tuple[str, ...], scene_id: str, nam
     head = fig["head_mm"]
     course = fig["course_mm"]
     mid_s = frames[0]["length"] / 2.0
-    mx, my, _mz = _station(frame, mid_s, head * 0.45)
+    mx, my, _mz = station(frame, mid_s, head * 0.45)
     # South and north are one straight line even when the cladding is split.
     if len(frames) > 1:
         end = frames[-1]
-        far = _station(end, end["length"], 0.0)
-        near = _station(frames[0], 0.0, 0.0)
+        far = station(end, end["length"], 0.0)
+        near = station(frames[0], 0.0, 0.0)
         mx = (near[0] + far[0]) / 2.0
         my = (near[1] + far[1]) / 2.0
         length = max(abs(far[0] - near[0]), abs(far[1] - near[1]))
@@ -943,29 +924,29 @@ def _elevation_drawing(info: dict, wall_ids: tuple[str, ...], scene_id: str, nam
             leader=False,
         ),
         _dim(
-            _station(frame, -0.08, 0.0),
-            _station(frame, -0.08, head),
+            station(frame, -0.08, 0.0),
+            station(frame, -0.08, head),
             -0.08,
             f"{head:.0f} mm",
             f"{head:.0f} mm",
         ),
         _callout(
-            _station(frame, 0.0, z0 - 50.0),
+            station(frame, 0.0, z0 - 50.0),
             f"floor {_mm_text(z0, signed=True)} mm\nbottom cut",
             f"podlaha {_mm_text(z0, signed=True)} mm\nšikmý řez",
             (-0.16, -0.1),
             leader=False,
         ),
         _callout(
-            _station(end_frame, end_frame["length"], z1 - 50.0),
+            station(end_frame, end_frame["length"], z1 - 50.0),
             f"floor {_mm_text(z1, signed=True)} mm\nbottom cut",
             f"podlaha {_mm_text(z1, signed=True)} mm\nšikmý řez",
             (0.16, -0.1),
             leader=False,
         ),
         _dim(
-            _station(frame, 0.0, -160.0),
-            _station(end_frame, end_frame["length"], -160.0),
+            station(frame, 0.0, -160.0),
+            station(end_frame, end_frame["length"], -160.0),
             -0.08,
             f"{length:.0f} mm",
             f"{length:.0f} mm",
@@ -974,7 +955,7 @@ def _elevation_drawing(info: dict, wall_ids: tuple[str, ...], scene_id: str, nam
     if "CLAD-PW" in wall_ids:
         notes.append(
             _callout(
-                _station(frame, frame["length"] * 0.35, 1500.0),
+                station(frame, frame["length"] * 0.35, 1500.0),
                 "plaster above the shelf\nshelf top tiled, on 1194",
                 "nad policí omítka\nvrch police obložen, spára 1194",
                 (0.16, 0.08),
@@ -983,7 +964,7 @@ def _elevation_drawing(info: dict, wall_ids: tuple[str, ...], scene_id: str, nam
         )
         notes.append(
             _callout(
-                _station(frame, frame["length"] * 0.55, 1000.0),
+                station(frame, frame["length"] * 0.55, 1000.0),
                 "vanity on the door joint\nouter pipes one tile either side",
                 "skříňka na spáře dveří\nkrajní trubky o dlaždici vedle",
                 (0.12, 0.08),
@@ -994,7 +975,7 @@ def _elevation_drawing(info: dict, wall_ids: tuple[str, ...], scene_id: str, nam
         shower = by_id["CLAD-NS"]["result"]["frame"]
         notes.append(
             _callout(
-                _station(shower, shower["length"] / 2.0, course),
+                station(shower, shower["length"] / 2.0, course),
                 "549 | 2 | 549 mm\nTango 150 mm on the joint",
                 "549 | 2 | 549 mm\nTango 150 mm na spáře",
                 (0.16, 0.1),
@@ -1002,7 +983,7 @@ def _elevation_drawing(info: dict, wall_ids: tuple[str, ...], scene_id: str, nam
         )
         notes.append(
             _callout(
-                _station(shower, shower["length"] * 0.25, 1400.0),
+                station(shower, shower["length"] * 0.25, 1400.0),
                 "niche 680×280\ncavity tiled, on the joint",
                 "nika 680×280\nvyložená, ve středu spáry",
                 (-0.12, 0.08),
@@ -1012,7 +993,7 @@ def _elevation_drawing(info: dict, wall_ids: tuple[str, ...], scene_id: str, nam
     if "CLAD-E-1.07" in wall_ids:
         notes.append(
             _callout(
-                _station(frame, frame["length"] * 0.5, 80.0),
+                station(frame, frame["length"] * 0.5, 80.0),
                 "tiles from 0\nsloped profile below",
                 "obklad od 0\nspádová lišta pod ním",
                 (0.16, -0.08),
@@ -1024,11 +1005,11 @@ def _elevation_drawing(info: dict, wall_ids: tuple[str, ...], scene_id: str, nam
         "projection": "ortho",
         "title": _tx(f"Bathroom 1.07 — {name_en}", f"Koupelna 1.07 — {name_cs}"),
         "project": PROJECT,
-        "cuts": _wall_cuts(frame),
+        "cuts": wall_cuts(frame, TILE_THICKNESS_MM),
         "camera": pose,
         "annotations": [*edges, *notes],
     }
-    spec.update(_plate({LABEL_WALL: 1}))
+    spec.update(plate({LABEL_WALL: 1}, PLATE_LABELS, ANNOTATION_BLUE))
     return spec
 
 
@@ -1227,7 +1208,7 @@ def _svg_plan(info: dict) -> str:
             (x, y + row["Depth"]),
         ]
         body.append(_poly([pt(px, py) for px, py in (*ring, ring[0])], color="#1d4ed8", width=1.3))
-    drain = _by_id(info["doc"]["wasteTerminals"])["DRAIN-1.07"]
+    drain = by_id(info["doc"]["wasteTerminals"])["DRAIN-1.07"]
     ox, oy = drain["Origin"]
     drain_ring = [
         (ox, oy),

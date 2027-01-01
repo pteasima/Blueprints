@@ -23,11 +23,11 @@ from bathroom_120 import (  # noqa: E402
     ZERO_Y,
     floor_tiles_mm,
     head_mm,
-    load_document,
     small_pieces,
     validate,
     wall_tiles_mm,
 )
+from bathroom_common import load_document  # noqa: E402
 
 
 PITCH_MM = 598.0
@@ -42,7 +42,7 @@ def _widths(tiles, course=None):
 
 
 def test_file_records_the_room_and_validates():
-    doc = load_document()
+    doc = load_document(SOURCE_PATH)
     assert SOURCE_PATH.is_file()
     slab = next(row for row in doc["slabs"] if row["id"] == "SLAB-1.20")
     heating = slab["PropertySets"][0]["Properties"]
