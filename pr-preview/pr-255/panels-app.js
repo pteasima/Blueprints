@@ -92,6 +92,51 @@ function contentSize() {
   return { width: contentW || 1, height: contentH || 1 };
 }
 
+function isPhoneLayout() {
+  return window.matchMedia("(max-width: 959px)").matches;
+}
+
+/** Box of an SVG element in the root SVG user units (viewBox space). */
+function svgBox(el) {
+  if (!el || !svgEl) return null;
+  try {
+    const box = el.getBBox();
+    const ctm = el.getCTM();
+    const svgCtm = svgEl.getCTM();
+    if (!ctm || !svgCtm) {
+      return { x: box.x, y: box.y, width: box.width, height: box.height };
+    }
+    const m = svgCtm.inverse().multiply(ctm);
+    const pt = (x, y) => {
+      const p = svgEl.createSVGPoint();
+      p.x = x;
+      p.y = y;
+      return p.matrixTransform(m);
+    };
+    const corners = [
+      pt(box.x, box.y),
+      pt(box.x + box.width, box.y),
+      pt(box.x, box.y + box.height),
+      pt(box.x + box.width, box.y + box.height),
+    ];
+    const xs = corners.map((c) => c.x);
+    const ys = corners.map((c) => c.y);
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+  } catch {
+    return null;
+  }
+}
+
+function setTransform(next) {
+  scale = next.scale;
+  tx = next.tx;
+  ty = next.ty;
+  applyTransform();
+  updateZoomHint();
+}
+
 function fitSvg() {
   if (!svgEl) return;
   const rect = viewport.getBoundingClientRect();
@@ -104,16 +149,69 @@ function fitSvg() {
     pad: 24,
     minScale: 0.02,
   });
-  scale = next.scale;
-  tx = next.tx;
-  ty = next.ty;
-  applyTransform();
+  setTransform(next);
+}
+
+/** Frame the cabinet (#enclosure), not the schedule list drawn under it. */
+function fitCabinet() {
+  if (!svgEl) return;
+  const enc = svgEl.getElementById("enclosure");
+  const box = svgBox(enc);
+  if (!box || box.width < 1 || box.height < 1) {
+    fitSvg();
+    return;
+  }
+  const rect = viewport.getBoundingClientRect();
+  const next = centerBoxTransform({
+    viewportW: rect.width,
+    viewportH: rect.height,
+    box,
+    pad: 16,
+    minScale,
+    maxScale,
+  });
+  setTransform(next);
+}
+
+function cabinetIsReadable() {
+  if (!svgEl) return false;
+  const enc = svgEl.getElementById("enclosure");
+  const box = svgBox(enc);
+  if (!box) return false;
+  const rect = viewport.getBoundingClientRect();
+  const fit = centerBoxTransform({
+    viewportW: rect.width,
+    viewportH: rect.height,
+    box,
+    pad: 16,
+    minScale,
+    maxScale,
+  });
+  return scale >= fit.scale * 0.92;
+}
+
+function updateZoomHint() {
+  const hint = document.getElementById("zoom-hint");
+  if (!hint) return;
+  hint.hidden = !isPhoneLayout() || cabinetIsReadable();
+}
+
+function updateTabScrollCue() {
+  const wrap = document.getElementById("tabs-wrap");
+  if (!wrap || !tabsEl) return;
+  const max = tabsEl.scrollWidth - tabsEl.clientWidth;
+  wrap.classList.toggle("can-scroll-left", tabsEl.scrollLeft > 2);
+  wrap.classList.toggle("can-scroll-right", max > 2 && tabsEl.scrollLeft < max - 2);
 }
 
 function jumpTo(zoneId) {
   if (!svgEl) return;
   if (zoneId === "fit") {
     fitSvg();
+    return;
+  }
+  if (zoneId === "cabinet") {
+    fitCabinet();
     return;
   }
   const map = {
@@ -218,8 +316,10 @@ async function loadPanel(id) {
       panel?.hardwareMode !== true;
     fieldBtn.hidden = !hasField;
   }
-  fitSvg();
+  if (isPhoneLayout()) fitCabinet();
+  else fitSvg();
   applySearch(searchEl.value || "");
+  updateTabScrollCue();
   bindCircuitTrace(svgEl, panel);
   history.replaceState(null, "", `#${id}`);
 }
@@ -302,30 +402,52 @@ function applySearch(raw) {
     n.classList.toggle("is-dim", !match);
     if (match) hits += 1;
   }
-  if (hits === 1) {
-    const hit = svgEl.querySelector(".is-hit");
-    if (hit && typeof hit.getBBox === "function") {
-      try {
-        const box = hit.getBBox();
-        const rect = viewport.getBoundingClientRect();
-        const next = centerBoxTransform({
-          viewportW: rect.width,
-          viewportH: rect.height,
-          box,
-          pad: 40,
-          minScale,
-          maxScale,
-          preferScale: Math.max(scale, 1.2),
-        });
-        scale = next.scale;
-        tx = next.tx;
-        ty = next.ty;
-        applyTransform();
-      } catch {
-        /* empty bbox */
-      }
-    }
+  zoomToSearchHits(q);
+}
+
+/** Zoom to the matching device, ignoring the hidden search index and long wires. */
+function zoomToSearchHits(q) {
+  if (!svgEl || !q) return;
+  const devices = [...svgEl.querySelectorAll(".searchable")].filter((n) => {
+    const hay = [n.id, n.getAttribute("data-search"), n.getAttribute("data-id")]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return hay.includes(q);
+  });
+  let targets = devices;
+  if (!targets.length) {
+    targets = [...svgEl.querySelectorAll(".is-hit")].filter((n) => {
+      if (n.closest("#search-index")) return false;
+      if (n.classList.contains("wire")) return false;
+      const box = svgBox(n);
+      return box && box.width > 1 && box.height > 1;
+    });
   }
+  const boxes = targets.map(svgBox).filter((b) => b && b.width > 0 && b.height > 0);
+  if (!boxes.length) return;
+  const x1 = Math.min(...boxes.map((b) => b.x));
+  const y1 = Math.min(...boxes.map((b) => b.y));
+  const x2 = Math.max(...boxes.map((b) => b.x + b.width));
+  const y2 = Math.max(...boxes.map((b) => b.y + b.height));
+  const rect = viewport.getBoundingClientRect();
+  const next = centerBoxTransform({
+    viewportW: rect.width,
+    viewportH: rect.height,
+    box: { x: x1, y: y1, width: Math.max(x2 - x1, 8), height: Math.max(y2 - y1, 8) },
+    pad: 36,
+    minScale,
+    maxScale,
+  });
+  // Keep a device readable instead of filling the viewport with one tiny part.
+  if (next.scale > 4) {
+    const cx = (x1 + x2) / 2;
+    const cy = (y1 + y2) / 2;
+    next.scale = 4;
+    next.tx = rect.width / 2 - cx * next.scale;
+    next.ty = rect.height / 2 - cy * next.scale;
+  }
+  setTransform(next);
 }
 
 function buildTabs() {
@@ -336,7 +458,10 @@ function buildTabs() {
     btn.dataset.id = p.id;
     btn.setAttribute("role", "tab");
     btn.textContent = `Panel ${p.panel} · ${p.room?.split(" ")[0] || p.id}`;
-    btn.addEventListener("click", () => loadPanel(p.id));
+    btn.addEventListener("click", () => {
+      loadPanel(p.id);
+      btn.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+    });
     tabsEl.appendChild(btn);
   }
 }
@@ -350,6 +475,9 @@ let panY = 0;
 let pinch = null;
 let lastTapAt = 0;
 let lastTapPos = { x: 0, y: 0 };
+let gestureMoved = false;
+let gestureStart = { x: 0, y: 0 };
+let gestureMulti = false;
 
 function pointerPos(e) {
   const rect = viewport.getBoundingClientRect();
@@ -361,6 +489,13 @@ viewport.addEventListener("pointerdown", (e) => {
   const pos = pointerPos(e);
   pointers.set(e.pointerId, pos);
   viewport.classList.add("is-panning");
+  if (pointers.size === 1) {
+    gestureMoved = false;
+    gestureMulti = false;
+    gestureStart = pos;
+  } else {
+    gestureMulti = true;
+  }
   if (pointers.size === 1) {
     const anchor = reanchorPan(pos, { tx, ty });
     panX = anchor.panX;
@@ -374,7 +509,9 @@ viewport.addEventListener("pointerdown", (e) => {
 
 viewport.addEventListener("pointermove", (e) => {
   if (!pointers.has(e.pointerId)) return;
-  pointers.set(e.pointerId, pointerPos(e));
+  const movedPos = pointerPos(e);
+  pointers.set(e.pointerId, movedPos);
+  if (Math.hypot(movedPos.x - gestureStart.x, movedPos.y - gestureStart.y) > 8) gestureMoved = true;
   if (pointers.size === 1) {
     const pos = pointers.get(e.pointerId);
     const next = applyPan(pos, { panX, panY });
@@ -404,14 +541,16 @@ function endPointer(e) {
     if (dt > 0 && dt < 320 && dist < 28) {
       const target = scale < maxScale * 0.5 ? Math.min(maxScale, scale * 2.5) : Math.max(minScale, scale / 2.5);
       const next = zoomAt({ tx, ty, scale }, pos, target);
-      scale = next.scale;
-      tx = next.tx;
-      ty = next.ty;
-      applyTransform();
+      setTransform(next);
       lastTapAt = 0;
     } else {
       lastTapAt = now;
       lastTapPos = pos;
+      // A tap on the overview zooms to the cabinet itself.
+      const circuit = e.target?.closest?.("[data-circuit]");
+      if (!gestureMoved && !gestureMulti && !circuit && !cabinetIsReadable()) {
+        fitCabinet();
+      }
     }
     return;
   }
@@ -457,7 +596,10 @@ searchEl.addEventListener("input", () => applySearch(searchEl.value));
 
 window.addEventListener("resize", () => {
   applyTransform();
+  updateTabScrollCue();
+  updateZoomHint();
 });
+tabsEl.addEventListener("scroll", updateTabScrollCue, { passive: true });
 
 const manifestUrl = "./panels/manifest.json";
 const manifest = await fetch(manifestUrl).then((r) => {
@@ -489,6 +631,7 @@ window.__panelsApp = {
   },
   jump: (z) => jumpTo(z),
   load: (id) => loadPanel(id),
+  cabinetReadable: () => cabinetIsReadable(),
 };
 
 window.__panelsTransform = {
