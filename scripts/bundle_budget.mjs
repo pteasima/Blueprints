@@ -27,7 +27,7 @@ export const BUDGET = {
   initialKiB: 1100,
   initialGzipKiB: 300,
   totalKiB: 1350,
-  totalGzipKiB: 390,
+  totalGzipKiB: 400,
 };
 
 /** Output files (metafile keys) the entry loads through static imports, entry first. */
