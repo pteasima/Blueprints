@@ -99,6 +99,20 @@ Current GLBs on main (`8814ae1`, 2027-01-01); file sizes above use MiB (1,048,57
 | `ground_floor.gridfinity.glb` | 2,728,756 | 153.4 | 2,139,888 | 588,840 | 16,824 |
 | `ground_floor.blind.glb` | 121,604 | 8.1 | 94,696 | 26,880 | 768 |
 
+**Obývák budget (2027-01-01).** `docs/models/obyvak.glb` is now checked by `node scripts/model_budget.mjs` and by the `model-budget` workflow, which also runs when that GLB changes. The model itself is unchanged. Limits are about 1.2× the export measured on main (`8814ae1`). Per-element limits are higher than the ground floor because `plenum_wool` has 13,676 triangles and 2,544 faces; the 38 `bass_anchor` nodes together have 19,000 triangles.
+
+| limit | `obyvak.glb` today / max |
+| --- | ---: |
+| nodes | 743 / 900 |
+| element meshes (mesh nodes) | 742 / 900 |
+| draws after the merge (element × material) | 742 / 900 |
+| CAD faces (glTF primitives) | 9,700 / 12,000 |
+| triangles | 95,304 / 115,000 |
+| materials | 42 / 52 |
+| file size | 8.48 / 10 MB |
+| triangles in the heaviest element | 13,676 / 16,500 |
+| faces in the element with the most | 2,544 / 3,100 |
+
 The main GLB is 142 triangles below its 55,000 triangle limit. Put additional bulk detail in a separate layer or simplify existing elements.
 
 2026-11-20 d: the island's MERIVOBOX inner drawers brought the layer to 33 plates and over its face, triangle and size limits (21,723 faces, 69,276 triangles, 14.2 MB). The plates are now exported as one unfused compound of the floor and ribs each (same look, one material) instead of a fused solid: 5,166 faces, 10,332 triangles, 3.2 MB. No limit was raised. Nodes are 34 / 40.

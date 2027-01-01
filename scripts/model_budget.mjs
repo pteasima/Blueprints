@@ -32,6 +32,13 @@ export const BUDGETS = {
     nodes: 50, meshNodes: 50, draws: 50, faces: 400, triangles: 2000,
     materials: 4, megabytes: 2, maxNodeTriangles: 200, maxNodeFaces: 50,
   },
+  // Living room (obyvak). Measured 2027-01-01: 95,304 triangles.
+  // Per-element limits are higher than the ground floor because plenum_wool
+  // alone has 13,676 triangles and 2,544 faces. About 1.2x today's export.
+  "docs/models/obyvak.glb": {
+    nodes: 900, meshNodes: 900, draws: 900, faces: 12000, triangles: 115000,
+    materials: 52, megabytes: 10, maxNodeTriangles: 16500, maxNodeFaces: 3100,
+  },
 };
 
 export function glbJson(buf) {

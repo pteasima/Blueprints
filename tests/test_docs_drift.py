@@ -143,7 +143,7 @@ def test_drift_checks_detect_stale_text():
     )
 
     text = (ROOT / ".github/workflows/model-budget.yml").read_text()
-    stale = text.replace("three GLBs", "two GLBs")
+    stale = text.replace("four GLBs", "two GLBs")
     assert stale != text
     assert any("comment says 2 GLBs" in e for e in workflow_comment_errors(stale, files))
 
