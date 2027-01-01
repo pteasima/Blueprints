@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<meta name="theme-color" content="#f4f1ec" media="(prefers-color-scheme: light)"/>
+<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)"/>
+<title>Blueprints</title>
+<link rel="icon" href="hub/favicon.svg" type="image/svg+xml"/>
+<link rel="icon" href="hub/favicon.ico" sizes="32x32"/>
+<link rel="apple-touch-icon" href="hub/apple-touch-icon.png"/>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f1ec;
+    --fg: #1c1c1e;
+    --muted: #5c5c60;
+    --card: #ffffff;
+    --line: #e2ddd5;
+    --accent: #9a5b2e;
+    --thumb: #ebe6de;
+    --shadow: 0 1px 2px rgba(40, 30, 20, 0.06), 0 6px 18px rgba(40, 30, 20, 0.05);
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1e;
+      --fg: #f5f5f7;
+      --muted: #a1a1a6;
+      --card: #2c2c2e;
+      --line: #3a3a3c;
+      --accent: #e0a36b;
+      --thumb: #3a3a3c;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    color: var(--fg);
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main {
+    width: min(72rem, 100%);
+    margin: 0 auto;
+    padding: calc(1.5rem + var(--safe-t)) 1rem calc(2.5rem + var(--safe-b));
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 0.25rem 0 1.5rem;
+  }
+  .brand img { width: 44px; height: 44px; border-radius: 11px; flex: none; }
+  h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .tagline { margin: 0.2rem 0 0; font-size: 0.95rem; color: var(--muted); }
+  .jump {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 0 -1rem 0.5rem;
+    padding: 0.25rem 1rem 0.5rem;
+  }
+  .jump a {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--fg);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  section { margin-top: 1.75rem; scroll-margin-top: 1rem; }
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  a.web {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-height: 3.5rem;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  a.web:focus-visible, .jump a:focus-visible, .links a:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
+  .thumb {
+    flex: none;
+    width: 7.25rem;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background: var(--thumb);
+    border-right: 1px solid var(--line);
+    align-self: stretch;
+    height: auto;
+  }
+  .thumb.blank {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-size: 1.6rem;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    padding: 0.6rem 0;
+    flex: 1;
+  }
+  .title { font-size: 1.05rem; font-weight: 600; line-height: 1.25; }
+  .detail { font-size: 0.86rem; color: var(--muted); line-height: 1.3; }
+  .chevron {
+    flex: none;
+    padding-right: 0.9rem;
+    color: var(--muted);
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+  .links { border-top: 1px solid var(--line); }
+  .links summary {
+    cursor: pointer;
+    padding: 0.65rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--accent);
+    min-height: 2.75rem;
+  }
+  .links ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 0.5rem 0.6rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: 0.25rem;
+  }
+  .links a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 8px;
+    color: var(--fg);
+    text-decoration: none;
+    font-size: 0.92rem;
+  }
+  .links a:hover, a.web:hover .title { color: var(--accent); }
+  .docs .thumb { width: 3.5rem; aspect-ratio: 1; border-right: 0; margin: 0.5rem 0 0.5rem 0.75rem; border-radius: 10px; align-self: center; }
+  .empty { margin: 0; padding: 1rem; text-align: center; color: var(--muted); }
+  footer { margin-top: 2.5rem; color: var(--muted); font-size: 0.82rem; text-align: center; }
+  @media (min-width: 40rem) {
+    main { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .jump { margin-left: -1.5rem; margin-right: -1.5rem; padding-left: 1.5rem; padding-right: 1.5rem; }
+    h1 { font-size: 2.1rem; }
+    /* Fixed-width tracks + auto-fit: empty tracks collapse, so a section with
+       fewer cards than fit is centred instead of hugging the left edge. */
+    .grid {
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 17rem));
+      justify-content: center;
+      gap: 1rem;
+    }
+    .card a.web { flex-direction: column; align-items: stretch; gap: 0; flex: 1; }
+    .thumb {
+      width: 100%;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      align-self: auto;
+    }
+    .thumb.blank { min-height: 6rem; }
+    .text { padding: 0.8rem 1rem 0.9rem; }
+    .chevron { display: none; }
+    .docs .grid { grid-template-columns: repeat(auto-fit, minmax(18rem, 22rem)); }
+    .docs .card a.web { flex-direction: row; align-items: center; gap: 0.75rem; }
+    .docs .thumb { width: 3.25rem; margin: 0.6rem 0 0.6rem 0.75rem; border-bottom: 0; }
+    .docs .text { padding: 0.6rem 0.75rem 0.6rem 0; }
+  }
+  @media (hover: hover) {
+    .card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .card:hover { transform: translateY(-2px); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="brand">
+    <img src="hub/favicon.svg" alt="" width="44" height="44"/>
+    <div>
+      <h1>Blueprints</h1>
+      <p class="tagline">RD Šíma · 3D models, drawings and tools</p>
+    </div>
+  </header>
+  <nav class="jump" aria-label="Sections">
+    <a href="#models">3D models</a>
+    <a href="#electrical">Electrical &amp; panels</a>
+    <a href="#switch-playground">Switch Playground</a>
+    <a href="#studies">Studies &amp; renders</a>
+    <a href="#docs">Docs &amp; downloads</a>
+  </nav>
+  <section id="models" aria-labelledby="models-title">
+    <h2 id="models-title">3D models</h2>
+    <div class="grid">
+    <div class="card">
+      <a class="web" href="viewer/?m=ground_floor">
+        <img class="thumb" src="hub/model-ground-floor.webp" alt="" width="480" height="320" loading="eager" decoding="async" fetchpriority="high"/>
+        <span class="text"><span class="title">RD Šíma 1.NP</span><span class="detail">Whole house · ground floor</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+    </div>
+    <div class="card">
+      <a class="web" href="viewer/?m=obyvak">
+        <img class="thumb" src="hub/model-obyvak.webp" alt="" width="480" height="320" loading="eager" decoding="async" fetchpriority="high"/>
+        <span class="text"><span class="title">Obývák</span><span class="detail">Living room · roof and soffit</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+    </div>
+    </div>
+  </section>
+  <section id="electrical" aria-labelledby="electrical-title">
+    <h2 id="electrical-title">Electrical &amp; panels</h2>
+    <div class="grid">
+    <div class="card">
+      <a class="web" href="panels.html">
+        <img class="thumb" src="hub/panels.webp" alt="" width="480" height="320" loading="lazy" decoding="async"/>
+        <span class="text"><span class="title">Panel schematics</span><span class="detail">DIN rail layouts, four panels</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+    </div>
+    <div class="card">
+      <a class="web" href="electrical/1.11.html">
+        <img class="thumb" src="hub/plan-1-11.webp" alt="" width="480" height="320" loading="lazy" decoding="async"/>
+        <span class="text"><span class="title">1.11 Ložnice — půdorys</span><span class="detail">Electrical plan, as approved</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+    </div>
+    <div class="card">
+      <a class="web" href="previews/electrical/1.02.png">
+        <img class="thumb" src="hub/electrical-plans.webp" alt="" width="480" height="320" loading="lazy" decoding="async"/>
+        <span class="text"><span class="title">Electrical plans by room</span><span class="detail">Field devices in each room</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+      <details class="links">
+        <summary>All rooms (22)</summary>
+        <ul>
+        <li><a href="previews/electrical/1.01.png">1.01 Zádveří</a></li>
+        <li><a href="previews/electrical/1.02.png">1.02 Obývací pokoj+KK</a></li>
+        <li><a href="previews/electrical/1.03.png">1.03 Spíž</a></li>
+        <li><a href="previews/electrical/1.04.png">1.04 Technická místnost</a></li>
+        <li><a href="previews/electrical/1.05.png">1.05 Chodba</a></li>
+        <li><a href="previews/electrical/1.06.png">1.06 WC</a></li>
+        <li><a href="previews/electrical/1.07.png">1.07 Koupelna</a></li>
+        <li><a href="previews/electrical/1.08.png">1.08 Prádelna</a></li>
+        <li><a href="previews/electrical/1.09.png">1.09 Koupelna</a></li>
+        <li><a href="previews/electrical/1.10.png">1.10 Šatna</a></li>
+        <li><a href="electrical/1.11.html">1.11 Ložnice — půdorys</a></li>
+        <li><a href="previews/electrical/1.12.png">1.12 Pokoj</a></li>
+        <li><a href="previews/electrical/1.13.png">1.13 Pokoj</a></li>
+        <li><a href="previews/electrical/1.14.png">1.14 Pokoj</a></li>
+        <li><a href="previews/electrical/1.15.png">1.15 Pracovna</a></li>
+        <li><a href="previews/electrical/1.16.png">1.16 Garáž</a></li>
+        <li><a href="previews/electrical/1.17.png">1.17 Chodba</a></li>
+        <li><a href="previews/electrical/1.19.png">1.19 WC</a></li>
+        <li><a href="previews/electrical/1.20.png">1.20 Koupelna</a></li>
+        <li><a href="previews/electrical/1.21.png">1.21 Koupelna</a></li>
+        <li><a href="previews/electrical/1.22.png">1.22 Předsíň</a></li>
+        <li><a href="previews/electrical/1.23.png">1.23 Pokoj s kuchyňským koutem</a></li>
+        </ul>
+      </details>
+    </div>
+    </div>
+  </section>
+  <section id="switch-playground" aria-labelledby="switch-playground-title">
+    <h2 id="switch-playground-title">Switch Playground</h2>
+    <div class="grid">
+    <div class="card">
+      <a class="web" href="switch-lab.html">
+        <img class="thumb" src="hub/switch-playground.webp" alt="" width="480" height="320" loading="lazy" decoding="async"/>
+        <span class="text"><span class="title">Switch Playground</span><span class="detail">Switch gestures and lighting states</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+    </div>
+    </div>
+  </section>
+  <section id="studies" aria-labelledby="studies-title">
+    <h2 id="studies-title">Studies &amp; renders</h2>
+    <div class="grid">
+    <div class="card">
+      <a class="web" href="previews/obyvak-contractor/05-overall-section.png">
+        <img class="thumb" src="hub/obyvak-contractor.webp" alt="" width="480" height="320" loading="lazy" decoding="async"/>
+        <span class="text"><span class="title">Obývák contractor sheets</span><span class="detail">Sections, soffit, false ridge and cutaway</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+      <details class="links">
+        <summary>All sheets (8)</summary>
+        <ul>
+        <li><a href="previews/obyvak-contractor/01-left-slope-section.png">01 Left slope section</a></li>
+        <li><a href="previews/obyvak-contractor/02-right-slope-section.png">02 Right slope section</a></li>
+        <li><a href="previews/obyvak-contractor/03-right-slope-bay.png">03 Right slope bay</a></li>
+        <li><a href="previews/obyvak-contractor/04-soffit-lid.png">04 Soffit lid</a></li>
+        <li><a href="previews/obyvak-contractor/05-overall-section.png">05 Overall section</a></li>
+        <li><a href="previews/obyvak-contractor/06-false-ridge-joint.png">06 False ridge joint</a></li>
+        <li><a href="previews/obyvak-contractor/07-cutaway-3d.png">07 Cutaway 3D</a></li>
+        <li><a href="previews/obyvak-contractor/08-left-hangers-detail.png">08 Left hangers detail</a></li>
+        </ul>
+      </details>
+    </div>
+    <div class="card">
+      <a class="web" href="previews/obyvak-subframe-3d.png">
+        <img class="thumb" src="hub/obyvak-subframe.webp" alt="" width="480" height="320" loading="lazy" decoding="async"/>
+        <span class="text"><span class="title">Obývák timber subframe</span><span class="detail">Subframe 3D view, seat and sections</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+      <details class="links">
+        <summary>All views (6)</summary>
+        <ul>
+        <li><a href="previews/obyvak-subframe-3d.png">Subframe 3D</a></li>
+        <li><a href="previews/obyvak-subframe-seat.png">Subframe seat</a></li>
+        <li><a href="previews/obyvak-subframe-section-bay.png">Section bay</a></li>
+        <li><a href="previews/obyvak-subframe-section-plates.png">Section plates</a></li>
+        <li><a href="previews/obyvak-subframe-section-rafter.png">Section rafter</a></li>
+        <li><a href="previews/obyvak-two-plates.png">Two plates</a></li>
+        </ul>
+      </details>
+    </div>
+    <div class="card">
+      <a class="web" href="acoustics/layout-plan.png">
+        <img class="thumb" src="hub/acoustics.webp" alt="" width="480" height="320" loading="lazy" decoding="async"/>
+        <span class="text"><span class="title">Obývák acoustics</span><span class="detail">Room modes, T60 and absorber layouts</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+      <details class="links">
+        <summary>More (5)</summary>
+        <ul>
+        <li><a href="acoustics/layout-plan.png">Layout plan</a></li>
+        <li><a href="acoustics/layout-compare.png">Layout compare</a></li>
+        <li><a href="acoustics/obyvak-wave-modes.png">Wave modes</a></li>
+        <li><a href="acoustics/obyvak-tune-t60.png">T60 tuning</a></li>
+        <li><a href="acoustics/LAYOUT.md">Layout notes</a></li>
+        </ul>
+      </details>
+    </div>
+    <div class="card">
+      <a class="web" href="previews/bathroom-1.20/bathroom-plan.png">
+        <img class="thumb" src="hub/bathrooms.webp" alt="" width="480" height="320" loading="lazy" decoding="async"/>
+        <span class="text"><span class="title">Bathroom tiling</span><span class="detail">1.20 and 1.07 plans, elevations and sections</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+      <details class="links">
+        <summary>More (6)</summary>
+        <ul>
+        <li><a href="previews/bathroom-1.20/bathroom-plan.png">1.20 plan</a></li>
+        <li><a href="previews/bathroom-1.20/bathroom-section-door.png">1.20 section door</a></li>
+        <li><a href="previews/bathroom-1.20/bathroom-section-diagonal.png">1.20 section diagonal</a></li>
+        <li><a href="previews/bathroom-1.07/bath107-plan.png">1.07 plan</a></li>
+        <li><a href="previews/bedroom-1.11/plan.png">1.11 plan</a></li>
+        <li><a href="previews/bedroom-1.11/architecture.png">1.11 architecture</a></li>
+        </ul>
+      </details>
+    </div>
+    <div class="card">
+      <a class="web" href="previews/materials/swatches.png">
+        <img class="thumb" src="hub/materials.webp" alt="" width="480" height="320" loading="lazy" decoding="async"/>
+        <span class="text"><span class="title">Material swatches</span><span class="detail">Surfaces used by the Realistic view</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+    </div>
+    </div>
+  </section>
+  <section id="docs" class="docs" aria-labelledby="docs-title">
+    <h2 id="docs-title">Docs &amp; downloads</h2>
+    <div class="grid">
+    <div class="card">
+      <a class="web" href="skladba.html">
+        <span class="thumb blank" aria-hidden="true">≡</span>
+        <span class="text"><span class="title">Obývák — skladba materiálu</span><span class="detail">Excel and CSV for Numbers</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+    </div>
+    <div class="card">
+      <a class="web" href="obyvak-zmeny-kusovniku.pdf">
+        <span class="thumb blank" aria-hidden="true">≡</span>
+        <span class="text"><span class="title">Obývák — změny kusovníku</span><span class="detail">Bill-of-materials changes (PDF)</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+    </div>
+    <div class="card">
+      <a class="web" href="electrical/CableRoutes.md">
+        <span class="thumb blank" aria-hidden="true">≡</span>
+        <span class="text"><span class="title">Cable routes</span><span class="detail">Pilot cable routes for 1.11 and 1.12</span></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+    </div>
+    </div>
+  </section>
+  <footer>Blueprints · generated from the model repository</footer>
+</main>
+</body>
+</html>
