@@ -175,16 +175,43 @@ export function attachRenderLoop(ctx) {
         if (!ext) return;
         pageHideLoss = ext;
         ext.loseContext();
+        schedulePageHideRestore();
       } catch (err) {
         console.warn("Blueprints: releasing WebGL on page exit failed", err);
       }
     });
     window.addEventListener("pageshow", (event) => {
       if (!event.persisted || !pageHideLoss) return;
+      restorePageHideLoss();
+    });
+
+    // A page can come back without a persisted pageshow: iOS may fire
+    // pagehide when the app is backgrounded or the tab is suspended, and the
+    // return then only shows up as visibilitychange (or the next touch).
+    // A context lost through WEBGL_lose_context stays lost until
+    // restoreContext() is called, so without this the view would stay blank.
+    // Give a persisted pageshow 2 s to restore first, then restore ourselves.
+    function restorePageHideLoss() {
+      if (!pageHideLoss) return;
       const ext = pageHideLoss;
       pageHideLoss = null;
-      ext.restoreContext();
+      if (ctx.renderer.getContext().isContextLost()) ext.restoreContext();
+    }
+    /** @type {ReturnType<typeof setTimeout> | 0} */
+    let pageHideRestoreTimer = 0;
+    function schedulePageHideRestore() {
+      if (!pageHideLoss || pageHideRestoreTimer || document.visibilityState === "hidden") return;
+      pageHideRestoreTimer = setTimeout(() => {
+        pageHideRestoreTimer = 0;
+        if (document.visibilityState !== "hidden") restorePageHideLoss();
+      }, 2000);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") schedulePageHideRestore();
     });
+    window.addEventListener("focus", schedulePageHideRestore);
+    window.addEventListener("pointerdown", schedulePageHideRestore, true);
+    window.addEventListener("touchstart", schedulePageHideRestore, true);
   }
 
   function tick() {

@@ -111,7 +111,7 @@ Petr has reported iPhone crashes (2027-01-01). Mobile Safari can drop a WebGL co
 
 Leaving Realistic frees its catalogue textures, sun shadow map, staging floor and per-placement world-UV geometry (realistic.js). The decoded texture images remain cached for the next entry, which re-uploads them unchanged. Previously the catalogue textures and shadow map stayed on the GPU in Solid mode, and shared door geometries were cloned again on every Realistic entry because BufferGeometry.copy shares userData.
 
-Switching models navigates through the hub to another page; the viewer loads one model per page. On-demand layers are added once and stay for that page's lifetime. On pagehide, the viewer releases its WebGL context so a page kept in the back/forward cache does not hold GPU memory while the next model loads. A persisted page restores the context on pageshow.
+Switching models navigates through the hub to another page; the viewer loads one model per page. On-demand layers are added once and stay for that page's lifetime. On pagehide, the viewer releases its WebGL context so a page kept in the back/forward cache does not hold GPU memory while the next model loads. A persisted page restores the context on pageshow. If the page is visible and no persisted pageshow restored it, the viewer restores the context itself 2 s after pagehide, or 2 s after the page becomes visible again or is touched, so a pagehide that is not followed by a persisted pageshow (for example iOS suspending the tab) cannot leave the view blank.
 
 node scripts/smoke-webgl-recovery.mjs checks these paths at 390×844 with 4× CPU throttling and runs in the webgl lane of viewer-js.
 

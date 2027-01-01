@@ -425,6 +425,28 @@ try {
     assert.ok(diff(beforePixels, await pixels()) < 0.005, "cached page picture restored");
   });
 
+  await run("pagehide without persisted pageshow", async () => {
+    // iOS can fire pagehide when the app is backgrounded or the tab is
+    // suspended and return without a persisted pageshow. The page is still
+    // visible here, so the fallback must restore the context by itself.
+    const beforePixels = await pixels();
+    await page.evaluate(() => {
+      window.__fallbackRestored = false;
+      document.querySelector("canvas").addEventListener("webglcontextrestored", () => { window.__fallbackRestored = true; }, { once: true });
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+    });
+    await page.waitForFunction(() => document.querySelector("canvas").getContext("webgl2").isContextLost(), null, { timeout: 30000 });
+    await page.waitForTimeout(1000);
+    assert.equal(await page.evaluate(() => window.__fallbackRestored), false, "fallback waits about 2 s for a persisted pageshow");
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await page.waitForFunction(() => window.__fallbackRestored, null, { timeout: 10000 });
+    const after = await settle("pagehide fallback");
+    assert.ok(after.geometries > 0, "fallback redraws");
+    assert.ok(diff(beforePixels, await pixels()) < 0.005, "picture restored without persisted pageshow");
+    const note = await page.evaluate(() => { const n = document.getElementById("bp-context-loss"); return Boolean(n && !n.hidden); });
+    assert.equal(note, false, "restoring note hidden after fallback");
+  });
+
   if (process.env.SMOKE_MODEL_SWITCH || process.argv.includes("--models")) {
     await run("model switch", async () => {
       await setMode("realistic", "switch: ground floor realistic");
