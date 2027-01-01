@@ -112,6 +112,71 @@ try {
   });
   if (pinchOk !== "ok") throw new Error(`pinch focal check: ${pinchOk}`);
 
+
+  // Phone usability: scroll cue, 44px targets, cabinet framing, tap zoom, search zoom.
+  // iPhone 13 descriptor is 390x664; the phone check uses 390x844.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => {
+    window.__panelsApp.search("");
+    return window.__panelsApp.load("panel-1");
+  });
+  const phone = await page.evaluate(() => {
+    const tabs = document.getElementById("tabs");
+    const wrap = document.getElementById("tabs-wrap");
+    const small = [...document.querySelectorAll("button, a, input")]
+      .filter((el) => !el.hidden && el.getClientRects().length)
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        return { text: (el.textContent || el.getAttribute("placeholder") || el.tagName).trim().slice(0, 32), w: r.width, h: r.height };
+      })
+      .filter((t) => t.w < 43.5 || t.h < 43.5);
+    const enc = document.querySelector("#canvas svg #enclosure").getBoundingClientRect();
+    return {
+      overflow: tabs.scrollWidth > tabs.clientWidth + 2,
+      cue: wrap.classList.contains("can-scroll-right"),
+      small,
+      readable: window.__panelsApp.cabinetReadable(),
+      encW: enc.width,
+      encBottom: enc.bottom,
+      scale: window.__panelsApp.scale(),
+    };
+  });
+  if (!phone.overflow) throw new Error("panel tabs should overflow at phone width");
+  if (!phone.cue) throw new Error("panel tabs should show a scroll cue when they overflow");
+  if (phone.small.length) throw new Error("tap targets under 44px: " + JSON.stringify(phone.small));
+  if (!phone.readable) throw new Error("phone should open on a readable cabinet view");
+  if (phone.encW < 220) throw new Error("cabinet too small on phone: " + phone.encW);
+  if (phone.encBottom > 844 + 1) throw new Error("cabinet extends below the phone screen: " + phone.encBottom);
+
+  await page.evaluate(() => window.__panelsApp.jump("fit"));
+  const fitScale = await page.evaluate(() => window.__panelsApp.scale());
+  const vpBox = await page.locator("#viewport").boundingBox();
+  await page.touchscreen.tap(vpBox.x + vpBox.width * 0.5, vpBox.y + 36);
+  await page.waitForTimeout(150);
+  const tapped = await page.evaluate(() => ({
+    scale: window.__panelsApp.scale(),
+    readable: window.__panelsApp.cabinetReadable(),
+  }));
+  if (!(tapped.scale > fitScale * 1.4) || !tapped.readable) {
+    throw new Error("tap should zoom to the cabinet, fit=" + fitScale + " tap=" + JSON.stringify(tapped));
+  }
+
+  await page.evaluate(() => window.__panelsApp.jump("cabinet"));
+  const beforeSearch = await page.evaluate(() => window.__panelsApp.scale());
+  const searchHits = await page.evaluate(() => window.__panelsApp.search("C180"));
+  const afterSearch = await page.evaluate(() => {
+    const svg = document.querySelector("#canvas svg");
+    const vp = document.getElementById("viewport").getBoundingClientRect();
+    const dev = svg.querySelector("#P1-D4184-45") || svg.querySelector(".searchable.is-hit");
+    const r = dev ? dev.getBoundingClientRect() : null;
+    const visible = !!r && r.bottom > vp.top && r.top < vp.bottom && r.right > vp.left && r.left < vp.right;
+    return { scale: window.__panelsApp.scale(), visible, id: dev ? dev.id : "" };
+  });
+  if (!(searchHits > 0)) throw new Error("search C180 lost its hits");
+  if (!(afterSearch.scale > beforeSearch * 1.3) || !afterSearch.visible) {
+    throw new Error("search should zoom to the matching device: " + JSON.stringify({ beforeSearch, afterSearch }));
+  }
+
   const shot = join(outDir, "panels-smoke.png");
   await page.screenshot({ path: shot, fullPage: true });
   results.push(shot);

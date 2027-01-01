@@ -108,7 +108,7 @@ html, body {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 2.1rem;
+  width: 2.6rem;
   pointer-events: none;
   opacity: 0;
   z-index: 1;
@@ -327,3 +327,35 @@ html, body {
   .zoom-hint { display: block; }
   .zoom-hint[hidden] { display: none; }
 }
+
+@media (max-width: 959px) {
+  /* Keep the framed cabinet inside the first screen. The old 72vh box
+     started below the tabs and toolbar, so its lower part sat off-screen. */
+  .viewport {
+    height: min(68vh, calc(100svh - 22rem));
+    min-height: 280px;
+  }
+}
+
+.tabs-cue {
+  display: none;
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-55%);
+  z-index: 2;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--bg) 70%, transparent);
+}
+.tabs-wrap.can-scroll-right .tabs-cue { display: flex; }
