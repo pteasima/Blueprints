@@ -80,9 +80,11 @@ jobs:
         run: git lfs pull --include="docs/models/*.glb"
 
       - uses: actions/setup-python@v7
+        id: setup-python
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: pyproject.toml
 
       - name: Cache apt packages
         uses: actions/cache@v4
@@ -132,8 +134,34 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
 
+      # Installed wheels, keyed on pyproject.toml and the exact Python patch
+      # version. setup-python's pip cache only stores downloads; unpacking the
+      # wheels (cadquery-ocp, gmsh, usd-core, ...) took ~22 s per shard.
+      # On an exact hit the install below only refreshes the editable link.
+      - name: Locate Python site-packages
+        id: site-packages
+        run: echo "path=$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache installed Python packages
+        id: py-site
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.site-packages.outputs.path }}
+          key: py-site-v1-${{ runner.os }}-${{ runner.arch }}-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('pyproject.toml') }}
+
       - name: Install project dependencies
-        run: python -m pip install -e ".[dev]"
+        env:
+          PY_SITE_HIT: ${{ steps.py-site.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          # Editable install records this checkout's path, so refresh it even on
+          # a hit. Any failed import check falls back to the full install.
+          if [ "$PY_SITE_HIT" = "true" ] && python -c "import build123d, cairosvg, gmsh, ifcopenshell, pxr, pytest" && python -m pip install -e . --no-deps; then
+            echo "Reused cached site-packages"
+          else
+            python -m pip install -e ".[dev]"
+          fi
+          python -c "import blueprints, build123d, cairosvg, gmsh, ifcopenshell, pxr, pytest; print(blueprints.__file__)"
 
       - name: Check USD bindings
         if: matrix.shard.id == 'rest'

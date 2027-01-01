@@ -170,9 +170,60 @@ jobs:
           restore-keys: |
             playwright-${{ runner.os }}-
 
+      # The browser cache above already restores Chromium, but --with-deps
+      # still ran apt-get update and installed 9 font packages on every run
+      # (11-40 s). Cache those packages' files and put them back on a hit.
+      # The key adds the Playwright version and the runner image, because the
+      # dependency list comes from Playwright and the image.
+      - name: Read Playwright version
+        if: matrix.lane != 'unit'
+        id: pw-version
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright system dependencies
+        if: matrix.lane != 'unit'
+        id: pw-deps
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/playwright-deps
+          key: playwright-deps-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.ImageOS }}-${{ env.ImageVersion }}-${{ steps.pw-version.outputs.version }}
+
       - name: Install Playwright Chromium
         if: matrix.lane != 'unit'
-        run: npx playwright install chromium --with-deps
+        env:
+          PW_DEPS_HIT: ${{ steps.pw-deps.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          deps="$HOME/.cache/playwright-deps"
+          restored=false
+          if [ "$PW_DEPS_HIT" = "true" ] && [ -f "$deps/.ready" ] && [ -f "$deps/rootfs.tar" ]; then
+            if sudo tar -xf "$deps/rootfs.tar" -C /; then
+              sudo fc-cache -f >/dev/null 2>&1 || true
+              restored=true
+            else
+              echo "::warning::Could not restore cached Playwright system dependencies; installing them with apt"
+            fi
+          fi
+          if [ "$restored" = "true" ]; then
+            npx playwright install chromium
+          else
+            npx playwright install chromium --with-deps
+            # Save the files of the packages --with-deps added, for the next run.
+            rm -rf "$deps"
+            mkdir -p "$deps"
+            pkgs="fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable xfonts-utils"
+            : > "$deps/files.txt"
+            for pkg in $pkgs; do
+              { dpkg -L "$pkg" 2>/dev/null || true; } | while IFS= read -r f; do
+                if [ -f "$f" ] || [ -L "$f" ]; then echo ".$f"; fi
+              done >> "$deps/files.txt"
+            done
+            if [ -s "$deps/files.txt" ]; then
+              sudo tar -cf "$deps/rootfs.tar" -C / --files-from="$deps/files.txt"
+              sudo chown -R "$(id -u):$(id -g)" "$deps"
+              touch "$deps/.ready"
+            fi
+          fi
 
       - name: Publish viewer shell into docs/
         if: matrix.lane != 'unit'
