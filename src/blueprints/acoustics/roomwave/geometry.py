@@ -138,9 +138,8 @@ def _shoelace(poly: list[tuple[float, float]]) -> float:
 def load_shape() -> Shape:
     """Build the acoustic section from the current obývák parameters."""
     import sys
-    from pathlib import Path
 
-    root = Path(__file__).resolve().parents[4]
+    from blueprints.repo_paths import REPO_ROOT as root
     models = str(root / "models")
     if models not in sys.path:
         sys.path.insert(0, models)

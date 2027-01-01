@@ -35,6 +35,7 @@ from blueprints.acoustics.roomwave.boundaries import (
 )
 from blueprints.acoustics.roomwave.geometry import Fill, Q_SUB, Variant, load_shape
 from blueprints.acoustics.roomwave.mesh import Mesh, mesh_room
+from blueprints.repo_paths import REPO_ROOT
 
 # Third octaves used for the evenness score and the tables.
 BANDS: tuple[float, ...] = (
@@ -43,7 +44,7 @@ BANDS: tuple[float, ...] = (
 )
 MINERAL = 12_000.0
 FLEX = 8_000.0
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = REPO_ROOT
 OUT = ROOT / "docs" / "acoustics"
 ARTIFACTS = Path("/opt/cursor/artifacts")
 

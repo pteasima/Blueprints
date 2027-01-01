@@ -55,8 +55,9 @@ from blueprints.acoustics.roomwave.validate import (
     uniform_sabine_error,
 )
 from blueprints.acoustics.panel import weighted_band_alpha
+from blueprints.repo_paths import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = REPO_ROOT
 OUT = ROOT / "docs" / "acoustics"
 ARTIFACTS = Path("/opt/cursor/artifacts")
 
