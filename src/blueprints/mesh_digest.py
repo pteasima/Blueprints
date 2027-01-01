@@ -313,8 +313,31 @@ def digest_path(path: Path) -> dict[str, Any]:
     raise ValueError(f"unsupported mesh format: {path}")
 
 
+def format_digest(data: dict[str, Any]) -> str:
+    """Format a digest as valid JSON with one compact line per node/mesh/material.
+
+    Keeps committed mesh goldens ~20x fewer lines and ~55% fewer bytes than
+    full ``indent=2`` while staying 1-line-per-part diffable in git.
+    """
+    lines = ["{"]
+    items = list(data.items())
+    for i, (key, val) in enumerate(items):
+        comma = "," if i < len(items) - 1 else ""
+        k = json.dumps(key, ensure_ascii=False)
+        if isinstance(val, list) and val and all(isinstance(x, dict) for x in val):
+            lines.append(f"  {k}: [")
+            for j, elem in enumerate(val):
+                ecomma = "," if j < len(val) - 1 else ""
+                lines.append(f"    {json.dumps(elem, separators=(',', ':'), ensure_ascii=False)}{ecomma}")
+            lines.append(f"  ]{comma}")
+        else:
+            lines.append(f"  {k}: {json.dumps(val, separators=(',', ':'), ensure_ascii=False)}{comma}")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
 def digest_text(path: Path) -> str:
-    return json.dumps(digest_path(path), indent=2, ensure_ascii=False) + "\n"
+    return format_digest(digest_path(path))
 
 
 def main(argv: list[str] | None = None) -> int:

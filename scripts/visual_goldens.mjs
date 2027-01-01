@@ -51,6 +51,12 @@ for (const f of ["index.html", "panels.html", "switch-lab.html", "viewer/index.h
     throw new Error(`missing docs/${f} — run python3 scripts/build-preview-hub.py`);
   }
 }
+const obyvakGlb = join(docs, "models/obyvak.glb");
+if (!existsSync(obyvakGlb) || readFileSync(obyvakGlb).subarray(0, 4).toString() !== "glTF") {
+  throw new Error(
+    "docs/models/obyvak.glb is missing or a Git LFS pointer; run: git lfs pull --include='docs/models/obyvak.glb'",
+  );
+}
 
 const server = createServer((req, res) => {
   let path = decodeURIComponent(new URL(req.url || "/", "http://127.0.0.1").pathname);
@@ -107,8 +113,13 @@ try {
     } else if (view.wait === "viewer") {
       await page.waitForSelector("#sheet", { timeout: 20000 });
       await page.waitForSelector("canvas", { timeout: 20000 });
-      // First WebGL frame. A missing model still leaves the chrome, which is
-      // what this shot locks; the canvas itself is allowed a wider tolerance.
+      // Parts appear only after the GLB parses. An LFS pointer leaves the
+      // chrome up and paints a JSON error instead of the model.
+      await page.waitForFunction(
+        () => (document.querySelector("#parts")?.textContent || "").includes("Shell"),
+        null,
+        { timeout: 60000 },
+      );
       await page.waitForTimeout(1500);
     }
     const shot = join(outDir, `${view.id}.png`);
