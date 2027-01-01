@@ -6,7 +6,13 @@ room halves of the bedside doubles) for actuators `C16-B`, `C18-B`,
 `C46-B` ([SwitchBindings.json](../../vendor/home-core/SwitchBindings.json),
 [docs/Home.md](../Home.md)). The other five motors (`C61-B`, `C66-B`,
 `C92-B`, `C95-B`, `C130-B`) share the same Z90 product and viewer
-plumbing; their switch bindings land when Home wires those rooms.
+plumbing. Since 2027-01-01 Home binds each of them to every indoor light
+rocker of its room (`C61-B` in 1.12: `C33-V`, `C35-V`; `C66-B` at the
+1.13 window: `C38-V`, `C39-V`; `C92-B` in 1.14: `C44-V`, `C45-V`;
+`C95-B` at the 1.15 window: `C77-V`, `C78-V`, `NC-1.15-V`; `C130-B` in
+1.23: `C118-V`, `C122-V-1`), so every modelled blind can be driven from
+the 3D model. Source: Petr, 2027-01-01, "merge the switch behavior and
+apply it to the blueprints model (so I can actually controll blinds etc.)".
 
 ## Sources
 
