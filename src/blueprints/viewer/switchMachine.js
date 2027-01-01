@@ -251,10 +251,12 @@ export async function createSwitchRuntime(opts) {
     const t = nowFn();
     let holdProgress = null;
     let idleCountdown = null;
-    if (entry.heldSince != null && /_HELD$/.test(stateName)) {
+    // Playground grammar: no state name ends in _HELD; a hold is in progress
+    // exactly while the rocker is held (as in docs/switch-lab-machine.js).
+    if (entry.heldSince != null) {
       holdProgress = Math.min(1, Math.max(0, (t - entry.heldSince) / 500));
     }
-    if (isBlindsModeState(stateName)) {
+    if (isModeIdleState(stateName)) {
       const entered = entry._blindIdleSince ?? t;
       idleCountdown = Math.min(1, Math.max(0, (t - entered) / 10000));
     }
@@ -277,6 +279,11 @@ export async function createSwitchRuntime(opts) {
     };
   }
 
+  /** Blinds and brightness modes both leave after 10 s without activity. */
+  function isModeIdleState(name) {
+    return isBlindsModeState(name) || name === "BRIGHTNESS" || (typeof name === "string" && name.startsWith("BRIGHT_RAMP_"));
+  }
+
   function rememberState(entry, result) {
     const prev = entry._state;
     entry._state = result.state;
@@ -285,10 +292,24 @@ export async function createSwitchRuntime(opts) {
     if (result.state !== prev && result.lastTransition >= 0) {
       entry.lastTransitionAt = nowFn();
     }
-    if (isBlindsModeState(result.state) && !isBlindsModeState(prev)) {
+    if (isModeIdleState(result.state) && !isModeIdleState(prev)) {
       entry._blindIdleSince = nowFn();
     }
-    if (!isBlindsModeState(result.state)) entry._blindIdleSince = null;
+    if (!isModeIdleState(result.state)) entry._blindIdleSince = null;
+    // Resolution (Home core, 2027-01-01): while a blind moves or brightness
+    // ramps, the 10 s inactivity exit keeps restarting; it starts when motion ends.
+    const out = result.output;
+    if (isBlindsModeState(result.state) && (Number(out?.blind_motion) || 0) !== 0) {
+      entry._blindIdleSince = nowFn();
+    }
+    if (typeof result.state === "string" && result.state.startsWith("BRIGHT_RAMP_")) {
+      entry._blindIdleSince = nowFn();
+    }
+  }
+
+  /** Presses and releases inside blinds/brightness mode restart the 10 s idle exit. */
+  function noteModeActivity(entry, at) {
+    if (isModeIdleState(entry._state)) entry._blindIdleSince = at;
   }
 
   function recordActions(entry, result) {
@@ -469,6 +490,7 @@ export async function createSwitchRuntime(opts) {
     const entry = ensureEntry(globalId, rocker, at);
     entry.heldSince = at;
     entry.heldPosition = position;
+    noteModeActivity(entry, at);
     return applyHandle(nodeKey(globalId, rocker), entry, entry.node.handle(inputName(position, "press"), at));
   }
 
@@ -485,7 +507,12 @@ export async function createSwitchRuntime(opts) {
     const pos = position || entry.heldPosition || "up";
     entry.heldSince = null;
     entry.heldPosition = null;
-    return applyHandle(key, entry, entry.node.handle(inputName(pos, "release"), at));
+    const result = applyHandle(key, entry, entry.node.handle(inputName(pos, "release"), at));
+    // The release itself may have entered the mode or acted inside it.
+    if (isModeIdleState(entry._state)) {
+      entry._blindIdleSince = at;
+    }
+    return result;
   }
 
   /** Press then release in one go (inspector tap / walk pick). */
