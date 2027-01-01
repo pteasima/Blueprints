@@ -21,6 +21,12 @@ def _stl_tolerance(shape: Shape | Compound) -> float:
     return 1e-3
 
 
+# Viewer GLB only. STL keeps OCCT's default angular deflection (0.1 rad).
+# 0.18 rad cuts a cylinder that is 500 triangles at 0.1 rad to 276, which is
+# enough headroom on the ground floor without changing CAD, IFC or STEP.
+GLB_ANGULAR_DEFLECTION = 0.18
+
+
 def export_shape(
     shape: Shape | Compound,
     model_name: str,
@@ -121,7 +127,7 @@ def write_glb(
             unit=Unit.MM,
             binary=True,
             linear_deflection=tol,
-            angular_deflection=0.1,
+            angular_deflection=GLB_ANGULAR_DEFLECTION,
         )
     finally:
         _restore_labels(saved)
