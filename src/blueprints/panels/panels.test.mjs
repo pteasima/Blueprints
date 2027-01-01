@@ -150,6 +150,18 @@ for (const panelNumber of [1, 2, 3, 4]) {
 const manifest = JSON.parse(readFileSync(join(root, "docs/panels/manifest.json"), "utf8"));
 assert.equal(manifest.panels.length, 4);
 assert.equal(manifest.panels.filter((p) => p.placementOpen).length, 2, "panels 3+4 placement open");
+// Regression (#223 dropped these): the ground-floor viewer only draws the
+// panel-schematics layer for panels whose placement has an origin.
+for (const id of ["panel-1", "panel-2"]) {
+  const panel = manifest.panels.find((p) => p.id === id);
+  const place = panel?.placement;
+  assert.ok(
+    Array.isArray(place?.origin) && place.origin.length === 2 && place.origin.every(Number.isFinite),
+    `${id} manifest placement.origin missing: panel schematics would vanish from the viewer`,
+  );
+  assert.ok(!place.open && !panel.placementOpen, `${id} placement must not be open`);
+  assert.ok(Number(place.widthM) > 0 && Number(place.heightM) > 0, `${id} placement size missing`);
+}
 assert.ok(manifest.panels[0].provisionalSize, "panel 1 size remains provisional (BOM)");
 assert.match(
   String(manifest.panels[0].sizeNote || ""),

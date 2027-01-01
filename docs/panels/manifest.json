@@ -29,8 +29,21 @@
       "boardSynced": true,
       "sizeNote": "Panel 1 real hardware 800 x 1403.9 x 450 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 / Waveshare / D4184 / M457V blinds / Eaton Z-SD230-BS; provisional); 3D board box Width/Height/Depth synced.",
       "placement": {
-        "open": false,
-        "provisionalSize": true
+        "origin": [
+          16.077,
+          11.475
+        ],
+        "elevation": 1.05,
+        "refDirection": [
+          1,
+          0
+        ],
+        "boardId": "RS-1",
+        "widthM": 0.8,
+        "heightM": 1.4039,
+        "depthM": 0.45,
+        "provisionalSize": true,
+        "boardSynced": true
       },
       "summary": {
         "fixtures": 100,
@@ -184,8 +197,21 @@
       "boardSynced": true,
       "sizeNote": "Panel 2 real hardware 600 x 1267.9 x 300 mm (PTFIX / Flex Mini / Mean Well XDR-960E-24 / Waveshare / D4184 / M457V blinds / Eaton Z-SD230-BS; provisional); 3D board box Width/Height/Depth synced.",
       "placement": {
-        "open": false,
-        "provisionalSize": true
+        "origin": [
+          6.702,
+          10.025
+        ],
+        "elevation": 1.2,
+        "refDirection": [
+          -1,
+          0
+        ],
+        "boardId": "RS-2",
+        "widthM": 0.6,
+        "heightM": 1.2679,
+        "depthM": 0.3,
+        "provisionalSize": true,
+        "boardSynced": true
       },
       "summary": {
         "fixtures": 75,
