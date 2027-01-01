@@ -95,7 +95,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [unit, inspector, home, pages]
+        lane: [unit, inspector, home, pages, framing]
     defaults:
       run:
         working-directory: src/blueprints/viewer
@@ -110,7 +110,7 @@ jobs:
         if: matrix.lane != 'unit'
         working-directory: .
         run: |
-          if [ "${{ matrix.lane }}" = "pages" ]; then
+          if [ "${{ matrix.lane }}" = "pages" ] || [ "${{ matrix.lane }}" = "framing" ]; then
             git lfs pull --include="docs/models/*.glb"
           else
             git lfs pull --include="docs/models/ground_floor.glb,docs/models/ground_floor.gridfinity.glb,docs/models/ground_floor.blind.glb"
@@ -199,12 +199,12 @@ jobs:
       # Phone framing: default camera fits the model, one-row phone toolbar,
       # no scene label under the toolbar (scripts/smoke-viewer-framing.mjs).
       - name: Smoke viewer framing and phone toolbar
-        if: matrix.lane == 'pages'
+        if: matrix.lane == 'framing'
         working-directory: .
         run: node scripts/smoke-viewer-framing.mjs
 
       - name: Upload viewer framing screenshots
-        if: always() && matrix.lane == 'pages'
+        if: always() && matrix.lane == 'framing'
         uses: actions/upload-artifact@v4
         with:
           name: viewer-framing

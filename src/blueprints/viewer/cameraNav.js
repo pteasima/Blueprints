@@ -523,7 +523,35 @@ export function attachCameraNav(ctx) {
       proj,
       view,
     };
-    const fit = fitToRect(p, rect);
+    let fit = fitToRect(p, rect);
+    let alignRight = false;
+    // On a short landscape phone the title and scale bar take a large share of
+    // the height. Use the full free height there; the title and scale are
+    // pinned on the left, so move the drawing toward the right.
+    if (ortho && ctx.fitSceneRect && h <= 500) {
+      const base = { ...readViewerInsets() };
+      if (ctx.editMode?.active) {
+        const e = ctx.editMode.getSafeInsets();
+        base.bottom = Math.max(base.bottom, e.bottom || 0);
+        base.right = Math.max(base.right, e.right || 0);
+      }
+      const b = projectedBounds(projectPoints(p));
+      const fullW = (2 * Math.max(1, w - base.left - base.right)) / w;
+      const fullH = (2 * Math.max(1, h - base.top - base.bottom)) / h;
+      const share = Math.max(
+        ((b.maxX - b.minX) * fit.zoomScale) / fullW,
+        ((b.maxY - b.minY) * fit.zoomScale) / fullH,
+      );
+      if (share < 0.8) {
+        const fullRect = safeRectNdc({ width: w, height: h }, base, 0.03);
+        const fullFit = fitToRect(p, fullRect);
+        if (fullFit.zoomScale > fit.zoomScale) {
+          Object.assign(rect, fullRect);
+          fit = fullFit;
+          alignRight = true;
+        }
+      }
+    }
     if (ortho) {
       ctx.viewZoom = Math.max((ctx.viewZoom || 1) * fit.zoomScale, 1e-6);
       view.zoom = ctx.viewZoom;
@@ -532,7 +560,11 @@ export function attachCameraNav(ctx) {
       p.dist = fit.dist;
     }
     cam.lookAt(target);
-    const off = centreOffset(projectedBounds(projectPoints(p)), rect, { width: w, height: h });
+    const fitted = projectedBounds(projectPoints(p));
+    const off = centreOffset(fitted, rect, { width: w, height: h });
+    if (alignRight) {
+      off.offX -= ((rect.x1 - rect.x0 - (fitted.maxX - fitted.minX)) * w) / 4;
+    }
     // Fractions of the viewport, so a user-adjusted view keeps its offset
     // proportionally when the window changes.
     ctx.fitOffX = off.offX / w;
