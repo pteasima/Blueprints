@@ -1,10 +1,9 @@
 """Golden / snapshot checks for committed generated artifacts.
 
 Regenerate from inputs (and cheap model helpers) and compare with the files
-under ``docs/``. Binary meshes (GLB / USDZ / STEP / STL) are intentionally not
-byte-compared — their contracts are the JSON sidecars and the model-budget /
-export pipeline tests. Panel SVG/YAML goldens live in
-``scripts/check_panel_goldens.mjs`` (same generator as ``generate_panels.mjs``).
+under ``docs/`` and ``tests/goldens/``. Committed GLBs are checked with a
+structural digest (``blueprints.mesh_digest``), not raw bytes. Panel SVG/YAML
+goldens live in ``scripts/check_panel_goldens.mjs``.
 
 Commands::
 
@@ -30,6 +29,15 @@ from typing import Any, Callable
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MODELS_DIR = REPO_ROOT / "docs" / "models"
+GOLDENS_DIR = REPO_ROOT / "tests" / "goldens"
+MESH_GOLDENS = GOLDENS_DIR / "meshes"
+
+COMMITTED_GLBS = (
+    "obyvak.glb",
+    "ground_floor.glb",
+    "ground_floor.blind.glb",
+    "ground_floor.gridfinity.glb",
+)
 
 
 def _ensure_models_on_path() -> None:
@@ -157,6 +165,118 @@ def _blinds_text() -> str:
     return _json_text(_meta().get("blind_motions") or [])
 
 
+def _require_glb(path: Path) -> None:
+    head = path.read_bytes()[:64]
+    if head.startswith(b"version https://git-lfs"):
+        raise RuntimeError(
+            f"{path.relative_to(REPO_ROOT)} is a Git LFS pointer; "
+            "run: git lfs pull --include='docs/models/*.glb'"
+        )
+    if not head.startswith(b"glTF"):
+        raise RuntimeError(f"{path.relative_to(REPO_ROOT)} is not a GLB")
+
+
+def _mesh_digest_producer(filename: str) -> Callable[[], str]:
+    def produce() -> str:
+        from blueprints.mesh_digest import digest_text
+
+        path = MODELS_DIR / filename
+        _require_glb(path)
+        return digest_text(path)
+
+    return produce
+
+
+def _hub_html_text() -> str:
+    """Regenerate the Pages hub HTML without rewriting committed docs pages.
+
+    ``docs/index.html`` stays gitignored. The golden is the generated markup.
+    Model links depend on GLB *files* existing (LFS pointers count).
+    """
+    import blueprints.preview_hub as ph
+
+    # write_preview_hub writes docs/index.html. Snapshot and restore so a
+    # golden check does not leave a generated hub in the working tree... the
+    # file is gitignored, so leaving it is fine. Compare the generated text.
+    path = ph.write_preview_hub()
+    return path.read_text(encoding="utf-8")
+
+
+def _joint_svg_text() -> str:
+    return _export_2d("obyvak_joint", "svg")
+
+
+def _joint_dxf_digest_text() -> str:
+    return _export_2d("obyvak_joint", "dxf")
+
+
+_EXPORT_2D_CACHE: dict[tuple[str, str], str] = {}
+
+
+def _export_2d(module_name: str, kind: str) -> str:
+    """Regenerate one 2D export into a temp dir and normalize it."""
+    cached = _EXPORT_2D_CACHE.get((module_name, kind))
+    if cached is not None:
+        return cached
+    import importlib
+    import tempfile
+
+    import blueprints.export_utils as eu
+    from blueprints.export_goldens import normalize_dxf, normalize_svg
+    from blueprints.export_utils import export_section
+
+    _ensure_models_on_path()
+    mod = importlib.import_module(module_name)
+    shape, _meta_ignored = mod.build()
+    with tempfile.TemporaryDirectory() as tmp:
+        previous = eu.EXPORTS_DIR
+        eu.EXPORTS_DIR = Path(tmp)
+        try:
+            # Annotate needs the SVG even when the golden under test is the DXF.
+            paths = export_section(shape, module_name, formats=("svg", "dxf"))
+            annot = getattr(mod, "annotate", None)
+            if callable(annot):
+                annot(paths.get("svg"), paths.get("dxf"), None)
+            svg_raw = paths["svg"].read_text(encoding="utf-8")
+            dxf_raw = paths["dxf"].read_text(encoding="utf-8")
+        finally:
+            eu.EXPORTS_DIR = previous
+    _EXPORT_2D_CACHE[(module_name, "svg")] = normalize_svg(svg_raw)
+    _EXPORT_2D_CACHE[(module_name, "dxf")] = _dxf_geometry_text(normalize_dxf(dxf_raw))
+    return _EXPORT_2D_CACHE[(module_name, kind)]
+
+
+def _dxf_geometry_text(text: str) -> str:
+    """Stable DXF contract: layer names plus rounded coordinate multiset."""
+    from collections import Counter
+
+    lines = text.splitlines()
+    coords: list[tuple[str, float]] = []
+    layers: list[str] = []
+    i = 0
+    while i < len(lines) - 1:
+        code = lines[i].strip()
+        value = lines[i + 1]
+        if code in {"10", "20", "30", "11", "21", "31"}:
+            try:
+                coords.append((code, round(float(value), 4)))
+            except ValueError:
+                pass
+            i += 2
+            continue
+        if code == "8":
+            layers.append(value.strip())
+        i += 1
+    payload = {
+        "layers": dict(sorted(Counter(layers).items())),
+        "coords": [
+            {"code": code, "value": value, "count": count}
+            for (code, value), count in sorted(Counter(coords).items())
+        ],
+    }
+    return _json_text(payload)
+
+
 def catalog() -> list[Golden]:
     return [
         Golden(
@@ -232,6 +352,37 @@ def catalog() -> list[Golden]:
             "build",
             "requires ground_floor.build()",
         ),
+        Golden(
+            "preview-hub",
+            GOLDENS_DIR / "preview-hub.html",
+            _hub_html_text,
+            "fast",
+            "generated docs/index.html (gitignored)",
+        ),
+        Golden(
+            "joint.svg",
+            GOLDENS_DIR / "obyvak_joint.model.svg",
+            _joint_svg_text,
+            "build",
+            "normalized regenerate of exports/obyvak_joint/model.svg",
+        ),
+        Golden(
+            "joint.dxf",
+            GOLDENS_DIR / "obyvak_joint.model.dxf.json",
+            _joint_dxf_digest_text,
+            "build",
+            "DXF geometry digest; timestamps and GUIDs ignored",
+        ),
+        *[
+            Golden(
+                f"mesh.{name}",
+                MESH_GOLDENS / f"{name}.digest.json",
+                _mesh_digest_producer(name),
+                "fast",
+                "structural GLB digest of the committed Pages mesh",
+            )
+            for name in COMMITTED_GLBS
+        ],
     ]
 
 

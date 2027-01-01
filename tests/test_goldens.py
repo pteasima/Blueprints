@@ -66,6 +66,26 @@ def test_each_fast_golden_has_stable_producer():
         assert diff.status == "ok", f"{golden.id}: {diff.detail}"
 
 
+def test_committed_joint_svg_matches_normalized_golden():
+    """Published joint drawing stays aligned with the normalized golden."""
+    from blueprints.export_goldens import normalize_svg
+
+    committed = normalize_svg((ROOT / "exports/obyvak_joint/model.svg").read_text(encoding="utf-8"))
+    golden = (ROOT / "tests/goldens/obyvak_joint.model.svg").read_text(encoding="utf-8")
+    assert committed == golden
+
+
+@pytest.mark.slow
+def test_joint_export_goldens_match_regenerate():
+    from blueprints.goldens import check_one
+
+    for golden in catalog():
+        if golden.id not in {"joint.svg", "joint.dxf"}:
+            continue
+        diff = check_one(golden)
+        assert diff.status == "ok", diff.detail
+
+
 def test_panel_goldens_match_regenerate():
     """docs/panels SVG/YAML/manifest match scripts/generate_panels.mjs output."""
     if shutil.which("node") is None:

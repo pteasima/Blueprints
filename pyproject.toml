@@ -26,6 +26,8 @@ dependencies = [
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.8",
+    # USDZ digest tests and ARKit export both import pxr.
+    "usd-core>=24.11",
 ]
 
 [project.scripts]

@@ -44,6 +44,23 @@ def _section_to_xy(shape: Shape) -> Shape:
     return shape.rotate(Axis.X, -90)
 
 
+def _piece_sort_key(shape: Shape) -> tuple:
+    """Stable order for pieces that share a layer.
+
+    OCC compound children are not insertion-ordered across processes, so two
+    exports of the same section can swap sibling paths. Sort by rounded
+    bounding box, then label, so SVG/DXF goldens stay comparable.
+    """
+    box = shape.bounding_box()
+    return (
+        round(float(box.min.X), 4),
+        round(float(box.min.Y), 4),
+        round(float(box.max.X), 4),
+        round(float(box.max.Y), 4),
+        str(shape.label or ""),
+    )
+
+
 def export_section(
     shape: Shape | Compound,
     model_name: str,
@@ -58,6 +75,8 @@ def export_section(
     for child in _section_children(shape):
         name = child.label or "visible"
         grouped.setdefault(name, []).append(_section_to_xy(child))
+    for pieces in grouped.values():
+        pieces.sort(key=_piece_sort_key)
 
     layer_names = [n for n in SECTION_LAYER_ORDER if n in grouped]
     layer_names.extend(n for n in grouped if n not in layer_names)
