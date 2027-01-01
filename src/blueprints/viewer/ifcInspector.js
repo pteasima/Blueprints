@@ -849,9 +849,21 @@ export function mountIfcInspector(opts) {
           opts.onVisibility();
           render();
         };
-        button.addEventListener("pointerdown", start);
-        button.addEventListener("pointerup", end);
-        button.addEventListener("pointercancel", end);
+        button.addEventListener("pointerdown", (ev) => {
+          start(ev);
+          // The panel re-renders on every state-machine change, and the Switch
+          // Playground grammar (Home core, 2027-01-01) changes it on animation
+          // ticks (fades, flashes). A re-render replaces this button, so its own
+          // pointerup never arrives and the rocker stayed held. Track the
+          // release on the window for the duration of the hold instead.
+          const finish = (e) => {
+            window.removeEventListener("pointerup", finish, true);
+            window.removeEventListener("pointercancel", finish, true);
+            end(e);
+          };
+          window.addEventListener("pointerup", finish, true);
+          window.addEventListener("pointercancel", finish, true);
+        });
         button.addEventListener("pointerleave", end);
       } else {
         let used = false;
