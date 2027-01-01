@@ -141,17 +141,32 @@ Other heavy groups on main (bb58c41), primitives: bathroom grout 1,182 (5.7 %; 1
 - `dist/viewer.js` and `dist/chunks/*.js`: ES modules for the Pages site. `docs/viewer/index.html` loads the entry with `import()` next to the GLB fetch, so the two download in parallel. `preview_hub.ensure_viewer_shell` copies the build into `docs/viewer/` and stamps `./viewer.js?v=<hash of the entry and every chunk>`; chunk names carry esbuild's content hash, so they need no stamp.
 - `viewer.iife.js`: one classic script with the same code (esbuild inlines the `import()` calls), embedded by the self-contained HTML export (`export_utils.html._viewer_iife`).
 
-**Lazy chunks.** Features that the first picture does not need are loaded with `import()`:
+**Lazy chunks.** Features that the first picture does not need are loaded with `import()`. Measured on 2027-01-01 from main (`8814ae1`) with `npm run build -- --meta`. Each row is the listed output file itself; shared dependencies are separate files.
 
-| chunk | loads | size |
-| --- | --- | ---: |
-| edit mode (`editMode.js` and its session modules, TransformControls, fixture and cable edits) | right after `mountViewer` (it also draws cable routes for the Parts leaf and `?cables=1`) | 90 KiB |
-| walk (`walkMode.js`, `walkPhysics.js`, three-mesh-bvh) | right after `mountViewer`; a saved walk pose re-enters once it is in | 63 KiB |
-| measure (`measure.js`) | right after `mountViewer` | 13 KiB |
-| Realistic catalogue parser (`catalogueYaml.js`, js-yaml) | when Realistic is first chosen | 43 KiB |
-| AR export (`USDZExporter`, fflate) | on the first AR tap | 25 KiB |
+| chunk | loads | size | gzip |
+| --- | --- | ---: | ---: |
+| edit mode (`editMode.js` and its session modules, TransformControls, fixture and cable edits) | right after `mountViewer` (it also draws cable routes for the Parts leaf and `?cables=1`) | 89.7 KiB | 26.8 KiB |
+| walk (`walkMode.js`, `walkPhysics.js`, three-mesh-bvh) | right after `mountViewer`; a saved walk pose re-enters once it is in | 63.4 KiB | 22.3 KiB |
+| measure (`measure.js`) | right after `mountViewer` | 13.2 KiB | 5.2 KiB |
+| Realistic catalogue parser (`catalogueYaml.js`, js-yaml) | when Realistic is first chosen | 42.7 KiB | 14.5 KiB |
+| AR export (`USDZExporter`, fflate) | on the first AR tap | 24.8 KiB | 9.7 KiB |
+| switch machine (`switchMachine.js`) | when the IFC index contains Home devices | 25.3 KiB | 8.6 KiB |
+| Home core (`HomeCore.wasm`) | by the switch machine | 17.9 KiB | 7.9 KiB |
+| switch controls (`switchControls.js`) | by the switch machine | 8.0 KiB | 3.4 KiB |
+| outbox drain (`outboxDrain.js`) | by the switch machine | 0.2 KiB | 0.2 KiB |
+| shared outbox dependency | by the switch machine and outbox drain | 4.3 KiB | 1.9 KiB |
 
-`editMode`, `walk` and `measureTool` in `main.js` were already nullable everywhere, so until a chunk arrives its button does nothing. `BlueprintsViewer.edit` and `BlueprintsViewer.walk` are getters (null until loaded) and `BlueprintsViewer.featuresReady` resolves when the three start-up chunks are in, for headless checks. The person-height helpers and `yawPitchOf` that the entry needs moved to `walkBasics.js`; `walkPhysics.js` and `walkMode.js` re-export them. Not split: the IFC inspector (14 KiB, mounted at start-up) and Drawing (2 KiB).
+Current bundle totals and the offline export (minified; gzip at level 9, summed per file as in `scripts/bundle_budget.mjs`):
+
+| JS (2027-01-01) | files | size | gzip |
+| --- | ---: | ---: | ---: |
+| loaded before the first picture | 8 | 984.5 KiB | 276.0 KiB |
+| all ES modules | 18 | 1,274.1 KiB | 376.5 KiB |
+| offline `viewer.iife.js` (not counted in the ES module budget) | 1 | 1,305.6 KiB | 383.5 KiB |
+
+`editMode`, `walk` and `measureTool` in `main.js` were already nullable everywhere, so until a chunk arrives its button does nothing. `BlueprintsViewer.edit` and `BlueprintsViewer.walk` are getters (null until loaded) and `BlueprintsViewer.featuresReady` resolves when the three start-up chunks are in, for headless checks. The person-height helpers and `yawPitchOf` that the entry needs moved to `walkBasics.js`; `walkPhysics.js` and `walkMode.js` re-export them. Not split: the IFC inspector (14.9 KiB of minified module code, mounted at start-up) and Drawing (2.5 KiB).
+
+**Initial code-splitting measurement (2026-11-27):**
 
 | JS (minified) | before (one IIFE) | after |
 | --- | ---: | ---: |
@@ -160,7 +175,7 @@ Other heavy groups on main (bb58c41), primitives: bathroom grout 1,182 (5.7 %; 1
 
 three.js itself is 581 KiB of the 936. Headless Chrome, iPhone profile (390×844 at 3×, 4× CPU throttle, 9 Mbit/s, uncompressed local server, Home off): time to the model shown 12.84 → 12.48 s (median of 3; most of it is the 7.3 MB GLB download), JS heap 125 → 117 MB. Every view, Realistic, walk (and walk restored after a reload), edit mode, measure and AR export behave as before; screenshots of Shaded and Realistic match pixel for pixel outside the top bar.
 
-**Budget.** `node scripts/bundle_budget.mjs` (after `npm run build -- --meta`) reads esbuild's metafile and fails when the start-up JS (the entry and every chunk it imports statically) or all JS together is over its limit, raw and gzipped. Limits, about 1.15× today: start-up 1,100 KiB / 300 KiB gzip, total 1,350 KiB / 390 KiB gzip. `viewer-js` runs it on every pull request that touches the viewer. A new heavy feature should usually be another lazy chunk (`loadFeature` in `viewerBoot.js`, called from `main.js`) rather than a raised limit.
+**Budget.** `node scripts/bundle_budget.mjs` (after `npm run build -- --meta`) reads esbuild's metafile and fails when the start-up JS (the entry and every chunk it imports statically) or all JS together is over its limit, raw and gzipped. Limits, set to about 1.15× the numbers on 2026-11-27: start-up 1,100 KiB / 300 KiB gzip, total 1,350 KiB / 390 KiB gzip. The 2027-01-01 build is within all four limits; the smallest remaining margin is total gzip (13.5 KiB). `viewer-js` runs it on every pull request that touches the viewer. A new heavy feature should usually be another lazy chunk (`loadFeature` in `viewerBoot.js`, called from `main.js`) rather than a raised limit.
 
 ## GLB compression: measured, not adopted (2026-11-27)
 
