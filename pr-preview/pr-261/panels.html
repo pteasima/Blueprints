@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>Panel schematics — Blueprints</title>
+<link rel="stylesheet" href="./panels.css?v=a83f4393b1"/>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Panel schematics</h1>
+      <p class="banner" id="banner">PROVISIONAL — wiring &amp; pinout subject to final spec</p>
+    </div>
+    <nav class="links" aria-label="Related">
+      <a href="./">Hub</a>
+      <a href="./viewer/?m=ground_floor&amp;panel-schematics=1">3D viewer</a>
+      <a href="./switch-lab.html">Switch Lab</a>
+      <a href="./electrical/CableRoutes.md">Cable routes</a>
+    </nav>
+  </header>
+
+  <div class="tabs-wrap" id="tabs-wrap">
+    <div class="tabs" role="tablist" aria-label="Panels" id="tabs"></div>
+    <span class="tabs-cue" aria-hidden="true">›</span>
+  </div>
+
+  <div class="toolbar">
+    <div class="jumps" id="jumps">
+      <button type="button" data-jump="fit">Fit</button>
+      <button type="button" data-jump="cabinet">Cabinet</button>
+      <button type="button" data-jump="upper">Upper / PSUs</button>
+      <button type="button" data-jump="electronics">Electronics / ESPs</button>
+      <button type="button" data-jump="field">WAGO field</button>
+      <button type="button" data-jump="mains">Mains 230 V</button>
+      <button type="button" data-jump="detail">Pinouts</button>
+    </div>
+    <label class="search">
+      <span>Search</span>
+      <input id="search" type="search" placeholder="C180, C12-S, ESP1…" autocomplete="off" enterkeyhint="search"/>
+    </label>
+  </div>
+
+  <main class="stage" id="stage" aria-label="Panel schematic">
+    <div class="viewport" id="viewport">
+      <p class="zoom-hint" id="zoom-hint">Tap or pinch to zoom the cabinet</p>
+      <div class="canvas" id="canvas"></div>
+    </div>
+    <aside class="meta" id="meta" aria-live="polite"></aside>
+  </main>
+
+  <p class="footnote">
+    Generated from <code>ground_floor.ifc.json</code> by <code>scripts/generate_panels.mjs</code>.
+    True-scale DIN (18 mm = 1M). See <a href="./design/panels.md">design/panels.md</a>.
+  </p>
+
+  <script type="module" src="./panels-app.js?v=17dd21e602"></script>
+</body>
+</html>
