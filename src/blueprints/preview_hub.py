@@ -91,7 +91,10 @@ _HUB_HTML = """<!DOCTYPE html>
   }
   .jump a {
     flex: none;
-    padding: 0.45rem 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
     border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--card);
@@ -187,8 +190,10 @@ _HUB_HTML = """<!DOCTYPE html>
     gap: 0.25rem;
   }
   .links a {
-    display: block;
-    padding: 0.55rem 0.6rem;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.6rem;
     border-radius: 8px;
     color: var(--fg);
     text-decoration: none;
@@ -202,7 +207,13 @@ _HUB_HTML = """<!DOCTYPE html>
     main { padding-left: 1.5rem; padding-right: 1.5rem; }
     .jump { margin-left: -1.5rem; margin-right: -1.5rem; padding-left: 1.5rem; padding-right: 1.5rem; }
     h1 { font-size: 2.1rem; }
-    .grid { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
+    /* Fixed-width tracks + auto-fit: empty tracks collapse, so a section with
+       fewer cards than fit is centred instead of hugging the left edge. */
+    .grid {
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 17rem));
+      justify-content: center;
+      gap: 1rem;
+    }
     .card a.web { flex-direction: column; align-items: stretch; gap: 0; flex: 1; }
     .thumb {
       width: 100%;
@@ -213,7 +224,7 @@ _HUB_HTML = """<!DOCTYPE html>
     .thumb.blank { min-height: 6rem; }
     .text { padding: 0.8rem 1rem 0.9rem; }
     .chevron { display: none; }
-    .docs .grid { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+    .docs .grid { grid-template-columns: repeat(auto-fit, minmax(18rem, 22rem)); }
     .docs .card a.web { flex-direction: row; align-items: center; gap: 0.75rem; }
     .docs .thumb { width: 3.25rem; margin: 0.6rem 0 0.6rem 0.75rem; border-bottom: 0; }
     .docs .text { padding: 0.6rem 0.75rem 0.6rem 0; }
