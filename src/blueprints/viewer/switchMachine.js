@@ -633,8 +633,11 @@ export async function mountSwitchMachine(ctx) {
     applyBlinds: (blindIds, posPct, motion) => {
       // Same optimistic path as lights; live WindowCovering state applies
       // once canApplyRemote allows it (homeInteractions.applyLiveDevice).
+      // blinds.js calls onFrame() (setting ctx.viewDirty) only when a cloth
+      // actually updates visually, respecting its slow-GPU paceTimer. Setting
+      // ctx.viewDirty here on every 20 ms wasm tick bypassed paceTimer and
+      // saturated SwiftShader with back-to-back renders.
       ctx.blinds?.setActuators?.(blindIds, posPct, motion, (gid) => ctx.ifcIndex.elements[gid]?.id);
-      ctx.viewDirty = true;
     },
   });
 

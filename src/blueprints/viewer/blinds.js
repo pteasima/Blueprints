@@ -86,6 +86,8 @@ export function createBlindControls(records, opts) {
   /** @type {ReturnType<typeof setTimeout> | null} */
   let paceTimer = null;
   let rafRequestedAt = 0;
+  let rafWasPaced = false;
+  let pacedCount = 0;
   let slowFrameMs = 0;
   const wallNow = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
@@ -199,26 +201,31 @@ export function createBlindControls(records, opts) {
     return Math.min(100, Math.max(0, entry.pct0 + delta));
   }
 
-  function requestNextRaf() {
+  function requestNextRaf(paced = false) {
     if (!requestFrame) return;
     rafRequestedAt = wallNow();
+    rafWasPaced = paced;
     raf = requestFrame(tick);
   }
 
   function scheduleNext() {
     if (raf != null || paceTimer != null || !requestFrame) return;
     const renderMs = Math.max(Number(opts.getLastRenderMs?.()) || 0, slowFrameMs);
-    if (renderMs > 45) {
+    if (renderMs > 45 && pacedCount < 10) {
       // Slow GPU / software WebGL (SwiftShader): yield between blind frames so
       // pointer events and timers run promptly instead of starving behind
       // back-to-back software renders. Fast GPUs stay on full 60 fps RAF.
+      // Every 10 paced frames, probe one unpaced rAF so a real GPU recovers
+      // after a one-off hiccup while SwiftShader stays paced.
+      pacedCount += 1;
       const delay = Math.min(500, Math.max(150, Math.round(renderMs * 2)));
       paceTimer = setTimeout(() => {
         paceTimer = null;
-        requestNextRaf();
+        requestNextRaf(true);
       }, delay);
     } else {
-      requestNextRaf();
+      pacedCount = 0;
+      requestNextRaf(false);
     }
   }
 
@@ -226,8 +233,14 @@ export function createBlindControls(records, opts) {
     raf = null;
     if (rafRequestedAt > 0) {
       const dt = wallNow() - rafRequestedAt;
+      const paced = rafWasPaced;
       rafRequestedAt = 0;
-      slowFrameMs = dt > 45 ? dt : slowFrameMs * 0.5;
+      rafWasPaced = false;
+      // A paced frame ran after paceTimer let the GPU drain, so its rAF wait
+      // (~16 ms) does not mean the GPU became fast; decaying slowFrameMs here
+      // caused SwiftShader to bounce back to 60 fps and stall every few frames.
+      if (dt > 45) slowFrameMs = Math.max(slowFrameMs, dt);
+      else if (!paced) slowFrameMs *= 0.5;
     }
     let needsFrame = false;
     const at = nowFn();

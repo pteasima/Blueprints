@@ -254,6 +254,26 @@ function holdController() {
   assert.equal(rt.snapshot(C10, "rocker").state, "LIGHT_TASK");
   assert.equal(rt.snapshot(C10, "rocker").held, false);
 
+  // Canvas onHoldStart / onHoldEnd forward PointerEvent.timeStamp to runtime.
+  const baseTs = performance.now();
+  const pressTs = [];
+  const origPress = rt.press;
+  const origRelease = rt.release;
+  rt.press = (gid, rocker, pos, at) => {
+    pressTs.push(["press", at]);
+    return origPress(gid, rocker, pos, at);
+  };
+  rt.release = (gid, rocker, pos, at) => {
+    pressTs.push(["release", at]);
+    return origRelease(gid, rocker, pos, at);
+  };
+  api.onHoldStart({ clientX: 10, clientY: 10, pointerId: 2, timeStamp: baseTs + 10 });
+  api.onHoldEnd({ clientX: 10, clientY: 10, pointerId: 2, timeStamp: baseTs + 80, cancelled: false });
+  assert.deepEqual(pressTs, [
+    ["press", baseTs + 10],
+    ["release", baseTs + 80],
+  ]);
+
   rt.destroy();
 }
 

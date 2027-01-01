@@ -1472,6 +1472,7 @@ export function createDoorController(opts) {
         clientX: ev.clientX,
         clientY: ev.clientY,
         pointerId: ev.pointerId,
+        timeStamp: ev.timeStamp,
       });
       if (hold) {
         gesture.hold = true;
@@ -1531,6 +1532,7 @@ export function createDoorController(opts) {
         clientX: ev.clientX,
         clientY: ev.clientY,
         pointerId: ev.pointerId,
+        timeStamp: ev.timeStamp,
         cancelled: false,
       });
       return;
@@ -1568,6 +1570,7 @@ export function createDoorController(opts) {
       clientX: g.x,
       clientY: g.y,
       pointerId: g.id,
+      timeStamp: ev.timeStamp,
       cancelled: true,
     });
   }

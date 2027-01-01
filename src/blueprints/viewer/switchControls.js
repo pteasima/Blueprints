@@ -123,7 +123,7 @@ export function attachSwitchControls(ctx, runtime) {
       position: claim.target.position,
       element: claim.element,
     };
-    beginPress(claim.element, claim.target);
+    beginPress(claim.element, claim.target, { at: eventTime(pt) });
     startHoldUi();
     return { suppressLongPress: focus.isFocused(claim.element.globalId) };
   }
@@ -138,7 +138,7 @@ export function attachSwitchControls(ctx, runtime) {
     if (!activeHold) return;
     const { element, rocker, position } = activeHold;
     activeHold = null;
-    endPress(element, { rocker, position });
+    endPress(element, { rocker, position }, { at: eventTime(detail) });
     ctx.switchUi?.refresh?.();
   }
 

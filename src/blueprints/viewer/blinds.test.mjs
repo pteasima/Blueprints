@@ -276,4 +276,53 @@ function blindElementIdsFromGlb(buf) {
   blinds.destroy();
 }
 
+// Slow-GPU pacing must not decay slowFrameMs on paced frames: after a >45 ms
+// frame is observed, subsequent paced frames keep yielding via paceTimer
+// instead of bouncing back to unpaced 60 fps requestAnimationFrame.
+{
+  const scene = new THREE.Scene();
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 0.05));
+  scene.add(mesh);
+  let rafCount = 0;
+  let simNow = 0;
+  const blinds = createBlindControls(
+    [{ id: "BL-PACE", actuator: "C-PACE", top: [0, 2, 0], closed_height_m: 2 }],
+    {
+      findMeshesById: (id) => (id === "BL-PACE" ? [mesh] : []),
+      getLastRenderMs: () => 120,
+      now: () => simNow,
+      requestFrame: () => {
+        rafCount += 1;
+        return rafCount;
+      },
+      cancelFrame: () => {},
+    },
+  );
+  blinds.setActuator("C-PACE", 50, 1);
+  // Slow renderMs (120 > 45) must schedule paceTimer, not immediate rAF.
+  assert.equal(rafCount, 0, "slow GPU uses paceTimer instead of immediate rAF");
+  // Continuing setActuator calls while paceTimer is armed must not repaint.
+  let frames = 0;
+  const blinds2 = createBlindControls(
+    [{ id: "BL-PACE2", actuator: "C-PACE2", top: [0, 2, 0], closed_height_m: 2 }],
+    {
+      findMeshesById: (id) => (id === "BL-PACE2" ? [mesh] : []),
+      getLastRenderMs: () => 120,
+      now: () => simNow,
+      onFrame: () => {
+        frames += 1;
+      },
+      requestFrame: () => 1,
+      cancelFrame: () => {},
+    },
+  );
+  blinds2.setActuator("C-PACE2", 50, 1);
+  assert.equal(frames, 1, "initial motion paints once");
+  simNow = 60;
+  blinds2.setActuator("C-PACE2", 49.9, 1);
+  assert.equal(frames, 1, "continuing motion while paceTimer is armed skips redundant repaint");
+  blinds.destroy();
+  blinds2.destroy();
+}
+
 console.log("blinds.test.mjs: ok");
