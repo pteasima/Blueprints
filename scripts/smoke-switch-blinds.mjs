@@ -70,19 +70,19 @@ const COMBO_GAP_MS = 100;
 const COMBO_GAP_MAX_MS = 350;
 async function comboDownUp(page, gapMs = COMBO_GAP_MS) {
   return page.evaluate(async (gapMs) => {
-    const press = async (text) => {
+    const press = (text) => {
       const b = [...document.querySelectorAll(".ifc-action")].find((x) => x.textContent === text);
       if (!b) throw new Error("missing action " + text);
       const r = b.getBoundingClientRect();
-      b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "mouse", button: 0, buttons: 1, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
+      const down = new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "mouse", button: 0, buttons: 1, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 });
+      b.dispatchEvent(down);
       window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "mouse", button: 0 }));
+      return down.timeStamp;
     };
-    await press("Down");
-    const t0 = performance.now();
+    const tDown = press("Down");
     await new Promise((r) => setTimeout(r, gapMs));
-    const gap = performance.now() - t0;
-    await press("Up");
-    return Math.round(gap);
+    const tUp = press("Up");
+    return Math.round(tUp - tDown);
   }, gapMs);
 }
 

@@ -846,7 +846,6 @@ export function mountIfcInspector(opts) {
           if (!holding) return;
           holding = false;
           action.onHoldEnd(ev);
-          opts.onVisibility();
         };
         button.addEventListener("pointerdown", (ev) => {
           start(ev);

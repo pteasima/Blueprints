@@ -272,5 +272,27 @@ assert.ok(boundBlindIds.has("25PHXKIb1TK9y4DRLd7PFd"));
 assert.ok(boundBlindIds.has("2tkbIonljPzfvcJ8qYLMnx"));
 assert.ok(boundBlindIds.has("0LUNTD8kPLG9jKqSMA4LXj"));
 
+// Delayed input timestamps: a quick Down-Up whose PointerEvent.timeStamp
+// values are 200 ms apart must enter BLINDS_IDLE even when JS processes them
+// >500 ms later (e.g. after a slow SwiftShader frame).
+{
+  let wall = 5000;
+  const lagRt = await createSwitchRuntime({ wasmBytes, now: () => wall });
+  lagRt.ensure(C10, "rocker", 1000);
+  // Wall clock is already 5600 ms (>450 ms combo & >500 ms long-press after 5000),
+  // but the hardware event timestamps are 5000, 5080, 5200, 5280.
+  wall = 5600;
+  lagRt.press(C10, "rocker", "down", 5000);
+  lagRt.release(C10, "rocker", "down", 5080);
+  lagRt.press(C10, "rocker", "up", 5200);
+  lagRt.release(C10, "rocker", "up", 5280);
+  assert.equal(
+    lagRt.snapshot(C10, "rocker").state,
+    "BLINDS_IDLE",
+    "Down-Up judged by event timestamps enters BLINDS_IDLE even when processed late",
+  );
+  lagRt.destroy();
+}
+
 syncRt.destroy();
 console.log("switchMachine.test.mjs: ok");
