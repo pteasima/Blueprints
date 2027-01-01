@@ -190,17 +190,29 @@ def _screw_solids(g, quads, y0: float, y1: float, spacing: float = 300.0) -> lis
 
 
 def _fuse_list(solids: list):
-    """One solid from many. Used when a sheet is cut by a crowd of hangers."""
-    acc = solids[0]
-    for solid in solids[1:]:
-        acc = acc.fuse(solid)
-    return acc
+    """One shape from many. Used when a sheet is cut by a crowd of hangers.
+
+    All solids go into one boolean: fusing them one by one rebuilds the whole
+    accumulated shape for every addition.
+    """
+    first = solids[0]
+    if len(solids) == 1:
+        return first
+    return first.fuse(*solids[1:])
 
 
 def _cut_away(solid: Solid, tools: list, label: str) -> Solid:
     """Remove tool volumes so roof packs sit on walls instead of through them."""
     out = solid
-    for tool in tools:
+    remaining = tools
+    if len(tools) > 1:
+        try:
+            out = solid.cut(*tools)
+            remaining = []
+        except Exception:
+            # If the combined boolean fails, fall back to one tool at a time.
+            remaining = tools
+    for tool in remaining:
         try:
             out = out.cut(tool)
         except Exception:
