@@ -74,15 +74,58 @@ html, body {
   text-decoration: none;
   font-weight: 600;
   font-size: 0.92rem;
+  /* 44px tap target on phones without moving the header text. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  justify-content: center;
+  margin: -0.6rem 0;
 }
 .links a:hover { text-decoration: underline; }
 
+.tabs-wrap {
+  position: relative;
+}
 .tabs {
   display: flex;
   gap: 0.4rem;
   overflow-x: auto;
-  padding: 0.65rem 1rem 0.25rem;
+  padding: 0.65rem 1rem 0.35rem;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--accent) 70%, var(--line)) transparent;
+}
+.tabs::-webkit-scrollbar { height: 6px; }
+.tabs::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--accent) 65%, var(--line));
+  border-radius: 999px;
+}
+/* Edge fades show that more panel tabs sit off-screen. */
+.tabs-wrap::before,
+.tabs-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2.6rem;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+}
+.tabs-wrap::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--bg) 15%, transparent);
+}
+.tabs-wrap::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--bg) 15%, transparent);
+}
+.tabs-wrap.can-scroll-left::before,
+.tabs-wrap.can-scroll-right::after { opacity: 1; }
+.tabs-wrap.can-scroll-right::after {
+  /* Chevron cue on the clipped edge. */
+  box-shadow: inset -10px 0 0 -8px var(--accent);
 }
 .tabs button {
   appearance: none;
@@ -94,6 +137,7 @@ html, body {
   font: 600 0.88rem/1.2 inherit;
   white-space: nowrap;
   cursor: pointer;
+  min-height: 44px;
 }
 .tabs button[aria-selected="true"] {
   background: var(--accent);
@@ -122,7 +166,9 @@ html, body {
   border-radius: 8px;
   padding: 0.4rem 0.65rem;
   font: 600 0.82rem/1.2 inherit;
+  min-height: 44px;
 }
+.jumps button { min-width: 44px; }
 .jumps button { cursor: pointer; }
 .jumps button:hover { border-color: var(--accent); }
 .search {
@@ -237,6 +283,9 @@ html, body {
 .meta a {
   color: var(--accent);
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .footnote {
@@ -249,4 +298,64 @@ html, body {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 0.78rem;
 }
-.footnote a { color: var(--accent); }
+.footnote a {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.zoom-hint {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 0.65rem;
+  transform: translateX(-50%);
+  z-index: 2;
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  font-size: 0.78rem;
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+}
+@media (max-width: 959px) {
+  .zoom-hint { display: block; }
+  .zoom-hint[hidden] { display: none; }
+}
+
+@media (max-width: 959px) {
+  /* Keep the framed cabinet inside the first screen. The old 72vh box
+     started below the tabs and toolbar, so its lower part sat off-screen. */
+  .viewport {
+    height: min(68vh, calc(100svh - 22rem));
+    min-height: 280px;
+  }
+}
+
+.tabs-cue {
+  display: none;
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-55%);
+  z-index: 2;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--bg) 70%, transparent);
+}
+.tabs-wrap.can-scroll-right .tabs-cue { display: flex; }
