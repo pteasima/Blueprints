@@ -19,6 +19,7 @@ export function attachScenes(ctx) {
   function applyScene(spec) {
     if (!ctx.root || !spec) return;
     if (ctx.walk?.active) ctx.walk.exit({ keepCamera: true });
+    ctx.clearFitOffset?.();
     ctx.activeSceneSpec = spec;
     ctx.setVerticalExaggeration(spec.verticalExaggeration);
     const zScale = ctx.verticalExaggeration;

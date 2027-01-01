@@ -1201,24 +1201,47 @@ export function initSheetChrome(onTheme) {
    * not depend on where the finger released.
    * @returns {{ top: number, right: number, bottom: number, left: number }}
    */
+  /**
+   * Bottom edge of the top toolbar (px from the viewport top), plus a small
+   * gap. The toolbar floats over the canvas, so framing keeps the model and
+   * the scene title below it.
+   */
+  function topChromeInset() {
+    const bar = document.getElementById("top-chrome");
+    if (!bar) return 0;
+    let bottom = 0;
+    for (const el of bar.querySelectorAll("a, button")) {
+      if (el.hidden || el.closest("[hidden]")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) bottom = Math.max(bottom, r.bottom);
+    }
+    if (bottom <= 0) return 0;
+    return Math.round(bottom + 8);
+  }
+
   function getSafeInsets() {
-    const zero = { top: 0, right: 0, bottom: 0, left: 0 };
+    const top = topChromeInset();
+    const zero = { top, right: 0, bottom: 0, left: 0 };
     if (!sheet) return zero;
     if (isWide()) {
       if (detent !== "open") return zero;
       const w = sheet.offsetWidth || 0;
       return {
-        top: 0,
+        top,
         right: Math.max(0, Math.round(w)),
         bottom: 0,
         left: 0,
       };
     }
-    if (detent !== "partial") return zero;
+    // Narrow: the peek handle covers a strip at the bottom; partial adds the sheet.
+    const peek = Math.round((sheet.querySelector(".sheet-handle")?.offsetHeight || 0) + readSafeInset("b"));
+    if (detent !== "partial") {
+      return { top, right: 0, bottom: detent === "peek" ? peek : 0, left: 0 };
+    }
     // Match CSS: height: calc(var(--sheet-partial-h) + var(--safe-b))
     const bottom = Math.round(partialH() + readSafeInset("b"));
     return {
-      top: 0,
+      top,
       right: 0,
       bottom: Math.max(0, Math.min(window.innerHeight - 80, bottom)),
       left: 0,

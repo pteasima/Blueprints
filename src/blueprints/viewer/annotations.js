@@ -18,6 +18,47 @@ const A3_WIDTH_MM = 420;
 /** Plate notes, in CSS pixels of the A3 buffer. Small enough to read, not to hide the cut. */
 const PLATE_FONT_PX = 36;
 
+
+let safeCache = { at: -1e9, value: { top: 0, right: 0, bottom: 0, left: 0 } };
+
+/**
+ * Pixels covered by the floating toolbar, the bottom sheet peek and the
+ * device safe-area insets. Cached briefly: update() runs every frame.
+ */
+function liveSafeInsets() {
+  const now = typeof performance !== "undefined" ? performance.now() : 0;
+  if (now - safeCache.at < 250) return safeCache.value;
+  const out = { top: 0, right: 0, bottom: 0, left: 0 };
+  if (typeof document !== "undefined") {
+    const cs = getComputedStyle(document.documentElement);
+    const px = (name) => {
+      const v = parseFloat(cs.getPropertyValue(name));
+      return Number.isFinite(v) ? v : 0;
+    };
+    out.top = px("--safe-t");
+    out.right = px("--safe-r");
+    out.bottom = px("--safe-b");
+    out.left = px("--safe-l");
+    const bar = document.getElementById("top-chrome");
+    if (bar) {
+      for (const el of bar.querySelectorAll("a, button")) {
+        if (el.hidden || el.closest("[hidden]")) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) out.top = Math.max(out.top, r.bottom);
+      }
+    }
+    const sheet = document.getElementById("sheet");
+    if (sheet && window.innerWidth < 768) {
+      const r = sheet.getBoundingClientRect();
+      if (r.height > 0 && r.top < window.innerHeight) {
+        out.bottom = Math.max(out.bottom, window.innerHeight - r.top);
+      }
+    }
+  }
+  safeCache = { at: now, value: out };
+  return out;
+}
+
 const _ndc = new THREE.Vector3();
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
@@ -537,6 +578,7 @@ export function createAnnotations(opts) {
     if (px !== bakedFont) rebuild();
     if (!group.visible) return;
     syncResolution();
+    const canvas = getCanvas();
     const locale = getLocale();
     const cam = getCamera();
     cam.updateMatrixWorld();
@@ -658,7 +700,20 @@ export function createAnnotations(opts) {
     const targetZ = projectNdc(getTarget(), _end).z;
 
     if (titleSprite) {
-      const corner = unproject(-0.94, 0.9, targetZ, new THREE.Vector3());
+      let tx = -0.94;
+      let ty = 0.9;
+      if (ink !== "plate") {
+        // Live view: keep the title below the floating toolbar and inside the
+        // device safe areas (annotations never render under the controls).
+        const safe = liveSafeInsets();
+        const cw = Math.max(1, canvas.clientWidth);
+        const ch = Math.max(1, canvas.clientHeight);
+        const leftPx = Math.max(0.03 * cw, safe.left + 12);
+        const topPx = Math.max(0.05 * ch, safe.top + 10);
+        tx = (leftPx / cw) * 2 - 1;
+        ty = 1 - (topPx / ch) * 2;
+      }
+      const corner = unproject(tx, ty, targetZ, new THREE.Vector3());
       placeSprite(titleSprite, corner);
     }
 
@@ -666,8 +721,18 @@ export function createAnnotations(opts) {
     const scaleLabel = formatScale(widthM == null ? NaN : widthM);
     if (scaleSprite && scaleBar) {
       const niceM = widthM != null && widthM > 8 ? 2 : 1;
-      const origin = unproject(-0.9, -0.86, targetZ, new THREE.Vector3());
-      const right = unproject(-0.9 + 0.08, -0.86, targetZ, new THREE.Vector3()).sub(origin);
+      let sx = -0.9;
+      let sy = -0.86;
+      if (ink !== "plate") {
+        const safe = liveSafeInsets();
+        const cw = Math.max(1, canvas.clientWidth);
+        const ch = Math.max(1, canvas.clientHeight);
+        sx = Math.max(sx, ((safe.left + 0.05 * cw) / cw) * 2 - 1);
+        const bottomPx = safe.bottom + 0.07 * ch + (scaleSprite.userData.cssHeight || 0);
+        sy = Math.max(sy, (bottomPx / ch) * 2 - 1);
+      }
+      const origin = unproject(sx, sy, targetZ, new THREE.Vector3());
+      const right = unproject(sx + 0.08, sy, targetZ, new THREE.Vector3()).sub(origin);
       // Bar length in world at this depth, matching `niceM` metres of the ortho frame.
       const wpp = worldPerPixel(origin);
       const barPx =

@@ -10,6 +10,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { syncSectionCaps } from "./sectionCaps.js";
 
 import { BG_DARK, BG_LIGHT, initSheetChrome } from "./chrome.js";
+import { initChromeOverflow } from "./chromeOverflow.js";
 import { createCooperativeRange } from "./coopRange.js";
 import { loadMaterialMode } from "./materials.js";
 import {
@@ -263,6 +264,8 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
     document.documentElement.style.colorScheme = isDark ? "dark" : "light";
     if (ctx.parts.size) ctx.refreshMaterials();
   });
+  // Phone: one toolbar row, secondary tools in a More menu.
+  ctx.chromeOverflow = initChromeOverflow();
   ctx.renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,

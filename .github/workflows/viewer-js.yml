@@ -28,6 +28,7 @@ on:
       - "scripts/visual_goldens.mjs"
       - "scripts/visual_diff.py"
       - "tests/goldens/visual/**"
+      - "scripts/smoke-viewer-framing.mjs"
       - "scripts/generate_panels.mjs"
       - "scripts/check_panel_goldens.mjs"
       - "scripts/compare-panel-svg-render.mjs"
@@ -60,6 +61,7 @@ on:
       - "scripts/visual_goldens.mjs"
       - "scripts/visual_diff.py"
       - "tests/goldens/visual/**"
+      - "scripts/smoke-viewer-framing.mjs"
       - "scripts/generate_panels.mjs"
       - "scripts/check_panel_goldens.mjs"
       - "scripts/compare-panel-svg-render.mjs"
@@ -193,6 +195,13 @@ jobs:
         if: matrix.lane == 'pages'
         working-directory: .
         run: node scripts/smoke-switch-lab.mjs
+
+      # Phone framing: default camera fits the model, one-row phone toolbar,
+      # no scene label under the toolbar (scripts/smoke-viewer-framing.mjs).
+      - name: Smoke viewer framing and phone toolbar
+        if: matrix.lane == 'pages'
+        working-directory: .
+        run: node scripts/smoke-viewer-framing.mjs
 
       - name: Panel goldens (regenerate vs committed)
         if: matrix.lane == 'pages'

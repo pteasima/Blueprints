@@ -14,6 +14,15 @@ import {
   yawPitchOf,
 } from "./walkBasics.js";
 import { CAMERA_VERSION, loadCamera, saveCamera } from "./cameraState.js";
+import {
+  boxCorners,
+  centreOffset,
+  fitToRect,
+  projectPoints,
+  projectedBounds,
+  safeRectNdc,
+} from "./cameraFit.js";
+import { isEdgeOverlay } from "./edges.js";
 
 /**
  * @param {object} ctx viewer session bag shared with main.js and the other attach* modules
@@ -388,6 +397,138 @@ export function attachCameraNav(ctx) {
     }
   }
 
+
+  /**
+   * World box of what is actually drawn: visible meshes under ctx.root and
+   * its lazy-layer siblings, skipping hidden parts, edge overlays and the
+   * walk figure. Falls back to ctx.box.
+   */
+  function visibleModelBox() {
+    const out = new THREE.Box3();
+    const parent = ctx.root?.parent;
+    const roots = parent ? parent.children : ctx.root ? [ctx.root] : [];
+    const tmp = new THREE.Box3();
+    const visit = (obj) => {
+      if (!obj.visible) return;
+      if (obj.userData?.bpWalkFigure) return;
+      if ((obj.isMesh || obj.isLine || obj.isPoints) && obj.geometry && !isEdgeOverlay(obj)) {
+        const g = obj.geometry;
+        if (!g.boundingBox) g.computeBoundingBox();
+        if (g.boundingBox && !g.boundingBox.isEmpty()) {
+          tmp.copy(g.boundingBox).applyMatrix4(obj.matrixWorld);
+          out.union(tmp);
+        }
+      }
+      for (const c of obj.children) visit(c);
+    };
+    for (const r of roots) {
+      r.updateWorldMatrix(true, true);
+      visit(r);
+    }
+    if (out.isEmpty()) {
+      ctx.updateBox();
+      out.copy(ctx.box);
+    }
+    return out;
+  }
+
+  function framingInsets() {
+    const zero = { top: 0, right: 0, bottom: 0, left: 0 };
+    try {
+      const i = ctx.editMode?.active ? ctx.editMode.getSafeInsets() : ctx.chromeApi?.getSafeInsets?.();
+      return { ...zero, ...(i || {}) };
+    } catch {
+      return zero;
+    }
+  }
+
+  /** Sheet zoom that hud.js computeFrameTargets applies for these insets. */
+  function sheetZoomFor(insets, w, h) {
+    const safeW = Math.max(1, w - (insets.right || 0) - (insets.left || 0));
+    const safeH = Math.max(1, h - (insets.bottom || 0) - (insets.top || 0));
+    if (!(insets.bottom > 0 || insets.right > 0 || insets.top > 0 || insets.left > 0)) return 1;
+    return Math.min(safeW / w, safeH / h);
+  }
+
+  /**
+   * Frame the visible model from the current view direction: choose the
+   * distance (perspective) or ortho zoom so the projected box fills the safe
+   * rect, and centre it there with a view offset (hud.js adds ctx.fitOff*).
+   * @param {THREE.Box3} [box]
+   */
+  function fitFraming(box) {
+    const b = box || visibleModelBox();
+    if (b.isEmpty()) return;
+    const w = Math.max(1, ctx.canvas.clientWidth);
+    const h = Math.max(1, ctx.canvas.clientHeight);
+    const aspect = w / h;
+    const insets = framingInsets();
+    const rect = safeRectNdc({ width: w, height: h }, insets, 0.03);
+    const target = ctx.controls.target;
+    const cam = ctx.camera;
+    const dirV = cam.position.clone().sub(target);
+    if (dirV.lengthSq() < 1e-10) dirV.set(0.75, 0.55, 0.75);
+    const dist0 = Math.max(dirV.length(), 1e-3);
+    dirV.normalize();
+    const sheetZoom = sheetZoomFor(insets, w, h);
+    const ortho = Boolean(cam.isOrthographicCamera);
+    const proj = ortho
+      ? { kind: "ortho", halfW: Math.max(ctx.orthoCamera.right, 1e-6), halfH: Math.max(ctx.orthoCamera.top, 1e-6) }
+      : { kind: "perspective", tanHalfV: Math.tan(((cam.fov || 45) * Math.PI) / 360), aspect };
+    const view = { zoom: sheetZoom * (ortho ? ctx.viewZoom || 1 : 1), offX: 0, offY: 0, width: w, height: h };
+    const p = {
+      points: boxCorners(b),
+      target: target.toArray(),
+      dir: dirV.toArray(),
+      up: cam.up.toArray(),
+      dist: dist0,
+      proj,
+      view,
+    };
+    ctx.fitOffX = 0;
+    ctx.fitOffY = 0;
+    const fit = fitToRect(p, rect);
+    if (ortho) {
+      // Start from the zoom that shows the old fixed framing, then scale.
+      const base = ctx.fitActive && ctx.fitOrthoBaseZoom ? ctx.fitOrthoBaseZoom : ctx.viewZoom || 1;
+      ctx.fitOrthoBaseZoom = base;
+      ctx.viewZoom = Math.max(base * fit.zoomScale, 1e-6);
+      view.zoom = sheetZoom * ctx.viewZoom;
+    } else {
+      setCameraDistance(fit.dist);
+      p.dist = fit.dist;
+    }
+    // Centre the projected box in the safe rect. The sheet offset that hud.js
+    // adds is included by projecting with it first.
+    const sheetOffX = ((insets.right || 0) - (insets.left || 0)) / 2;
+    const sheetOffY = ((insets.bottom || 0) - (insets.top || 0)) / 2;
+    view.offX = sheetOffX;
+    view.offY = sheetOffY;
+    const bounds = projectedBounds(projectPoints(p));
+    const off = centreOffset(bounds, rect, { width: w, height: h });
+    ctx.fitOffX = off.offX;
+    ctx.fitOffY = off.offY;
+    ctx.fitActive = true;
+    ctx.applySafeViewOffset?.(false);
+  }
+
+  /** Re-fit after resize, keeping the view direction and target. */
+  function refitFraming() {
+    if (!ctx.fitActive || !ctx.root) return;
+    fitFraming();
+    updateCameraClipPlanes();
+    ctx.controls.update();
+    ctx.viewDirty = true;
+  }
+
+  function clearFitOffset() {
+    if (!ctx.fitActive) return;
+    ctx.fitActive = false;
+    ctx.fitOffX = 0;
+    ctx.fitOffY = 0;
+    ctx.applySafeViewOffset?.(false);
+  }
+
   function frameIso() {
     if (!ctx.root) return;
     // Cancel an in-flight fly (e.g. switch-focus leave) so stepCamFly cannot
@@ -395,14 +536,18 @@ export function attachCameraNav(ctx) {
     ctx.camFly = null;
     withSuppressedCameraChange(() => {
       ctx.updateBox();
-      ctx.controls.target.copy(ctx.center);
+      const fitBox = visibleModelBox();
+      const fitCenter = fitBox.getCenter(new THREE.Vector3());
+      ctx.controls.target.copy(fitCenter);
       const span = Math.max(ctx.size.x, ctx.size.y, ctx.size.z, 1);
       const dist = span * 1.85;
       ctx.camera.position.set(
-        ctx.center.x + dist * 0.75,
-        ctx.center.y + dist * 0.55,
-        ctx.center.z + dist * 0.75,
+        fitCenter.x + dist * 0.75,
+        fitCenter.y + dist * 0.55,
+        fitCenter.z + dist * 0.75,
       );
+      ctx.camera.lookAt(fitCenter);
+      fitFraming(fitBox);
       updateCameraClipPlanes();
       ctx.controls.update();
     });
@@ -431,7 +576,8 @@ export function attachCameraNav(ctx) {
       ctx.updateBox();
       const span = Math.max(ctx.size.x, ctx.size.y, ctx.size.z, 1);
       const dist = span * 1.85;
-      const c = ctx.center;
+      const fitBox = visibleModelBox();
+      const c = fitBox.getCenter(new THREE.Vector3());
       // Front/side: eye-level (same Y as target) so look is horizontal —
       // true elevation in ISO; no foreshortened floor. Top keeps a tiny
       // Z nudge so OrbitControls up does not align with the look axis.
@@ -444,6 +590,8 @@ export function attachCameraNav(ctx) {
         ctx.camera.position.set(c.x - dist, c.y, c.z);
       }
       ctx.controls.target.copy(c);
+      ctx.camera.lookAt(c);
+      fitFraming(fitBox);
       updateCameraClipPlanes();
       ctx.controls.update();
     });
@@ -486,6 +634,7 @@ export function attachCameraNav(ctx) {
     if (!ctx.visModelId || !ctx.root) return;
     const saved = loadCamera(ctx.visStorage, ctx.visModelId, cameraBounds());
     if (!saved) return;
+    clearFitOffset();
     ctx.camRestoring = true;
     try {
       withSuppressedCameraChange(() => {
@@ -606,6 +755,10 @@ export function attachCameraNav(ctx) {
   ctx.updateCameraClipPlanes = updateCameraClipPlanes;
   ctx.withSuppressedCameraChange = withSuppressedCameraChange;
   ctx.frameIso = frameIso;
+  ctx.fitFraming = fitFraming;
+  ctx.visibleModelBox = visibleModelBox;
+  ctx.clearFitOffset = clearFitOffset;
+  ctx.refitFraming = refitFraming;
   ctx.setCameraPreset = setCameraPreset;
   ctx.cameraBounds = cameraBounds;
   ctx.collectCameraState = collectCameraState;
