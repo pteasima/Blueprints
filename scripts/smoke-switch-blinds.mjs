@@ -53,33 +53,65 @@ const viewerUrl = `${base}/viewer/?m=ground_floor&home=off&lang=en`;
 const browser = await chromium.launch();
 const results = [];
 
-async function holdAction(page, label, holdMs) {
-  const box = await page.evaluate((text) => {
-    const b = [...document.querySelectorAll(".ifc-action")].find((x) => x.textContent === text);
-    if (!b) throw new Error(`missing action ${text}`);
-    const r = b.getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  }, label);
-  await page.mouse.move(box.x, box.y);
-  await page.mouse.down();
-  await page.waitForTimeout(holdMs);
-  await page.mouse.up();
+/**
+ * Short press on an inspector action, delivered as pointer events on the
+ * button itself. Screen coordinates are unreliable here: the sheet scrolls
+ * each button to the centre, so Up and Down end up at the same spot, and the
+ * Down-then-Up combo must land inside the 450 ms window.
+ */
+/** Down press+release then Up press+release inside one page task (combo window 450 ms). */
+async function comboDownUp(page) {
+  await page.evaluate(async () => {
+    const press = async (text) => {
+      const b = [...document.querySelectorAll(".ifc-action")].find((x) => x.textContent === text);
+      if (!b) throw new Error("missing action " + text);
+      const r = b.getBoundingClientRect();
+      b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "mouse", button: 0, buttons: 1, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
+      window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "mouse", button: 0 }));
+    };
+    await press("Down");
+    await new Promise((res) => setTimeout(res, 60));
+    await press("Up");
+  });
 }
 
-/** Sum of emissive intensity over meshes of the given light GlobalIds. */
-async function glow(page, gids) {
-  return page.evaluate((ids) => {
+async function holdAction(page, label, holdMs) {
+  const down = await page.evaluate((text) => {
+    const b = [...document.querySelectorAll(".ifc-action")].find((x) => x.textContent === text);
+    if (!b) return false;
+    const r = b.getBoundingClientRect();
+    b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "mouse", button: 0, buttons: 1, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
+    return true;
+  }, label);
+  if (!down) throw new Error("missing action " + label);
+  await page.waitForTimeout(holdMs);
+  await page.evaluate(() => {
+    window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "mouse", button: 0 }));
+  });
+}
+
+/**
+ * Rendered glow of the given lights: emissive intensity of their model meshes
+ * (bpElementKey) plus their placed fixture diffusers (found by world position).
+ */
+async function glow(page, keys, positions) {
+  return page.evaluate(({ keys, positions }) => {
     const api = window.BlueprintsViewer;
     let sum = 0;
+    let hits = 0;
     api.scene.traverse((o) => {
       if (!o.isMesh) return;
-      const gid = o.userData?.globalId || o.userData?.bpGlobalId;
-      if (!ids.includes(gid)) return;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
-      for (const m of mats) if (m && m.emissive) sum += m.emissiveIntensity || 0;
+      let match = keys.includes(o.userData?.bpElementKey);
+      if (!match) {
+        const wp = o.getWorldPosition(new o.position.constructor());
+        match = positions.some((p) => Math.hypot(wp.x - p[0], wp.y - p[1], wp.z - p[2]) < 0.35);
+      }
+      if (!match) return;
+      for (const m of mats) if (m && m.color) { sum += m.color.r + m.color.g + m.color.b + (m.emissive ? m.emissiveIntensity || 0 : 0); hits++; }
     });
-    return sum;
-  }, gids);
+    return { sum: Math.round(sum * 1000) / 1000, hits };
+  }, { keys, positions });
 }
 
 async function snap(page, gid) {
@@ -121,23 +153,24 @@ async function run(label, contextOptions) {
   const C10 = gidOf("C10-V");
   const C33 = gidOf("C33-V");
   const lightsOf = (g) => byId[g].rockers.rocker.lights;
+  const idx = JSON.parse(readFileSync(join(root, "models/ground_floor.ifc.json"), "utf8")).elements;
+  const lightKeys = (g) => lightsOf(g).map((x) => idx[x]?.id ?? x);
+  const lightPos = (g) => lightsOf(g).map((x) => { const e = idx[x] || {}; const p = e.placement?.origin || e.origin || e.position; return Array.isArray(p) ? [p[0] / 1000, p[2] / 1000, -p[1] / 1000] : [1e9, 1e9, 1e9]; });
   const blindsOf = (g) => byId[g].rockers.rocker.blinds;
   const fail = [];
 
   // --- Bedroom 1.11: C10-V ---
   await openSwitch(page, C10);
-  const glow0 = await glow(page, lightsOf(C10));
+  const glow0 = await glow(page, lightKeys(C10), lightPos(C10));
   await holdAction(page, "Up", 80);
   await page.waitForTimeout(500);
-  const glow1 = await glow(page, lightsOf(C10));
+  const glow1 = await glow(page, lightKeys(C10), lightPos(C10));
   const s1 = await snap(page, C10);
   if (!(s1.out.light_on && s1.out.level_pct > 0)) fail.push(`C10-V Up did not turn lights on (${JSON.stringify(s1.out)})`);
-  if (!(glow1 > glow0)) fail.push(`C10-V Up did not change the rendered light glow (${glow0} -> ${glow1})`);
+  if (!(Math.abs(glow1.sum - glow0.sum) > 0.5)) fail.push("C10-V Up did not change the rendered light glow " + JSON.stringify(glow0) + " -> " + JSON.stringify(glow1));
 
   // Down then quick Up -> blinds mode.
-  await holdAction(page, "Down", 70); await logSnap(page, "Down");
-  await page.waitForTimeout(120);
-  await holdAction(page, "Up", 70); await logSnap(page, "Up");
+  await comboDownUp(page);
   await page.waitForTimeout(300);
   const s2 = await snap(page, C10);
   if (!/^BLINDS_IDLE$/.test(s2.state)) fail.push(`Down-Up did not enter blinds mode (state ${s2.state})`);
@@ -146,7 +179,7 @@ async function run(label, contextOptions) {
   const pct = (c) => page.evaluate((id) => window.BlueprintsViewer.blinds.pctOf(id), c);
   const blind0 = await Promise.all(cloths.map(pct));
   // Short Up in blinds mode: auto-run open.
-  await holdAction(page, "Up", 70); await logSnap(page, "Up");
+  await holdAction(page, "Up", 70);
   await page.waitForTimeout(4000);
   const s3 = await snap(page, C10);
   const blind1 = await Promise.all(cloths.map(pct));
@@ -160,14 +193,12 @@ async function run(label, contextOptions) {
   await page.evaluate(() => document.querySelector(".ifc-back")?.click());
   await page.waitForTimeout(1200);
   await openSwitch(page, C33);
-  await holdAction(page, "Down", 70); await logSnap(page, "Down");
-  await page.waitForTimeout(120);
-  await holdAction(page, "Up", 70); await logSnap(page, "Up");
+  await comboDownUp(page);
   await page.waitForTimeout(300);
   const r2 = await snap(page, C33);
   if (r2.state !== "BLINDS_IDLE") fail.push(`C33-V Down-Up did not enter blinds mode (state ${r2.state})`);
   const c0 = await pct("BL-OP08");
-  await holdAction(page, "Down", 70); await logSnap(page, "Down"); // short Down: auto-run closed
+  await holdAction(page, "Down", 70); // short Down: auto-run closed
   await page.waitForTimeout(4000);
   const r3 = await snap(page, C33);
   const c1 = await pct("BL-OP08");
