@@ -1175,23 +1175,63 @@ def test_3d_matches_section_and_elevation_masses(obyvak_model, obyvak_layout, ob
     assert abs(bb.max.Z - p.ridge_z) < 5.0
 
 
-def test_3d_parts_do_not_interpenetrate(obyvak_model):
-    """Distinct solids must not share volume (mates use FACE_GAP; roof is notched)."""
-    shape, _ = obyvak_model
-    kids = list(shape.children)
+def _clash_allowed(label_a, label_b) -> bool:
+    """Pairs that share volume on purpose.
 
-    def aabb_hit(a, b) -> bool:
-        ba, bb = a.bounding_box(), b.bounding_box()
-        return (
-            min(ba.max.X, bb.max.X) > max(ba.min.X, bb.min.X)
-            and min(ba.max.Y, bb.max.Y) > max(ba.min.Y, bb.min.Y)
-            and min(ba.max.Z, bb.max.Z) > max(ba.min.Z, bb.min.Z)
-        )
+    Soffit Nonius rods pierce the vapour brake (taped grommet), screws are
+    driven into what they fix, and the bass-trap anchor is set into the
+    plaster and the Ytong.
+    """
+    labels = {label_a, label_b}
+    if labels == {"slope_foil", "soffit_nonius"} or "joint_screw" in labels:
+        return True
+    return "bass_anchor" in labels and bool(labels & {LABEL_PLASTER, LABEL_MASONRY})
+
+
+def _obb(shape):
+    """Oriented bounding box, enlarged by 1 µm so a tight fit cannot reject a touching pair."""
+    from OCP.Bnd import Bnd_OBB
+    from OCP.BRepBndLib import BRepBndLib
+
+    obb = Bnd_OBB()
+    BRepBndLib.AddOBB_s(shape.wrapped, obb, True, True, False)
+    obb.Enlarge(1e-3)
+    return obb
+
+
+def _clash_violations(kids: list) -> list:
+    """Pairs of distinct solids that share more than 1 mm³, minus the allowed pairs.
+
+    Broad phase, cheapest first: axis-aligned boxes computed once per solid,
+    the allowed-pair list (those booleans were computed and thrown away
+    before), then oriented boxes. A pair rejected by any of them cannot share
+    volume, so every remaining pair still goes through the same OCC boolean.
+    """
+    boxes = []
+    for k in kids:
+        bb = k.bounding_box()
+        boxes.append((bb.min.X, bb.max.X, bb.min.Y, bb.max.Y, bb.min.Z, bb.max.Z))
+    obbs: dict[int, object] = {}
 
     violations = []
     for i, a in enumerate(kids):
-        for b in kids[i + 1 :]:
-            if not aabb_hit(a, b):
+        ax0, ax1, ay0, ay1, az0, az1 = boxes[i]
+        for j in range(i + 1, len(kids)):
+            bx0, bx1, by0, by1, bz0, bz1 = boxes[j]
+            if not (
+                min(ax1, bx1) > max(ax0, bx0)
+                and min(ay1, by1) > max(ay0, by0)
+                and min(az1, bz1) > max(az0, bz0)
+            ):
+                continue
+            b = kids[j]
+            if _clash_allowed(a.label, b.label):
+                continue
+            if i not in obbs:
+                obbs[i] = _obb(a)
+            if j not in obbs:
+                obbs[j] = _obb(b)
+            if obbs[i].IsOut(obbs[j]):
                 continue
             try:
                 hit = a.intersect(b)
@@ -1208,18 +1248,45 @@ def test_3d_parts_do_not_interpenetrate(obyvak_model):
                     raise RuntimeError(
                         f"OCC volume failed for {a.label} ∩ {b.label}"
                     ) from exc
-            # Soffit Nonius rods pierce the vapour brake on purpose (taped grommet),
-            # screws are driven into what they fix, and the bass-trap anchor is
-            # set into the plaster and the Ytong.
-            wall = {LABEL_PLASTER, LABEL_MASONRY}
-            labels = {a.label, b.label}
-            if labels == {"slope_foil", "soffit_nonius"} or "joint_screw" in labels:
-                continue
-            if "bass_anchor" in labels and labels & wall:
-                continue
             if vol > 1.0:  # mm³
                 violations.append((a.label, b.label, round(vol, 1)))
+    return violations
+
+
+def test_3d_parts_do_not_interpenetrate(obyvak_model):
+    """Distinct solids must not share volume (mates use FACE_GAP; roof is notched)."""
+    shape, _ = obyvak_model
+    violations = _clash_violations(list(shape.children))
     assert violations == [], sorted({(a, b) for a, b, _v in violations})
+
+
+def test_clash_check_reports_a_synthetic_overlap():
+    """The clash check still flags two boxes that overlap, and ignores a 1 mm gap."""
+    from build123d import Box, Pos
+
+    a = Box(100, 100, 100)
+    a.label = "part_a"
+    overlapping = Pos(50, 0, 0) * Box(100, 100, 100)
+    overlapping.label = "part_b"
+    found = _clash_violations([a, overlapping])
+    assert [(x, y) for x, y, _v in found] == [("part_a", "part_b")]
+    assert found[0][2] == pytest.approx(50 * 100 * 100, rel=1e-6)
+
+    apart = Pos(101, 0, 0) * Box(100, 100, 100)
+    apart.label = "part_c"
+    assert _clash_violations([a, apart]) == []
+
+    # Rotated boxes whose axis-aligned boxes overlap but whose solids do not.
+    from build123d import Rotation
+
+    r1 = Rotation(0, 0, 45) * Box(200, 2, 10)
+    r1.label = "rot_a"
+    r2 = Pos(0, 0, 40) * Rotation(0, 0, 45) * Box(200, 2, 10)
+    r2.label = "rot_b"
+    assert _clash_violations([r1, r2]) == []
+    r3 = Pos(0, 0, 5) * Rotation(0, 0, -45) * Box(200, 2, 10)
+    r3.label = "rot_c"
+    assert [(x, y) for x, y, _v in _clash_violations([r1, r3])] == [("rot_a", "rot_c")]
 
 
 def test_obyvak_3d_exports(tmp_path, monkeypatch, obyvak_model):
