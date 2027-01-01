@@ -157,6 +157,11 @@ export async function createSwitchRuntime(opts) {
   const bindings = opts.bindings || bindingsJson;
   const core = await loadHomeCore(opts.wasmBytes);
   /** @type {Map<string, { node: any, globalId: string, rocker: string, profile: string, recent: object[], lastTransitionAt: number, heldSince: number | null, heldPosition: RockerPosition | null }>} */
+  /** Blinds-mode states of the playground grammar (Home core, 2027-01-01). */
+  function isBlindsModeState(name) {
+    return typeof name === "string" && (name === "BLINDS_IDLE" || name.startsWith("BLIND_AUTO_") || name.startsWith("BLIND_JOG_"));
+  }
+
   const nodes = new Map();
   const deliveryBook = createDeliveryBook();
   const peerMap = peerKeysByRocker(bindings);
@@ -225,7 +230,7 @@ export async function createSwitchRuntime(opts) {
 
   function snapshotOf(entry) {
     const output = entry.node.output();
-    const stateName = entry._state || "LIGHT_IDLE";
+    const stateName = entry._state || "LIGHT_OFF";
     const stateId = entry._stateId ?? 0;
     const lastTransition = entry._lastTransition ?? -1;
     const t = nowFn();
@@ -234,7 +239,7 @@ export async function createSwitchRuntime(opts) {
     if (entry.heldSince != null && /_HELD$/.test(stateName)) {
       holdProgress = Math.min(1, Math.max(0, (t - entry.heldSince) / 500));
     }
-    if (stateName === "BLIND_IDLE") {
+    if (isBlindsModeState(stateName)) {
       const entered = entry._blindIdleSince ?? t;
       idleCountdown = Math.min(1, Math.max(0, (t - entered) / 10000));
     }
@@ -265,10 +270,10 @@ export async function createSwitchRuntime(opts) {
     if (result.state !== prev && result.lastTransition >= 0) {
       entry.lastTransitionAt = nowFn();
     }
-    if (result.state === "BLIND_IDLE" && prev !== "BLIND_IDLE") {
+    if (isBlindsModeState(result.state) && !isBlindsModeState(prev)) {
       entry._blindIdleSince = nowFn();
     }
-    if (result.state !== "BLIND_IDLE") entry._blindIdleSince = null;
+    if (!isBlindsModeState(result.state)) entry._blindIdleSince = null;
   }
 
   function recordActions(entry, result) {
@@ -285,17 +290,16 @@ export async function createSwitchRuntime(opts) {
 
   function applyLightEffects(entry, result) {
     if (!opts.applyLights) return;
-    const names = new Set((result.actions || []).map((a) => a.name));
-    // ON/OFF toggle and provisional A7 dim steps (LIGHTS_LEVEL) all refresh looks.
-    if (!names.has("LIGHTS_ON") && !names.has("LIGHTS_OFF") && !names.has("LIGHTS_LEVEL")) {
-      return;
-    }
-    if (names.has("LIGHTS_OFF")) {
-      opts.applyLights(targetsOf(entry.globalId, entry.rocker, bindings).lights, false, result.output);
-      return;
-    }
-    const on = names.has("LIGHTS_ON") || names.has("LIGHTS_LEVEL") || result.output?.light_on === true;
-    opts.applyLights(targetsOf(entry.globalId, entry.rocker, bindings).lights, on, result.output);
+    // Switch Playground grammar (Home core, 2027-01-01): the displayed level
+    // moves on animation ticks (fades, relative flashes, brightness ramps), and
+    // those ticks do not always carry a named light action. Apply whenever the
+    // displayed channels differ from what this rocker last applied.
+    const out = result.output || {};
+    const key = [out.light_on ? 1 : 0, out.level_pct ?? 0, out.warm_pct ?? 0, out.cool_pct ?? 0].join("/");
+    if (entry._appliedLight === key) return;
+    entry._appliedLight = key;
+    const on = out.light_on === true;
+    opts.applyLights(targetsOf(entry.globalId, entry.rocker, bindings).lights, on, out);
   }
 
   function applyBlindEffects(entry, result) {
@@ -401,7 +405,7 @@ export async function createSwitchRuntime(opts) {
       lastTransitionAt: 0,
       heldSince: null,
       heldPosition: null,
-      _state: "LIGHT_IDLE",
+      _state: "LIGHT_OFF",
       _stateId: 0,
       _lastTransition: -1,
       _blindIdleSince: null,

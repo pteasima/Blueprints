@@ -1,11 +1,11 @@
 {
   "repo": "pteasima/Home",
-  "ref": "5185449aa07929eb0bc54b633b848c52cc4a7434",
+  "ref": "2943ca66dd4c19c801dc3969f394b17ed8f68369",
   "files": {
-    "HomeCore.wasm": "d0cd94f4889b57cfd1d7517633850d0d8c03789cdd570a0bbac930cf699f162e",
-    "HomeCore.mjs": "b8e5f42d123456a52fad6cd7a5f067f253f2a9f12e2cc9f92f0a1b32b780399b",
-    "HomeCore.d.mts": "a612f72a8b0f1547ed7d2d4785c0ba50cb63f98170e7273b42a82739954a7420",
-    "SwitchBindings.json": "6a97168511622306e4c08e05ac249485b1385e9b4c93949b9be5fb92a93bce99",
-    "SwitchGraph.json": "02b0569920faba9eca35591fab05015909c6a0b9f843c03f7a3857603a2cb3d3"
+    "HomeCore.wasm": "2f4780b002dbc3ccfdac486e5cac156fb59ae04c84044cd2485337664e57ce4f",
+    "HomeCore.mjs": "be864f802d591a1ea0139550b9be4e3c574ed9a92185490fb6fee38f64ca18f3",
+    "HomeCore.d.mts": "c58ddd3d9c1e71921ca60c41e10e2686db09bd8297a3eb0a856492e3d4660ffa",
+    "SwitchBindings.json": "cf295af1af725d9ab646087108b6f28859e24e5c5fbd17ff8a981aeb9438a63f",
+    "SwitchGraph.json": "f858037d798371ad7588a8daa27d72315614e3989daba1d0f0da18c6a8e87a4e"
   }
 }

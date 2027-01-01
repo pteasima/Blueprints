@@ -28,6 +28,10 @@ const ACTION_NAMES = Object.freeze([
   "BLINDS_DOWN",
   "BLINDS_STOP",
   "LIGHTS_LEVEL",
+  "BRIGHTNESS_MODE_ENTER",
+  "BRIGHTNESS_MODE_EXIT",
+  "ROOM_RESET",
+  "OFF_MANUAL",
 ]);
 
 const DEFAULT_CT = Object.freeze({ minMireds: 154, maxMireds: 370 });
@@ -346,6 +350,8 @@ export async function loadHomeCore(wasmBytes) {
         t_ms: t,
         up: !!exports.home_wasm_blind_interlock_up(scratch.interlockBuf),
         down: !!exports.home_wasm_blind_interlock_down(scratch.interlockBuf),
+        move: !!exports.home_wasm_blind_interlock_move(scratch.interlockBuf),
+        dir: !!exports.home_wasm_blind_interlock_dir(scratch.interlockBuf),
         ok: !!exports.home_wasm_blind_interlock_invariant_ok(scratch.interlockBuf),
       });
     }

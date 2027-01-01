@@ -132,7 +132,14 @@ export interface HomeCore {
   blindInterlockStep(
     dead_time_ms: number,
     commands: ReadonlyArray<{ t_ms: number; cmd: 0 | 1 | 2 }>,
-  ): Array<{ t_ms: number; up: boolean; down: boolean; ok: boolean }>;
+  ): Array<{
+    t_ms: number;
+    up: boolean;
+    down: boolean;
+    move: boolean;
+    dir: boolean;
+    ok: boolean;
+  }>;
   imports: WebAssembly.ModuleImportDescriptor[];
   module: WebAssembly.Module;
 }

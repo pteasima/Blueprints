@@ -442,7 +442,9 @@
           "2XBpWXBJHRov97V0jgzDx6",
           "3QmznOaZ5U5e8AjVV0UgoL"
         ],
-        "blinds": []
+        "blinds": [
+          "0THODNwTzPev4HtUUN40UH"
+        ]
       }
     }
   },
@@ -456,7 +458,9 @@
           "2XBpWXBJHRov97V0jgzDx6",
           "3QmznOaZ5U5e8AjVV0UgoL"
         ],
-        "blinds": []
+        "blinds": [
+          "0THODNwTzPev4HtUUN40UH"
+        ]
       }
     }
   },
@@ -470,7 +474,9 @@
           "2gbW2DYP1JAOY_07J1V4gf",
           "1j5YvZUbrHLg_ccC9bysPS"
         ],
-        "blinds": []
+        "blinds": [
+          "0oA4zlQtrH8xM1qXajVjVN"
+        ]
       }
     }
   },
@@ -484,7 +490,9 @@
           "2gbW2DYP1JAOY_07J1V4gf",
           "1j5YvZUbrHLg_ccC9bysPS"
         ],
-        "blinds": []
+        "blinds": [
+          "0oA4zlQtrH8xM1qXajVjVN"
+        ]
       }
     }
   },
@@ -498,7 +506,9 @@
           "1vaApsDRTI3u$n73AQEok5",
           "318XoM4HTQH9dw119YSFoM"
         ],
-        "blinds": []
+        "blinds": [
+          "17GGlvxQ9N39zl2J0mc_7T"
+        ]
       }
     }
   },
@@ -512,7 +522,9 @@
           "1vaApsDRTI3u$n73AQEok5",
           "318XoM4HTQH9dw119YSFoM"
         ],
-        "blinds": []
+        "blinds": [
+          "17GGlvxQ9N39zl2J0mc_7T"
+        ]
       }
     }
   },
@@ -527,7 +539,9 @@
           "0aEbdfpIrMXBsNAV3h0Q1X",
           "3IWyQmRwDIdhLbGSLmVWLH"
         ],
-        "blinds": []
+        "blinds": [
+          "2omLrY9iXIEOS0ByNyEfa4"
+        ]
       }
     }
   },
@@ -542,7 +556,9 @@
           "0aEbdfpIrMXBsNAV3h0Q1X",
           "3IWyQmRwDIdhLbGSLmVWLH"
         ],
-        "blinds": []
+        "blinds": [
+          "2omLrY9iXIEOS0ByNyEfa4"
+        ]
       }
     }
   },
@@ -557,7 +573,9 @@
           "0aEbdfpIrMXBsNAV3h0Q1X",
           "3IWyQmRwDIdhLbGSLmVWLH"
         ],
-        "blinds": []
+        "blinds": [
+          "2omLrY9iXIEOS0ByNyEfa4"
+        ]
       }
     }
   },
@@ -731,7 +749,9 @@
           "2e7P9FUHLOYASZ5P2NCrzp",
           "18PQPW5qLRoAIw0Abl9BIZ"
         ],
-        "blinds": []
+        "blinds": [
+          "0H4KWu4T1S7eITdHjS8eQx"
+        ]
       }
     }
   },
@@ -746,6 +766,203 @@
           "2e7P9FUHLOYASZ5P2NCrzp",
           "18PQPW5qLRoAIw0Abl9BIZ"
         ],
+        "blinds": [
+          "0H4KWu4T1S7eITdHjS8eQx"
+        ]
+      }
+    }
+  },
+  "1TiacAEUPVD8OBX034PtA5": {
+    "blueprintsId": "C6-V",
+    "rockers": {
+      "rocker": {
+        "profile": "full",
+        "lights": [
+          "0184P0vDLRVRPL5leB$X_O",
+          "2vUw8BeujSCQ8ojdSAqi4K"
+        ],
+        "blinds": []
+      }
+    }
+  },
+  "2dZ85D$uHS09C84xeea0Ev": {
+    "blueprintsId": "C6-2V",
+    "rockers": {
+      "rocker-1": {
+        "profile": "full",
+        "lights": [
+          "0184P0vDLRVRPL5leB$X_O",
+          "2vUw8BeujSCQ8ojdSAqi4K"
+        ],
+        "blinds": []
+      },
+      "rocker-2": {
+        "profile": "full",
+        "lights": [
+          "0184P0vDLRVRPL5leB$X_O",
+          "2vUw8BeujSCQ8ojdSAqi4K"
+        ],
+        "blinds": []
+      }
+    }
+  },
+  "18_bTofVnKxe2pLG6qZdeP": {
+    "blueprintsId": "C60-V-2",
+    "rockers": {
+      "rocker": {
+        "profile": "full",
+        "lights": [
+          "35y0wEXabU9hoCeD7aamb9"
+        ],
+        "blinds": []
+      }
+    }
+  },
+  "3xh79JD7nOZhfmGbCTu2aE": {
+    "blueprintsId": "C24-V",
+    "rockers": {
+      "rocker-1": {
+        "profile": "full",
+        "lights": [
+          "2JwcZv3rLV684mgq2FTRwv",
+          "3IqiDbAVLNJQNZR7KH$nst"
+        ],
+        "blinds": []
+      },
+      "rocker-2": {
+        "profile": "full",
+        "lights": [
+          "2JwcZv3rLV684mgq2FTRwv",
+          "3IqiDbAVLNJQNZR7KH$nst"
+        ],
+        "blinds": []
+      }
+    }
+  },
+  "3Z8i4tKTjTFRIoVAnSH$TQ": {
+    "blueprintsId": "C196-V",
+    "rockers": {
+      "rocker": {
+        "profile": "full",
+        "lights": [
+          "2q4$lzB2HMQuC9epwgBfPJ",
+          "3$8wLU6YbICxPT43MGNGt3"
+        ],
+        "blinds": []
+      }
+    }
+  },
+  "1ntAvoNJjVpv30XfNMmNdg": {
+    "blueprintsId": "C197-V",
+    "rockers": {
+      "rocker": {
+        "profile": "full",
+        "lights": [
+          "2q4$lzB2HMQuC9epwgBfPJ",
+          "3$8wLU6YbICxPT43MGNGt3"
+        ],
+        "blinds": []
+      }
+    }
+  },
+  "0Y$zCoQyrT9fUtLSnXQ5Gt": {
+    "blueprintsId": "C150-2V",
+    "rockers": {
+      "rocker-1": {
+        "profile": "full",
+        "lights": [
+          "0PNJF60_XUlfVo9D4Kac0j",
+          "0XwOVDA8nKavBWiDeDLT0V"
+        ],
+        "blinds": []
+      },
+      "rocker-2": {
+        "profile": "full",
+        "lights": [
+          "0PNJF60_XUlfVo9D4Kac0j",
+          "0XwOVDA8nKavBWiDeDLT0V"
+        ],
+        "blinds": []
+      }
+    }
+  },
+  "0QBpTQRTDIgfMlePM9YeoT": {
+    "blueprintsId": "C151-2V",
+    "rockers": {
+      "rocker-1": {
+        "profile": "full",
+        "lights": [
+          "0PNJF60_XUlfVo9D4Kac0j",
+          "0XwOVDA8nKavBWiDeDLT0V"
+        ],
+        "blinds": []
+      },
+      "rocker-2": {
+        "profile": "full",
+        "lights": [
+          "0PNJF60_XUlfVo9D4Kac0j",
+          "0XwOVDA8nKavBWiDeDLT0V"
+        ],
+        "blinds": []
+      }
+    }
+  },
+  "0SaYCuQUvPpxltH4YrlOPE": {
+    "blueprintsId": "C149-V",
+    "rockers": {
+      "rocker": {
+        "profile": "full",
+        "lights": [
+          "2GwGXPQjXQafYoegTE1nyp",
+          "3mf0RfLLXMtOxQeE26Ra_G",
+          "1orIkiM65LTwOQLUSOo8gb"
+        ],
+        "blinds": []
+      }
+    }
+  },
+  "2TJ13C9xDUcQnuencsGWdt": {
+    "blueprintsId": "C116-V-2",
+    "rockers": {
+      "rocker": {
+        "profile": "full",
+        "lights": [
+          "0CyL03EGLMJBj_ALMwCYV0",
+          "2YvrBx3vrNMO1uf9PiQMsK",
+          "2w5n786LbSUg549mdl0qrn",
+          "23SLVUUlzNBh$E6XXyOQYF",
+          "0Da$pCpx1LJB8oOPAmVvid"
+        ],
+        "blinds": []
+      }
+    }
+  },
+  "3BwA$CxwDOl9AURfU86SKC": {
+    "blueprintsId": "C88-V-2",
+    "rockers": {
+      "rocker": {
+        "profile": "full",
+        "lights": [],
+        "blinds": []
+      }
+    }
+  },
+  "1fVposJIrOk8CKZ5cNfvEJ": {
+    "blueprintsId": "C89-V-2",
+    "rockers": {
+      "rocker": {
+        "profile": "full",
+        "lights": [],
+        "blinds": []
+      }
+    }
+  },
+  "1fbQ6QmKbS3AGmLUt3wgvk": {
+    "blueprintsId": "C122-V-2",
+    "rockers": {
+      "rocker": {
+        "profile": "full",
+        "lights": [],
         "blinds": []
       }
     }
