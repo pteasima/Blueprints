@@ -562,6 +562,14 @@ canvas {
   }
 }
 
+/* The back-to-hub link keeps a 44px tap target on phones. */
+@media (max-width: 720px) {
+  #home.chrome-btn {
+    height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+
 .measure-crosshair {
   position: fixed;
   z-index: 2;
