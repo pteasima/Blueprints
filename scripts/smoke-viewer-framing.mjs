@@ -386,6 +386,75 @@ try {
       if (vp.name === "phone" && !captureOnly) {
         const more = page.locator("#chrome-more");
         if (await more.isVisible()) {
+          // Run the keyboard checks once per phone run to keep the smoke test short.
+          if (model === models[0]) {
+            const state = () => page.evaluate(() => ({
+              focus: document.activeElement?.id || "",
+              open: !document.getElementById("chrome-menu").hidden,
+              expanded: document.getElementById("chrome-more").getAttribute("aria-expanded"),
+            }));
+            const expectMenu = async (action, open, focus) => {
+              const got = await state();
+              check(
+                got.open === open && got.expanded === String(open) && (focus === undefined || got.focus === focus),
+                `phone ${model}: More keyboard ${action} (expected open=${open}, focus=${focus ?? "any"}; got ${JSON.stringify(got)})`,
+              );
+            };
+            const press = (key) => page.keyboard.press(key);
+            await more.focus();
+            await press("Enter");
+            const nav = await page.locator("#chrome-menu > *").evaluateAll((els) => els
+              .filter((e) => e.matches("button, a[href]") && !e.disabled && !e.hidden && getComputedStyle(e).display !== "none")
+              .map((e) => e.id));
+            check(nav.length > 0, `phone ${model}: More menu has keyboard-focusable items`);
+            await expectMenu("Enter opens and focuses the first item", true, nav[0]);
+            if (nav.length > 0) {
+              await press("ArrowDown");
+              await expectMenu("ArrowDown moves to the next item", true, nav[1 % nav.length]);
+              await press("ArrowUp");
+              await expectMenu("ArrowUp moves to the previous item", true, nav[0]);
+              await press("ArrowUp");
+              await expectMenu("ArrowUp wraps to the last item", true, nav[nav.length - 1]);
+              await press("ArrowDown");
+              await expectMenu("ArrowDown wraps to the first item", true, nav[0]);
+              await press("End");
+              await expectMenu("End focuses the last item", true, nav[nav.length - 1]);
+              // Toolbar mutations re-run layout, which moves the controls.
+              await page.evaluate(async () => {
+                const home = document.getElementById("home");
+                home.setAttribute("aria-label", home.getAttribute("aria-label"));
+                await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+              });
+              await expectMenu("toolbar relayout keeps focus", true, nav[nav.length - 1]);
+              await press("Home");
+              await expectMenu("Home focuses the first item", true, nav[0]);
+
+              await press("Tab");
+              await expectMenu("Tab closes and returns to More", false, "chrome-more");
+              await press("Space");
+              await expectMenu("Space opens and focuses the first item", true, nav[0]);
+              await press("Shift+Tab");
+              await expectMenu("Shift+Tab closes and returns to More", false, "chrome-more");
+              await press("ArrowDown");
+              await expectMenu("ArrowDown on More opens at the first item", true, nav[0]);
+              await press("Escape");
+              await expectMenu("Escape closes and returns to More", false, "chrome-more");
+              await press("ArrowUp");
+              await expectMenu("ArrowUp on More opens at the last item", true, nav[nav.length - 1]);
+
+              // Widening the viewport returns ordinary toolbar controls.
+              await page.setViewportSize({ width: 1440, height: 900 });
+              await page.waitForFunction(() => document.getElementById("chrome-menu").hidden && document.getElementById("chrome-more").hidden);
+              const stale = await page.locator(".top-chrome-start [role='menuitem']").evaluateAll((els) => els.map((e) => e.id));
+              check(stale.length === 0, `phone ${model}: wide toolbar has no menuitem roles (${stale.join(", ")})`);
+              check(await more.getAttribute("aria-expanded") === "false", `phone ${model}: widening closes More and sets aria-expanded false`);
+              await page.setViewportSize(vp.viewport);
+              await more.waitFor({ state: "visible" });
+              await settle(page);
+            } else {
+              await press("Escape");
+            }
+          }
           await more.click();
           await settle(page);
           const open = await page.locator("#chrome-menu").isVisible();
@@ -396,7 +465,10 @@ try {
               .filter((e) => getComputedStyle(e).display !== "none")
               .map((e) => ({ id: e.id, text: (e.textContent || "").trim(), h: e.getBoundingClientRect().height })));
             check(items.length > 0 && items.every((i) => i.text && i.h >= 43.5), `phone ${model}: More menu items are labelled and >= 44px`);
+            check(await more.getAttribute("aria-expanded") === "true", `phone ${model}: pointer opens More with aria-expanded true`);
+            check(!(await page.evaluate(() => document.getElementById("chrome-menu").contains(document.activeElement))), `phone ${model}: pointer opening does not focus a menu item`);
             await page.keyboard.press("Escape");
+            check(await more.getAttribute("aria-expanded") === "false", `phone ${model}: Escape sets aria-expanded false`);
             check(!(await page.locator("#chrome-menu").isVisible()), `phone ${model}: Escape closes the More menu`);
           }
         } else {

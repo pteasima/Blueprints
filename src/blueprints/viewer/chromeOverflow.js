@@ -114,11 +114,26 @@ export function initChromeOverflow(onChange) {
   const original = /** @type {HTMLElement[]} */ ([...start.children]);
   const mq = window.matchMedia(COMPACT);
   let scheduled = 0;
+  let keyboardMenu = false;
 
   const textOf = (el) => (el.textContent || "").trim() || el.getAttribute("aria-label") || el.getAttribute("title") || "";
   const isEmpty = (el) => el !== more && !textOf(el) && !el.querySelector("svg:not([aria-hidden]), img");
   const shown = (el) =>
     !el.hidden && getComputedStyle(el).display !== "none" && !isEmpty(el);
+
+  /** Menu buttons and links that keyboard navigation can focus. */
+  function menuItems() {
+    return /** @type {HTMLElement[]} */ ([...menu.children]).filter(
+      (el) => el.matches("button, a[href]") && !el.disabled && shown(el),
+    );
+  }
+
+  function openFromKeyboard(last = false) {
+    keyboardMenu = true;
+    const items = menuItems();
+    const target = last ? items[items.length - 1] : items[0];
+    target?.focus();
+  }
 
   function setOpen(open) {
     menu.hidden = !open;
@@ -167,6 +182,12 @@ export function initChromeOverflow(onChange) {
   function layout() {
     scheduled = 0;
     mo.disconnect();
+    // Moving toolbar controls between parents drops focus; keep keyboard focus.
+    const active = document.activeElement;
+    const previousFocus =
+      keyboardMenu && active instanceof HTMLElement && (active === more || bar.contains(active) || menu.contains(active))
+        ? active
+        : null;
     try {
       collectButtons();
       const wasOpen = !menu.hidden;
@@ -214,8 +235,20 @@ export function initChromeOverflow(onChange) {
         }
         if (![...menu.children].some(shown)) more.hidden = true;
       }
+      for (const el of start.children) {
+        if (el.getAttribute("role") === "menuitem") el.removeAttribute("role");
+      }
       for (const el of menu.children) el.setAttribute("role", "menuitem");
       setOpen(wasOpen && !more.hidden);
+      if (previousFocus && (document.activeElement === document.body || document.activeElement === previousFocus)) {
+        let target = previousFocus;
+        if (target.disabled || target.getClientRects().length === 0) {
+          target = (!menu.hidden ? menuItems()[0] : null) || more;
+        }
+        if (target !== document.activeElement && target.getClientRects().length > 0) {
+          target.focus({ preventScroll: true });
+        }
+      }
       publishToolbar();
     } finally {
       observe();
@@ -249,21 +282,62 @@ export function initChromeOverflow(onChange) {
   more.addEventListener("click", (e) => {
     e.stopPropagation();
     setOpen(menu.hidden);
+    // Enter and Space produce a click with detail 0; pointer clicks do not.
+    if (!menu.hidden && e.detail === 0) openFromKeyboard();
   });
   menu.addEventListener("click", (e) => {
     const item = e.target.closest("button, a");
-    if (item && !item.disabled) setOpen(false);
+    if (item && !item.disabled) {
+      const restore = keyboardMenu && e.detail === 0;
+      setOpen(false);
+      // The action may have moved focus itself (for example into the canvas).
+      if (restore && (document.activeElement === document.body || document.activeElement === more || menu.contains(document.activeElement) || document.activeElement === item)) {
+        more.focus({ preventScroll: true });
+      }
+    }
   });
   document.addEventListener("pointerdown", (e) => {
+    keyboardMenu = false;
     if (menu.hidden) return;
     if (menu.contains(e.target) || more.contains(e.target)) return;
     setOpen(false);
   });
+  function closeToMore() {
+    keyboardMenu = true;
+    setOpen(false);
+    more.focus();
+  }
+
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !menu.hidden) {
-      setOpen(false);
-      more.focus();
+    if (!menu.hidden && (e.key === "Escape" || e.key === "Tab")) {
+      if (e.key === "Tab") e.preventDefault();
+      closeToMore();
+      return;
     }
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const key = e.key;
+    if (key !== "ArrowDown" && key !== "ArrowUp" && key !== "Home" && key !== "End") return;
+    if (menu.hidden) {
+      if (e.target === more && (key === "ArrowDown" || key === "ArrowUp")) {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(true);
+        openFromKeyboard(key === "ArrowUp");
+      }
+      return;
+    }
+    if (e.target !== more && e.target !== document.body && !menu.contains(/** @type {Node} */ (e.target))) return;
+    const items = menuItems();
+    if (!items.length) return;
+    const index = items.indexOf(/** @type {HTMLElement} */ (document.activeElement));
+    let next = 0;
+    if (key === "End") next = items.length - 1;
+    else if (key === "ArrowDown") next = index < 0 ? 0 : (index + 1) % items.length;
+    else if (key === "ArrowUp") next = index <= 0 ? items.length - 1 : index - 1;
+    e.preventDefault();
+    e.stopPropagation();
+    keyboardMenu = true;
+    items[next].focus();
   });
   observe();
   const sheet = document.getElementById("sheet");

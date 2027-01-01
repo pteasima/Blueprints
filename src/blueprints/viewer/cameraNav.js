@@ -842,6 +842,7 @@ export function attachCameraNav(ctx) {
    * @param {ReturnType<typeof framePose>} pose
    */
   function flyCamera(pose) {
+    // Keeps the current fitOffX/fitOffY lens offset so the subject stays centered beside the side sheet.
     ctx.fitAuto = false;
     ctx.camFly = {
       t0: performance.now(),
