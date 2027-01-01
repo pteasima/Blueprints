@@ -19,11 +19,6 @@ const A3_WIDTH_MM = 420;
 /** Plate notes, in CSS pixels of the A3 buffer. Small enough to read, not to hide the cut. */
 const PLATE_FONT_PX = 36;
 
-
-function liveSafeInsets() {
-  return readViewerInsets(true);
-}
-
 const _ndc = new THREE.Vector3();
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
@@ -490,10 +485,6 @@ export function createAnnotations(opts) {
   const _right = new THREE.Vector3();
   const _up = new THREE.Vector3();
 
-  function rightInset(safe) {
-    return safe.right || 0;
-  }
-
   /**
    * Clamp a centred label to the area below the toolbar and inside the safe
    * areas. Only live views; drawing plates keep their own layout.
@@ -502,7 +493,7 @@ export function createAnnotations(opts) {
     const canvas = getCanvas();
     const w = Math.max(1, canvas.clientWidth);
     const h = Math.max(1, canvas.clientHeight);
-    const safe = liveSafeInsets();
+    const safe = readViewerInsets(true);
     const hw = (sprite.userData.cssWidth || 0) / 2;
     const hh = (sprite.userData.cssHeight || 0) / 2;
     let top = safe.top + 6;
@@ -742,13 +733,13 @@ export function createAnnotations(opts) {
       if (ink !== "plate") {
         // Live view: keep the title below the floating toolbar and inside the
         // device safe areas (annotations never render under the controls).
-        const safe = liveSafeInsets();
+        const safe = readViewerInsets(true);
         const cw = Math.max(1, canvas.clientWidth);
         const ch = Math.max(1, canvas.clientHeight);
         const leftPx = Math.max(Math.min(0.03 * cw, 12), safe.left + 12);
         const topPx = safe.top + 10;
         // Long titles fit the width between the safe-area edges.
-        fitTitleWidth(titleSprite, cw - rightInset(safe) - leftPx - 8);
+        fitTitleWidth(titleSprite, cw - (safe.right || 0) - leftPx - 8);
         tx = (leftPx / cw) * 2 - 1;
         ty = 1 - (topPx / ch) * 2;
       }
@@ -763,7 +754,7 @@ export function createAnnotations(opts) {
       let sx = -0.9;
       let sy = -0.86;
       if (ink !== "plate") {
-        const safe = liveSafeInsets();
+        const safe = readViewerInsets(true);
         const cw = Math.max(1, canvas.clientWidth);
         const ch = Math.max(1, canvas.clientHeight);
         sx = Math.max(sx, ((safe.left + 16) / cw) * 2 - 1);

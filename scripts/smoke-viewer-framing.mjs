@@ -189,7 +189,6 @@ async function measure(page) {
     const rows = [];
     for (const b of buttons) if (!rows.some((y) => Math.abs(y - b.y) < 8)) rows.push(b.y);
 
-    const cs = getComputedStyle(document.documentElement);
     const probe = document.createElement("div");
     probe.style.cssText = "position:fixed;visibility:hidden;padding:var(--safe-t,0px) var(--safe-r,0px) var(--safe-b,0px) var(--safe-l,0px)";
     document.body.append(probe);
@@ -201,7 +200,6 @@ async function measure(page) {
       left: parseFloat(ps.paddingLeft) || 0,
     };
     probe.remove();
-    void cs;
 
     const labels = [];
     const group = V.scene.getObjectByName("Annotations");
@@ -292,8 +290,6 @@ async function inspect(page, vp, model, view, kind, opts = {}) {
   if (opts.shot) await page.screenshot({ path: join(outDir, `${vp.name}-${model}-${view}.png`), timeout: 120000 });
 
   if (box) {
-    const labelOnly = kind === "scene" ? "" : "";
-    void labelOnly;
     const tol = 2;
     const inside = m.meshes > 0 && box.x >= a.left - tol && box.x + box.w <= a.right + tol &&
       box.y >= a.top - tol && box.y + box.h <= a.bottom + tol;

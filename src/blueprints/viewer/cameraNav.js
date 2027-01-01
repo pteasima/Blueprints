@@ -575,7 +575,7 @@ export function attachCameraNav(ctx) {
     });
   }
 
-    function clearFitOffset() {
+  function clearFitOffset() {
     ctx.fitAuto = false;
     ctx.fitSceneRect = null;
     if (!ctx.fitActive) return;

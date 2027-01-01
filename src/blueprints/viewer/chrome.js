@@ -1111,9 +1111,6 @@ export function injectChromeStyles() {
   document.head.appendChild(style);
 }
 
-/**
- * @param {(isDark: boolean) => void} onTheme
- */
 let safeProbe = null;
 let insetCache = null;
 let insetCacheTime = -Infinity;
@@ -1177,6 +1174,9 @@ export function readViewerInsets(cached = false) {
   return out;
 }
 
+/**
+ * @param {(isDark: boolean) => void} onTheme
+ */
 export function initSheetChrome(onTheme) {
   injectChromeStyles();
 
