@@ -265,7 +265,7 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
     if (ctx.parts.size) ctx.refreshMaterials();
   });
   // Phone: one toolbar row, secondary tools in a More menu.
-  ctx.chromeOverflow = initChromeOverflow();
+  ctx.chromeOverflow = initChromeOverflow(() => ctx.scheduleFramingSync?.());
   ctx.renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
@@ -720,6 +720,7 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
    */
   window.blueprintSetView = (opts = {}) => {
     if (!ctx.root || !opts) return false;
+    ctx.clearFitOffset?.();
     const proj = opts.projection === "ortho" ? "ortho" : "perspective";
     const fov = Number.isFinite(Number(opts.hFovDeg)) ? Number(opts.hFovDeg) : ctx.hFovDeg;
     if (proj === "perspective" && ctx.projection === "ortho") ctx.leaveOrtho(fov);
@@ -857,6 +858,7 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
         if (ctx.projection === "ortho") ctx.leaveOrtho(ctx.lastHFovDeg);
         ctx.camFly = null;
         ctx.clearCameraPresetHighlight();
+        ctx.clearFitOffset?.();
       },
       onEnter: () => {
         ctx.controls.enabled = false;

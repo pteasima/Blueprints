@@ -8,6 +8,7 @@
  * so AR and Measure never pick it up.
  */
 import * as THREE from "three";
+import { readViewerInsets } from "./chrome.js";
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
@@ -19,44 +20,8 @@ const A3_WIDTH_MM = 420;
 const PLATE_FONT_PX = 36;
 
 
-let safeCache = { at: -1e9, value: { top: 0, right: 0, bottom: 0, left: 0 } };
-
-/**
- * Pixels covered by the floating toolbar, the bottom sheet peek and the
- * device safe-area insets. Cached briefly: update() runs every frame.
- */
 function liveSafeInsets() {
-  const now = typeof performance !== "undefined" ? performance.now() : 0;
-  if (now - safeCache.at < 250) return safeCache.value;
-  const out = { top: 0, right: 0, bottom: 0, left: 0 };
-  if (typeof document !== "undefined") {
-    const cs = getComputedStyle(document.documentElement);
-    const px = (name) => {
-      const v = parseFloat(cs.getPropertyValue(name));
-      return Number.isFinite(v) ? v : 0;
-    };
-    out.top = px("--safe-t");
-    out.right = px("--safe-r");
-    out.bottom = px("--safe-b");
-    out.left = px("--safe-l");
-    const bar = document.getElementById("top-chrome");
-    if (bar) {
-      for (const el of bar.querySelectorAll("a, button")) {
-        if (el.hidden || el.closest("[hidden]")) continue;
-        const r = el.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) out.top = Math.max(out.top, r.bottom);
-      }
-    }
-    const sheet = document.getElementById("sheet");
-    if (sheet && window.innerWidth < 768) {
-      const r = sheet.getBoundingClientRect();
-      if (r.height > 0 && r.top < window.innerHeight) {
-        out.bottom = Math.max(out.bottom, window.innerHeight - r.top);
-      }
-    }
-  }
-  safeCache = { at: now, value: out };
-  return out;
+  return readViewerInsets(true);
 }
 
 const _ndc = new THREE.Vector3();
@@ -508,13 +473,63 @@ export function createAnnotations(opts) {
       const zoom = Math.max(cam.zoom, 1e-6);
       return (cam.top - cam.bottom) / zoom / h;
     }
-    const dist = Math.max(cam.position.distanceTo(world), 1e-4);
     const vFov = ((cam.fov || 45) * Math.PI) / 180;
+    if (ink !== "plate") {
+      // The apparent size depends on depth along the view axis, not on the
+      // straight-line distance: near the corners of a wide-FOV phone view the
+      // latter makes text much too large.
+      const depth = -_depth.copy(world).applyMatrix4(cam.matrixWorldInverse).z;
+      const zoom = Math.max(cam.zoom || 1, 1e-6);
+      return (2 * Math.tan(vFov / 2) * Math.max(Math.abs(depth), 1e-4)) / zoom / h;
+    }
+    const dist = Math.max(cam.position.distanceTo(world), 1e-4);
     return (2 * Math.tan(vFov / 2) * dist) / h;
   }
+  const _depth = new THREE.Vector3();
 
   const _right = new THREE.Vector3();
   const _up = new THREE.Vector3();
+
+  function rightInset(safe) {
+    return safe.right || 0;
+  }
+
+  /**
+   * Clamp a centred label to the area below the toolbar and inside the safe
+   * areas. Only live views; drawing plates keep their own layout.
+   */
+  function clampLabelNdc(sprite, x, y) {
+    const canvas = getCanvas();
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
+    const safe = liveSafeInsets();
+    const hw = (sprite.userData.cssWidth || 0) / 2;
+    const hh = (sprite.userData.cssHeight || 0) / 2;
+    let top = safe.top + 6;
+    // Keep callouts out of the pinned title block.
+    const px = ((x + 1) / 2) * w;
+    let py = ((1 - y) / 2) * h;
+    if (titleSprite) {
+      const titleTop = safe.top + 10;
+      const titleLeft = Math.max(Math.min(0.03 * w, 12), safe.left + 12);
+      const tw = titleSprite.userData.liveWidth || titleSprite.userData.cssWidth || 0;
+      const th = (titleSprite.userData.cssHeight || 0) * (tw / Math.max(1, titleSprite.userData.cssWidth || 1));
+      if (px - hw < titleLeft + tw && px + hw > titleLeft && py - hh < titleTop + th && py + hh > titleTop) {
+        top = Math.max(top, titleTop + th + 4);
+      }
+    }
+    const minX = safe.left + 6 + hw;
+    const maxX = w - safe.right - 6 - hw;
+    const minY = top + hh;
+    const maxY = h - safe.bottom - 6 - hh;
+    const nx = maxX < minX ? (safe.left + w - safe.right) / 2 : Math.min(maxX, Math.max(minX, px));
+    py = maxY < minY ? minY : Math.min(maxY, Math.max(minY, py));
+    return [(nx / w) * 2 - 1, 1 - (py / h) * 2];
+  }
+
+  function fitTitleWidth(sprite, available) {
+    sprite.userData.liveWidth = Math.min(sprite.userData.cssWidth || 0, Math.max(40, available));
+  }
 
   /**
    * Face the camera with its own up, so a tilted lattice view cannot mirror text.
@@ -524,8 +539,12 @@ export function createAnnotations(opts) {
   function placeSprite(mesh, world) {
     const cam = getCamera();
     const wpp = worldPerPixel(world);
-    const wpx = wpp * mesh.userData.cssWidth;
-    const hpx = wpp * mesh.userData.cssHeight;
+    const fit =
+      ink !== "plate" && mesh === titleSprite && mesh.userData.liveWidth
+        ? mesh.userData.liveWidth / Math.max(1, mesh.userData.cssWidth)
+        : 1;
+    const wpx = wpp * mesh.userData.cssWidth * fit;
+    const hpx = wpp * mesh.userData.cssHeight * fit;
     _right.set(1, 0, 0).applyQuaternion(cam.quaternion);
     _up.set(0, 1, 0).applyQuaternion(cam.quaternion);
     const anchor = mesh.userData.anchor || "center";
@@ -582,6 +601,7 @@ export function createAnnotations(opts) {
     const locale = getLocale();
     const cam = getCamera();
     cam.updateMatrixWorld();
+    cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
 
     for (const item of items) {
       if (item.kind === "callout") {
@@ -589,8 +609,11 @@ export function createAnnotations(opts) {
         const anchor = cadPoint(item.data.anchor);
         const ndc = projectNdc(anchor, _a);
         const off = Array.isArray(item.data.offset) ? item.data.offset : [0.08, 0.06];
-        const lx = ndc.x + Number(off[0] || 0) * 2;
-        const ly = ndc.y + Number(off[1] || 0) * 2;
+        let lx = ndc.x + Number(off[0] || 0) * 2;
+        let ly = ndc.y + Number(off[1] || 0) * 2;
+        if (ink !== "plate" && ndc.z >= -1 && ndc.z <= 1) {
+          [lx, ly] = clampLabelNdc(item.sprite, lx, ly);
+        }
         const label = unproject(lx, ly, ndc.z, _b);
         placeSprite(item.sprite, label);
         const wpp = worldPerPixel(label);
@@ -697,6 +720,20 @@ export function createAnnotations(opts) {
       }
     }
 
+    // Dimension and line labels follow their geometry; keep them below the
+    // toolbar and inside the safe areas too.
+    if (ink !== "plate") {
+      for (const item of items) {
+        if ((item.kind !== "dim" && item.kind !== "line") || !item.sprite) continue;
+        const ndc = projectNdc(item.sprite.position, _a);
+        if (ndc.z < -1 || ndc.z > 1) continue;
+        const [cx, cy] = clampLabelNdc(item.sprite, ndc.x, ndc.y);
+        if (cx !== ndc.x || cy !== ndc.y) {
+          placeSprite(item.sprite, unproject(cx, cy, ndc.z, _b));
+        }
+      }
+    }
+
     const targetZ = projectNdc(getTarget(), _end).z;
 
     if (titleSprite) {
@@ -708,8 +745,10 @@ export function createAnnotations(opts) {
         const safe = liveSafeInsets();
         const cw = Math.max(1, canvas.clientWidth);
         const ch = Math.max(1, canvas.clientHeight);
-        const leftPx = Math.max(0.03 * cw, safe.left + 12);
-        const topPx = Math.max(0.05 * ch, safe.top + 10);
+        const leftPx = Math.max(Math.min(0.03 * cw, 12), safe.left + 12);
+        const topPx = safe.top + 10;
+        // Long titles fit the width between the safe-area edges.
+        fitTitleWidth(titleSprite, cw - rightInset(safe) - leftPx - 8);
         tx = (leftPx / cw) * 2 - 1;
         ty = 1 - (topPx / ch) * 2;
       }
@@ -727,9 +766,9 @@ export function createAnnotations(opts) {
         const safe = liveSafeInsets();
         const cw = Math.max(1, canvas.clientWidth);
         const ch = Math.max(1, canvas.clientHeight);
-        sx = Math.max(sx, ((safe.left + 0.05 * cw) / cw) * 2 - 1);
-        const bottomPx = safe.bottom + 0.07 * ch + (scaleSprite.userData.cssHeight || 0);
-        sy = Math.max(sy, (bottomPx / ch) * 2 - 1);
+        sx = Math.max(sx, ((safe.left + 16) / cw) * 2 - 1);
+        const bottomPx = safe.bottom + 12;
+        sy = (bottomPx / ch) * 2 - 1;
       }
       const origin = unproject(sx, sy, targetZ, new THREE.Vector3());
       const right = unproject(sx + 0.08, sy, targetZ, new THREE.Vector3()).sub(origin);
@@ -748,8 +787,14 @@ export function createAnnotations(opts) {
         replaceSpriteText(scaleSprite, line ? [line] : ["—"]);
         scaleSprite.userData.labelText = line;
       }
-      const above = unproject(-0.9, -0.8, targetZ, new THREE.Vector3()).sub(origin);
-      placeSprite(scaleSprite, origin.clone().add(above));
+      if (ink !== "plate") {
+        const ch = Math.max(1, canvas.clientHeight);
+        const aboveY = sy + (2 * 4) / ch;
+        placeSprite(scaleSprite, unproject(sx, aboveY, targetZ, new THREE.Vector3()));
+      } else {
+        const above = unproject(-0.9, -0.8, targetZ, new THREE.Vector3()).sub(origin);
+        placeSprite(scaleSprite, origin.clone().add(above));
+      }
     }
   }
 

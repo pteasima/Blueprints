@@ -137,6 +137,26 @@ export function attachScenes(ctx) {
         ctx.controls.update();
         ctx.suppressViewZoomSync = false;
       });
+      // Orthographic scenes define their content rectangle; fit it into the
+      // area between the title and the scale bar. Perspective scenes are
+      // authored viewpoints (often inside a room), so keep their camera.
+      if (
+        ctx.projection === "ortho" &&
+        Array.isArray(cam.orthoFit) &&
+        cam.orthoFit.length >= 2 &&
+        !ctx.drawBusy
+      ) {
+        ctx.suppressViewZoomSync = true;
+        ctx.withSuppressedCameraChange(() => {
+          ctx.fitSceneFraming(
+            Number(cam.orthoFit[0]) || 0.1,
+            (Number(cam.orthoFit[1]) || 0.1) * zScale,
+          );
+          ctx.updateCameraClipPlanes();
+          ctx.controls.update();
+        });
+        ctx.suppressViewZoomSync = false;
+      }
     }
 
     ctx.maybeSpawnDraftFromCamera();

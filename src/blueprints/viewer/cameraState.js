@@ -94,8 +94,15 @@ export function sanitizeCameraState(raw, bounds) {
   // An orbit camera needs a direction; a walk pose can look with yaw/pitch.
   if (mode === "orbit" && distSq(position, target) < 1e-12) return null;
   if (!cameraInBounds(position, target, bounds)) return null;
-  /** @type {{ v: number, mode: "orbit" | "walk", position: number[], target: number[], heightCm?: number }} */
+  /** @type {{ v: number, mode: "orbit" | "walk", position: number[], target: number[], heightCm?: number, fit?: { x: number, y: number, auto: boolean, rect?: number[] } }} */
   const out = { v: CAMERA_VERSION, mode, position, target };
+  const fit = /** @type {any} */ (src.fit);
+  if (mode === "orbit" && fit && typeof fit === "object" && Number.isFinite(fit.x) && Number.isFinite(fit.y) && Math.abs(fit.x) <= 2 && Math.abs(fit.y) <= 2) {
+    out.fit = { x: fit.x, y: fit.y, auto: fit.auto === true };
+    if (Array.isArray(fit.rect) && fit.rect.length === 2 && fit.rect.every((v) => Number.isFinite(v) && v > 0)) {
+      out.fit.rect = [fit.rect[0], fit.rect[1]];
+    }
+  }
   const height = Number(src.heightCm);
   if (Number.isFinite(height) && height >= 50 && height <= 250) out.heightCm = height;
   return out;

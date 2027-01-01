@@ -16,6 +16,7 @@ import {
 import { CAMERA_VERSION, loadCamera, saveCamera } from "./cameraState.js";
 import {
   boxCorners,
+  cameraBasis,
   centreOffset,
   fitToRect,
   projectPoints,
@@ -23,6 +24,7 @@ import {
   safeRectNdc,
 } from "./cameraFit.js";
 import { isEdgeOverlay } from "./edges.js";
+import { readViewerInsets } from "./chrome.js";
 
 /**
  * @param {object} ctx viewer session bag shared with main.js and the other attach* modules
@@ -433,51 +435,87 @@ export function attachCameraNav(ctx) {
   }
 
   function framingInsets() {
-    const zero = { top: 0, right: 0, bottom: 0, left: 0 };
-    try {
-      const i = ctx.editMode?.active ? ctx.editMode.getSafeInsets() : ctx.chromeApi?.getSafeInsets?.();
-      return { ...zero, ...(i || {}) };
-    } catch {
-      return zero;
+    const insets = { ...readViewerInsets() };
+    if (ctx.editMode?.active) {
+      const e = ctx.editMode.getSafeInsets();
+      insets.bottom = Math.max(insets.bottom, e.bottom || 0);
+      insets.right = Math.max(insets.right, e.right || 0);
     }
+    // Scenes pin a title below the toolbar and a scale bar above the bottom.
+    const scene = ctx.activeSceneSpec;
+    if (ctx.fitSceneRect && scene && ctx.labelsOn) {
+      const title = annotationsTitleLines();
+      insets.top += title * 18 + (title ? 12 : 0);
+      insets.bottom += 40;
+    }
+    return insets;
   }
 
-  /** Sheet zoom that hud.js computeFrameTargets applies for these insets. */
-  function sheetZoomFor(insets, w, h) {
-    const safeW = Math.max(1, w - (insets.right || 0) - (insets.left || 0));
-    const safeH = Math.max(1, h - (insets.bottom || 0) - (insets.top || 0));
-    if (!(insets.bottom > 0 || insets.right > 0 || insets.top > 0 || insets.left > 0)) return 1;
-    return Math.min(safeW / w, safeH / h);
+  function annotationsTitleLines() {
+    const scene = ctx.activeSceneSpec;
+    if (!scene) return 0;
+    let n = 0;
+    const title = scene.title;
+    if (typeof title === "string") n = title ? title.split("\n").length : 0;
+    else if (title && typeof title === "object") {
+      n = Math.max(0, ...Object.values(title).map((v) => String(v || "").split("\n").length));
+    }
+    if (scene.project) n += 1;
+    return n;
+  }
+
+  function fitInsetsKey() {
+    const i = framingInsets();
+    return [i.top, i.right, i.bottom, i.left].map((v) => Math.round(v)).join(",");
   }
 
   /**
-   * Frame the visible model from the current view direction: choose the
-   * distance (perspective) or ortho zoom so the projected box fills the safe
-   * rect, and centre it there with a view offset (hud.js adds ctx.fitOff*).
+   * Frame the visible model (or an orthographic scene's authored rectangle)
+   * from the current view direction: choose the distance (perspective) or
+   * ortho zoom so its projection fills the area not covered by controls, and
+   * centre it there with a lens offset.
    * @param {THREE.Box3} [box]
    */
   function fitFraming(box) {
-    const b = box || visibleModelBox();
-    if (b.isEmpty()) return;
     const w = Math.max(1, ctx.canvas.clientWidth);
     const h = Math.max(1, ctx.canvas.clientHeight);
     const aspect = w / h;
-    const insets = framingInsets();
-    const rect = safeRectNdc({ width: w, height: h }, insets, 0.03);
     const target = ctx.controls.target;
     const cam = ctx.camera;
     const dirV = cam.position.clone().sub(target);
     if (dirV.lengthSq() < 1e-10) dirV.set(0.75, 0.55, 0.75);
     const dist0 = Math.max(dirV.length(), 1e-3);
     dirV.normalize();
-    const sheetZoom = sheetZoomFor(insets, w, h);
     const ortho = Boolean(cam.isOrthographicCamera);
+    /** @type {number[][]} */
+    let points;
+    if (ctx.fitSceneRect) {
+      const [hw, hh] = ctx.fitSceneRect;
+      const basis = cameraBasis(dirV.toArray(), cam.up.toArray());
+      points = [];
+      for (const sx of [-1, 1]) {
+        for (const sy of [-1, 1]) {
+          points.push([0, 1, 2].map((k) => target.getComponent(k) + basis.x[k] * hw * sx + basis.y[k] * hh * sy));
+        }
+      }
+    } else {
+      const b = box || visibleModelBox();
+      if (b.isEmpty()) return;
+      // Lazy layers or hidden parts can move the bounds; keep orbiting the
+      // centre of what is drawn.
+      const c = b.getCenter(new THREE.Vector3());
+      target.copy(c);
+      cam.position.copy(c).addScaledVector(dirV, dist0);
+      points = boxCorners(b);
+    }
+    const insets = framingInsets();
+    const rect = safeRectNdc({ width: w, height: h }, insets, 0.03);
     const proj = ortho
       ? { kind: "ortho", halfW: Math.max(ctx.orthoCamera.right, 1e-6), halfH: Math.max(ctx.orthoCamera.top, 1e-6) }
       : { kind: "perspective", tanHalfV: Math.tan(((cam.fov || 45) * Math.PI) / 360), aspect };
-    const view = { zoom: sheetZoom * (ortho ? ctx.viewZoom || 1 : 1), offX: 0, offY: 0, width: w, height: h };
+    const view = { zoom: ctx.viewZoom || 1, offX: 0, offY: 0, width: w, height: h };
     const p = {
-      points: boxCorners(b),
+      points,
       target: target.toArray(),
       dir: dirV.toArray(),
       up: cam.up.toArray(),
@@ -485,43 +523,61 @@ export function attachCameraNav(ctx) {
       proj,
       view,
     };
-    ctx.fitOffX = 0;
-    ctx.fitOffY = 0;
     const fit = fitToRect(p, rect);
     if (ortho) {
-      // Start from the zoom that shows the old fixed framing, then scale.
-      const base = ctx.fitActive && ctx.fitOrthoBaseZoom ? ctx.fitOrthoBaseZoom : ctx.viewZoom || 1;
-      ctx.fitOrthoBaseZoom = base;
-      ctx.viewZoom = Math.max(base * fit.zoomScale, 1e-6);
-      view.zoom = sheetZoom * ctx.viewZoom;
+      ctx.viewZoom = Math.max((ctx.viewZoom || 1) * fit.zoomScale, 1e-6);
+      view.zoom = ctx.viewZoom;
     } else {
       setCameraDistance(fit.dist);
       p.dist = fit.dist;
     }
-    // Centre the projected box in the safe rect. The sheet offset that hud.js
-    // adds is included by projecting with it first.
-    const sheetOffX = ((insets.right || 0) - (insets.left || 0)) / 2;
-    const sheetOffY = ((insets.bottom || 0) - (insets.top || 0)) / 2;
-    view.offX = sheetOffX;
-    view.offY = sheetOffY;
-    const bounds = projectedBounds(projectPoints(p));
-    const off = centreOffset(bounds, rect, { width: w, height: h });
-    ctx.fitOffX = off.offX;
-    ctx.fitOffY = off.offY;
+    cam.lookAt(target);
+    const off = centreOffset(projectedBounds(projectPoints(p)), rect, { width: w, height: h });
+    // Fractions of the viewport, so a user-adjusted view keeps its offset
+    // proportionally when the window changes.
+    ctx.fitOffX = off.offX / w;
+    ctx.fitOffY = off.offY / h;
     ctx.fitActive = true;
+    ctx.fitAuto = true;
+    ctx.fitLastInsets = fitInsetsKey();
+    watchCameraInteraction();
     ctx.applySafeViewOffset?.(false);
-  }
-
-  /** Re-fit after resize, keeping the view direction and target. */
-  function refitFraming() {
-    if (!ctx.fitActive || !ctx.root) return;
-    fitFraming();
-    updateCameraClipPlanes();
-    ctx.controls.update();
     ctx.viewDirty = true;
   }
 
-  function clearFitOffset() {
+  /** Fit an orthographic scene's authored content rectangle (half width, half height). */
+  function fitSceneFraming(halfW, halfH) {
+    if (ctx.drawBusy) return;
+    ctx.fitSceneRect = [Math.max(halfW, 0.01), Math.max(halfH, 0.01)];
+    fitFraming();
+    scheduleFramingSync();
+  }
+
+  /** Re-fit after resize or layout change, keeping the view direction. */
+  function refitFraming() {
+    if (!ctx.fitActive || !ctx.fitAuto || !ctx.root || ctx.drawBusy) return;
+    if (ctx.walk?.active || ctx.camFly) return;
+    withSuppressedCameraChange(() => {
+      fitFraming();
+      updateCameraClipPlanes();
+      ctx.controls.update();
+    });
+  }
+
+  let framingSyncPending = 0;
+  /** Toolbar buttons appear or change after the first frame; re-fit once they settle. */
+  function scheduleFramingSync() {
+    if (framingSyncPending) return;
+    framingSyncPending = requestAnimationFrame(() => {
+      framingSyncPending = 0;
+      if (!ctx.fitActive || !ctx.fitAuto || ctx.drawBusy) return;
+      if (fitInsetsKey() !== ctx.fitLastInsets) refitFraming();
+    });
+  }
+
+    function clearFitOffset() {
+    ctx.fitAuto = false;
+    ctx.fitSceneRect = null;
     if (!ctx.fitActive) return;
     ctx.fitActive = false;
     ctx.fitOffX = 0;
@@ -547,7 +603,9 @@ export function attachCameraNav(ctx) {
         fitCenter.z + dist * 0.75,
       );
       ctx.camera.lookAt(fitCenter);
+      ctx.fitSceneRect = null;
       fitFraming(fitBox);
+      scheduleFramingSync();
       updateCameraClipPlanes();
       ctx.controls.update();
     });
@@ -591,7 +649,9 @@ export function attachCameraNav(ctx) {
       }
       ctx.controls.target.copy(c);
       ctx.camera.lookAt(c);
+      ctx.fitSceneRect = null;
       fitFraming(fitBox);
+      scheduleFramingSync();
       updateCameraClipPlanes();
       ctx.controls.update();
     });
@@ -614,6 +674,14 @@ export function attachCameraNav(ctx) {
       position: [ctx.camera.position.x, ctx.camera.position.y, ctx.camera.position.z],
       target: [ctx.controls.target.x, ctx.controls.target.y, ctx.controls.target.z],
       heightCm: ctx.walk?.heightCm,
+      fit: ctx.fitActive && !ctx.walk?.active
+        ? {
+            x: ctx.fitOffX || 0,
+            y: ctx.fitOffY || 0,
+            auto: Boolean(ctx.fitAuto),
+            ...(ctx.fitSceneRect ? { rect: [...ctx.fitSceneRect] } : {}),
+          }
+        : undefined,
     };
   }
 
@@ -630,11 +698,50 @@ export function attachCameraNav(ctx) {
     ctx.camSaveTimer = setTimeout(flushCameraSave, 300);
   }
 
+  /** Which pre-fit preset produced this saved camera, if any. */
+  function legacyPreset(saved) {
+    if (saved.mode !== "orbit") return null;
+    ctx.updateBox();
+    const c = ctx.center;
+    const span = Math.max(ctx.size.x, ctx.size.y, ctx.size.z, 1);
+    const d = span * 1.85;
+    const tol = Math.max(0.01, span * 0.002);
+    const near = (a, b) => Math.abs(a[0] - b[0]) <= tol && Math.abs(a[1] - b[1]) <= tol && Math.abs(a[2] - b[2]) <= tol;
+    if (!near(saved.target, c.toArray())) return null;
+    const offsets = {
+      iso: [d * 0.75, d * 0.55, d * 0.75],
+      front: [0, 0, d],
+      top: [0, d, span * 0.01],
+      side: [-d, 0, 0],
+    };
+    for (const [name, o] of Object.entries(offsets)) {
+      if (near(saved.position, [c.x + o[0], c.y + o[1], c.z + o[2]])) return name;
+    }
+    return null;
+  }
+
+  let watchingInteraction = false;
+  /** Once the user orbits, pans or zooms, resizing must not reset their view. */
+  function watchCameraInteraction() {
+    if (watchingInteraction || !ctx.controls) return;
+    watchingInteraction = true;
+    ctx.controls.addEventListener("start", () => {
+      ctx.fitAuto = false;
+    });
+  }
+
   function restoreSavedCamera() {
     if (!ctx.visModelId || !ctx.root) return;
     const saved = loadCamera(ctx.visStorage, ctx.visModelId, cameraBounds());
     if (!saved) return;
     clearFitOffset();
+    // Earlier versions saved the old fixed-distance presets automatically.
+    // Show those with the new fit; keep cameras the user moved themselves.
+    const legacy = saved.fit ? null : legacyPreset(saved);
+    if (legacy) {
+      setCameraPreset(legacy);
+      return;
+    }
     ctx.camRestoring = true;
     try {
       withSuppressedCameraChange(() => {
@@ -644,6 +751,16 @@ export function attachCameraNav(ctx) {
         updateCameraClipPlanes();
         ctx.controls.update();
       });
+      if (saved.fit && saved.mode === "orbit") {
+        ctx.fitActive = true;
+        ctx.fitAuto = saved.fit.auto;
+        ctx.fitOffX = saved.fit.x;
+        ctx.fitOffY = saved.fit.y;
+        ctx.fitSceneRect = saved.fit.rect ? [...saved.fit.rect] : null;
+        watchCameraInteraction();
+        if (ctx.fitAuto) refitFraming();
+        else ctx.applySafeViewOffset?.(false);
+      }
       if (saved.mode === "walk" && !ctx.walk) {
         // Walk mode is a lazy chunk; it re-enters once it loads.
         ctx.pendingWalkRestore = saved;
@@ -693,6 +810,7 @@ export function attachCameraNav(ctx) {
    * @param {ReturnType<typeof framePose>} pose
    */
   function flyCamera(pose) {
+    ctx.fitAuto = false;
     ctx.camFly = {
       t0: performance.now(),
       fromPos: ctx.camera.position.clone(),
@@ -759,6 +877,9 @@ export function attachCameraNav(ctx) {
   ctx.visibleModelBox = visibleModelBox;
   ctx.clearFitOffset = clearFitOffset;
   ctx.refitFraming = refitFraming;
+  ctx.fitSceneFraming = fitSceneFraming;
+  ctx.fitInsetsKey = fitInsetsKey;
+  ctx.scheduleFramingSync = scheduleFramingSync;
   ctx.setCameraPreset = setCameraPreset;
   ctx.cameraBounds = cameraBounds;
   ctx.collectCameraState = collectCameraState;

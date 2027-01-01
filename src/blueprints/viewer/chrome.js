@@ -1114,6 +1114,69 @@ export function injectChromeStyles() {
 /**
  * @param {(isDark: boolean) => void} onTheme
  */
+let safeProbe = null;
+let insetCache = null;
+let insetCacheTime = -Infinity;
+
+/**
+ * Pixels covered by the floating toolbar, the controls sheet and the device's
+ * safe areas. Used to fit the camera and to place live-view labels.
+ * @returns {{ top: number, right: number, bottom: number, left: number }}
+ */
+export function readViewerInsets(cached = false) {
+  const now = performance.now();
+  if (cached && insetCache && now - insetCacheTime < 200) return insetCache;
+  const out = { top: 0, right: 0, bottom: 0, left: 0 };
+  if (typeof document === "undefined" || !document.body) return out;
+  if (!safeProbe) {
+    safeProbe = document.createElement("div");
+    safeProbe.setAttribute("aria-hidden", "true");
+    safeProbe.style.cssText =
+      "position:fixed;visibility:hidden;pointer-events:none;top:0;left:0;width:0;height:0;box-sizing:content-box;" +
+      "padding:var(--safe-t,0px) var(--safe-r,0px) var(--safe-b,0px) var(--safe-l,0px);";
+    document.body.append(safeProbe);
+  }
+  const cs = getComputedStyle(safeProbe);
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  out.top = parseFloat(cs.paddingTop) || 0;
+  out.right = parseFloat(cs.paddingRight) || 0;
+  out.bottom = parseFloat(cs.paddingBottom) || 0;
+  out.left = parseFloat(cs.paddingLeft) || 0;
+  const bar = document.getElementById("top-chrome");
+  if (bar) {
+    for (const el of bar.querySelectorAll("a, button")) {
+      if (el.hidden || el.closest("[hidden]")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) out.top = Math.max(out.top, r.bottom);
+    }
+  }
+  const sheet = document.getElementById("sheet");
+  if (sheet) {
+    const r = sheet.getBoundingClientRect();
+    const detent = sheet.dataset.detent;
+    if (W >= 768) {
+      if (detent === "open") out.right = Math.max(out.right, sheet.offsetWidth || 0);
+    } else if (detent === "partial") {
+      const h = parseFloat(getComputedStyle(sheet).getPropertyValue("--sheet-partial-h"));
+      const safeBottom = parseFloat(cs.paddingBottom) || 0;
+      out.bottom = Math.max(out.bottom, Number.isFinite(h) ? h + safeBottom : H - r.top);
+    } else if (detent === "peek") {
+      const handle = sheet.querySelector(".sheet-handle");
+      const safeBottom = parseFloat(cs.paddingBottom) || 0;
+      // The peek detent also shows part of the sheet below its handle.
+      const peek = parseFloat(getComputedStyle(sheet).getPropertyValue("--sheet-peek-h"));
+      const peekPx = /rem/.test(getComputedStyle(sheet).getPropertyValue("--sheet-peek-h"))
+        ? peek * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16)
+        : peek;
+      out.bottom = Math.max(out.bottom, (Number.isFinite(peekPx) ? peekPx : handle?.offsetHeight || 0) + safeBottom);
+    }
+  }
+  insetCache = out;
+  insetCacheTime = now;
+  return out;
+}
+
 export function initSheetChrome(onTheme) {
   injectChromeStyles();
 
@@ -1201,47 +1264,24 @@ export function initSheetChrome(onTheme) {
    * not depend on where the finger released.
    * @returns {{ top: number, right: number, bottom: number, left: number }}
    */
-  /**
-   * Bottom edge of the top toolbar (px from the viewport top), plus a small
-   * gap. The toolbar floats over the canvas, so framing keeps the model and
-   * the scene title below it.
-   */
-  function topChromeInset() {
-    const bar = document.getElementById("top-chrome");
-    if (!bar) return 0;
-    let bottom = 0;
-    for (const el of bar.querySelectorAll("a, button")) {
-      if (el.hidden || el.closest("[hidden]")) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) bottom = Math.max(bottom, r.bottom);
-    }
-    if (bottom <= 0) return 0;
-    return Math.round(bottom + 8);
-  }
-
   function getSafeInsets() {
-    const top = topChromeInset();
-    const zero = { top, right: 0, bottom: 0, left: 0 };
+    const zero = { top: 0, right: 0, bottom: 0, left: 0 };
     if (!sheet) return zero;
     if (isWide()) {
       if (detent !== "open") return zero;
       const w = sheet.offsetWidth || 0;
       return {
-        top,
+        top: 0,
         right: Math.max(0, Math.round(w)),
         bottom: 0,
         left: 0,
       };
     }
-    // Narrow: the peek handle covers a strip at the bottom; partial adds the sheet.
-    const peek = Math.round((sheet.querySelector(".sheet-handle")?.offsetHeight || 0) + readSafeInset("b"));
-    if (detent !== "partial") {
-      return { top, right: 0, bottom: detent === "peek" ? peek : 0, left: 0 };
-    }
+    if (detent !== "partial") return zero;
     // Match CSS: height: calc(var(--sheet-partial-h) + var(--safe-b))
     const bottom = Math.round(partialH() + readSafeInset("b"));
     return {
-      top,
+      top: 0,
       right: 0,
       bottom: Math.max(0, Math.min(window.innerHeight - 80, bottom)),
       left: 0,
