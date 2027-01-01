@@ -70,6 +70,8 @@ a { color: var(--accent); }
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
+  min-width: 2.75rem;
+  justify-content: center;
   margin: -0.7rem 0;
 }
 .top a:hover { color: var(--accent); }
