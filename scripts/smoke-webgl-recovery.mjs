@@ -306,9 +306,17 @@ try {
       return m === "realistic" ? Boolean(floor?.visible) : !floor?.visible;
     }, mode, { timeout: 120000 });
     if (mode === "realistic") {
-      await page.waitForFunction(() => window.BlueprintsViewer.rendererInfo.memory.textures > 10, null, { timeout: 60000 }).catch(() => {});
+      await page.waitForFunction(() => window.BlueprintsViewer.rendererInfo.memory.textures > 10, null, { timeout: 60000 });
     }
     return settle(label);
+  }
+
+  /** Orbit controls can change the last floating-point bits on each frame. */
+  function assertCamera(actual, expected, message) {
+    const flat = (c) => [...c.position, ...c.quaternion, ...c.target, c.zoom];
+    const a = flat(actual), b = flat(expected);
+    assert.ok(a.every((v, i) => Math.abs(v - b[i]) < 1e-6),
+      message + ": " + JSON.stringify({ actual, expected }));
   }
 
   async function loseAndRestore(name) {
@@ -340,7 +348,7 @@ try {
     const d = diff(beforePixels, afterPixels);
     console.log(name, "picture difference", d.toFixed(4), "note", note);
     assert.ok(after.frames > before.frames, name + ": renderer redrew after restore");
-    assert.deepEqual(after.camera, before.camera, name + ": camera restored");
+    assertCamera(after.camera, before.camera, name + ": camera restored");
     assert.equal(after.hidden, before.hidden, name + ": hidden mesh count restored");
     assert.deepEqual(after.visibility, before.visibility, name + ": visibility restored");
     assert.ok(after.geometries > 0, name + ": renderer uploaded geometry again");
@@ -411,7 +419,7 @@ try {
     await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
     await page.waitForFunction(() => window.__pageRestored, null, { timeout: 30000 });
     const after = await settle("page return");
-    assert.deepEqual(after.camera, before.camera);
+    assertCamera(after.camera, before.camera, "cached page camera restored");
     assert.equal(after.hidden, before.hidden);
     assert.ok(after.geometries > 0, "cached page redraws after return");
     assert.ok(diff(beforePixels, await pixels()) < 0.005, "cached page picture restored");
