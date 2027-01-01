@@ -163,6 +163,21 @@ export async function createSwitchRuntime(opts) {
   }
 
   const nodes = new Map();
+  /**
+   * core.graph(profile) rebuilds the whole state graph from wasm strings on
+   * every call. The graph is static per profile, so build it once and share it.
+   * @type {Map<string, object>}
+   */
+  const graphCache = new Map();
+  function graphFor(profile) {
+    const key = profile == null ? "" : String(profile);
+    let g = graphCache.get(key);
+    if (!g) {
+      g = profile == null ? core.graph() : core.graph(profile);
+      graphCache.set(key, g);
+    }
+    return g;
+  }
   const deliveryBook = createDeliveryBook();
   const peerMap = peerKeysByRocker(bindings);
   /** Prevent sync→onChange→sync loops if a listener presses another rocker. */
@@ -202,7 +217,7 @@ export async function createSwitchRuntime(opts) {
       if (!entry.node.alive) continue;
       const d = entry.node.nextDeadline();
       if (d == null || d > at) continue;
-      applyHandle(key, entry, entry.node.handle("TICK", at));
+      applyHandle(key, entry, entry.node.handle("TICK", at), { tick: true });
     }
     scheduleTick();
   }
@@ -258,7 +273,7 @@ export async function createSwitchRuntime(opts) {
       idleCountdown,
       held: entry.heldSince != null,
       heldPosition: entry.heldPosition,
-      graph: core.graph(entry.profile),
+      graph: graphFor(entry.profile),
     };
   }
 
@@ -375,17 +390,47 @@ export async function createSwitchRuntime(opts) {
     }
   }
 
-  function applyHandle(key, entry, result) {
+  /**
+   * Signature of what listeners can observe: state, last transition and the
+   * output rounded to whole percent. Animation ticks (20 ms) that leave all of
+   * these unchanged do not need peer sync or an inspector refresh.
+   */
+  function notifySignature(entry, result) {
+    const out = result.output || entry.node.output() || {};
+    const r = (v) => Math.round(Number(v) || 0);
+    const pos = Number(out.blind_pos_pct);
+    return [
+      result.state,
+      result.lastTransition,
+      out.light_on ? 1 : 0,
+      r(out.level_pct),
+      r(out.warm_pct),
+      r(out.cool_pct),
+      Number(out.blind_motion) || 0,
+      Number.isFinite(pos) ? Math.round(pos) : 50,
+      out.blind_pos_estimated ? 1 : 0,
+    ].join("/");
+  }
+
+  function applyHandle(key, entry, result, { tick = false } = {}) {
     rememberState(entry, result);
     recordActions(entry, result);
     applyLightEffects(entry, result);
     applyBlindEffects(entry, result);
     harvestOutbox(entry);
-    // Multi-way: siblings adopt this output without echoing outbox posts.
-    // Always sync when peers exist — covers ON/OFF, A7 LEVEL ticks, and
-    // blind travel ticks that update pos without a named action.
-    if (peerMap.has(key)) syncPeersFrom(key, entry, nowFn());
-    opts.onChange?.(key, snapshotOf(entry));
+    const sig = notifySignature(entry, result);
+    const quietTick =
+      tick && !(result.actions || []).length && entry._notifySig === sig;
+    entry._notifySig = sig;
+    if (!quietTick) {
+      // Multi-way: siblings adopt this output without echoing outbox posts.
+      // Sync when peers exist — covers ON/OFF, fades, brightness ramps and
+      // blind travel that update output without a named action. Quiet 20 ms
+      // animation ticks skip it: 3 peers + self meant ~200 onChange calls/s,
+      // each rebuilding the inspector (Down→Up combos slipped past 450 ms).
+      if (peerMap.has(key)) syncPeersFrom(key, entry, nowFn());
+      opts.onChange?.(key, snapshotOf(entry));
+    }
     scheduleTick();
     return result;
   }
@@ -479,7 +524,7 @@ export async function createSwitchRuntime(opts) {
     harvestOutbox,
     syncPeersFrom,
     syncDeviceOwners,
-    graph: (profile) => core.graph(profile),
+    graph: (profile) => graphFor(profile),
     nodeKey,
     destroy,
     get size() {

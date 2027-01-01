@@ -22,6 +22,24 @@ export function attachSwitchControls(ctx, runtime) {
   let activeHold = null;
   /** @type {string | null} */
   let uiRocker = null;
+  /** GlobalId of the switch whose info page is open, or null. */
+  let inspectedId = null;
+  let refreshQueued = false;
+
+  /**
+   * Coalesce inspector refreshes to one per animation frame. The inspector
+   * rebuilds its whole DOM (and the switch diagram) on every refresh.
+   */
+  function queueInspectorRefresh() {
+    if (refreshQueued) return;
+    refreshQueued = true;
+    const run = () => {
+      refreshQueued = false;
+      ctx.ifcUi?.refresh?.();
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  }
   /** @type {ReturnType<typeof setInterval> | null} */
   let holdUiTimer = null;
 
@@ -168,10 +186,12 @@ export function attachSwitchControls(ctx, runtime) {
     if (element?.type === "IfcSwitchingDevice") {
       focus.enter(element);
       uiRocker = rockersOf(element)[0];
+      inspectedId = element.globalId;
       runtime.ensure(element.globalId, uiRocker);
     } else {
       focus.leave();
       uiRocker = null;
+      inspectedId = null;
     }
   }
 
@@ -179,6 +199,7 @@ export function attachSwitchControls(ctx, runtime) {
     releaseActiveHold();
     focus.leave();
     uiRocker = null;
+    inspectedId = null;
   }
 
   function onBlur() {
@@ -226,8 +247,18 @@ export function attachSwitchControls(ctx, runtime) {
         host.prepend(seg);
       }
     },
-    refresh() {
-      ctx.ifcUi?.refresh?.();
+    /**
+     * @param {{ globalId?: string, rocker?: string }} [snap] changed rocker,
+     *   when the refresh comes from a machine change
+     */
+    refresh(snap) {
+      // A change on another switch (or the other rocker) does not alter the
+      // open switch panel; skip the full inspector rebuild.
+      if (snap?.globalId) {
+        if (!inspectedId || snap.globalId !== inspectedId) return;
+        if (uiRocker && snap.rocker && snap.rocker !== uiRocker) return;
+      }
+      queueInspectorRefresh();
     },
   };
 

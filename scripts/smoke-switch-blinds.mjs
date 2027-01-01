@@ -59,9 +59,17 @@ const results = [];
  * each button to the centre, so Up and Down end up at the same spot, and the
  * Down-then-Up combo must land inside the 450 ms window.
  */
-/** Down press+release then Up press+release inside one page task (combo window 450 ms). */
-async function comboDownUp(page) {
-  await page.evaluate(async () => {
+/**
+ * Down press+release, a realistic human gap, then Up press+release (combo
+ * window 450 ms). The gap is a page timer, so it also measures main-thread
+ * latency: before the tick-storm fix a 60 ms timer slipped to 530-630 ms while
+ * blinds animated. Returns the measured gap between Down release and Up press.
+ */
+const COMBO_GAP_MS = 100;
+/** CI runners are slower than a laptop; 250 ms still catches the old 530-630 ms slips. */
+const COMBO_GAP_MAX_MS = 250;
+async function comboDownUp(page, gapMs = COMBO_GAP_MS) {
+  return page.evaluate(async (gapMs) => {
     const press = async (text) => {
       const b = [...document.querySelectorAll(".ifc-action")].find((x) => x.textContent === text);
       if (!b) throw new Error("missing action " + text);
@@ -69,13 +77,31 @@ async function comboDownUp(page) {
       b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "mouse", button: 0, buttons: 1, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
       window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "mouse", button: 0 }));
     };
-    // No timer between the two presses. While the bedroom blinds are still
-    // animating, a 60 ms timeout has slipped past the 450 ms combo window
-    // (Down→Up gaps of 530–630 ms), so C33-V stayed in light mode.
     await press("Down");
+    const t0 = performance.now();
+    await new Promise((r) => setTimeout(r, gapMs));
+    const gap = performance.now() - t0;
     await press("Up");
-  });
+    return Math.round(gap);
+  }, gapMs);
 }
+
+/** Largest slip of repeated 60 ms timers over `ms`, measured inside the page. */
+async function timerSlip(page, ms = 1500) {
+  return page.evaluate(async (ms) => {
+    const samples = [];
+    const end = performance.now() + ms;
+    while (performance.now() < end) {
+      const t = performance.now();
+      await new Promise((r) => setTimeout(r, 60));
+      samples.push(Math.round(performance.now() - t));
+    }
+    samples.sort((a, b) => a - b);
+    return { max: samples[samples.length - 1], median: samples[Math.floor(samples.length / 2)], n: samples.length };
+  }, ms);
+}
+/** 60 ms timers may run late on loaded CI; the old storm pushed them to 86-142 ms locally and combos to 530+ ms. */
+const TIMER_SLIP_MAX_MS = 250;
 
 async function holdAction(page, label, holdMs) {
   const down = await page.evaluate((text) => {
@@ -172,7 +198,7 @@ async function run(label, contextOptions) {
   if (!(Math.abs(glow1.sum - glow0.sum) > 0.5)) fail.push("C10-V Up did not change the rendered light glow " + JSON.stringify(glow0) + " -> " + JSON.stringify(glow1));
 
   // Down then quick Up -> blinds mode.
-  await comboDownUp(page);
+  const gap1 = await comboDownUp(page);
   await page.waitForTimeout(300);
   const s2 = await snap(page, C10);
   if (!/^BLINDS_IDLE$/.test(s2.state)) fail.push(`Down-Up did not enter blinds mode (state ${s2.state})`);
@@ -195,7 +221,10 @@ async function run(label, contextOptions) {
   await page.evaluate(() => document.querySelector(".ifc-back")?.click());
   await page.waitForTimeout(1200);
   await openSwitch(page, C33);
-  await comboDownUp(page);
+  const slip = await timerSlip(page);
+  if (slip.max > TIMER_SLIP_MAX_MS) fail.push(`60 ms timer slipped to ${slip.max} ms while blinds animate (limit ${TIMER_SLIP_MAX_MS} ms)`);
+  const gap2 = await comboDownUp(page);
+  if (gap2 > COMBO_GAP_MAX_MS) fail.push(`C33-V Down-Up gap of ${COMBO_GAP_MS} ms stretched to ${gap2} ms (limit ${COMBO_GAP_MAX_MS} ms)`);
   await page.waitForTimeout(300);
   const r2 = await snap(page, C33);
   if (r2.state !== "BLINDS_IDLE") fail.push(`C33-V Down-Up did not enter blinds mode (state ${r2.state})`);
@@ -209,7 +238,7 @@ async function run(label, contextOptions) {
   await page.screenshot({ path: join(outDir, `switch-blinds-room112-${label}.png`), fullPage: true });
 
   if (logs.length) fail.push(`page errors: ${logs.join("; ")}`);
-  const row = { label, glow0, glow1, bedroom: { s1: s1.state, s2: s2.state, s3: s3.state, blind0, blind1, pos: [s2.out.blind_pos_pct, s3.out.blind_pos_pct] }, room112: { r2: r2.state, r3: r3.state, c0, c1, pos: [r2.out.blind_pos_pct, r3.out.blind_pos_pct] }, fail };
+  const row = { label, glow0, glow1, bedroom: { s1: s1.state, s2: s2.state, s3: s3.state, blind0, blind1, pos: [s2.out.blind_pos_pct, s3.out.blind_pos_pct] }, latency: { gap1, gap2, slip }, room112: { r2: r2.state, r3: r3.state, c0, c1, pos: [r2.out.blind_pos_pct, r3.out.blind_pos_pct] }, fail };
   results.push(row);
   console.log(label, fail.length ? "FAIL" : "ok", JSON.stringify(row));
   await context.close();
