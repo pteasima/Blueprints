@@ -426,7 +426,8 @@ try {
         await page.evaluate(() => {
           const s = document.documentElement.style;
           for (const n of ["--safe-t", "--safe-b", "--safe-l", "--safe-r"]) s.removeProperty(n);
-          window.BlueprintsViewer.setCameraPreset("iso");
+          // Use the real button so the URL no longer names the previous scene.
+          document.querySelector('#cams button[data-preset="iso"]').click();
         });
         const other = vp.name === "phone" ? ALL_VIEWPORTS[1] : ALL_VIEWPORTS[0];
         await page.setViewportSize(other.viewport);
@@ -439,7 +440,8 @@ try {
         await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
         await page.reload({ waitUntil: "load" });
         await waitReady(page);
-        await inspect(page, vp, model, "iso", "preset");
+        const reloaded = await inspect(page, vp, model, "iso", "preset");
+        check(reloaded.labels.length === 0, vp.name + " " + model + ": reloaded default view has no scene labels (got " + reloaded.labels.length + ")");
       }
       await context.close();
     }
