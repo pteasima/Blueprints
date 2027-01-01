@@ -9,11 +9,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "models"))
 
 from bathroom_107 import (  # noqa: E402
-    load_document,
+    SOURCE_PATH,
     screed_at_zero_mm,
     validate,
     figures,
 )
+from bathroom_common import load_document  # noqa: E402
 from yaml_ifc import plane_elevation  # noqa: E402
 
 
@@ -66,7 +67,7 @@ def test_shower_floor_tiles_are_full_equal_modules(bathroom_107_layout):
 
 def test_fixtures_line_up_with_each_other():
     """Fixture relationships: shower matches the glass head, vanity and mixers are centred on their neighbours."""
-    doc = load_document()
+    doc = load_document(SOURCE_PATH)
     by_id = {row["id"]: row for key in ("furniture", "sanitaryTerminals") for row in doc.get(key) or []}
     glass, shower, prewall = by_id["GLASS-1.07"], by_id["PW-SHOWER"], by_id["PW-VANITY"]
     assert shower["Height"] == pytest.approx(glass["Height"])

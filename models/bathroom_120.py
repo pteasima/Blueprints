@@ -17,6 +17,7 @@ joint width is the layout width.
 
 from __future__ import annotations
 
+from functools import partial
 from pathlib import Path
 
 from build123d import Color, Face, Pos, Solid, Vector, Wire
@@ -26,9 +27,18 @@ from shapely.ops import unary_union
 from yaml_ifc import floor_joint_widths, plane_elevation
 from yaml_ifc.supported import DEFAULT_GRATE_THICKNESS
 from yaml_ifc.tiling import floor_layout, plane_minmax, wall_layout
-from yaml_ifc.to_ifc import build_ifc, validation_errors
-from yaml_ifc.yamlio import load as load_yaml_ifc
 
+from bathroom_common import (
+    MM,
+    append_wall_tiles,
+    by_id,
+    load_document,
+    paint,
+    plate,
+    station,
+    validate as validate_bathroom,
+    wall_cuts,
+)
 from blueprints.export_utils import SECTION_LAYERS
 from blueprints.scenes import cad_mm_to_gltf_m
 
@@ -42,12 +52,12 @@ LABEL_FLOOR = "floor_tile"
 LABEL_WALL = "wall_tile"
 LABEL_GROUT = "grout"
 LABEL_DRAIN = "drain"
+PLATE_LABELS = (LABEL_FLOOR, LABEL_WALL, LABEL_GROUT, LABEL_DRAIN)
 # yaml-ifc ids of the floor covering and the drain (bathroom-1.20.yaml).
 FLOOR_ID = "FLR-1.20"
 DRAIN_ID = "DRAIN-1.20"
 TILE_THICKNESS_MM = 8.5
 
-MM = 1000.0
 # Behind the tile face, so a 2 mm joint is a dark line rather than a coplanar seam.
 GROUT_RECESS_M = 0.0005
 # Pieces of one module meet. The 2 mm grid joint is wider than this, so it stays.
@@ -80,20 +90,12 @@ WALL_JOINT_M = 0.002
 PLAN_PITCH_M = TILE_WALL_ALONG_M + WALL_JOINT_M
 
 
-def load_document(path: Path | None = None) -> dict:
-    return load_yaml_ifc(path or SOURCE_PATH)
-
-
-def _by_id(rows) -> dict:
-    return {row["id"]: row for row in rows or []}
-
-
 def _plane_of(doc: dict) -> dict:
-    return _by_id(doc["slabs"])["SLAB-1.20"]["Plane"]
+    return by_id(doc["slabs"])["SLAB-1.20"]["Plane"]
 
 
 def _floor(doc: dict) -> dict:
-    return _by_id(doc["coverings"])[FLOOR_ID]["TileLayout"]
+    return by_id(doc["coverings"])[FLOOR_ID]["TileLayout"]
 
 
 def _walls(doc: dict) -> list[dict]:
@@ -213,10 +215,10 @@ def _union_cluster(course: int, cluster: list) -> list[dict]:
 
 def layout(doc: dict | None = None) -> dict:
     """Tile and grout rings in storey metres, plus the shared course lines."""
-    doc = doc if doc is not None else load_document()
+    doc = doc if doc is not None else load_document(SOURCE_PATH)
     plane = _plane_of(doc)
     floor = _floor(doc)
-    footprint = _by_id(doc["slabs"])["SLAB-1.20"]["Footprint"]
+    footprint = by_id(doc["slabs"])["SLAB-1.20"]["Footprint"]
     joints = floor_joint_widths(
         floor["Tile"],
         floor["Tile"],
@@ -279,15 +281,7 @@ def _color(label: str) -> Color:
 
 
 def _paint(shape, label: str, element_id: str | None = None):
-    """Colour and label a solid. ``element_id`` is the yaml-ifc product it
-    belongs to, so the viewer maps the mesh to its IFC element
-    (docs/design/bathrooms.md, "IFC elements")."""
-    shape.label = label
-    shape.color = _color(label)
-    shape.room_id = "1.20"
-    if element_id:
-        shape.element_id = element_id
-    return shape
+    return paint(shape, label, "1.20", _color(label), element_id)
 
 
 def _extrude(points: list[Vector], direction: tuple[float, float, float]):
@@ -379,23 +373,9 @@ def parts(doc: dict | None = None) -> list:
         )
 
     for wall in info["walls"]:
-        tile = wall["layout"]
-        frame = wall["result"]["frame"]
-        thick = float(tile["Thickness"])
-        for piece in wall["result"]["tiles"]:
-            solids.append(
-                _paint(_wall_solid(piece["polygon"], frame, thick), LABEL_WALL, wall["id"])
-            )
-        for piece in wall["result"]["grout"]:
-            solids.append(
-                _paint(
-                    _wall_solid(piece["polygon"], frame, thick - GROUT_RECESS_M),
-                    LABEL_GROUT,
-                    wall["id"],
-                )
-            )
+        append_wall_tiles(solids, wall, _paint, _wall_solid, LABEL_WALL, LABEL_GROUT, GROUT_RECESS_M)
 
-    drain = _by_id(info["doc"]["wasteTerminals"])[DRAIN_ID]
+    drain = by_id(info["doc"]["wasteTerminals"])[DRAIN_ID]
     ox, oy = (float(v) for v in drain["Origin"])
     width, depth = float(drain["Width"]), float(drain["Depth"])
     ring = [(0.0, 0.0), (width, 0.0), (width, depth), (0.0, depth)]
@@ -413,8 +393,7 @@ def parts(doc: dict | None = None) -> list:
 
 def validate(doc: dict | None = None) -> list[str]:
     """IFC validation messages. An empty list means the file is in the subset."""
-    model = build_ifc(doc if doc is not None else load_document())
-    return validation_errors(model)
+    return validate_bathroom(doc, SOURCE_PATH)
 
 
 def _mm(metres: float) -> float:
@@ -819,18 +798,6 @@ def drawing_figures(info: dict | None = None) -> dict:
     }
 
 
-def _plate(shown: dict) -> dict:
-    """Line plates: no mesh edges, and only the parts named in ``shown``."""
-    opacity = {LABEL_FLOOR: 0, LABEL_WALL: 0, LABEL_GROUT: 0, LABEL_DRAIN: 0}
-    opacity.update(shown)
-    return {
-        "opacityDefault": 0,
-        "opacity": opacity,
-        "edges": "none",
-        "annotationColor": ANNOTATION_BLUE,
-    }
-
-
 def _segment(a, b) -> dict:
     return _line((a, b))
 
@@ -961,7 +928,7 @@ def _plan_drawing(info: dict) -> dict:
         "camera": pose,
         "annotations": [*_floor_grid(info), *notes],
     }
-    spec.update(_plate({LABEL_FLOOR: 1, LABEL_DRAIN: 1}))
+    spec.update(plate({LABEL_FLOOR: 1, LABEL_DRAIN: 1}, PLATE_LABELS, ANNOTATION_BLUE))
     return spec
 
 
@@ -998,25 +965,6 @@ def _wall_edges(frame, tiles) -> list[dict]:
     return lines
 
 
-def _wall_cuts(frame) -> list[dict]:
-    """Keep only the tile thickness, so the floor and the far wall stay out."""
-    nx, ny = (float(v) for v in frame["normal"])
-    length = float(frame["length"])
-    mx = (frame["start"][0] + frame["dx"] * length / 2.0) * MM
-    my = (frame["start"][1] + frame["dy"] * length / 2.0) * MM
-    room = TILE_THICKNESS_MM + 1.0
-    return [
-        {
-            "normal": [-nx, 0.0, ny],
-            "anchor": [mx + nx * room, my + ny * room, 1200.0],
-        },
-        {
-            "normal": [nx, 0.0, -ny],
-            "anchor": [mx - nx * 1.0, my - ny * 1.0, 1200.0],
-        },
-    ]
-
-
 def _elevation_drawing(info: dict, wall_id: str) -> dict:
     """Interior elevation. The bottom edge is the sloped cut; the top is level."""
     plane = info["plane"]
@@ -1035,15 +983,9 @@ def _elevation_drawing(info: dict, wall_id: str) -> dict:
         "CLAD-W": ("bathroom-elev-w", "west wall, window", "západní stěna, okno", (-1.0, 0.0, 0.0), 131.0),
     }
     scene_id, name_en, name_cs, look, cut_mm = specs[wall_id]
-    def station(s_m: float, z_mm: float) -> tuple[float, float, float]:
-        return (
-            (frame["start"][0] + frame["dx"] * s_m) * MM,
-            (frame["start"][1] + frame["dy"] * s_m) * MM,
-            z_mm,
-        )
-
     mid = frame["length"] / 2.0
-    mx, my, _mz = station(mid, head * 0.46)
+    at = partial(station, frame)
+    mx, my, _mz = at(mid, head * 0.46)
     pose = _ortho_pose((mx, my, head * 0.46), look, (0.0, 1.0, 0.0), length / MM * 0.72, 1.85)
     z0 = _z_mm(plane, frame["start"][0], frame["start"][1])
     end = (
@@ -1060,31 +1002,31 @@ def _elevation_drawing(info: dict, wall_id: str) -> dict:
             (0.0, 0.06),
             leader=False,
         ),
-        _dim(station(-0.06, course_joint_z), station(-0.06, head), -0.06, "1194 mm", "1194 mm"),
+        _dim(at(-0.06, course_joint_z), at(-0.06, head), -0.06, "1194 mm", "1194 mm"),
         _callout(
-            station(0.0, z0 - 40.0),
+            at(0.0, z0 - 40.0),
             f"floor {_mm_text(z0 / MM, signed=True)} mm\nbottom cut",
             f"podlaha {_mm_text(z0 / MM, signed=True)} mm\nšikmý řez",
             (-0.14, -0.10),
             leader=False,
         ),
         _callout(
-            station(frame["length"], z1 - 40.0),
+            at(frame["length"], z1 - 40.0),
             f"floor {_mm_text(z1 / MM, signed=True)} mm\nbottom cut",
             f"podlaha {_mm_text(z1 / MM, signed=True)} mm\nšikmý řez",
             (0.14, -0.10),
             leader=False,
         ),
         _dim(
-            station(0.0, -120.0),
-            station(frame["length"], -120.0),
+            at(0.0, -120.0),
+            at(frame["length"], -120.0),
             -0.06,
             f"{length:.0f} mm",
             f"{length:.0f} mm",
         ),
         _dim(
-            station(cut_s, -40.0),
-            station(frame["length"], -40.0),
+            at(cut_s, -40.0),
+            at(frame["length"], -40.0),
             -0.045,
             f"{cut_mm:.0f} mm",
             f"{cut_mm:.0f} mm",
@@ -1095,11 +1037,11 @@ def _elevation_drawing(info: dict, wall_id: str) -> dict:
         "projection": "ortho",
         "title": _tx(f"Bathroom 1.20 — {name_en}", f"Koupelna 1.20 — {name_cs}"),
         "project": PROJECT,
-        "cuts": _wall_cuts(frame),
+        "cuts": wall_cuts(frame, TILE_THICKNESS_MM),
         "camera": pose,
         "annotations": [*_wall_edges(frame, by_id[wall_id]["result"]["tiles"]), *notes],
     }
-    spec.update(_plate({LABEL_WALL: 1}))
+    spec.update(plate({LABEL_WALL: 1}, PLATE_LABELS, ANNOTATION_BLUE))
     return spec
 
 
@@ -1261,7 +1203,7 @@ def _section_diagonal(info: dict) -> dict:
         "camera": pose,
         "annotations": notes,
     }
-    spec.update(_plate({LABEL_FLOOR: 1}))
+    spec.update(plate({LABEL_FLOOR: 1}, PLATE_LABELS, ANNOTATION_BLUE))
     return spec
 
 
@@ -1343,7 +1285,7 @@ def _section_door(info: dict) -> dict:
         "camera": pose,
         "annotations": notes,
     }
-    spec.update(_plate({LABEL_FLOOR: 1}))
+    spec.update(plate({LABEL_FLOOR: 1}, PLATE_LABELS, ANNOTATION_BLUE))
     return spec
 
 
