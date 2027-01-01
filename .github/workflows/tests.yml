@@ -138,16 +138,18 @@ jobs:
       # version. setup-python's pip cache only stores downloads; unpacking the
       # wheels (cadquery-ocp, gmsh, usd-core, ...) took ~22 s per shard.
       # On an exact hit the install below only refreshes the editable link.
-      - name: Locate Python site-packages
-        id: site-packages
-        run: echo "path=$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')" >> "$GITHUB_OUTPUT"
+      # The gmsh wheel puts libgmsh.so.* in <prefix>/lib, outside site-packages,
+      # so the whole <prefix>/lib is cached (it holds site-packages).
+      - name: Locate the Python library directory
+        id: pylib
+        run: echo "path=$(python -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')" >> "$GITHUB_OUTPUT"
 
       - name: Cache installed Python packages
         id: py-site
         uses: actions/cache@v4
         with:
-          path: ${{ steps.site-packages.outputs.path }}
-          key: py-site-v1-${{ runner.os }}-${{ runner.arch }}-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('pyproject.toml') }}
+          path: ${{ steps.pylib.outputs.path }}
+          key: py-site-v2-${{ runner.os }}-${{ runner.arch }}-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('pyproject.toml') }}
 
       - name: Install project dependencies
         env:
@@ -156,12 +158,12 @@ jobs:
           set -euo pipefail
           # Editable install records this checkout's path, so refresh it even on
           # a hit. Any failed import check falls back to the full install.
-          if [ "$PY_SITE_HIT" = "true" ] && python -c "import build123d, cairosvg, gmsh, ifcopenshell, pxr, pytest" && python -m pip install -e . --no-deps; then
+          if [ "$PY_SITE_HIT" = "true" ] && python -c "import build123d, cairosvg, gmsh, ifcopenshell, pxr, pytest; gmsh.initialize(); gmsh.finalize()" && python -m pip install -e . --no-deps; then
             echo "Reused cached site-packages"
           else
             python -m pip install -e ".[dev]"
           fi
-          python -c "import blueprints, build123d, cairosvg, gmsh, ifcopenshell, pxr, pytest; print(blueprints.__file__)"
+          python -c "import blueprints, build123d, cairosvg, gmsh, ifcopenshell, pxr, pytest; gmsh.initialize(); gmsh.finalize(); print(blueprints.__file__)"
 
       - name: Check USD bindings
         if: matrix.shard.id == 'rest'
