@@ -160,6 +160,31 @@ export function attachRenderLoop(ctx) {
       ctx.holdFastForPrime = true;
       showContextLossNote(false);
     });
+
+    // Each model is its own page. Release this page's GPU memory before the
+    // next model loads, including when Safari keeps the old page in its
+    // back/forward cache. Going back to a cached page restores the context
+    // through the same recovery path as any other context loss.
+    /** @type {WEBGL_lose_context | null} */
+    let pageHideLoss = null;
+    window.addEventListener("pagehide", () => {
+      try {
+        const gl = ctx.renderer.getContext();
+        if (gl.isContextLost()) return;
+        const ext = gl.getExtension("WEBGL_lose_context");
+        if (!ext) return;
+        pageHideLoss = ext;
+        ext.loseContext();
+      } catch (err) {
+        console.warn("Blueprints: releasing WebGL on page exit failed", err);
+      }
+    });
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted || !pageHideLoss) return;
+      const ext = pageHideLoss;
+      pageHideLoss = null;
+      ext.restoreContext();
+    });
   }
 
   function tick() {

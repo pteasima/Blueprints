@@ -335,6 +335,7 @@ try {
     await shot(name + "-restored");
     const d = diff(beforePixels, afterPixels);
     console.log(name, "picture difference", d.toFixed(4), "note", note);
+    assert.ok(after.frames > before.frames, name + ": renderer redrew after restore");
     assert.deepEqual(after.camera, before.camera, name + ": camera restored");
     assert.equal(after.hidden, before.hidden, name + ": hidden mesh count restored");
     assert.deepEqual(after.visibility, before.visibility, name + ": visibility restored");
@@ -372,7 +373,6 @@ try {
   });
 
   await run("realistic context loss", async () => {
-    await shot("realistic-before-isolation");
     await loseAndRestore("realistic");
     const end = await setMode("solid", "solid 3");
     assert.deepEqual(counts(end), counts(baseline), "renderer.info after three Realistic cycles");
@@ -390,6 +390,29 @@ try {
     const isolated = await settle("isolated");
     assert.ok(isolated.hidden > 0, "some parts are hidden");
     await loseAndRestore("solid-isolated");
+  });
+
+  await run("leave and return to cached page", async () => {
+    const before = await settle("page exit before");
+    const beforePixels = await pixels();
+    const allocated = await page.evaluate(() => window.__smokeMemory.stats.current);
+    await page.evaluate(() => {
+      window.__pageRestored = false;
+      document.querySelector("canvas").addEventListener("webglcontextrestored", () => { window.__pageRestored = true; }, { once: true });
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+    });
+    await page.waitForFunction(() => document.querySelector("canvas").getContext("webgl2").isContextLost(), null, { timeout: 30000 });
+    await page.waitForTimeout(300);
+    const remaining = await page.evaluate(() => window.__smokeMemory.stats.current);
+    console.log("page exit GPU allocations", allocated, "->", remaining);
+    assert.equal(remaining, 0, "leaving the page releases GPU allocations");
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+    await page.waitForFunction(() => window.__pageRestored, null, { timeout: 30000 });
+    const after = await settle("page return");
+    assert.deepEqual(after.camera, before.camera);
+    assert.equal(after.hidden, before.hidden);
+    assert.ok(after.geometries > 0, "cached page redraws after return");
+    assert.ok(diff(beforePixels, await pixels()) < 0.005, "cached page picture restored");
   });
 
   if (process.env.SMOKE_MODEL_SWITCH || process.argv.includes("--models")) {

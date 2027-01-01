@@ -105,6 +105,16 @@ The main GLB is 142 triangles below its 55,000 triangle limit. Put additional bu
 
 When the check fails it names the element with the most triangles and the most faces. Simplify that first. Raise a limit only on purpose, in the same pull request as the model change, and say why in the pull request description (the house is finite; a real new room or kitchen run may need it).
 
+## WebGL context loss and resource disposal
+
+Petr has reported iPhone crashes (2027-01-01). Mobile Safari can drop a WebGL context or reload a tab under memory pressure. Reproducing a loss with WEBGL_lose_context showed that Realistic came back dark: the room environment is a PMREM render target with no CPU pixels for three.js to re-upload. renderLoop.js rebuilds that environment, refreshes shadows and redraws when the context is restored. The camera and visibility live in JavaScript and are kept. A short message is shown only while the context is lost.
+
+Leaving Realistic frees its catalogue textures, sun shadow map, staging floor and per-placement world-UV geometry (realistic.js). The decoded texture images remain cached for the next entry, which re-uploads them unchanged. Previously the catalogue textures and shadow map stayed on the GPU in Solid mode, and shared door geometries were cloned again on every Realistic entry because BufferGeometry.copy shares userData.
+
+Switching models navigates through the hub to another page; the viewer loads one model per page. On-demand layers are added once and stay for that page's lifetime. On pagehide, the viewer releases its WebGL context so a page kept in the back/forward cache does not hold GPU memory while the next model loads. A persisted page restores the context on pageshow.
+
+node scripts/smoke-webgl-recovery.mjs checks these paths at 390×844 with 4× CPU throttling and runs in the webgl lane of viewer-js.
+
 ## Not done (options if devices are still slow)
 
 - Merge in the exporter instead of at load: a smaller GLB (`ground_floor.glb` has 42,024 accessors as of 2027-01-01) and less parsing on the phone. Needs a re-export of every model; the load-time merge makes it a pure file-size win.
