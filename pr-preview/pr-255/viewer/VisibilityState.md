@@ -25,10 +25,7 @@ It is written a moment after each change and on page hide, and put back when the
 The viewer also keeps one `localStorage` entry per model, `blueprints.camera.<model>`, on that device and browser (Petr, 2026-11-20: "make it remember last camera position locally. No need for a reset button, as I can use scenes to reset."):
 
 - the camera position and orbit target;
-- the mode (orbit or first-person walk) and, in walk mode, the person height;
-- for a fitted view, its lens offset and whether it should still refit automatically.
-
-A remembered camera that is exactly one of the earlier fixed-distance presets is replaced by the new fitted preset. Cameras the user moved themselves are restored as saved.
+- the mode (orbit or first-person walk) and, in walk mode, the person height.
 
 It is written when an orbit or pan ends, a moment after other camera moves, and on page hide, and put back when the model loads. Nothing goes into the URL. An explicit `?scene=` that names a known scene still wins on load and applies that scene's camera; with no such parameter the remembered pose is used, falling back to the default isometric view. Applying a scene or a built-in view (Iso, Front, Side, Top) just moves the camera, and that new pose then becomes the remembered one. Corrupt values, an unknown version, or a pose far outside the model are ignored.
 
