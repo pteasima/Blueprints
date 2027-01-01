@@ -21,8 +21,9 @@ from blueprints.acoustics.roomwave.geometry import Q_SUB, Variant, load_shape
 from blueprints.acoustics.roomwave.helmholtz import Field, beta_from_impedance
 from blueprints.acoustics.roomwave.mesh import Mesh, mesh_room
 from blueprints.acoustics.roomwave.tune import BANDS, _alphas, _plaster_m
+from blueprints.repo_paths import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = REPO_ROOT
 OUT = ROOT / "docs" / "acoustics"
 ARTIFACTS = Path("/opt/cursor/artifacts")
 PEAKS = (38.0, 58.0, 140.0)

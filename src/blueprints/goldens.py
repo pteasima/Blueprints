@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+from blueprints.repo_paths import REPO_ROOT
 MODELS_DIR = REPO_ROOT / "docs" / "models"
 GOLDENS_DIR = REPO_ROOT / "tests" / "goldens"
 MESH_GOLDENS = GOLDENS_DIR / "meshes"
