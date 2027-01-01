@@ -426,12 +426,18 @@ export function createMaterialRegistry(opts) {
     for (const set of textures.values()) for (const tex of Object.values(set)) tex?.dispose();
   }
 
+  /** Forget materials that leaving Realistic replaced; otherwise every cycle retains another set. */
+  function retainLive(keep) {
+    for (const mat of live) if (!keep.has(mat)) live.delete(mat);
+  }
+
   return {
     setEntries,
     create,
     bind,
     materialFor,
     release,
+    retainLive,
     releaseGpuTextures,
     entry: (id) => entries.get(id),
     failedTextures: () => [...failed],
@@ -944,6 +950,20 @@ export function createRealistic(opts) {
     registry.releaseGpuTextures();
     stage.releaseGpu();
     releaseHiddenFixtures();
+    /** @type {Set<THREE.Material>} */
+    const kept = new Set();
+    opts.scene.traverse((o) => {
+      const m = /** @type {THREE.Mesh} */ (o).material;
+      if (m) for (const mat of Array.isArray(m) ? m : [m]) kept.add(mat);
+    });
+    for (const holder of placed.values()) {
+      holder.traverse((o) => {
+        const m = /** @type {THREE.Mesh} */ (o).material;
+        if (m) for (const mat of Array.isArray(m) ? m : [m]) kept.add(mat);
+      });
+    }
+    if (floorMat) kept.add(floorMat);
+    registry.retainLive(kept);
   }
 
   /** Coverage of the loaded model, for `window.blueprintsRealistic.report()`. */

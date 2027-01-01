@@ -293,7 +293,10 @@ try {
     }
     return changed / (a.length / 4);
   }
-  const shot = (name) => page.screenshot({ path: join(outDir, name + ".png"), timeout: 120000 });
+  // Screenshots are for local review; CI only needs the pixel and resource checks.
+  const shot = async (name) => {
+    if (process.env.SMOKE_OUT) await page.screenshot({ path: join(outDir, name + ".png"), timeout: 120000 });
+  };
   const counts = (s) => ({ geometries: s.geometries, textures: s.textures });
 
   async function setMode(mode, label) {
