@@ -211,7 +211,7 @@ function drawPtfix(parts, b, fill, textFill, circuitId) {
     `<rect x="${b.x + 2}" y="${b.y + b.h / 2 - 5}" width="8" height="10" fill="${textFill}" opacity="0.35" rx="1"/>`,
   );
   parts.push(
-    `<text class="micro" x="${b.x + 6}" y="${b.y + b.h / 2 + 1.2}" text-anchor="middle" style="fill:${fill === "#C62828" ? "#7f0000" : "#111"}">6</text>`,
+    textOpen("micro", fill === "#C62828" ? "#7f0000" : "#111", `x="${b.x + 6}" y="${b.y + b.h / 2 + 1.2}" text-anchor="middle"`) + "6</text>",
   );
   parts.push(`</g>`);
 }

@@ -51,6 +51,20 @@ for (const panel of [1, 2, 3, 4]) {
     `panel ${panel}: light-on-dark fill class`,
   );
 
+  // Static fills use the shared CSS classes; no per-element inline fill
+  // (the PTFIX "6" feed-in labels were the last ones, after #234).
+  assert.equal(
+    /style="fill:/.test(svg),
+    false,
+    "panel " + panel + ": inline style fill left; use textOpen/fill classes",
+  );
+  // PTFIX feed-in "6" labels carry the fill class for their block colour.
+  const sixes = [...svg.matchAll(/<text class="micro[^"]*"[^>]*>6<\/text>/g)].map((m) => m[0]);
+  assert.ok(sixes.length > 0, "panel " + panel + ": PTFIX 6 labels");
+  for (const t of sixes) {
+    assert.match(t, /class="micro f-(7f0000|111)"/, "panel " + panel + ": PTFIX 6 fill class: " + t);
+  }
+
   // Committed SVG must match a fresh render (generator is the source of truth).
   const committed = readFileSync(join(root, `docs/panels/panel-${panel}.svg`), "utf8");
   assert.equal(committed, svg, `panel ${panel}: docs/panels/panel-${panel}.svg is stale; run node scripts/generate_panels.mjs`);
