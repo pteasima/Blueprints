@@ -2,6 +2,8 @@
  * Animation tick, dirty signatures, and depth-peel quality.
  * Structural split from main.js; behavior is unchanged.
  */
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { getLocale } from "./i18n.js";
 
 /**
@@ -96,7 +98,72 @@ export function attachRenderLoop(ctx) {
     return bits.join("|");
   }
 
+
+  /**
+   * WebGL context loss (iOS Safari drops the context under memory pressure).
+   * three.js rebuilds its GL state on restore, but the room environment is a
+   * PMREM render target with no CPU pixels, so it comes back empty and
+   * Realistic turns dark. The idle loop also has to be told to redraw, and
+   * the shadow map to render again. While the context is lost the canvas is
+   * blank, so a short message says the view is being restored.
+   */
+  let contextLossHooked = false;
+  /** @type {HTMLElement | null} */
+  let contextLossNote = null;
+
+  function showContextLossNote(show) {
+    if (!show) {
+      if (contextLossNote) contextLossNote.hidden = true;
+      return;
+    }
+    if (!contextLossNote) {
+      const note = document.createElement("div");
+      note.id = "bp-context-loss";
+      note.setAttribute("role", "status");
+      note.style.cssText =
+        "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;" +
+        "padding:10px 14px;border-radius:10px;background:rgba(28,28,30,0.82);color:#fff;" +
+        "font:14px -apple-system,system-ui,sans-serif;pointer-events:none;text-align:center";
+      document.body.appendChild(note);
+      contextLossNote = note;
+    }
+    contextLossNote.textContent =
+      getLocale() === "cs" ? "Obnovuji 3D zobrazení…" : "Restoring the 3D view…";
+    contextLossNote.hidden = false;
+  }
+
+  function rebuildEnvironment() {
+    if (!ctx.scene || !ctx.renderer) return;
+    const old = ctx.scene.environment;
+    const pmrem = new THREE.PMREMGenerator(ctx.renderer);
+    ctx.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+    old?.dispose?.();
+  }
+
+  function hookContextLoss() {
+    const canvas = ctx.renderer?.domElement;
+    if (contextLossHooked || !canvas) return;
+    contextLossHooked = true;
+    canvas.addEventListener("webglcontextlost", () => {
+      showContextLossNote(true);
+    });
+    canvas.addEventListener("webglcontextrestored", () => {
+      try {
+        rebuildEnvironment();
+      } catch (err) {
+        console.warn("Blueprints: environment rebuild after context restore failed", err);
+      }
+      if (ctx.renderer.shadowMap.enabled) ctx.renderer.shadowMap.needsUpdate = true;
+      ctx.realisticCtl?.stage.markDirty();
+      ctx.viewDirty = true;
+      ctx.holdFastForPrime = true;
+      showContextLossNote(false);
+    });
+  }
+
   function tick() {
+    hookContextLoss();
     if (ctx.pauseTick) return;
     const now = performance.now();
     if (ctx.doorCtrl.step(now)) {

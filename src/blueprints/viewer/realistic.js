@@ -693,6 +693,10 @@ export function createRealistic(opts) {
     const owner = owners.get(geo) || geo.userData.bpWorldUvOwner;
     if (owner && owner !== mesh) {
       geo = geo.clone();
+      // BufferGeometry.copy shares userData by reference, so the clone gets
+      // its own: otherwise the owner written below lands on the original too,
+      // and the mesh that kept the original re-clones it on every re-entry.
+      geo.userData = { ...geo.userData };
       mesh.geometry = geo;
       delete geo.userData.bpWorldUv;
     }
