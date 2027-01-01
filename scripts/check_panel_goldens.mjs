@@ -28,6 +28,7 @@ import { renderPanelSvg } from "../src/blueprints/panels/svg.mjs";
 import { buildHardwareLayout } from "../src/blueprints/panels/hardware/hardwareLayout.mjs";
 import { renderHardwareSvg } from "../src/blueprints/panels/hardware/hardwareSvg.mjs";
 import { hardwareLayoutToYamlObject } from "../src/blueprints/panels/hardware/yaml.mjs";
+import { manifestPlacement } from "../src/blueprints/panels/manifestPlacement.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(join(repoRoot, "src/blueprints/viewer/package.json"));
@@ -115,9 +116,13 @@ function regenerate() {
       ),
       boardSynced: Boolean(layout.summary.boardSynced),
       sizeNote: layout.summary.sizeNote,
-      placement: hardwareMode
-        ? layout.placementMeta
-        : layout.placement || layout.placementMeta,
+      placement: manifestPlacement({
+        panelNumber,
+        meta,
+        layout,
+        board: boards.find((b) => Number(b.Panel) === panelNumber) || null,
+        hardwareMode,
+      }),
       summary: {
         fixtures: layout.summary.fixtures,
         lights: layout.summary.lights,
