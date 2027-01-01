@@ -318,6 +318,7 @@ export function attachRenderLoop(ctx) {
     }
     const r1 = performance.now();
     ctx.frameStats.frames += 1;
+    ctx.frameStats.lastRenderMs = r1 - r0;
     ctx.frameStats.renderMs += r1 - r0;
     ctx.frameStats.walkMs += ctx.walk?.active ? ctx.walkFrameMs : 0;
     ctx.frameStats.totalMs += r1 - now;

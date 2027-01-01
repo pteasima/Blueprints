@@ -367,6 +367,7 @@ export function mountViewer(canvas, glbBuffer, options = {}) {
   ctx.blinds = createBlindControls(ctx.blindRecords, {
     findMeshesById: (id) => ctx.meshesByKey.get(String(id)) || [],
     getUvRootInverse: () => (ctx.root ? ctx.root.matrixWorld.clone().invert() : null),
+    getLastRenderMs: () => ctx.frameStats?.lastRenderMs ?? 0,
     onFrame: () => {
       ctx.viewDirty = true;
     },

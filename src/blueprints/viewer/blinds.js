@@ -83,6 +83,8 @@ export function createBlindControls(records, opts) {
   const clothByActuator = new Map();
   /** @type {number | null} */
   let raf = null;
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  let paceTimer = null;
 
   for (const record of list) {
     byCloth.set(String(record.id), {
@@ -194,6 +196,23 @@ export function createBlindControls(records, opts) {
     return Math.min(100, Math.max(0, entry.pct0 + delta));
   }
 
+  function scheduleNext() {
+    if (raf != null || paceTimer != null || !requestFrame) return;
+    const renderMs = Number(opts.getLastRenderMs?.()) || 0;
+    if (renderMs > 25) {
+      // Slow GPU / software WebGL: yield between blind frames so pointer
+      // events and timers run promptly instead of starving behind back-to-back
+      // renders. Fast hardware GPUs stay on full 60 fps requestAnimationFrame.
+      const delay = Math.min(400, Math.max(80, Math.round(renderMs * 1.5)));
+      paceTimer = setTimeout(() => {
+        paceTimer = null;
+        if (requestFrame) raf = requestFrame(tick);
+      }, delay);
+    } else {
+      raf = requestFrame(tick);
+    }
+  }
+
   function tick() {
     raf = null;
     let needsFrame = false;
@@ -207,13 +226,12 @@ export function createBlindControls(records, opts) {
       if (!travelAtEnd(entry.motion, pct)) needsFrame = true;
     }
     if (needsFrame) {
-      opts.onFrame?.();
-      if (requestFrame) raf = requestFrame(tick);
+      scheduleNext();
     }
   }
 
   function ensureAnim() {
-    if (raf != null || !requestFrame) return;
+    if (raf != null || paceTimer != null || !requestFrame) return;
     let needsFrame = false;
     for (const entry of byCloth.values()) {
       if (entry.motion && !travelAtEnd(entry.motion, samplePct(entry))) {
@@ -221,7 +239,7 @@ export function createBlindControls(records, opts) {
         break;
       }
     }
-    if (needsFrame) raf = requestFrame(tick);
+    if (needsFrame) scheduleNext();
   }
 
   /**
@@ -292,10 +310,14 @@ export function createBlindControls(records, opts) {
       cancelFrame?.(raf);
       raf = null;
     }
+    if (paceTimer != null) {
+      clearTimeout(paceTimer);
+      paceTimer = null;
+    }
   }
 
   function isAnimating() {
-    if (raf != null) return true;
+    if (raf != null || paceTimer != null) return true;
     for (const entry of byCloth.values()) {
       if (entry.motion && !travelAtEnd(entry.motion, samplePct(entry))) return true;
     }

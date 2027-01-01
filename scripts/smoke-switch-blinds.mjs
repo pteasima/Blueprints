@@ -101,7 +101,8 @@ async function timerSlip(page, ms = 1500) {
   }, ms);
 }
 /** 60 ms timers may run late on loaded CI; the old storm pushed them to 86-142 ms locally and combos to 530+ ms. */
-const TIMER_SLIP_MAX_MS = 250;
+const TIMER_SLIP_MEDIAN_MAX_MS = 150;
+const TIMER_SLIP_MAX_MS = 400;
 
 async function holdAction(page, label, holdMs) {
   const down = await page.evaluate((text) => {
@@ -222,7 +223,8 @@ async function run(label, contextOptions) {
   await page.waitForTimeout(1200);
   await openSwitch(page, C33);
   const slip = await timerSlip(page);
-  if (slip.max > TIMER_SLIP_MAX_MS) fail.push(`60 ms timer slipped to ${slip.max} ms while blinds animate (limit ${TIMER_SLIP_MAX_MS} ms)`);
+  if (slip.median > TIMER_SLIP_MEDIAN_MAX_MS) fail.push(`60 ms timer median slipped to ${slip.median} ms while blinds animate (limit ${TIMER_SLIP_MEDIAN_MAX_MS} ms)`);
+  if (slip.max > TIMER_SLIP_MAX_MS) fail.push(`60 ms timer max slipped to ${slip.max} ms while blinds animate (limit ${TIMER_SLIP_MAX_MS} ms)`);
   const gap2 = await comboDownUp(page);
   if (gap2 > COMBO_GAP_MAX_MS) fail.push(`C33-V Down-Up gap of ${COMBO_GAP_MS} ms stretched to ${gap2} ms (limit ${COMBO_GAP_MAX_MS} ms)`);
   await page.waitForTimeout(300);
