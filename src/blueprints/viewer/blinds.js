@@ -85,6 +85,9 @@ export function createBlindControls(records, opts) {
   let raf = null;
   /** @type {ReturnType<typeof setTimeout> | null} */
   let paceTimer = null;
+  let rafRequestedAt = 0;
+  let slowFrameMs = 0;
+  const wallNow = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
   for (const record of list) {
     byCloth.set(String(record.id), {
@@ -196,25 +199,36 @@ export function createBlindControls(records, opts) {
     return Math.min(100, Math.max(0, entry.pct0 + delta));
   }
 
+  function requestNextRaf() {
+    if (!requestFrame) return;
+    rafRequestedAt = wallNow();
+    raf = requestFrame(tick);
+  }
+
   function scheduleNext() {
     if (raf != null || paceTimer != null || !requestFrame) return;
-    const renderMs = Number(opts.getLastRenderMs?.()) || 0;
-    if (renderMs > 25) {
-      // Slow GPU / software WebGL: yield between blind frames so pointer
-      // events and timers run promptly instead of starving behind back-to-back
-      // renders. Fast hardware GPUs stay on full 60 fps requestAnimationFrame.
-      const delay = Math.min(400, Math.max(80, Math.round(renderMs * 1.5)));
+    const renderMs = Math.max(Number(opts.getLastRenderMs?.()) || 0, slowFrameMs);
+    if (renderMs > 45) {
+      // Slow GPU / software WebGL (SwiftShader): yield between blind frames so
+      // pointer events and timers run promptly instead of starving behind
+      // back-to-back software renders. Fast GPUs stay on full 60 fps RAF.
+      const delay = Math.min(500, Math.max(150, Math.round(renderMs * 2)));
       paceTimer = setTimeout(() => {
         paceTimer = null;
-        if (requestFrame) raf = requestFrame(tick);
+        requestNextRaf();
       }, delay);
     } else {
-      raf = requestFrame(tick);
+      requestNextRaf();
     }
   }
 
   function tick() {
     raf = null;
+    if (rafRequestedAt > 0) {
+      const dt = wallNow() - rafRequestedAt;
+      rafRequestedAt = 0;
+      slowFrameMs = dt > 45 ? dt : slowFrameMs * 0.5;
+    }
     let needsFrame = false;
     const at = nowFn();
     for (const entry of byCloth.values()) {
