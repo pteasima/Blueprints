@@ -1,19 +1,21 @@
-# Performance budget for the ground-floor model: fails when the exported GLBs grow
+# Performance budget for the ground-floor and obyvak models: fails when the exported GLBs grow
 # past the limits in scripts/model_budget.mjs (docs/viewer/Performance.md,
 # "Modeling rules and budget"). Node only, so it stays a fast check independent of the
-# pytest lane. Pulls only the three GLBs from LFS (main model, Gridfinity and blinds).
+# pytest lane. Pulls only the four GLBs from LFS (ground-floor main model, Gridfinity, blinds, and obyvak).
 name: model-budget
 
 on:
   pull_request:
     paths:
       - "docs/models/ground_floor*.glb"
+      - "docs/models/obyvak.glb"
       - "scripts/model_budget*.mjs"
       - ".github/workflows/model-budget.yml"
   push:
     branches: [main]
     paths:
       - "docs/models/ground_floor*.glb"
+      - "docs/models/obyvak.glb"
       - "scripts/model_budget*.mjs"
       - ".github/workflows/model-budget.yml"
 
@@ -28,7 +30,7 @@ jobs:
   budget:
     runs-on: ubuntu-latest
     steps:
-      # Sparse checkout: only the budget scripts + the three GLBs they read. A
+      # Sparse checkout: only the budget scripts + the four GLBs they read. A
       # full clone still downloads every LFS pointer; sparse skips the rest of
       # the working tree (docs/, models/, exports/) from the checkout blob.
       - uses: actions/checkout@v7
@@ -40,10 +42,11 @@ jobs:
             docs/models/ground_floor.glb
             docs/models/ground_floor.gridfinity.glb
             docs/models/ground_floor.blind.glb
+            docs/models/obyvak.glb
           sparse-checkout-cone-mode: false
 
-      - name: Pull the ground-floor GLBs from LFS
-        run: git lfs pull --include="docs/models/ground_floor.glb,docs/models/ground_floor.gridfinity.glb,docs/models/ground_floor.blind.glb"
+      - name: Pull the budgeted GLBs from LFS
+        run: git lfs pull --include="docs/models/ground_floor.glb,docs/models/ground_floor.gridfinity.glb,docs/models/ground_floor.blind.glb,docs/models/obyvak.glb"
 
       - uses: actions/setup-node@v7
         with:
@@ -52,5 +55,5 @@ jobs:
       - name: Budget script tests
         run: node scripts/model_budget.test.mjs
 
-      - name: Ground-floor model within budget
+      - name: Ground-floor and obyvak models within budget
         run: node scripts/model_budget.mjs
