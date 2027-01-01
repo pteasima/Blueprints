@@ -248,6 +248,32 @@ async function run(label, contextOptions) {
   await page.evaluate(
     () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
   );
+  // The fitted Iso camera is closer, and from there the locked wall W-031
+  // hides C10-V. The viewer does not inspect through walls, so look at the
+  // switch from directly in front of it (the switch faces +X).
+  await page.evaluate(() => {
+    const V = window.BlueprintsViewer;
+    let center = null;
+    V.scene.traverse((o) => {
+      if (center || !o.isMesh) return;
+      let belongs = false;
+      for (let n = o; n; n = n.parent) {
+        if ((n.name || "").startsWith("switch__C10-V__")) belongs = true;
+      }
+      if (!belongs || !o.geometry) return;
+      const g = o.geometry;
+      if (!g.boundingBox) g.computeBoundingBox();
+      o.updateWorldMatrix(true, false);
+      center = g.boundingBox.getCenter(V.camera.position.clone()).applyMatrix4(o.matrixWorld);
+    });
+    if (!center) throw new Error("switch C10-V mesh not found");
+    const position = center.clone();
+    position.x += 1;
+    window.blueprintSetView({ projection: "perspective", target: center.toArray(), position: position.toArray() });
+  });
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  );
   const pt = await page.evaluate((gid) => window.BlueprintsViewer.ifc.projectScreen(gid), C10_GID);
   if (!pt || !Number.isFinite(pt.x) || !Number.isFinite(pt.y)) {
     throw new Error(`${label}: projectScreen failed for C10-V (${JSON.stringify(pt)})`);
@@ -255,13 +281,108 @@ async function run(label, contextOptions) {
   // Keep the pointer down until the inspector is actually open (ready signal).
   // Do not sleep a fixed hold ms — that races the page long-press timer when
   // the main thread is busy after hideOthers/peel.
-  await canvasLongPressUntil(
-    page,
-    pt.x,
-    pt.y,
-    () => document.querySelector(".bp-switch-panel") && document.querySelector(".ifc-name"),
-    10000,
-  );
+  await page.evaluate(() => {
+    window.__smokeEvents = [];
+    for (const type of ["pointerdown", "pointerup", "pointercancel"]) {
+      window.addEventListener(type, (e) => {
+        const t = e.target;
+        window.__smokeEvents.push({
+          type,
+          x: e.clientX,
+          y: e.clientY,
+          target: t?.id || t?.className || t?.tagName,
+          time: Math.round(performance.now()),
+        });
+      }, true);
+    }
+  });
+  try {
+    await canvasLongPressUntil(
+      page,
+      pt.x,
+      pt.y,
+      () => document.querySelector(".bp-switch-panel") && document.querySelector(".ifc-name"),
+      10000,
+    );
+  } catch (err) {
+    // Report what was under the pointer, so a CI-only failure can be diagnosed.
+    const diag = await page.evaluate(({ pt, gid }) => {
+      const V = window.BlueprintsViewer;
+      const c = V.camera;
+      const canvas = document.querySelector("canvas");
+      const rect = canvas.getBoundingClientRect();
+      const nx = ((pt.x - rect.left) / rect.width) * 2 - 1;
+      const ny = -((pt.y - rect.top) / rect.height) * 2 + 1;
+      const near = c.position.clone().set(nx, ny, -1).unproject(c);
+      const far = c.position.clone().set(nx, ny, 1).unproject(c);
+      const origin = c.isOrthographicCamera ? near : c.position.clone();
+      const dir = c.isOrthographicCamera
+        ? far.clone().sub(near).normalize()
+        : far.clone().sub(origin).normalize();
+      const meshes = [];
+      const hits = [];
+      let count = 0;
+      V.scene.updateMatrixWorld(true);
+      V.scene.traverseVisible((o) => {
+        if (!(o.isMesh || o.isLine) || !o.geometry) return;
+        count += 1;
+        const g = o.geometry;
+        if (!g.boundingBox) g.computeBoundingBox();
+        const bb = g.boundingBox;
+        if (meshes.length < 40) {
+          meshes.push({
+            name: o.name,
+            parent: o.parent?.name,
+            type: o.type,
+            min: bb ? c.position.clone().copy(bb.min).applyMatrix4(o.matrixWorld).toArray().map((v) => +v.toFixed(3)) : null,
+            max: bb ? c.position.clone().copy(bb.max).applyMatrix4(o.matrixWorld).toArray().map((v) => +v.toFixed(3)) : null,
+            data: Object.keys(o.userData || {}).filter((k) => /^(bp|is)/.test(k)),
+          });
+        }
+        if (!o.isMesh || o.isInstancedMesh || !g.attributes?.position) return;
+        const pos = g.attributes.position;
+        const idx = g.index;
+        const n = idx ? idx.count : pos.count;
+        if (n > 30000) return;
+        const vertex = (i) =>
+          c.position.clone().fromBufferAttribute(pos, idx ? idx.getX(i) : i).applyMatrix4(o.matrixWorld);
+        let best = Infinity;
+        for (let i = 0; i + 2 < n; i += 3) {
+          const a = vertex(i);
+          const e1 = vertex(i + 1).sub(a);
+          const e2 = vertex(i + 2).sub(a);
+          const h = dir.clone().cross(e2);
+          const det = e1.dot(h);
+          if (Math.abs(det) < 1e-12) continue;
+          const sv = origin.clone().sub(a);
+          const u = sv.dot(h) / det;
+          if (u < 0 || u > 1) continue;
+          const q = sv.cross(e1);
+          const v = dir.dot(q) / det;
+          if (v < 0 || u + v > 1) continue;
+          const t = e2.dot(q) / det;
+          if (t > 0 && t < best) best = t;
+        }
+        if (Number.isFinite(best)) hits.push({ name: o.name, parent: o.parent?.name, distance: +best.toFixed(4) });
+      });
+      hits.sort((a, b) => a.distance - b.distance);
+      return {
+        pt,
+        now: V.ifc.projectScreen(gid),
+        elements: document.elementsFromPoint(pt.x, pt.y).map((e) => e.id || e.className || e.tagName),
+        state: V.cameraState.state(),
+        camera: { type: c.type, near: c.near, far: c.far, fov: c.fov, zoom: c.zoom, view: c.view, up: c.up.toArray() },
+        events: window.__smokeEvents,
+        info: document.querySelector(".ifc-name")?.textContent || null,
+        count,
+        hits: hits.slice(0, 20),
+        meshes,
+      };
+    }, { pt, gid: C10_GID }).catch((e) => ({ diagnosticError: String(e) }));
+    console.error(label, "long-press did not open the inspector", JSON.stringify(diag));
+    console.error(logs.slice(-30).join("\n"));
+    throw err;
+  }
 
   const info = await page.evaluate(() => ({
     title: document.querySelector(".ifc-name")?.textContent || "",

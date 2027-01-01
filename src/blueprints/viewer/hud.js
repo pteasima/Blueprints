@@ -20,6 +20,16 @@ export function attachHud(ctx) {
     if (!ctx.chromeApi) {
       return { zoom: 1, offX: 0, offY: 0, w, h };
     }
+    // Fitted views centre themselves with an absolute lens offset (cameraNav.js).
+    if (ctx.fitActive && !ctx.drawBusy) {
+      return {
+        zoom: 1,
+        offX: (ctx.fitOffX || 0) * w,
+        offY: (ctx.fitOffY || 0) * h,
+        w,
+        h,
+      };
+    }
     const { bottom, right } = ctx.editMode?.active ? ctx.editMode.getSafeInsets() : ctx.chromeApi.getSafeInsets();
     if (bottom <= 0 && right <= 0) {
       return { zoom: 1, offX: 0, offY: 0, w, h };
@@ -58,6 +68,22 @@ export function attachHud(ctx) {
   }
 
   function applySafeViewOffset(animate = true) {
+    // Opening or closing the sheet changes the free area: fit again unless
+    // the user has moved the camera since.
+    if (
+      animate &&
+      ctx.fitActive &&
+      ctx.fitAuto &&
+      !ctx.drawBusy &&
+      !ctx.fitApplying &&
+      ctx.refitFraming
+    ) {
+      const key = ctx.fitInsetsKey?.();
+      if (key !== ctx.fitLastInsets) {
+        ctx.refitFraming();
+        return;
+      }
+    }
     const { zoom, offX, offY, w, h } = computeFrameTargets();
     ctx.frameZoomT = zoom;
     ctx.frameOffXT = offX;
@@ -99,6 +125,8 @@ export function attachHud(ctx) {
       ctx.refreshOrthoAspect();
     }
     applySafeViewOffset(false);
+    // Rotation or window resize while a fitted view is showing: fit again.
+    if (ctx.fitActive && ctx.fitAuto && !ctx.drawBusy && ctx.refitFraming) ctx.refitFraming();
     const buf = ctx.edgeResolution();
     setEdgeOverlayResolution(ctx.root, buf.x, buf.y);
   }

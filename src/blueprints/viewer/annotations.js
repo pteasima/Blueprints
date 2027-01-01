@@ -8,6 +8,7 @@
  * so AR and Measure never pick it up.
  */
 import * as THREE from "three";
+import { readViewerInsets } from "./chrome.js";
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
@@ -467,13 +468,59 @@ export function createAnnotations(opts) {
       const zoom = Math.max(cam.zoom, 1e-6);
       return (cam.top - cam.bottom) / zoom / h;
     }
-    const dist = Math.max(cam.position.distanceTo(world), 1e-4);
     const vFov = ((cam.fov || 45) * Math.PI) / 180;
+    if (ink !== "plate") {
+      // The apparent size depends on depth along the view axis, not on the
+      // straight-line distance: near the corners of a wide-FOV phone view the
+      // latter makes text much too large.
+      const depth = -_depth.copy(world).applyMatrix4(cam.matrixWorldInverse).z;
+      const zoom = Math.max(cam.zoom || 1, 1e-6);
+      return (2 * Math.tan(vFov / 2) * Math.max(Math.abs(depth), 1e-4)) / zoom / h;
+    }
+    const dist = Math.max(cam.position.distanceTo(world), 1e-4);
     return (2 * Math.tan(vFov / 2) * dist) / h;
   }
+  const _depth = new THREE.Vector3();
 
   const _right = new THREE.Vector3();
   const _up = new THREE.Vector3();
+
+  /**
+   * Clamp a centred label to the area below the toolbar and inside the safe
+   * areas. Only live views; drawing plates keep their own layout.
+   */
+  function clampLabelNdc(sprite, x, y) {
+    const canvas = getCanvas();
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
+    const safe = readViewerInsets(true);
+    const hw = (sprite.userData.cssWidth || 0) / 2;
+    const hh = (sprite.userData.cssHeight || 0) / 2;
+    let top = safe.top + 6;
+    // Keep callouts out of the pinned title block.
+    const px = ((x + 1) / 2) * w;
+    let py = ((1 - y) / 2) * h;
+    if (titleSprite) {
+      const titleTop = safe.top + 10;
+      const titleLeft = Math.max(Math.min(0.03 * w, 12), safe.left + 12);
+      const tw = titleSprite.userData.liveWidth || titleSprite.userData.cssWidth || 0;
+      const th = (titleSprite.userData.cssHeight || 0) * (tw / Math.max(1, titleSprite.userData.cssWidth || 1));
+      if (px - hw < titleLeft + tw && px + hw > titleLeft && py - hh < titleTop + th && py + hh > titleTop) {
+        top = Math.max(top, titleTop + th + 4);
+      }
+    }
+    const minX = safe.left + 6 + hw;
+    const maxX = w - safe.right - 6 - hw;
+    const minY = top + hh;
+    const maxY = h - safe.bottom - 6 - hh;
+    const nx = maxX < minX ? (safe.left + w - safe.right) / 2 : Math.min(maxX, Math.max(minX, px));
+    py = maxY < minY ? minY : Math.min(maxY, Math.max(minY, py));
+    return [(nx / w) * 2 - 1, 1 - (py / h) * 2];
+  }
+
+  function fitTitleWidth(sprite, available) {
+    sprite.userData.liveWidth = Math.min(sprite.userData.cssWidth || 0, Math.max(40, available));
+  }
 
   /**
    * Face the camera with its own up, so a tilted lattice view cannot mirror text.
@@ -483,8 +530,12 @@ export function createAnnotations(opts) {
   function placeSprite(mesh, world) {
     const cam = getCamera();
     const wpp = worldPerPixel(world);
-    const wpx = wpp * mesh.userData.cssWidth;
-    const hpx = wpp * mesh.userData.cssHeight;
+    const fit =
+      ink !== "plate" && mesh === titleSprite && mesh.userData.liveWidth
+        ? mesh.userData.liveWidth / Math.max(1, mesh.userData.cssWidth)
+        : 1;
+    const wpx = wpp * mesh.userData.cssWidth * fit;
+    const hpx = wpp * mesh.userData.cssHeight * fit;
     _right.set(1, 0, 0).applyQuaternion(cam.quaternion);
     _up.set(0, 1, 0).applyQuaternion(cam.quaternion);
     const anchor = mesh.userData.anchor || "center";
@@ -537,9 +588,11 @@ export function createAnnotations(opts) {
     if (px !== bakedFont) rebuild();
     if (!group.visible) return;
     syncResolution();
+    const canvas = getCanvas();
     const locale = getLocale();
     const cam = getCamera();
     cam.updateMatrixWorld();
+    cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
 
     for (const item of items) {
       if (item.kind === "callout") {
@@ -547,8 +600,11 @@ export function createAnnotations(opts) {
         const anchor = cadPoint(item.data.anchor);
         const ndc = projectNdc(anchor, _a);
         const off = Array.isArray(item.data.offset) ? item.data.offset : [0.08, 0.06];
-        const lx = ndc.x + Number(off[0] || 0) * 2;
-        const ly = ndc.y + Number(off[1] || 0) * 2;
+        let lx = ndc.x + Number(off[0] || 0) * 2;
+        let ly = ndc.y + Number(off[1] || 0) * 2;
+        if (ink !== "plate" && ndc.z >= -1 && ndc.z <= 1) {
+          [lx, ly] = clampLabelNdc(item.sprite, lx, ly);
+        }
         const label = unproject(lx, ly, ndc.z, _b);
         placeSprite(item.sprite, label);
         const wpp = worldPerPixel(label);
@@ -655,10 +711,39 @@ export function createAnnotations(opts) {
       }
     }
 
+    // Dimension and line labels follow their geometry; keep them below the
+    // toolbar and inside the safe areas too.
+    if (ink !== "plate") {
+      for (const item of items) {
+        if ((item.kind !== "dim" && item.kind !== "line") || !item.sprite) continue;
+        const ndc = projectNdc(item.sprite.position, _a);
+        if (ndc.z < -1 || ndc.z > 1) continue;
+        const [cx, cy] = clampLabelNdc(item.sprite, ndc.x, ndc.y);
+        if (cx !== ndc.x || cy !== ndc.y) {
+          placeSprite(item.sprite, unproject(cx, cy, ndc.z, _b));
+        }
+      }
+    }
+
     const targetZ = projectNdc(getTarget(), _end).z;
 
     if (titleSprite) {
-      const corner = unproject(-0.94, 0.9, targetZ, new THREE.Vector3());
+      let tx = -0.94;
+      let ty = 0.9;
+      if (ink !== "plate") {
+        // Live view: keep the title below the floating toolbar and inside the
+        // device safe areas (annotations never render under the controls).
+        const safe = readViewerInsets(true);
+        const cw = Math.max(1, canvas.clientWidth);
+        const ch = Math.max(1, canvas.clientHeight);
+        const leftPx = Math.max(Math.min(0.03 * cw, 12), safe.left + 12);
+        const topPx = safe.top + 10;
+        // Long titles fit the width between the safe-area edges.
+        fitTitleWidth(titleSprite, cw - (safe.right || 0) - leftPx - 8);
+        tx = (leftPx / cw) * 2 - 1;
+        ty = 1 - (topPx / ch) * 2;
+      }
+      const corner = unproject(tx, ty, targetZ, new THREE.Vector3());
       placeSprite(titleSprite, corner);
     }
 
@@ -666,8 +751,18 @@ export function createAnnotations(opts) {
     const scaleLabel = formatScale(widthM == null ? NaN : widthM);
     if (scaleSprite && scaleBar) {
       const niceM = widthM != null && widthM > 8 ? 2 : 1;
-      const origin = unproject(-0.9, -0.86, targetZ, new THREE.Vector3());
-      const right = unproject(-0.9 + 0.08, -0.86, targetZ, new THREE.Vector3()).sub(origin);
+      let sx = -0.9;
+      let sy = -0.86;
+      if (ink !== "plate") {
+        const safe = readViewerInsets(true);
+        const cw = Math.max(1, canvas.clientWidth);
+        const ch = Math.max(1, canvas.clientHeight);
+        sx = Math.max(sx, ((safe.left + 16) / cw) * 2 - 1);
+        const bottomPx = safe.bottom + 12;
+        sy = (bottomPx / ch) * 2 - 1;
+      }
+      const origin = unproject(sx, sy, targetZ, new THREE.Vector3());
+      const right = unproject(sx + 0.08, sy, targetZ, new THREE.Vector3()).sub(origin);
       // Bar length in world at this depth, matching `niceM` metres of the ortho frame.
       const wpp = worldPerPixel(origin);
       const barPx =
@@ -683,8 +778,14 @@ export function createAnnotations(opts) {
         replaceSpriteText(scaleSprite, line ? [line] : ["—"]);
         scaleSprite.userData.labelText = line;
       }
-      const above = unproject(-0.9, -0.8, targetZ, new THREE.Vector3()).sub(origin);
-      placeSprite(scaleSprite, origin.clone().add(above));
+      if (ink !== "plate") {
+        const ch = Math.max(1, canvas.clientHeight);
+        const aboveY = sy + (2 * 4) / ch;
+        placeSprite(scaleSprite, unproject(sx, aboveY, targetZ, new THREE.Vector3()));
+      } else {
+        const above = unproject(-0.9, -0.8, targetZ, new THREE.Vector3()).sub(origin);
+        placeSprite(scaleSprite, origin.clone().add(above));
+      }
     }
   }
 

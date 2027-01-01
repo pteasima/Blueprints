@@ -144,6 +144,7 @@ export function attachModelLoad(ctx) {
         // Blind cloth may have arrived with this layer (docs/design/blinds.md).
         if (id === "blind") ctx.blinds?.resync?.();
         updateBox();
+        if (ctx.fitActive && ctx.fitAuto && !ctx.fitSceneRect) ctx.refitFraming?.();
         ctx.walk?.markColliderStale();
         ctx.realisticCtl?.stage.markDirty();
         ctx.viewDirty = true;
