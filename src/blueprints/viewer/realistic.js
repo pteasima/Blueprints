@@ -909,11 +909,41 @@ export function createRealistic(opts) {
     releaseGpu();
   }
 
+  /** Hidden fixture models keep their CPU data; free their GPU copies until shown again. */
+  function releaseHiddenFixtures() {
+    /** @type {Set<any>} */
+    const hidden = new Set();
+    /** @type {Set<any>} */
+    const other = new Set();
+    const resources = (o) => {
+      const out = [];
+      if (o.geometry) out.push(o.geometry);
+      const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      for (const m of mats) {
+        for (const value of Object.values(m)) {
+          if (value && /** @type {any} */ (value).isTexture) out.push(value);
+        }
+      }
+      return out;
+    };
+    const walk = (o, inHidden) => {
+      const fixture = o.userData?.bpFixtureModel || o.userData?.bpAsset;
+      const h = inHidden || Boolean(fixture && !o.visible);
+      for (const r of resources(o)) (h ? hidden : other).add(r);
+      for (const child of o.children) walk(child, h);
+    };
+    walk(/** @type {any} */ (opts.scene), false);
+    for (const r of hidden) {
+      if (!other.has(r) && r !== opts.scene.environment && r !== opts.scene.background) r.dispose();
+    }
+  }
+
   /** Realistic-only GPU resources are released while another mode is shown. */
   function releaseGpu() {
     if (stage.enabled) return;
     registry.releaseGpuTextures();
     stage.releaseGpu();
+    releaseHiddenFixtures();
   }
 
   /** Coverage of the loaded model, for `window.blueprintsRealistic.report()`. */
