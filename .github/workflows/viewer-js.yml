@@ -22,6 +22,7 @@ on:
       - "scripts/home_core_pin.mjs"
       - "scripts/smoke-switch-inspector.mjs"
       - "scripts/smoke-webgl-recovery.mjs"
+      - "scripts/smoke-switch-blinds.mjs"
       - "scripts/smoke-home-live.mjs"
       - "scripts/smoke-switch-lab.mjs"
       - "scripts/smoke-panels.mjs"
@@ -56,6 +57,7 @@ on:
       - "scripts/home_core_pin.mjs"
       - "scripts/smoke-switch-inspector.mjs"
       - "scripts/smoke-webgl-recovery.mjs"
+      - "scripts/smoke-switch-blinds.mjs"
       - "scripts/smoke-home-live.mjs"
       - "scripts/smoke-switch-lab.mjs"
       - "scripts/smoke-panels.mjs"
@@ -285,6 +287,10 @@ jobs:
         timeout-minutes: 15
         working-directory: .
         run: node scripts/smoke-webgl-recovery.mjs
+      - name: Smoke switch drives lights and blinds in the 3D viewer
+        if: matrix.lane == 'inspector'
+        working-directory: .
+        run: node scripts/smoke-switch-blinds.mjs
 
       - name: Smoke live Home against mock server (production bundle)
         if: matrix.lane == 'home'

@@ -227,7 +227,8 @@ export function attachRenderLoop(ctx) {
       ctx.realisticCtl?.stage.markDirty();
     }
     ctx.stepPulse(now);
-    if (ctx.fixtureModels.step(now)) {
+    const fixtureMoved = ctx.fixtureModels.step(now);
+    if (fixtureMoved) {
       ctx.viewDirty = true;
       ctx.realisticCtl?.stage.markDirty();
     }
@@ -262,13 +263,18 @@ export function attachRenderLoop(ctx) {
     // Still frame, after the first picture: correct transparency. Anything
     // in motion stays on one sorted-alpha draw.
     if (contentChanged) ctx.holdFastForPrime = true;
+    const blindAnimating = ctx.blinds?.isAnimating?.() === true;
+    const switchAnimating = ctx.switchRuntime?.isAnimating?.() === true;
     const wantHigh =
       !ctx.peelPointerDown &&
       !camMoved &&
       !contentChanged &&
       !ctx.cutSliderActive &&
       !ctx.frameAnim &&
-      !ctx.holdFastForPrime;
+      !ctx.holdFastForPrime &&
+      !fixtureMoved &&
+      !blindAnimating &&
+      !switchAnimating;
     ctx.lastPeelQuality = wantHigh ? "high" : "fast";
     const qualityUpgrade = ctx.lastPeelQuality !== ctx.renderedPeelQuality;
     if (!ctx.viewDirty && !contentChanged && !camChanged && !qualityUpgrade && !ctx.holdFastForPrime) {
@@ -312,6 +318,7 @@ export function attachRenderLoop(ctx) {
     }
     const r1 = performance.now();
     ctx.frameStats.frames += 1;
+    ctx.frameStats.lastRenderMs = r1 - r0;
     ctx.frameStats.renderMs += r1 - r0;
     ctx.frameStats.walkMs += ctx.walk?.active ? ctx.walkFrameMs : 0;
     ctx.frameStats.totalMs += r1 - now;

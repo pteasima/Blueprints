@@ -3,7 +3,7 @@
  * - lazy chunks mount (switch, edit, walk) — no swallowed ReferenceError
  * - canvas long-press on C10-V opens info with C10-V + English "Wall button"
  * - Reveal / switch-focus zoom moves the camera
- * - Up/Down hold + long-press Down enters blind mode
+ * - Up/Down hold + Down then Up enters blinds mode
  * - Frame moves the camera; Hide then Unhide restores Hide
  *
  * Run (from repo root, after build + hub shell):
@@ -401,8 +401,19 @@ async function run(label, contextOptions) {
   }
   await holdAction(page, "Up", 80);
   await page.waitForTimeout(150);
-  // Long Down via the button (click delay keeps the pointer down).
-  await page.locator(".ifc-action", { hasText: /^Down$/ }).click({ delay: BLIND_HOLD_MS });
+  // Switch Playground grammar (Home core, 2027-01-01): Down then quick Up enters
+  // blinds mode (long Down now resets the room). Pointer events go to the
+  // button itself; the sheet scrolls buttons so screen positions are unreliable.
+  await page.evaluate(async () => {
+    const press = (text) => {
+      const b = [...document.querySelectorAll(".ifc-action")].find((x) => x.textContent === text);
+      const r = b.getBoundingClientRect();
+      b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "mouse", button: 0, buttons: 1, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
+      window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "mouse", button: 0 }));
+    };
+    press("Down");
+    press("Up");
+  });
   await page.waitForTimeout(200);
   const afterBlind = await page.evaluate((gid) => {
     const snap = window.blueprintsSwitch.snapshot(gid, "rocker");
@@ -410,6 +421,7 @@ async function run(label, contextOptions) {
     return { state: snap?.state || "", panel, recent: (snap?.recent || []).map((a) => a.name) };
   }, C10_GID);
   const enteredBlind =
+    afterBlind.state === "BLINDS_IDLE" ||
     /^BLIND_/.test(afterBlind.state) ||
     afterBlind.recent.includes("BLIND_MODE_ENTER") ||
     /BLIND_|Blind mode|BLIND_MODE_ENTER/i.test(afterBlind.panel);
@@ -469,7 +481,7 @@ async function run(label, contextOptions) {
   if (!row.noCzechVypinacInTitle) fail.push("Czech Vypínač still in title");
   if (!row.switchPanel) fail.push("no switch panel");
   if (!row.revealZoomed) fail.push("Reveal/switch-focus did not move camera");
-  if (!row.enteredBlind) fail.push("long-press Down did not enter blind mode");
+  if (!row.enteredBlind) fail.push("Down then Up did not enter blinds mode");
   if (!row.frameMoved) fail.push("Frame did not move camera");
   if (!row.hasUnhide) fail.push("Hide removed Unhide/actions");
   if (!row.hasHideAgain) fail.push("Unhide did not restore Hide this");

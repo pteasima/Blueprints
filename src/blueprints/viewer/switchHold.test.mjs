@@ -238,12 +238,12 @@ function holdController() {
   now = 0;
   const started = api.onHoldStart({ clientX: 10, clientY: 10, pointerId: 1 });
   assert.ok(started);
-  assert.equal(rt.snapshot(C10, "rocker").state, "LIGHT_UP_HELD");
+  assert.equal(rt.snapshot(C10, "rocker").state, "LIGHT_AMBIENT");
   assert.ok(held.some((h) => h.isHeld === true));
 
   // Leaving focus mid-hold must release.
   api.releaseActiveHold({ simulate: false });
-  assert.equal(rt.snapshot(C10, "rocker").state, "LIGHT_IDLE");
+  assert.equal(rt.snapshot(C10, "rocker").state, "LIGHT_AMBIENT");
   assert.ok(held.some((h) => h.isHeld === false));
 
   // onLeaveInfo path also releases.
@@ -251,7 +251,7 @@ function holdController() {
   api.onHoldStart({ clientX: 10, clientY: 10, pointerId: 1 });
   assert.equal(rt.snapshot(C10, "rocker").held, true);
   ctx.switchInspect.onLeaveInfo();
-  assert.equal(rt.snapshot(C10, "rocker").state, "LIGHT_IDLE");
+  assert.equal(rt.snapshot(C10, "rocker").state, "LIGHT_TASK");
   assert.equal(rt.snapshot(C10, "rocker").held, false);
 
   rt.destroy();

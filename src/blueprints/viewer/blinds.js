@@ -83,6 +83,11 @@ export function createBlindControls(records, opts) {
   const clothByActuator = new Map();
   /** @type {number | null} */
   let raf = null;
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  let paceTimer = null;
+  let rafRequestedAt = 0;
+  let slowFrameMs = 0;
+  const wallNow = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
   for (const record of list) {
     byCloth.set(String(record.id), {
@@ -139,18 +144,25 @@ export function createBlindControls(records, opts) {
    * Recomputed after every scale.y so catalogue tile V = 0.09 m stays constant
    * (a one-shot Realistic bake would stretch with the pivot scale).
    */
+  const _uvTmp = new THREE.Vector3();
   function applyBlindClothUv(mesh) {
     const geo = mesh.geometry;
     const pos = geo?.getAttribute("position");
     if (!pos) return;
     mesh.updateWorldMatrix(true, false);
-    const p = new THREE.Vector3();
-    const uv = new Float32Array(pos.count * 2);
+    const prev = geo.userData.bpBlindClothUv ? geo.userData.bpWorldUv : null;
+    const reuse = prev && prev.count === pos.count && prev.array instanceof Float32Array;
+    const uv = reuse ? prev.array : new Float32Array(pos.count * 2);
     for (let i = 0; i < pos.count; i++) {
-      p.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+      _uvTmp.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
       // Horizontal along the larger of X/Z; V is always world up (slats).
-      uv[i * 2] = Math.abs(p.x) >= Math.abs(p.z) ? p.z : p.x;
-      uv[i * 2 + 1] = p.y;
+      uv[i * 2] = Math.abs(_uvTmp.x) >= Math.abs(_uvTmp.z) ? _uvTmp.z : _uvTmp.x;
+      uv[i * 2 + 1] = _uvTmp.y;
+    }
+    if (reuse) {
+      prev.needsUpdate = true;
+      if (geo.getAttribute("uv") !== prev) geo.setAttribute("uv", prev);
+      return;
     }
     const attr = new THREE.BufferAttribute(uv, 2);
     if (!("bpModelUv" in geo.userData)) geo.userData.bpModelUv = geo.getAttribute("uv") || null;
@@ -187,8 +199,36 @@ export function createBlindControls(records, opts) {
     return Math.min(100, Math.max(0, entry.pct0 + delta));
   }
 
+  function requestNextRaf() {
+    if (!requestFrame) return;
+    rafRequestedAt = wallNow();
+    raf = requestFrame(tick);
+  }
+
+  function scheduleNext() {
+    if (raf != null || paceTimer != null || !requestFrame) return;
+    const renderMs = Math.max(Number(opts.getLastRenderMs?.()) || 0, slowFrameMs);
+    if (renderMs > 45) {
+      // Slow GPU / software WebGL (SwiftShader): yield between blind frames so
+      // pointer events and timers run promptly instead of starving behind
+      // back-to-back software renders. Fast GPUs stay on full 60 fps RAF.
+      const delay = Math.min(500, Math.max(150, Math.round(renderMs * 2)));
+      paceTimer = setTimeout(() => {
+        paceTimer = null;
+        requestNextRaf();
+      }, delay);
+    } else {
+      requestNextRaf();
+    }
+  }
+
   function tick() {
     raf = null;
+    if (rafRequestedAt > 0) {
+      const dt = wallNow() - rafRequestedAt;
+      rafRequestedAt = 0;
+      slowFrameMs = dt > 45 ? dt : slowFrameMs * 0.5;
+    }
     let needsFrame = false;
     const at = nowFn();
     for (const entry of byCloth.values()) {
@@ -200,13 +240,12 @@ export function createBlindControls(records, opts) {
       if (!travelAtEnd(entry.motion, pct)) needsFrame = true;
     }
     if (needsFrame) {
-      opts.onFrame?.();
-      if (requestFrame) raf = requestFrame(tick);
+      scheduleNext();
     }
   }
 
   function ensureAnim() {
-    if (raf != null || !requestFrame) return;
+    if (raf != null || paceTimer != null || !requestFrame) return;
     let needsFrame = false;
     for (const entry of byCloth.values()) {
       if (entry.motion && !travelAtEnd(entry.motion, samplePct(entry))) {
@@ -214,7 +253,7 @@ export function createBlindControls(records, opts) {
         break;
       }
     }
-    if (needsFrame) raf = requestFrame(tick);
+    if (needsFrame) scheduleNext();
   }
 
   /**
@@ -227,10 +266,12 @@ export function createBlindControls(records, opts) {
     const entry = byCloth.get(String(clothId));
     if (!entry) return;
     const next = Math.min(100, Math.max(0, Number(pct)));
+    const nextMotion = motion === 1 || motion === 2 ? motion : 0;
+    const continuing = nextMotion !== 0 && entry.motion === nextMotion && (raf != null || paceTimer != null);
     entry.pct0 = next;
     entry.t0 = nowFn();
-    entry.motion = motion === 1 || motion === 2 ? motion : 0;
-    applyVisual(entry, next);
+    entry.motion = nextMotion;
+    if (!continuing) applyVisual(entry, next);
     ensureAnim();
   }
 
@@ -285,10 +326,23 @@ export function createBlindControls(records, opts) {
       cancelFrame?.(raf);
       raf = null;
     }
+    if (paceTimer != null) {
+      clearTimeout(paceTimer);
+      paceTimer = null;
+    }
+  }
+
+  function isAnimating() {
+    if (raf != null || paceTimer != null) return true;
+    for (const entry of byCloth.values()) {
+      if (entry.motion && !travelAtEnd(entry.motion, samplePct(entry))) return true;
+    }
+    return false;
   }
 
   return {
     records: list,
+    isAnimating,
     setCloth,
     setActuator,
     setActuators,

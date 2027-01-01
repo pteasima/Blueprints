@@ -75,44 +75,53 @@ const runtime = await createSwitchRuntime({
 
 // Unbound rocker still runs and exposes a diagram snapshot.
 const unbound = runtime.snapshot("no-such-switch", "rocker");
-assert.equal(unbound.state, "LIGHT_IDLE");
+assert.equal(unbound.state, "LIGHT_OFF");
 assert.equal(unbound.profile, "full");
 assert.ok(unbound.graph.states.length >= 3);
 
 // C10-V: short up tap turns lights on.
 now = 10;
 let result = runtime.press(C10, "rocker", "up", now);
-assert.equal(result.state, "LIGHT_UP_HELD");
-assert.ok(result.actions.some((a) => a.name === "LIGHTS_ON"));
-assert.ok(applied.some((a) => a.on === true));
+assert.equal(result.state, "LIGHT_AMBIENT");
+// Playground fade-up (150 ms): the level rises on animation ticks.
 now = 20;
 result = runtime.release(C10, "rocker", "up", now);
-assert.equal(result.state, "LIGHT_IDLE");
+assert.equal(result.state, "LIGHT_AMBIENT");
+now = 200;
+runtime.tickDue(now);
+assert.ok(applied.some((a) => a.on === true), "fade ticks refresh light looks");
 assert.ok(
   runtime.snapshot(C10, "rocker").outbox.length > 1,
   "outbox must list all pending entries after a press/release",
 );
 
-// Long-press down enters blind mode via tickDue (same path as the deadline timer).
-now = 1000;
+// Down then quick Up enters blinds mode (playground combo, 450 ms window).
+now = 2000;
 runtime.press(C10, "rocker", "down", now);
-assert.equal(runtime.snapshot(C10, "rocker").state, "LIGHT_DOWN_HELD");
-now = runtime.ensure(C10, "rocker").node.nextDeadline();
-assert.equal(now, 1500);
-runtime.tickDue(now);
-assert.equal(runtime.snapshot(C10, "rocker").state, "BLIND_ENTER_HELD");
-assert.ok(runtime.snapshot(C10, "rocker").recent.some((a) => a.name === "BLIND_MODE_ENTER"));
-now = 1600;
+now = 2080;
 runtime.release(C10, "rocker", "down", now);
-assert.equal(runtime.snapshot(C10, "rocker").state, "BLIND_IDLE");
-
-// Up press in blind mode starts travel; applyBlinds gets motion=1 at 50 %.
-now = 1700;
+now = 2200;
 runtime.press(C10, "rocker", "up", now);
+assert.equal(runtime.snapshot(C10, "rocker").state, "BLINDS_IDLE");
+assert.ok(runtime.snapshot(C10, "rocker").recent.some((a) => a.name === "BLIND_MODE_ENTER"));
+now = 2280;
+runtime.release(C10, "rocker", "up", now);
+assert.equal(runtime.snapshot(C10, "rocker").state, "BLINDS_IDLE");
+
+// Short Up in blinds mode auto-runs open; applyBlinds gets motion=1 at 50 %.
+now = 2400;
+runtime.press(C10, "rocker", "up", now);
+now = 2480;
+runtime.release(C10, "rocker", "up", now);
+assert.equal(runtime.snapshot(C10, "rocker").state, "BLIND_AUTO_UP");
 assert.ok(blindLog.some((row) => row.motion === 1 && row.pct === 50));
 assert.ok(blindLog.at(-1).ids.includes("25PHXKIb1TK9y4DRLd7PFd"));
-now = 1800;
-runtime.release(C10, "rocker", "up", now);
+// Travel ticks move the blind (Matter: 0 = open), and a 60 s run is not cut by
+// the 10 s inactivity exit.
+now = 5400;
+runtime.tickDue(now);
+assert.ok(runtime.snapshot(C10, "rocker").output.blind_pos_pct < 50);
+assert.equal(runtime.snapshot(C10, "rocker").state, "BLIND_AUTO_UP");
 
 const graph = runtime.graph("full");
 const lanes = laneStates(graph);
@@ -165,12 +174,19 @@ now = 10;
 syncRt.press(C10, "rocker", "up", now);
 now = 60;
 syncRt.release(C10, "rocker", "up", now);
+now = 90;
+syncRt.tickDue(now); // fade-up done
 assert.equal(syncRt.snapshot(C10, "rocker").output.light_on, true);
 assert.equal(syncRt.snapshot(C32, "rocker").output.light_on, true, "sibling adopts on via sync");
 now = 100;
 syncRt.press(C10, "rocker", "down", now);
 now = 150;
 syncRt.release(C10, "rocker", "down", now);
+now = 190;
+syncRt.tickDue(now);
+assert.equal(syncRt.snapshot(C10, "rocker").output.light_on, true, "still fading down");
+now = 1700;
+syncRt.tickDue(now); // slow fade-down (1400 ms) done
 assert.equal(syncRt.snapshot(C10, "rocker").output.light_on, false);
 assert.equal(syncRt.snapshot(C32, "rocker").output.light_on, false, "sibling adopts off via sync");
 assert.equal(
@@ -184,45 +200,65 @@ now = 200;
 syncRt.press(C90, "rocker", "up", now);
 now = 250;
 syncRt.release(C90, "rocker", "up", now);
+now = 280;
+syncRt.tickDue(now);
 assert.equal(syncRt.snapshot(C90, "rocker").output.light_on, true);
 assert.equal(syncRt.snapshot(C91, "rocker").output.light_on, true);
 assert.ok(syncApplied.some((a) => a.on === true && a.ids.length >= 1));
 
-// Provisional A7: long-press up after on emits LIGHTS_LEVEL and refreshes looks.
-now = 300;
+// Brightness mode (playground): Double-Down enters; short Up +10 %, hold Down ramps down.
+now = 3000;
 syncRt.press(C10, "rocker", "up", now);
-now = 350;
-syncRt.release(C10, "rocker", "up", now); // on
+now = 3050;
+syncRt.release(C10, "rocker", "up", now);
+now = 3300;
+syncRt.tickDue(now);
+now = 3400;
+syncRt.press(C10, "rocker", "down", now);
+now = 3460;
+syncRt.release(C10, "rocker", "down", now);
+now = 3600;
+syncRt.press(C10, "rocker", "down", now);
+now = 3660;
+syncRt.release(C10, "rocker", "down", now);
+now = 4200;
+syncRt.tickDue(now);
+assert.equal(syncRt.snapshot(C10, "rocker").state, "BRIGHTNESS", "Double-Down enters brightness mode");
 syncApplied.length = 0;
-now = 400;
+now = 4300;
 syncRt.press(C10, "rocker", "up", now);
-now = syncRt.ensure(C10, "rocker").node.nextDeadline();
-syncRt.tickDue(now); // enter dim
+now = 4360;
+syncRt.release(C10, "rocker", "up", now);
+now = 4700;
+syncRt.tickDue(now);
+const brighter = syncRt.snapshot(C10, "rocker").output.level_pct;
+assert.ok(syncApplied.length > 0, "brightness steps refresh light looks");
+now = 4800;
+syncRt.press(C10, "rocker", "down", now);
 let dimmed = false;
-for (let i = 0; i < 12; i++) {
+for (let i = 0; i < 60; i++) {
   const next = syncRt.ensure(C10, "rocker").node.nextDeadline();
   if (next == null) break;
   now = next;
   syncRt.tickDue(now);
   const lvl = syncRt.snapshot(C10, "rocker").output.level_pct;
-  if (lvl < 100) {
+  if (lvl < brighter && syncRt.ensure(C10, "rocker").node.dimActive()) {
     dimmed = true;
     assert.ok(
-      syncApplied.some((a) => a.on === true && a.level_pct === lvl),
-      `LIGHTS_LEVEL ${lvl} must refresh light looks`,
+      syncApplied.some((a) => a.level_pct === lvl),
+      "brightness ramp " + lvl + " must refresh light looks",
     );
     assert.equal(
       syncRt.snapshot(C32, "rocker").output.level_pct,
       lvl,
-      "sibling tracks dim level",
+      "sibling tracks brightness level",
     );
     break;
   }
 }
-assert.ok(dimmed, "A7 dim ramp must lower level_pct");
-assert.equal(syncRt.ensure(C10, "rocker").node.dimActive(), true);
+assert.ok(dimmed, "hold Down in brightness mode must lower level_pct");
 now += 1;
-syncRt.release(C10, "rocker", "up", now);
+syncRt.release(C10, "rocker", "down", now);
 
 // Blind GlobalIds from bindings drive applyBlinds when present (bedroom three;
 // the five PR #210 cloths wire the same path once Home adds their actuators).

@@ -157,7 +157,27 @@ export async function createSwitchRuntime(opts) {
   const bindings = opts.bindings || bindingsJson;
   const core = await loadHomeCore(opts.wasmBytes);
   /** @type {Map<string, { node: any, globalId: string, rocker: string, profile: string, recent: object[], lastTransitionAt: number, heldSince: number | null, heldPosition: RockerPosition | null }>} */
+  /** Blinds-mode states of the playground grammar (Home core, 2027-01-01). */
+  function isBlindsModeState(name) {
+    return typeof name === "string" && (name === "BLINDS_IDLE" || name.startsWith("BLIND_AUTO_") || name.startsWith("BLIND_JOG_"));
+  }
+
   const nodes = new Map();
+  /**
+   * core.graph(profile) rebuilds the whole state graph from wasm strings on
+   * every call. The graph is static per profile, so build it once and share it.
+   * @type {Map<string, object>}
+   */
+  const graphCache = new Map();
+  function graphFor(profile) {
+    const key = profile == null ? "" : String(profile);
+    let g = graphCache.get(key);
+    if (!g) {
+      g = profile == null ? core.graph() : core.graph(profile);
+      graphCache.set(key, g);
+    }
+    return g;
+  }
   const deliveryBook = createDeliveryBook();
   const peerMap = peerKeysByRocker(bindings);
   /** Prevent sync→onChange→sync loops if a listener presses another rocker. */
@@ -197,7 +217,8 @@ export async function createSwitchRuntime(opts) {
       if (!entry.node.alive) continue;
       const d = entry.node.nextDeadline();
       if (d == null || d > at) continue;
-      applyHandle(key, entry, entry.node.handle("TICK", at));
+      const t = clampNodeTime(entry, at);
+      applyHandle(key, entry, entry.node.handle("TICK", t), { tick: true });
     }
     scheduleTick();
   }
@@ -225,16 +246,18 @@ export async function createSwitchRuntime(opts) {
 
   function snapshotOf(entry) {
     const output = entry.node.output();
-    const stateName = entry._state || "LIGHT_IDLE";
+    const stateName = entry._state || "LIGHT_OFF";
     const stateId = entry._stateId ?? 0;
     const lastTransition = entry._lastTransition ?? -1;
     const t = nowFn();
     let holdProgress = null;
     let idleCountdown = null;
-    if (entry.heldSince != null && /_HELD$/.test(stateName)) {
+    // Playground grammar: no state name ends in _HELD; a hold is in progress
+    // exactly while the rocker is held (as in docs/switch-lab-machine.js).
+    if (entry.heldSince != null) {
       holdProgress = Math.min(1, Math.max(0, (t - entry.heldSince) / 500));
     }
-    if (stateName === "BLIND_IDLE") {
+    if (isModeIdleState(stateName)) {
       const entered = entry._blindIdleSince ?? t;
       idleCountdown = Math.min(1, Math.max(0, (t - entered) / 10000));
     }
@@ -253,8 +276,13 @@ export async function createSwitchRuntime(opts) {
       idleCountdown,
       held: entry.heldSince != null,
       heldPosition: entry.heldPosition,
-      graph: core.graph(entry.profile),
+      graph: graphFor(entry.profile),
     };
+  }
+
+  /** Blinds and brightness modes both leave after 10 s without activity. */
+  function isModeIdleState(name) {
+    return isBlindsModeState(name) || name === "BRIGHTNESS" || (typeof name === "string" && name.startsWith("BRIGHT_RAMP_"));
   }
 
   function rememberState(entry, result) {
@@ -265,10 +293,24 @@ export async function createSwitchRuntime(opts) {
     if (result.state !== prev && result.lastTransition >= 0) {
       entry.lastTransitionAt = nowFn();
     }
-    if (result.state === "BLIND_IDLE" && prev !== "BLIND_IDLE") {
+    if (isModeIdleState(result.state) && !isModeIdleState(prev)) {
       entry._blindIdleSince = nowFn();
     }
-    if (result.state !== "BLIND_IDLE") entry._blindIdleSince = null;
+    if (!isModeIdleState(result.state)) entry._blindIdleSince = null;
+    // Resolution (Home core, 2027-01-01): while a blind moves or brightness
+    // ramps, the 10 s inactivity exit keeps restarting; it starts when motion ends.
+    const out = result.output;
+    if (isBlindsModeState(result.state) && (Number(out?.blind_motion) || 0) !== 0) {
+      entry._blindIdleSince = nowFn();
+    }
+    if (typeof result.state === "string" && result.state.startsWith("BRIGHT_RAMP_")) {
+      entry._blindIdleSince = nowFn();
+    }
+  }
+
+  /** Presses and releases inside blinds/brightness mode restart the 10 s idle exit. */
+  function noteModeActivity(entry, at) {
+    if (isModeIdleState(entry._state)) entry._blindIdleSince = at;
   }
 
   function recordActions(entry, result) {
@@ -285,17 +327,16 @@ export async function createSwitchRuntime(opts) {
 
   function applyLightEffects(entry, result) {
     if (!opts.applyLights) return;
-    const names = new Set((result.actions || []).map((a) => a.name));
-    // ON/OFF toggle and provisional A7 dim steps (LIGHTS_LEVEL) all refresh looks.
-    if (!names.has("LIGHTS_ON") && !names.has("LIGHTS_OFF") && !names.has("LIGHTS_LEVEL")) {
-      return;
-    }
-    if (names.has("LIGHTS_OFF")) {
-      opts.applyLights(targetsOf(entry.globalId, entry.rocker, bindings).lights, false, result.output);
-      return;
-    }
-    const on = names.has("LIGHTS_ON") || names.has("LIGHTS_LEVEL") || result.output?.light_on === true;
-    opts.applyLights(targetsOf(entry.globalId, entry.rocker, bindings).lights, on, result.output);
+    // Switch Playground grammar (Home core, 2027-01-01): the displayed level
+    // moves on animation ticks (fades, relative flashes, brightness ramps), and
+    // those ticks do not always carry a named light action. Apply whenever the
+    // displayed channels differ from what this rocker last applied.
+    const out = result.output || {};
+    const key = [out.light_on ? 1 : 0, out.level_pct ?? 0, out.warm_pct ?? 0, out.cool_pct ?? 0].join("/");
+    if (entry._appliedLight === key) return;
+    entry._appliedLight = key;
+    const on = out.light_on === true;
+    opts.applyLights(targetsOf(entry.globalId, entry.rocker, bindings).lights, on, out);
   }
 
   function applyBlindEffects(entry, result) {
@@ -306,6 +347,9 @@ export async function createSwitchRuntime(opts) {
     const pos = Number(output?.blind_pos_pct);
     const motion = Number(output?.blind_motion) || 0;
     if (!Number.isFinite(pos)) return;
+    const key = `${Math.round(pos * 10)}/${motion}`;
+    if (entry._appliedBlind === key) return;
+    entry._appliedBlind = key;
     opts.applyBlinds(blinds, pos, motion, output);
   }
 
@@ -371,17 +415,47 @@ export async function createSwitchRuntime(opts) {
     }
   }
 
-  function applyHandle(key, entry, result) {
+  /**
+   * Signature of what listeners can observe: state, last transition and the
+   * output rounded to whole percent. Animation ticks (20 ms) that leave all of
+   * these unchanged do not need peer sync or an inspector refresh.
+   */
+  function notifySignature(entry, result) {
+    const out = result.output || entry.node.output() || {};
+    const r = (v) => Math.round(Number(v) || 0);
+    const pos = Number(out.blind_pos_pct);
+    return [
+      result.state,
+      result.lastTransition,
+      out.light_on ? 1 : 0,
+      r(out.level_pct),
+      r(out.warm_pct),
+      r(out.cool_pct),
+      Number(out.blind_motion) || 0,
+      Number.isFinite(pos) ? Math.round(pos) : 50,
+      out.blind_pos_estimated ? 1 : 0,
+    ].join("/");
+  }
+
+  function applyHandle(key, entry, result, { tick = false } = {}) {
     rememberState(entry, result);
     recordActions(entry, result);
     applyLightEffects(entry, result);
     applyBlindEffects(entry, result);
     harvestOutbox(entry);
-    // Multi-way: siblings adopt this output without echoing outbox posts.
-    // Always sync when peers exist — covers ON/OFF, A7 LEVEL ticks, and
-    // blind travel ticks that update pos without a named action.
-    if (peerMap.has(key)) syncPeersFrom(key, entry, nowFn());
-    opts.onChange?.(key, snapshotOf(entry));
+    const sig = notifySignature(entry, result);
+    const quietTick =
+      tick && !(result.actions || []).length && entry._notifySig === sig;
+    entry._notifySig = sig;
+    if (!quietTick) {
+      // Multi-way: siblings adopt this output without echoing outbox posts.
+      // Sync when peers exist — covers ON/OFF, fades, brightness ramps and
+      // blind travel that update output without a named action. Quiet 20 ms
+      // animation ticks skip it: 3 peers + self meant ~200 onChange calls/s,
+      // each rebuilding the inspector (Down→Up combos slipped past 450 ms).
+      if (peerMap.has(key)) syncPeersFrom(key, entry, nowFn());
+      opts.onChange?.(key, snapshotOf(entry));
+    }
     scheduleTick();
     return result;
   }
@@ -401,7 +475,7 @@ export async function createSwitchRuntime(opts) {
       lastTransitionAt: 0,
       heldSince: null,
       heldPosition: null,
-      _state: "LIGHT_IDLE",
+      _state: "LIGHT_OFF",
       _stateId: 0,
       _lastTransition: -1,
       _blindIdleSince: null,
@@ -416,11 +490,20 @@ export async function createSwitchRuntime(opts) {
    * @param {RockerPosition} position
    * @param {number} [at]
    */
+  function clampNodeTime(entry, at) {
+    const t = Number.isFinite(at) ? at : nowFn();
+    const clamped = entry._lastAt != null && t < entry._lastAt ? entry._lastAt : t;
+    entry._lastAt = clamped;
+    return clamped;
+  }
+
   function press(globalId, rocker, position, at = nowFn()) {
     const entry = ensureEntry(globalId, rocker, at);
-    entry.heldSince = at;
+    const t = clampNodeTime(entry, at);
+    entry.heldSince = t;
     entry.heldPosition = position;
-    return applyHandle(nodeKey(globalId, rocker), entry, entry.node.handle(inputName(position, "press"), at));
+    noteModeActivity(entry, t);
+    return applyHandle(nodeKey(globalId, rocker), entry, entry.node.handle(inputName(position, "press"), t));
   }
 
   /**
@@ -433,10 +516,16 @@ export async function createSwitchRuntime(opts) {
     const key = nodeKey(globalId, rocker);
     const entry = nodes.get(key);
     if (!entry) return null;
+    const t = clampNodeTime(entry, at);
     const pos = position || entry.heldPosition || "up";
     entry.heldSince = null;
     entry.heldPosition = null;
-    return applyHandle(key, entry, entry.node.handle(inputName(pos, "release"), at));
+    const result = applyHandle(key, entry, entry.node.handle(inputName(pos, "release"), t));
+    // The release itself may have entered the mode or acted inside it.
+    if (isModeIdleState(entry._state)) {
+      entry._blindIdleSince = t;
+    }
+    return result;
   }
 
   /** Press then release in one go (inspector tap / walk pick). */
@@ -471,11 +560,22 @@ export async function createSwitchRuntime(opts) {
     release,
     tap,
     tickDue,
+    isAnimating() {
+      const now = nowFn();
+      for (const entry of nodes.values()) {
+        if (!entry.node.alive) continue;
+        const out = entry.node.output();
+        if (Number(out?.blind_motion) !== 0) return true;
+        const d = entry.node.nextDeadline();
+        if (d != null && d - now <= 60) return true;
+      }
+      return false;
+    },
     snapshot,
     harvestOutbox,
     syncPeersFrom,
     syncDeviceOwners,
-    graph: (profile) => core.graph(profile),
+    graph: (profile) => graphFor(profile),
     nodeKey,
     destroy,
     get size() {
@@ -503,7 +603,6 @@ export async function mountSwitchMachine(ctx) {
     now: () => performance.now(),
     onChange: (key, snap) => {
       for (const fn of listeners) fn(key, snap);
-      ctx.viewDirty = true;
       ctx.switchUi?.refresh?.(snap);
       // Live: push coalesced state to Home asynchronously (PR E).
       drain?.kick();

@@ -22,6 +22,24 @@ export function attachSwitchControls(ctx, runtime) {
   let activeHold = null;
   /** @type {string | null} */
   let uiRocker = null;
+  /** GlobalId of the switch whose info page is open, or null. */
+  let inspectedId = null;
+  let refreshQueued = false;
+
+  /**
+   * Coalesce inspector refreshes to one per animation frame. The inspector
+   * rebuilds its whole DOM (and the switch diagram) on every refresh.
+   */
+  function queueInspectorRefresh() {
+    if (refreshQueued) return;
+    refreshQueued = true;
+    const run = () => {
+      refreshQueued = false;
+      ctx.ifcUi?.refresh?.();
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  }
   /** @type {ReturnType<typeof setInterval> | null} */
   let holdUiTimer = null;
 
@@ -47,9 +65,16 @@ export function attachSwitchControls(ctx, runtime) {
    * @param {{ rocker: string, position: "up" | "down" }} target
    * @param {{ feedback?: boolean }} [opts]
    */
-  function beginPress(element, target, { feedback = true } = {}) {
+  function eventTime(ev) {
+    const ts = ev?.timeStamp;
+    if (typeof ts !== "number" || !Number.isFinite(ts) || ts <= 0) return undefined;
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    return Math.abs(now - ts) <= 5000 ? ts : undefined;
+  }
+
+  function beginPress(element, target, { feedback = true, at } = {}) {
     if (!element?.globalId) return;
-    runtime.press(element.globalId, target.rocker, target.position);
+    runtime.press(element.globalId, target.rocker, target.position, at);
     ctx.fixtureModels.setHeld?.(element, target, true);
     if (feedback) ctx.switchFeedback(element, target);
     if (!ctx.fixtureModels.placedFor?.(element)?.holder.visible) {
@@ -58,9 +83,9 @@ export function attachSwitchControls(ctx, runtime) {
     ctx.viewDirty = true;
   }
 
-  function endPress(element, target) {
+  function endPress(element, target, { at } = {}) {
     if (!element?.globalId) return;
-    runtime.release(element.globalId, target.rocker, target.position);
+    runtime.release(element.globalId, target.rocker, target.position, at);
     ctx.fixtureModels.setHeld?.(element, target, false);
     ctx.viewDirty = true;
   }
@@ -143,13 +168,13 @@ export function attachSwitchControls(ctx, runtime) {
             ctx.switchFeedback(element, { rocker, position });
             ctx.switchUi?.refresh?.();
           },
-          onHoldStart: () => {
-            beginPress(element, { rocker, position });
+          onHoldStart: (ev) => {
+            beginPress(element, { rocker, position }, { at: eventTime(ev) });
             startHoldUi();
           },
-          onHoldEnd: () => {
+          onHoldEnd: (ev) => {
             stopHoldUi();
-            endPress(element, { rocker, position });
+            endPress(element, { rocker, position }, { at: eventTime(ev) });
             ctx.switchUi?.refresh?.();
           },
         });
@@ -168,10 +193,12 @@ export function attachSwitchControls(ctx, runtime) {
     if (element?.type === "IfcSwitchingDevice") {
       focus.enter(element);
       uiRocker = rockersOf(element)[0];
+      inspectedId = element.globalId;
       runtime.ensure(element.globalId, uiRocker);
     } else {
       focus.leave();
       uiRocker = null;
+      inspectedId = null;
     }
   }
 
@@ -179,6 +206,7 @@ export function attachSwitchControls(ctx, runtime) {
     releaseActiveHold();
     focus.leave();
     uiRocker = null;
+    inspectedId = null;
   }
 
   function onBlur() {
@@ -226,8 +254,18 @@ export function attachSwitchControls(ctx, runtime) {
         host.prepend(seg);
       }
     },
-    refresh() {
-      ctx.ifcUi?.refresh?.();
+    /**
+     * @param {{ globalId?: string, rocker?: string }} [snap] changed rocker,
+     *   when the refresh comes from a machine change
+     */
+    refresh(snap) {
+      // A change on another switch (or the other rocker) does not alter the
+      // open switch panel; skip the full inspector rebuild.
+      if (snap?.globalId) {
+        if (!inspectedId || snap.globalId !== inspectedId) return;
+        if (uiRocker && snap.rocker && snap.rocker !== uiRocker) return;
+      }
+      queueInspectorRefresh();
     },
   };
 
