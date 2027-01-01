@@ -69,8 +69,10 @@ async function comboDownUp(page) {
       b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "mouse", button: 0, buttons: 1, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
       window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: 7, pointerType: "mouse", button: 0 }));
     };
+    // No timer between the two presses. While the bedroom blinds are still
+    // animating, a 60 ms timeout has slipped past the 450 ms combo window
+    // (Down→Up gaps of 530–630 ms), so C33-V stayed in light mode.
     await press("Down");
-    await new Promise((res) => setTimeout(res, 60));
     await press("Up");
   });
 }
