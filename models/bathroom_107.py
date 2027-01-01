@@ -21,8 +21,6 @@ from build123d import Align, Box, Compound, Pos, Vector
 
 from yaml_ifc import plane_elevation
 from yaml_ifc.tiling import floor_joint_widths, floor_layout, wall_layout
-from yaml_ifc.to_ifc import build_ifc, validation_errors
-from yaml_ifc.yamlio import load as load_yaml_ifc
 
 from bathroom_120 import (
     ANNOTATION_BLUE,
@@ -39,6 +37,16 @@ from bathroom_120 import (
     _tx,
     _wall_edges,
     _wall_solid,
+)
+from bathroom_common import (
+    append_wall_tiles,
+    by_id,
+    load_document as load_bathroom_document,
+    paint,
+    plate,
+    station,
+    validate as validate_bathroom,
+    wall_cuts,
 )
 from blueprints.export_utils import export_shape
 from blueprints.scenes import cad_mm_to_gltf_m
@@ -91,11 +99,11 @@ PLATE_WALLS = ("CLAD-PW", "CLAD-E-1.07", "CLAD-S-1.07", "CLAD-W-1.07")
 
 
 def load_document(path: Path | None = None) -> dict:
-    return load_yaml_ifc(path or SOURCE_PATH)
+    return load_bathroom_document(path, SOURCE_PATH)
 
 
 def _by_id(rows) -> dict:
-    return {row["id"]: row for row in rows or []}
+    return by_id(rows)
 
 
 def _plane(doc: dict, slab_id: str) -> dict:
@@ -216,15 +224,7 @@ def layout(doc: dict | None = None) -> dict:
 
 
 def _paint(shape, label: str, element_id: str | None = None):
-    """Colour and label a solid. ``element_id`` is the yaml-ifc product it
-    belongs to, so the viewer maps the mesh to its IFC element
-    (docs/design/bathrooms.md, "IFC elements")."""
-    shape.label = label
-    shape.color = _color(label)
-    shape.room_id = "1.07"
-    if element_id:
-        shape.element_id = element_id
-    return shape
+    return paint(shape, label, "1.07", _color(label), element_id)
 
 
 def _open_wall_butts(pieces, joint: float = 0.002):
@@ -379,20 +379,7 @@ def parts(doc: dict | None = None) -> list:
     add_floor(info["shower_grout"], info["shower_plane"], LABEL_GROUT, "FLR-SHOWER", GROUT_RECESS_M)
 
     for wall in info["walls"]:
-        frame = wall["result"]["frame"]
-        thick = float(wall["layout"]["Thickness"])
-        for piece in wall["result"]["tiles"]:
-            solids.append(
-                _paint(_wall_solid(piece["polygon"], frame, thick), LABEL_WALL, wall["id"])
-            )
-        for piece in wall["result"]["grout"]:
-            solids.append(
-                _paint(
-                    _wall_solid(piece["polygon"], frame, thick - GROUT_RECESS_M),
-                    LABEL_GROUT,
-                    wall["id"],
-                )
-            )
+        append_wall_tiles(solids, wall, _paint, _wall_solid, LABEL_WALL, LABEL_GROUT, GROUT_RECESS_M)
 
     solids.extend(_tag(_drain_solids(info), "DRAIN-1.07"))
     solids.extend(_fixture_boxes(info["doc"]))
@@ -641,8 +628,7 @@ def _edge_profiles(info: dict) -> list:
 
 
 def validate(doc: dict | None = None) -> list[str]:
-    model = build_ifc(doc if doc is not None else load_document())
-    return validation_errors(model)
+    return validate_bathroom(doc, load_document)
 
 
 def _floor_z(info: dict, x: float, y: float) -> float:
@@ -736,14 +722,7 @@ def _mm_text(mm: float, digits: int = 3, signed: bool = False) -> str:
 
 
 def _plate(shown: dict) -> dict:
-    opacity = {LABEL_FLOOR: 0, LABEL_WALL: 0, LABEL_GROUT: 0, LABEL_DRAIN: 0}
-    opacity.update(shown)
-    return {
-        "opacityDefault": 0,
-        "opacity": opacity,
-        "edges": "none",
-        "annotationColor": ANNOTATION_BLUE,
-    }
+    return plate(shown, (LABEL_FLOOR, LABEL_WALL, LABEL_GROUT, LABEL_DRAIN), ANNOTATION_BLUE)
 
 
 def _segment(a, b) -> dict:
@@ -913,23 +892,11 @@ def _plan_drawing(info: dict) -> dict:
 
 
 def _wall_cuts(frame) -> list[dict]:
-    nx, ny = (float(v) for v in frame["normal"])
-    length = float(frame["length"])
-    mx = (frame["start"][0] + frame["dx"] * length / 2.0) * MM
-    my = (frame["start"][1] + frame["dy"] * length / 2.0) * MM
-    room = TILE_THICKNESS_MM + 1.0
-    return [
-        {"normal": [-nx, 0.0, ny], "anchor": [mx + nx * room, my + ny * room, 1200.0]},
-        {"normal": [nx, 0.0, -ny], "anchor": [mx - nx * 1.0, my - ny * 1.0, 1200.0]},
-    ]
+    return wall_cuts(frame, TILE_THICKNESS_MM)
 
 
 def _station(frame, s_m: float, z_mm: float) -> tuple[float, float, float]:
-    return (
-        (frame["start"][0] + frame["dx"] * s_m) * MM,
-        (frame["start"][1] + frame["dy"] * s_m) * MM,
-        z_mm,
-    )
+    return station(frame, s_m, z_mm, MM)
 
 
 def _elevation_drawing(info: dict, wall_ids: tuple[str, ...], scene_id: str, name_en: str, name_cs: str, look) -> dict:
