@@ -40,6 +40,7 @@ python3 scripts/build-preview-hub.py
 node scripts/smoke-pages-hub.mjs
 node scripts/smoke-panels.mjs
 node scripts/smoke-switch-lab.mjs
+node scripts/smoke-viewer-framing.mjs
 ```
 
 ## What is covered
@@ -57,6 +58,7 @@ node scripts/smoke-switch-lab.mjs
 | Committed GLB structural digests | `tests/goldens/meshes/*.digest.json` | `tests` |
 | Generated hub HTML | `tests/goldens/preview-hub.html` | `tests` |
 | Joint SVG/DXF regenerate | `tests/goldens/obyvak_joint.*` | `tests` (`--all` / slow) |
+| Camera framing, phone toolbar and safe areas | \`scripts/smoke-viewer-framing.mjs\` (\`VIEWER_OUT\` saves screenshots; \`VIEWER_BASE_URL\` checks a preview) | \`viewer-js\` |
 | Pages screenshots | `tests/goldens/visual/*.png` | `viewer-js` |
 | GLB triangle budget | `scripts/model_budget.mjs` | `model-budget` |
 | Viewer bundle size | `scripts/bundle_budget.mjs` | `viewer-js` |
