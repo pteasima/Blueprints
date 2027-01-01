@@ -6,7 +6,7 @@ the push (it may still be deploying). Images in chat are optional follow-up, not
 
 All process for this repo lives in this file. Humans are agents too. Do not add a `CONTRIBUTING.md`; a second process file would drift from this one.
 
-Treat developer-experience friction (especially Cloud Agent onboarding) as part of the work. If setup, docs, or the export loop wastes time, fix it in-repo or propose the environment change — do not only work around it for one session. A one-off workaround leaves the next session with the same break.
+Treat developer-experience friction (especially setting up a local or agent environment) as part of the work. If setup, docs, or the export loop wastes time, fix it in-repo or propose the environment change — do not only work around it for one session. A one-off workaround leaves the next session with the same break.
 
 Petr's long-term plans (layers and IFC groups, edit mode and the inspector, cleanup) are in [docs/Roadmap.md](docs/Roadmap.md). Check it before a refactor, and link the PR there when one of them starts.
 
@@ -35,8 +35,8 @@ The house model and the ifc-yaml documents stay in this repo. Home loads the IFC
 
 ## Modelling rules
 
-- Write repo content in English: code, commits, pull request titles and descriptions, and prompts to cloud agents, even when Petr and the assistant talk in Czech. Drawings and images for contractors are the exception and are in Czech.
-- Do Blueprints model tasks with the egm process, not as direct executor edits (Petr, 2026-12-02): a design doc, then a fresh cloud agent implements it, then a fresh reviewer checks it.
+- Write repo content in English: code, commits, pull request titles and descriptions, and prompts to other agents, even when Petr and the assistant talk in Czech. Drawings and images for contractors are the exception and are in Czech.
+- Do Blueprints model tasks with the egm process, not as direct executor edits (Petr, 2026-12-02): a design doc, then a fresh agent implements it, then a fresh reviewer checks it.
 - Model only what Petr agreed. When an agreed design leaves a detail unresolved (for example where an outlet goes), leave it out and mark it `open:` in the docs; do not change other finished elements, such as Silestone cladding, to solve it.
 - Model kitchen cabinets and living-room furniture parametrically, so that changing a dimension automatically updates drawers, fronts and similar details.
 - For tiling models and drawings, a quick and efficient result is enough: a floor plan plus one elevation per wall, without many extra views.
@@ -60,7 +60,7 @@ If the work clearly exceeds the estimate given in the prompt, push what you have
 
 ## Environment
 
-Bootstrap:
+Any local or agent environment on Ubuntu/Debian with Python 3.12 and Node 24 can use the bootstrap below. It creates `.venv`, installs the Python development dependencies, enables Git LFS, and builds the viewer. The script keeps its original filename, but it is not specific to hosted agents.
 
 ```bash
 bash scripts/cloud-agent-install.sh
@@ -101,7 +101,7 @@ The viewer must stay fast on an iPhone. Before you add or change furniture, fixt
 
 ### Preview site from chat (required after every 3D change)
 
-Cursor chat cannot open a USDZ tile or an artifact path. Export updates the Pages **inputs** (not the live site by itself):
+A chat conversation may not be able to open a USDZ tile or an artifact path. Export updates the Pages **inputs** (not the live site by itself):
 
 - `docs/models/<id>.glb` (+ `.usdz`) — Git LFS (overwrite in place; do not version-stack copies)
 - `docs/models/manifest.json` — hub labels / order
@@ -129,7 +129,7 @@ https://pteasima.github.io/Blueprints/pr-preview/pr-<N>/
 
 Do not ask the user to open Actions, compare file URLs, hard-refresh, or look at a second pull request. They only wait to be told it is ready.
 
-A feature-branch push publishes the open PR even when GitHub does not deliver `pull_request` for that commit. Cloud agent tokens cannot `workflow_dispatch` this workflow (API 403). Do not open another PR to force a deploy. If no `pages-content` run appears, the branch is missing the feature-branch push trigger in `.github/workflows/pages-content.yml` — get that trigger onto the branch and push again.
+A feature-branch push publishes the open PR even when GitHub does not deliver `pull_request` for that commit. Some agent tokens cannot `workflow_dispatch` this workflow (API 403). Do not open another PR to force a deploy. If no `pages-content` run appears, the branch is missing the feature-branch push trigger in `.github/workflows/pages-content.yml` — get that trigger onto the branch and push again.
 
 Hub links open **web viewers** (`viewer/?m=<id>`). In Safari, use the viewer’s **AR** control for Quick Look.
 
@@ -139,7 +139,7 @@ One-time enable:
 2. **Settings → Actions → General → Workflow permissions** → **Read and write** (so `pages-content` can update the `pages-site` branch).
 3. **Settings → Environments → github-pages → Deployment branches** → **All branches** (PR preview deploys run from `pull_request` jobs; a `main`-only allowlist blocks them).
 
-Cloud agent tokens cannot change those settings (API 403). Override the printed production URL with `BLUEPRINTS_PAGES_URL` if needed. Skip site file updates with `BLUEPRINTS_SKIP_PREVIEW_SITE=1`.
+Agent tokens without repository administration rights cannot change those settings (API 403). Override the printed production URL with `BLUEPRINTS_PAGES_URL` if needed. Skip site file updates with `BLUEPRINTS_SKIP_PREVIEW_SITE=1`.
 
 Add more models later via more GLBs (+ USDZs) and manifest rows — one hub page. Hub entries are web-viewer links only.
 

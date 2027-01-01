@@ -1,5 +1,5 @@
 # Lightweight Ruff check (unused/undefined). Non-blocking of Pages deploys;
-# own concurrency group. Pytest remains paused separately (AGENTS.md).
+# own concurrency group. Pytest runs separately in the asynchronous, non-blocking tests.yml workflow (AGENTS.md).
 name: python-lint
 
 on:

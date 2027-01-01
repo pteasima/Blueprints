@@ -1,7 +1,7 @@
 # Performance budget for the ground-floor model: fails when the exported GLBs grow
 # past the limits in scripts/model_budget.mjs (docs/viewer/Performance.md,
 # "Modeling rules and budget"). Node only, so it stays a fast check independent of the
-# pytest lane. Pulls only the two GLBs from LFS.
+# pytest lane. Pulls only the three GLBs from LFS (main model, Gridfinity and blinds).
 name: model-budget
 
 on:
@@ -28,7 +28,7 @@ jobs:
   budget:
     runs-on: ubuntu-latest
     steps:
-      # Sparse checkout: only the budget script + the two GLBs it reads. A
+      # Sparse checkout: only the budget scripts + the three GLBs they read. A
       # full clone still downloads every LFS pointer; sparse skips the rest of
       # the working tree (docs/, models/, exports/) from the checkout blob.
       - uses: actions/checkout@v7
