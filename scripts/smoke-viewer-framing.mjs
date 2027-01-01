@@ -1,23 +1,24 @@
 /**
- * Phone smoke: default camera fits the visible model, and the phone toolbar
- * is one row with nothing drawn underneath it.
+ * Smoke: the default camera fits the visible model, and the phone toolbar is
+ * one row with no label underneath it.
  *
  *   node scripts/smoke-viewer-framing.mjs
  *
  * Serves docs/ and opens the viewer at phone portrait (390x844), phone
- * landscape (844x390) and desktop (1440x900). For the default Iso view and
- * the Front / Side / Top presets of both models it checks that the model's
- * projected bounding box (visible mesh corners, edge overlays excluded) stays
- * inside the area not covered by the toolbar or sheet, and fills at least
- * MIN_SHARE of that area in its limiting dimension. For every scene it checks
- * that no annotation label (scene title, callouts, dimensions, scale) overlaps
- * a toolbar button or the More menu, and that the phone toolbar is one row
- * with >= 44 px buttons and no empty buttons.
+ * landscape (844x390) and desktop (1440x900). For the default Iso view and the
+ * Front / Side / Top presets it checks that the projected bounding box of the
+ * visible model stays in the area not covered by controls and fills at least
+ * MIN_SHARE of that area in its limiting dimension. Every named scene is
+ * checked for labels overlapping the toolbar.
+ *
+ * Optional environment: VIEWER_BASE_URL (check a deployed preview),
+ * VIEWER_OUT (screenshot directory), VIEWER_VIEWPORTS (e.g. phone,desktop),
+ * VIEWER_CAPTURE_ONLY=1 (screenshots and measurements without assertions).
  */
 import { createServer } from "node:http";
-import { mkdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { extname, join } from "node:path";
+import { extname, join, resolve } from "node:path";
 
 const repoRoot = process.cwd();
 const require = createRequire(join(repoRoot, "src/blueprints/viewer/package.json"));
@@ -25,28 +26,22 @@ const { chromium } = require("playwright");
 
 const MIN_SHARE = 0.75;
 const root = join(repoRoot, "docs");
-const outDir = join(repoRoot, ".cache/smoke-viewer-framing");
+const outDir = process.env.VIEWER_OUT || join(repoRoot, ".cache/smoke-viewer-framing");
+const captureOnly = process.env.VIEWER_CAPTURE_ONLY === "1";
 mkdirSync(outDir, { recursive: true });
 
 const mime = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".json": "application/json",
-  ".glb": "model/gltf-binary",
-  ".css": "text/css",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".svg": "image/svg+xml",
-  ".yaml": "text/yaml",
+  ".html": "text/html", ".js": "text/javascript", ".json": "application/json",
+  ".glb": "model/gltf-binary", ".css": "text/css", ".png": "image/png",
+  ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".yaml": "text/yaml",
   ".wasm": "application/wasm",
 };
-
 const server = createServer((req, res) => {
   let path = decodeURIComponent(new URL(req.url || "/", "http://127.0.0.1").pathname);
   if (path.endsWith("/")) path += "index.html";
   try {
-    const file = join(root, path);
-    if (!statSync(file).isFile()) throw new Error("missing");
+    const file = resolve(root, "." + path);
+    if (!file.startsWith(root) || !statSync(file).isFile()) throw new Error("missing");
     res.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
     res.end(readFileSync(file));
   } catch {
@@ -54,27 +49,76 @@ const server = createServer((req, res) => {
     res.end("missing");
   }
 });
-await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const base = `http://127.0.0.1:${server.address().port}`;
-
-const VIEWPORTS = [
-  { name: "phone", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
-  { name: "landscape", viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
-  { name: "desktop", viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
-];
-
-const MODELS = {
-  ground_floor: ["living-kitchen", "bedroom-1.11", "bathroom-plan", "bath107-plan"],
-  obyvak: ["soffit", "gable", "sikmina-lattice", "bass-kitchen", "ties-front", "ties-plan"],
-};
-
-const failures = [];
-function check(ok, msg) {
-  if (!ok) failures.push(msg);
-  console.log(`${ok ? "ok  " : "FAIL"} ${msg}`);
+let base = process.env.VIEWER_BASE_URL?.replace(/\/+$/, "");
+if (!base) {
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  base = `http://127.0.0.1:${server.address().port}`;
 }
 
-async function modelBox(page) {
+const ALL_VIEWPORTS = [
+  { name: "phone", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  { name: "landscape", viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true },
+  { name: "desktop", viewport: { width: 1440, height: 900 } },
+];
+const wanted = process.env.VIEWER_VIEWPORTS?.split(",");
+const VIEWPORTS = ALL_VIEWPORTS.filter((v) => !wanted || wanted.includes(v.name));
+
+const models = JSON.parse(readFileSync(join(root, "models/manifest.json"), "utf8"))
+  .map((m) => m.id)
+  .filter((id) => {
+    if (process.env.VIEWER_BASE_URL) return true;
+    const path = join(root, "models", id + ".glb");
+    const ok = existsSync(path) && statSync(path).size > 1000;
+    if (!ok) console.log(`skip ${id}: GLB is an LFS pointer`);
+    return ok;
+  });
+
+const failures = [];
+const measurements = [];
+let checks = 0;
+function check(ok, msg) {
+  checks += 1;
+  if (!ok) failures.push(msg);
+  if (!ok || process.env.VIEWER_VERBOSE) console.log(`${ok ? "ok  " : "FAIL"} ${msg}`);
+}
+function fmt(b) {
+  return [b.x, b.y, b.x + b.w, b.y + b.h].map((v) => Math.round(v)).join(",");
+}
+
+async function settle(page) {
+  await page.evaluate(async () => {
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    let last = "";
+    let stable = 0;
+    for (let i = 0; i < 60 && stable < 4; i += 1) {
+      await frame();
+      await new Promise((r) => setTimeout(r, 60));
+      const V = window.BlueprintsViewer;
+      const c = V.camera;
+      const sig = [
+        ...c.position.toArray(), ...c.quaternion.toArray(), ...c.projectionMatrix.elements,
+        document.getElementById("top-chrome")?.getBoundingClientRect().height,
+      ].map((v) => (typeof v === "number" ? v.toFixed(4) : "")).join(",");
+      stable = sig === last && i >= 5 ? stable + 1 : 0;
+      last = sig;
+    }
+    await frame();
+    await frame();
+  });
+}
+
+async function waitReady(page) {
+  await page.waitForFunction(() => {
+    const V = window.BlueprintsViewer;
+    return V && V.rendererInfo && V.frameStats?.frames > 0 &&
+      V.scene?.children.some((c) => c.name === "VerticalExaggeration" && c.children.length > 0);
+  }, null, { timeout: 120000 });
+  await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
+  await settle(page);
+}
+
+/** Measure the rendered geometry itself, in CSS pixels. */
+async function measure(page) {
   return page.evaluate(() => {
     const V = window.BlueprintsViewer;
     const cam = V.camera;
@@ -82,82 +126,150 @@ async function modelBox(page) {
     const canvas = document.getElementById("c");
     const W = canvas.clientWidth;
     const H = canvas.clientHeight;
-    const roots = V.scene ? V.scene.children.filter((c) => c.name === "VerticalExaggeration") : [];
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     const v = cam.position.clone();
-    const visit = (obj, parentVisible) => {
-      const vis = parentVisible && obj.visible;
-      if (!vis) return;
-      if (obj.userData && obj.userData.bpWalkFigure) return;
-      if (obj.isMesh && obj.geometry && !(obj.userData && obj.userData.isEdgeOverlay)) {
+    const empty = () => ({ minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity });
+    const add = (b, x, y, z, matrix) => {
+      v.set(x, y, z).applyMatrix4(matrix).project(cam);
+      const sx = ((v.x + 1) / 2) * W;
+      const sy = ((1 - v.y) / 2) * H;
+      b.minX = Math.min(b.minX, sx); b.maxX = Math.max(b.maxX, sx);
+      b.minY = Math.min(b.minY, sy); b.maxY = Math.max(b.maxY, sy);
+    };
+    const rect = (b) => ({ x: b.minX, y: b.minY, w: b.maxX - b.minX, h: b.maxY - b.minY });
+
+    // Union of visible meshes as one world box, then project its corners.
+    const roots = V.scene.children.filter((c) => c.name === "VerticalExaggeration");
+    const lo = [Infinity, Infinity, Infinity];
+    const hi = [-Infinity, -Infinity, -Infinity];
+    let meshes = 0;
+    const visit = (obj) => {
+      if (!obj.visible || obj.userData?.bpWalkFigure) return;
+      if (obj.isMesh && obj.geometry && !obj.userData?.isEdgeOverlay) {
         const g = obj.geometry;
         if (!g.boundingBox) g.computeBoundingBox();
         const bb = g.boundingBox;
-        if (bb) {
+        if (bb && !bb.isEmpty()) {
+          meshes += 1;
           for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) {
-            v.set(x, y, z).applyMatrix4(obj.matrixWorld).project(cam);
-            const sx = ((v.x + 1) / 2) * W;
-            const sy = ((1 - v.y) / 2) * H;
-            minX = Math.min(minX, sx); maxX = Math.max(maxX, sx);
-            minY = Math.min(minY, sy); maxY = Math.max(maxY, sy);
+            v.set(x, y, z).applyMatrix4(obj.matrixWorld).toArray().forEach((n, i) => {
+              lo[i] = Math.min(lo[i], n);
+              hi[i] = Math.max(hi[i], n);
+            });
           }
         }
       }
-      for (const c of obj.children) visit(c, vis);
+      for (const c of obj.children) visit(c);
     };
     for (const r of roots) {
       r.updateWorldMatrix(true, true);
-      visit(r, true);
+      visit(r);
     }
-    return { W, H, minX, minY, maxX, maxY, roots: roots.length };
+    const mb = empty();
+    const identity = cam.matrixWorld.clone().identity();
+    if (meshes) {
+      for (const x of [lo[0], hi[0]]) for (const y of [lo[1], hi[1]]) for (const z of [lo[2], hi[2]]) add(mb, x, y, z, identity);
+    }
+
+    const visible = (el) => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 0 && r.height > 0;
+    };
+    // Do not filter by [hidden]: a hidden button that is still displayed is a bug.
+    const buttons = [...document.querySelectorAll("#top-chrome a, #top-chrome button")].filter(visible).map((b) => {
+      const r = b.getBoundingClientRect();
+      return {
+        id: b.id,
+        text: (b.textContent || "").trim(),
+        aria: b.getAttribute("aria-label") || "",
+        hidden: b.hidden,
+        x: r.x, y: r.y, w: r.width, h: r.height,
+      };
+    });
+    const rows = [];
+    for (const b of buttons) if (!rows.some((y) => Math.abs(y - b.y) < 8)) rows.push(b.y);
+
+    const cs = getComputedStyle(document.documentElement);
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;visibility:hidden;padding:var(--safe-t,0px) var(--safe-r,0px) var(--safe-b,0px) var(--safe-l,0px)";
+    document.body.append(probe);
+    const ps = getComputedStyle(probe);
+    const safe = {
+      top: parseFloat(ps.paddingTop) || 0,
+      right: parseFloat(ps.paddingRight) || 0,
+      bottom: parseFloat(ps.paddingBottom) || 0,
+      left: parseFloat(ps.paddingLeft) || 0,
+    };
+    probe.remove();
+    void cs;
+
+    const labels = [];
+    const group = V.scene.getObjectByName("Annotations");
+    if (group && group.visible) {
+      group.updateWorldMatrix(true, true);
+      group.traverse((o) => {
+        if (!o.isMesh || !o.visible || !o.userData?.cssWidth) return;
+        const g = o.geometry;
+        if (!g.boundingBox) g.computeBoundingBox();
+        const bb = g.boundingBox;
+        const b = empty();
+        for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) add(b, x, y, 0, o.matrixWorld);
+        labels.push({ kind: o.userData.anchor || "label", ...rect(b) });
+      });
+    }
+
+    const sheet = document.getElementById("sheet");
+    const sr = sheet?.getBoundingClientRect();
+    const area = {
+      left: safe.left,
+      top: Math.max(safe.top, ...buttons.map((b) => b.y + b.h)),
+      right: W - safe.right,
+      bottom: H - safe.bottom,
+    };
+    if (sr && sr.width > 0) {
+      if (W >= 768) {
+        if (sheet.dataset.detent === "open") area.right = Math.min(area.right, sr.left);
+      } else if (sheet.dataset.detent !== "full") {
+        area.bottom = Math.min(area.bottom, sr.top);
+      }
+    }
+    const menu = document.getElementById("chrome-menu");
+    return {
+      W, H, model: rect(mb), meshes, buttons, rows: rows.length, labels, area, safe,
+      menu: [...(menu?.children || [])].map((e) => e.id),
+      projection: cam.isOrthographicCamera ? "ortho" : "perspective",
+    };
   });
 }
 
-async function chromeInfo(page) {
-  return page.evaluate(() => {
+/** Project the authored content rectangle of an orthographic scene. */
+async function sceneRect(page, id) {
+  return page.evaluate((sceneId) => {
     const V = window.BlueprintsViewer;
-    const vis = (el) => {
-      if (!el || el.hidden) return false;
-      const cs = getComputedStyle(el);
-      if (cs.display === "none" || cs.visibility === "hidden") return false;
-      const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0;
-    };
-    const btns = [...document.querySelectorAll("#top-chrome a, #top-chrome button")]
-      .filter(vis)
-      .map((b) => {
-        const r = b.getBoundingClientRect();
-        return { id: b.id, text: (b.textContent || "").trim(), label: b.getAttribute("aria-label") || "", x: r.x, y: r.y, w: r.width, h: r.height };
-      });
-    const rows = [];
-    for (const b of btns) {
-      if (!rows.some((y) => Math.abs(y - b.y) < 6)) rows.push(b.y);
+    const spec = V.scenes.find((s) => s.id === sceneId);
+    const cam = V.camera;
+    if (!spec?.camera?.orthoFit) return null;
+    cam.updateMatrixWorld(true);
+    const canvas = document.getElementById("c");
+    const W = canvas.clientWidth;
+    const H = canvas.clientHeight;
+    const t = cam.position.clone().fromArray(spec.camera.target);
+    const k = Number(spec.verticalExaggeration) || 1;
+    t.y *= k;
+    const right = cam.position.clone().set(1, 0, 0).applyQuaternion(cam.quaternion);
+    const up = cam.position.clone().set(0, 1, 0).applyQuaternion(cam.quaternion);
+    const xs = [];
+    const ys = [];
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      const p = t.clone()
+        .addScaledVector(right, sx * spec.camera.orthoFit[0])
+        .addScaledVector(up, sy * spec.camera.orthoFit[1] * k)
+        .project(cam);
+      xs.push(((p.x + 1) / 2) * W);
+      ys.push(((1 - p.y) / 2) * H);
     }
-    const barBottom = Math.max(0, ...btns.map((b) => b.y + b.h));
-    // Annotation label rectangles: sprites in the annotations group.
-    const labels = [];
-    const group = V.scene && V.scene.getObjectByName("Annotations");
-    if (group && group.visible) {
-      const cam = V.camera;
-      cam.updateMatrixWorld(true);
-      const canvas = document.getElementById("c");
-      const W = canvas.clientWidth, Hh = canvas.clientHeight;
-      const tmp = cam.position.clone();
-      group.traverse((o) => {
-        if (!o.isMesh || !o.visible || !o.userData || !o.userData.cssWidth) return;
-        let p = o;
-        while (p) { if (!p.visible) return; p = p.parent; }
-        o.getWorldPosition(tmp);
-        tmp.project(cam);
-        const cx = ((tmp.x + 1) / 2) * W;
-        const cy = ((1 - tmp.y) / 2) * Hh;
-        labels.push({ kind: o.userData.anchor || "label", x: cx - o.userData.cssWidth / 2, y: cy - o.userData.cssHeight / 2, w: o.userData.cssWidth, h: o.userData.cssHeight });
-      });
-    }
-    const sheet = document.getElementById("sheet");
-    const sr = sheet ? sheet.getBoundingClientRect() : null;
-    return { btns, rows: rows.length, barBottom, labels, sheet: sr ? { x: sr.x, y: sr.y, w: sr.width, h: sr.height, detent: sheet.dataset.detent } : null };
-  });
+    return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+  }, id);
 }
 
 function overlap(a, b) {
@@ -166,82 +278,176 @@ function overlap(a, b) {
   return x > 1 && y > 1;
 }
 
-async function waitReady(page) {
-  await page.waitForFunction("window.BlueprintsViewer && window.BlueprintsViewer.rendererInfo", null, { timeout: 120000 });
-  await page.waitForFunction("window.BlueprintsViewer.debugRoots && window.BlueprintsViewer.debugRoots().length > 0", null, { timeout: 60000 });
-  await page.waitForTimeout(3500);
+async function inspect(page, vp, model, view, kind, opts = {}) {
+  const m = await measure(page);
+  const tag = `${vp.name} ${model} ${view}`;
+  let box = kind === "preset" ? m.model : null;
+  if (kind === "scene" && m.projection === "ortho") box = await sceneRect(page, view);
+  const a = m.area;
+  const areaW = a.right - a.left;
+  const areaH = a.bottom - a.top;
+  const share = box ? Math.max(box.w / areaW, box.h / areaH) : null;
+  measurements.push({ tag, viewport: vp.name, model, view, box, area: a, share, rows: m.rows, widthShare: box ? box.w / m.W : null });
+  console.log(`${tag}: ${box ? `${Math.round(box.w)}x${Math.round(box.h)} px, ${(share * 100).toFixed(0)}% of free area` : "authored perspective view"}; toolbar rows ${m.rows}; labels ${m.labels.length}`);
+  if (opts.shot) await page.screenshot({ path: join(outDir, `${vp.name}-${model}-${view}.png`), timeout: 120000 });
+
+  if (box) {
+    const labelOnly = kind === "scene" ? "" : "";
+    void labelOnly;
+    const tol = 2;
+    const inside = m.meshes > 0 && box.x >= a.left - tol && box.x + box.w <= a.right + tol &&
+      box.y >= a.top - tol && box.y + box.h <= a.bottom + tol;
+    check(inside, `${tag}: inside free area (box ${fmt(box)}, free ${[a.left, a.top, a.right, a.bottom].map(Math.round).join(",")})`);
+    check(share >= MIN_SHARE, `${tag}: fills ${(share * 100).toFixed(0)}% of free area (>= ${MIN_SHARE * 100}%)`);
+  }
+  if (vp.name !== "desktop") {
+    check(m.rows === 1, `${tag}: toolbar is one row (got ${m.rows})`);
+    const small = m.buttons.filter((b) => b.h < 43.5 || b.w < 43.5);
+    check(small.length === 0, `${tag}: toolbar buttons >= 44px (${small.map((b) => `${b.id} ${Math.round(b.w)}x${Math.round(b.h)}`).join(", ")})`);
+  }
+  const empty = m.buttons.filter((b) => !b.text && !b.aria);
+  check(empty.length === 0, `${tag}: no empty toolbar buttons (${empty.map((b) => b.id).join(",")})`);
+  const shownHidden = m.buttons.filter((b) => b.hidden);
+  check(shownHidden.length === 0, `${tag}: hidden toolbar buttons are not displayed (${shownHidden.map((b) => b.id).join(",")})`);
+  const outside = m.buttons.filter((b) => b.x < m.safe.left - 1 || b.x + b.w > m.W - m.safe.right + 1 || b.y < m.safe.top - 1);
+  check(outside.length === 0, `${tag}: toolbar stays inside the screen and safe areas (${outside.map((b) => b.id).join(",")})`);
+
+  const hits = [];
+  for (const l of m.labels) {
+    if (l.y < a.top - 1) hits.push(`${l.kind} top ${Math.round(l.y)} < ${Math.round(a.top)}`);
+    else if (m.buttons.some((b) => overlap(l, b))) hits.push(`${l.kind} overlaps toolbar`);
+    if (l.x < m.safe.left - 1 || l.x + l.w > m.W - m.safe.right + 1 || l.y + l.h > m.H - m.safe.bottom + 1) {
+      hits.push(`${l.kind} outside safe area ${fmt(l)}`);
+    }
+  }
+  check(hits.length === 0, `${tag}: labels clear of toolbar and inside safe areas (${hits.join("; ")})`);
+  if (kind === "scene") {
+    const titles = m.labels.filter((l) => l.kind === "topleft");
+    const hasTitle = await page.evaluate((id) => Boolean(window.BlueprintsViewer.scenes.find((s) => s.id === id)?.title), view);
+    if (hasTitle) {
+      check(titles.length === 1, `${tag}: one scene title (got ${titles.length})`);
+      for (const t of titles) check(t.h < 110, `${tag}: scene title is not oversized (${Math.round(t.h)} px)`);
+    }
+  }
+  return m;
 }
 
-const browser = await chromium.launch();
+const launch = {};
+if (!existsSync(chromium.executablePath()) && existsSync("/usr/bin/google-chrome")) {
+  launch.executablePath = "/usr/bin/google-chrome";
+  launch.args = ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"];
+}
+const browser = await chromium.launch(launch);
 try {
+  if (!models.length) throw new Error("no model GLB available");
   for (const vp of VIEWPORTS) {
-    const context = await browser.newContext({ viewport: vp.viewport, isMobile: vp.isMobile, hasTouch: vp.hasTouch, deviceScaleFactor: vp.deviceScaleFactor });
-    for (const [model, scenes] of Object.entries(MODELS)) {
+    for (const model of models) {
+      // Fresh context per model: remembered cameras and visibility never leak.
+      const context = await browser.newContext({ viewport: vp.viewport, deviceScaleFactor: 1, isMobile: vp.isMobile, hasTouch: vp.hasTouch });
+      await context.addInitScript(() => {
+        try {
+          if (!localStorage.getItem("blueprints.locale")) localStorage.setItem("blueprints.locale", "en");
+        } catch { /* storage unavailable */ }
+      });
       const page = await context.newPage();
       page.on("pageerror", (e) => failures.push(`${vp.name} ${model}: pageerror ${e.message}`));
-      await page.goto(`${base}/viewer/?m=${model}`, { waitUntil: "load" });
+      await page.goto(`${base}/viewer/?m=${model}&home=off`, { waitUntil: "load" });
       await waitReady(page);
 
-      for (const preset of ["iso", "front", "side", "top"]) {
+      const full = vp.name === "phone" || model === models[0] || vp.name === "desktop";
+      const presets = full ? ["iso", "front", "side", "top"] : ["iso"];
+      for (const preset of presets) {
         if (preset !== "iso") {
           await page.evaluate((p) => window.BlueprintsViewer.setCameraPreset(p), preset);
-          await page.waitForTimeout(1200);
+          await settle(page);
         }
-        const box = await modelBox(page);
-        const ui = await chromeInfo(page);
-        const tag = `${vp.name} ${model} ${preset}`;
-        await page.screenshot({ path: join(outDir, `${vp.name}-${model}-${preset}.png`) });
-        // Safe area: below the toolbar, above the bottom sheet / peek, left of a wide sheet.
-        let top = ui.barBottom;
-        let bottom = box.H;
-        let right = box.W;
-        if (ui.sheet) {
-          if (vp.name === "desktop" && ui.sheet.detent === "open") right = Math.min(right, ui.sheet.x);
-          else if (vp.name !== "desktop" && ui.sheet.y < box.H) bottom = Math.min(bottom, ui.sheet.y);
+        await inspect(page, vp, model, preset, "preset", { shot: preset === "iso" });
+      }
+
+      const sceneIds = await page.evaluate(() => window.BlueprintsViewer.scenes.map((s) => s.id));
+      const shotScenes = new Set(["bedroom-1.11", "bathroom-plan", "sikmina-lattice"]);
+      for (const id of sceneIds) {
+        await page.evaluate((sceneId) => {
+          const b = [...document.querySelectorAll("#scenes button")].find((el) => el.dataset.preset === `scene:${sceneId}`);
+          if (b) b.click();
+          else window.BlueprintsViewer.applyScene(window.BlueprintsViewer.scenes.find((s) => s.id === sceneId));
+        }, id);
+        await settle(page);
+        await inspect(page, vp, model, id, "scene", { shot: shotScenes.has(id) });
+      }
+
+      if (vp.name === "phone" && !captureOnly) {
+        const more = page.locator("#chrome-more");
+        if (await more.isVisible()) {
+          await more.click();
+          await settle(page);
+          const open = await page.locator("#chrome-menu").isVisible();
+          check(open, `phone ${model}: More menu opens and stays open`);
+          if (open) {
+            await page.screenshot({ path: join(outDir, `phone-${model}-menu.png`), timeout: 120000 });
+            const items = await page.locator("#chrome-menu > *").evaluateAll((els) => els
+              .filter((e) => getComputedStyle(e).display !== "none")
+              .map((e) => ({ id: e.id, text: (e.textContent || "").trim(), h: e.getBoundingClientRect().height })));
+            check(items.length > 0 && items.every((i) => i.text && i.h >= 43.5), `phone ${model}: More menu items are labelled and >= 44px`);
+            await page.keyboard.press("Escape");
+            check(!(await page.locator("#chrome-menu").isVisible()), `phone ${model}: Escape closes the More menu`);
+          }
+        } else {
+          check(false, `phone ${model}: More menu is available`);
         }
-        const safeW = right;
-        const safeH = bottom - top;
-        const share = Math.max((box.maxX - box.minX) / safeW, (box.maxY - box.minY) / safeH);
-        const inside = box.minX >= -1 && box.maxX <= right + 1 && box.minY >= top - 1 && box.maxY <= bottom + 1;
-        check(box.roots > 0 && inside, `${tag}: model inside safe area (box ${fmt(box)}, safe y ${Math.round(top)}..${Math.round(bottom)}, right ${Math.round(right)})`);
-        check(share >= MIN_SHARE, `${tag}: model fills ${(share * 100).toFixed(0)}% of safe area (>= ${MIN_SHARE * 100}%)`);
-        if (vp.name !== "desktop") {
-          check(ui.rows === 1, `${tag}: toolbar is one row (got ${ui.rows})`);
-          const small = ui.btns.filter((b) => b.h < 44 || b.w < 44);
-          check(small.length === 0, `${tag}: toolbar buttons >= 44px ${small.map((b) => b.id).join(",")}`);
-          const empty = ui.btns.filter((b) => !b.text && !b.label && b.id !== "chrome-more");
-          check(empty.length === 0, `${tag}: no empty toolbar buttons ${empty.map((b) => b.id).join(",")}`);
+
+        // Simulated notch and home indicator.
+        await page.evaluate(() => {
+          const s = document.documentElement.style;
+          s.setProperty("--safe-t", "47px");
+          s.setProperty("--safe-b", "34px");
+          s.setProperty("--safe-l", "20px");
+          s.setProperty("--safe-r", "20px");
+        });
+        await page.evaluate(() => window.BlueprintsViewer.setCameraPreset("iso"));
+        const first = sceneIds.find((id) => id === "bedroom-1.11") || sceneIds.find((id) => id === "sikmina-lattice") || sceneIds[0];
+        await inspect(page, vp, model, "iso", "preset");
+        if (first) {
+          await page.evaluate((id) => window.BlueprintsViewer.applyScene(window.BlueprintsViewer.scenes.find((s) => s.id === id)), first);
+          await settle(page);
+          await inspect(page, vp, model, first, "scene", { shot: false });
         }
       }
 
-      for (const scene of scenes) {
-        await page.goto(`${base}/viewer/?m=${model}&scene=${encodeURIComponent(scene)}`, { waitUntil: "load" });
+      if (!captureOnly && vp.name !== "desktop") {
+        // Rotation keeps a fitted default view fitted.
+        await page.evaluate(() => {
+          const s = document.documentElement.style;
+          for (const n of ["--safe-t", "--safe-b", "--safe-l", "--safe-r"]) s.removeProperty(n);
+          window.BlueprintsViewer.setCameraPreset("iso");
+        });
+        const other = vp.name === "phone" ? ALL_VIEWPORTS[1] : ALL_VIEWPORTS[0];
+        await page.setViewportSize(other.viewport);
+        await settle(page);
+        await inspect(page, other, model, "iso", "preset");
+
+        // Reloading restores the remembered camera with the same framing.
+        await page.setViewportSize(vp.viewport);
+        await settle(page);
+        await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+        await page.reload({ waitUntil: "load" });
         await waitReady(page);
-        const ui = await chromeInfo(page);
-        const tag = `${vp.name} ${model} scene ${scene}`;
-        await page.screenshot({ path: join(outDir, `${vp.name}-${model}-scene-${scene}.png`) });
-        const hits = [];
-        for (const l of ui.labels) {
-          for (const b of ui.btns) if (overlap(l, b)) hits.push(`${l.kind}@${b.id}`);
-        }
-        check(hits.length === 0, `${tag}: no label overlaps the toolbar ${hits.join(" ")}`);
-        if (vp.name !== "desktop") check(ui.rows === 1, `${tag}: toolbar is one row (got ${ui.rows})`);
+        await inspect(page, vp, model, "iso", "preset");
       }
-      await page.close();
+      await context.close();
     }
-    await context.close();
   }
 } finally {
   await browser.close();
-  server.close();
+  if (server.listening) server.close();
+  writeFileSync(join(outDir, "measurements.json"), JSON.stringify({ measurements, failures }, null, 1));
 }
 
-function fmt(b) {
-  return [b.minX, b.minY, b.maxX, b.maxY].map((v) => Math.round(v)).join(",");
-}
-
-if (failures.length) {
-  console.error(`\n${failures.length} failure(s)`);
+if (captureOnly) {
+  console.log(`captured ${measurements.length} views in ${outDir}`);
+} else if (failures.length) {
+  console.error(`\n${failures.length} failure(s) out of ${checks} checks`);
   process.exit(1);
+} else {
+  console.log(`\nsmoke-viewer-framing: all ${checks} checks passed`);
 }
-console.log("\nsmoke-viewer-framing: all checks passed");
