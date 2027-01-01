@@ -2,6 +2,8 @@
  * Animation tick, dirty signatures, and depth-peel quality.
  * Structural split from main.js; behavior is unchanged.
  */
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { getLocale } from "./i18n.js";
 
 /**
@@ -96,7 +98,124 @@ export function attachRenderLoop(ctx) {
     return bits.join("|");
   }
 
+
+  /**
+   * WebGL context loss (iOS Safari drops the context under memory pressure).
+   * three.js rebuilds its GL state on restore, but the room environment is a
+   * PMREM render target with no CPU pixels, so it comes back empty and
+   * Realistic turns dark. The idle loop also has to be told to redraw, and
+   * the shadow map to render again. While the context is lost the canvas is
+   * blank, so a short message says the view is being restored.
+   */
+  let contextLossHooked = false;
+  /** @type {HTMLElement | null} */
+  let contextLossNote = null;
+
+  function showContextLossNote(show) {
+    if (!show) {
+      if (contextLossNote) contextLossNote.hidden = true;
+      return;
+    }
+    if (!contextLossNote) {
+      const note = document.createElement("div");
+      note.id = "bp-context-loss";
+      note.setAttribute("role", "status");
+      note.style.cssText =
+        "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;" +
+        "padding:10px 14px;border-radius:10px;background:rgba(28,28,30,0.82);color:#fff;" +
+        "font:14px -apple-system,system-ui,sans-serif;pointer-events:none;text-align:center";
+      document.body.appendChild(note);
+      contextLossNote = note;
+    }
+    contextLossNote.textContent =
+      getLocale() === "cs" ? "Obnovuji 3D zobrazení…" : "Restoring the 3D view…";
+    contextLossNote.hidden = false;
+  }
+
+  function rebuildEnvironment() {
+    if (!ctx.scene || !ctx.renderer) return;
+    const old = ctx.scene.environment;
+    const pmrem = new THREE.PMREMGenerator(ctx.renderer);
+    ctx.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+    old?.dispose?.();
+  }
+
+  function hookContextLoss() {
+    const canvas = ctx.renderer?.domElement;
+    if (contextLossHooked || !canvas) return;
+    contextLossHooked = true;
+    canvas.addEventListener("webglcontextlost", () => {
+      showContextLossNote(true);
+    });
+    canvas.addEventListener("webglcontextrestored", () => {
+      try {
+        rebuildEnvironment();
+      } catch (err) {
+        console.warn("Blueprints: environment rebuild after context restore failed", err);
+      }
+      if (ctx.renderer.shadowMap.enabled) ctx.renderer.shadowMap.needsUpdate = true;
+      ctx.realisticCtl?.stage.markDirty();
+      ctx.viewDirty = true;
+      ctx.holdFastForPrime = true;
+      showContextLossNote(false);
+    });
+
+    // Each model is its own page. Release this page's GPU memory before the
+    // next model loads, including when Safari keeps the old page in its
+    // back/forward cache. Going back to a cached page restores the context
+    // through the same recovery path as any other context loss.
+    /** @type {WEBGL_lose_context | null} */
+    let pageHideLoss = null;
+    window.addEventListener("pagehide", () => {
+      try {
+        const gl = ctx.renderer.getContext();
+        if (gl.isContextLost()) return;
+        const ext = gl.getExtension("WEBGL_lose_context");
+        if (!ext) return;
+        pageHideLoss = ext;
+        ext.loseContext();
+        schedulePageHideRestore();
+      } catch (err) {
+        console.warn("Blueprints: releasing WebGL on page exit failed", err);
+      }
+    });
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted || !pageHideLoss) return;
+      restorePageHideLoss();
+    });
+
+    // A page can come back without a persisted pageshow: iOS may fire
+    // pagehide when the app is backgrounded or the tab is suspended, and the
+    // return then only shows up as visibilitychange (or the next touch).
+    // A context lost through WEBGL_lose_context stays lost until
+    // restoreContext() is called, so without this the view would stay blank.
+    // Give a persisted pageshow 2 s to restore first, then restore ourselves.
+    function restorePageHideLoss() {
+      if (!pageHideLoss) return;
+      const ext = pageHideLoss;
+      pageHideLoss = null;
+      if (ctx.renderer.getContext().isContextLost()) ext.restoreContext();
+    }
+    /** @type {ReturnType<typeof setTimeout> | 0} */
+    let pageHideRestoreTimer = 0;
+    function schedulePageHideRestore() {
+      if (!pageHideLoss || pageHideRestoreTimer || document.visibilityState === "hidden") return;
+      pageHideRestoreTimer = setTimeout(() => {
+        pageHideRestoreTimer = 0;
+        if (document.visibilityState !== "hidden") restorePageHideLoss();
+      }, 2000);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") schedulePageHideRestore();
+    });
+    window.addEventListener("focus", schedulePageHideRestore);
+    window.addEventListener("pointerdown", schedulePageHideRestore, true);
+    window.addEventListener("touchstart", schedulePageHideRestore, true);
+  }
+
   function tick() {
+    hookContextLoss();
     if (ctx.pauseTick) return;
     const now = performance.now();
     if (ctx.doorCtrl.step(now)) {
