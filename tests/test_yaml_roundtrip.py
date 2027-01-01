@@ -3,17 +3,12 @@
 ``inputs/ground_floor/*.yaml`` are yaml-ifc documents except ``cable-routes.yaml``,
 which uses its own boards/routes schema (docs/electrical/CableRoutes.md). That
 file is still checked for unique IDs and resolved ``from`` / ``to`` references.
-
-yaml-ifc currently drops ``Description`` on some ``outlets`` records (a converter
-gap, not an input error). The round-trip allows that known loss and fails on
-any other mismatch.
 """
 
 from __future__ import annotations
 
 from collections import Counter
 from pathlib import Path
-import re
 import sys
 
 import pytest
@@ -22,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "models"))
 
 from yaml_ifc import read_ifc, validation_errors, write_ifc  # noqa: E402
+from yaml_ifc.ids import global_id  # noqa: E402
 from yaml_ifc.yamlio import load as load_yaml_ifc  # noqa: E402
 
 YAML_DIR = ROOT / "inputs" / "ground_floor"
@@ -38,9 +34,6 @@ REF_KEYS = (
     "Aggregates",
     "Assigns",
 )
-
-# Known yaml-ifc loss: outlet Description does not survive write_ifc/read_ifc.
-_OUTLET_DESCRIPTION_DROP = re.compile(r"^\.outlets\[\d+\]\.Description only on the left$")
 
 
 def _collect_ids_and_refs(doc):
@@ -135,9 +128,46 @@ def test_yaml_ifc_document_validates_and_round_trips(path: Path, tmp_path: Path)
     restored, skipped = read_ifc(ifc_path)
     assert skipped == {}
 
-    unexpected = [
-        diff
-        for diff in _roundtrip_diffs(original, restored)
-        if not _OUTLET_DESCRIPTION_DROP.match(diff)
-    ]
-    assert unexpected == [], f"{path.name}: unexpected round-trip diffs: {unexpected[:12]}"
+    diffs = _roundtrip_diffs(original, restored)
+    assert diffs == [], f"{path.name}: round-trip diffs: {diffs[:12]}"
+
+
+def test_outlet_descriptions_survive_round_trip(tmp_path: Path):
+    """Outlets preserve explicit empty, non-empty, and omitted Description without changing GlobalId."""
+    source_path = YAML_DIR / "electrical-1.01.yaml"
+    original = load_yaml_ifc(source_path)
+    by_id = {row["id"]: row for row in original["outlets"]}
+    assert by_id["SOCK-1.01-S"]["Description"] == ""
+    assert by_id["SOCK-1.01-E"]["Description"] == "Under C91-V."
+
+    # Also exercise an outlet with Description omitted altogether.
+    doc = {
+        **original,
+        "outlets": [
+            *original["outlets"],
+            {
+                **{k: v for k, v in by_id["SOCK-1.01-S"].items() if k != "Description"},
+                "id": "SOCK-1.01-OMIT",
+                "Name": "Zásuvka bez popisu",
+            },
+        ],
+    }
+
+    ifc_path = tmp_path / "outlets.ifc"
+    model = write_ifc(doc, ifc_path)
+    assert validation_errors(model) == []
+
+    ifc_by_name = {ent.Name: ent for ent in model.by_type("IfcOutlet")}
+    assert ifc_by_name["Zásuvka S"].Description == ""
+    assert ifc_by_name["Zásuvka E"].Description == "Under C91-V."
+    assert ifc_by_name["Zásuvka bez popisu"].Description is None
+    assert ifc_by_name["Zásuvka S"].GlobalId == global_id("SOCK-1.01-S")
+    assert ifc_by_name["Zásuvka E"].GlobalId == global_id("SOCK-1.01-E")
+
+    restored, skipped = read_ifc(ifc_path)
+    assert skipped == {}
+    restored_by_id = {row["id"]: row for row in restored["outlets"]}
+    assert restored_by_id["SOCK-1.01-S"]["Description"] == ""
+    assert restored_by_id["SOCK-1.01-E"]["Description"] == "Under C91-V."
+    assert "Description" not in restored_by_id["SOCK-1.01-OMIT"]
+    assert _roundtrip_diffs(doc, restored) == []

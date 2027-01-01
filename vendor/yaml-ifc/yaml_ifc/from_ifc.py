@@ -319,7 +319,8 @@ class Reader:
         if element.GlobalId and not is_derived(element.GlobalId, yaml_id):
             entity["GlobalId"] = element.GlobalId
         description = getattr(element, "Description", None)
-        _put(entity, "Description", description)
+        if description is not None and (description != "" or self.ours):
+            entity["Description"] = description
         tag = getattr(element, "Tag", None)
         _put(entity, "Tag", tag)
         predefined = _enum(getattr(element, "PredefinedType", None))
