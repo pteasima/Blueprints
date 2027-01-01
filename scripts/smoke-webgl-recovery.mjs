@@ -70,17 +70,15 @@ function trackGpu() {
   const stats = { current: 0, peak: 0 };
   const bytesPerPixel = (f) => {
     switch (f) {
-      case 0x8814: case 0x8815: case 0x1406: // RGBA32F, RGB32F, FLOAT
-      case 0x8d66: case 0x8d68: case 0x8814:
-        return f === 0x1406 ? 16 : 16;
-      case 0x8c42: case 0x8d8e: return 16; // RGBA32UI/I
-      case 0x881a: case 0x140b: return 8; // RGBA16F, HALF_FLOAT
-      case 0x881b: return 8;
-      case 0x822f: case 0x8230: case 0x8d99: return 8;
-      case 0x8238: return 2; // R8
+      case 0x8814: case 0x1406: // RGBA32F, FLOAT
+      case 0x8d66: case 0x8d68: case 0x8c42: case 0x8d8e:
+        return 16;
+      case 0x8815: return 12; // RGB32F
+      case 0x881a: case 0x881b: case 0x140b: // RGBA16F, RGB16F, HALF_FLOAT
+      case 0x822f: case 0x8230: case 0x8d99:
+        return 8;
       case 0x1909: case 0x1903: case 0x8229: return 1;
       case 0x8227: case 0x822b: case 0x81a5: case 0x8d62: return 2;
-      case 0x822e: case 0x8cac: return 4;
       default: return 4;
     }
   };
@@ -101,27 +99,30 @@ function trackGpu() {
       return result;
     };
   };
+  // Track bindings locally: getParameter on every allocation stalls the GPU.
+  const bindings = new WeakMap();
+  const state = (gl) => {
+    let st = bindings.get(gl);
+    if (!st) {
+      st = { buffers: new Map(), textures: new Map(), unit: 0, renderbuffer: null };
+      bindings.set(gl, st);
+    }
+    return st;
+  };
+  wrap("bindBuffer", function ([target, buffer]) { state(this).buffers.set(target, buffer); });
+  wrap("activeTexture", function ([unit]) { state(this).unit = unit; });
+  wrap("bindTexture", function ([target, tex]) {
+    const st = state(this);
+    st.textures.set(st.unit + ":" + target, tex);
+  });
+  wrap("bindRenderbuffer", function ([target, rb]) { state(this).renderbuffer = rb; });
   const boundTexture = (gl, target) => {
     if (target >= gl.TEXTURE_CUBE_MAP_POSITIVE_X && target <= gl.TEXTURE_CUBE_MAP_NEGATIVE_Z) target = gl.TEXTURE_CUBE_MAP;
-    const binding = {
-      [gl.TEXTURE_2D]: gl.TEXTURE_BINDING_2D,
-      [gl.TEXTURE_CUBE_MAP]: gl.TEXTURE_BINDING_CUBE_MAP,
-      [gl.TEXTURE_3D]: gl.TEXTURE_BINDING_3D,
-      [gl.TEXTURE_2D_ARRAY]: gl.TEXTURE_BINDING_2D_ARRAY,
-    }[target];
-    return binding ? gl.getParameter(binding) : null;
+    const st = state(gl);
+    return st.textures.get(st.unit + ":" + target) || null;
   };
   wrap("bufferData", function ([target, data]) {
-    const binding = new Map([
-      [this.ARRAY_BUFFER, this.ARRAY_BUFFER_BINDING],
-      [this.ELEMENT_ARRAY_BUFFER, this.ELEMENT_ARRAY_BUFFER_BINDING],
-      [this.UNIFORM_BUFFER, this.UNIFORM_BUFFER_BINDING],
-      [this.COPY_READ_BUFFER, this.COPY_READ_BUFFER_BINDING],
-      [this.COPY_WRITE_BUFFER, this.COPY_WRITE_BUFFER_BINDING],
-      [this.PIXEL_PACK_BUFFER, this.PIXEL_PACK_BUFFER_BINDING],
-      [this.PIXEL_UNPACK_BUFFER, this.PIXEL_UNPACK_BUFFER_BINDING],
-    ]).get(target);
-    if (binding) set(this.getParameter(binding), "buffer", typeof data === "number" ? data : data?.byteLength || 0);
+    set(state(this).buffers.get(target), "buffer", typeof data === "number" ? data : data?.byteLength || 0);
   });
   wrap("texImage2D", function (args) {
     const [target, level, internal] = args;
@@ -163,11 +164,11 @@ function trackGpu() {
     }
   });
   wrap("renderbufferStorage", function ([target, internal, w, h]) {
-    set(this.getParameter(this.RENDERBUFFER_BINDING), "rb", w * h * bytesPerPixel(internal));
+    set(state(this).renderbuffer, "rb", w * h * bytesPerPixel(internal));
   });
   wrap("renderbufferStorageMultisample", function ([target, samples, internal, w, h]) {
     const max = this.getParameter(this.MAX_SAMPLES);
-    set(this.getParameter(this.RENDERBUFFER_BINDING), "rb", w * h * bytesPerPixel(internal) * Math.max(1, Math.min(samples, max)));
+    set(state(this).renderbuffer, "rb", w * h * bytesPerPixel(internal) * Math.max(1, Math.min(samples, max)));
   });
   for (const name of ["deleteBuffer", "deleteTexture", "deleteRenderbuffer"]) {
     wrap(name, function ([obj]) {
@@ -217,21 +218,21 @@ try {
     await page.waitForFunction(() => window.BlueprintsViewer?.parts?.size > 0, null, { timeout: 120000 });
   }
 
-  /** Wait until counts and rendered frames stop changing. */
+  /** Wait until resource counts stop changing, with a bounded wait. */
   async function settle(label) {
     let last = "";
     let stable = 0;
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 12; i++) {
       await page.waitForTimeout(700);
       const now = await page.evaluate(() => {
         const V = window.BlueprintsViewer;
         let objects = 0;
         V.scene.traverse(() => { objects++; });
-        return JSON.stringify([V.rendererInfo.memory, objects, V.frameStats.frames]);
+        return JSON.stringify([V.rendererInfo.memory, objects, V.getPeelQuality()]);
       });
       stable = now === last ? stable + 1 : 0;
       last = now;
-      if (stable >= 2) return sample(label);
+      if (stable >= 2) break;
     }
     return sample(label);
   }
@@ -358,8 +359,6 @@ try {
 
   await page.goto(url("ground_floor"), { waitUntil: "domcontentloaded" });
   await ready();
-  await settle("loaded");
-
   // Keep the same idle/settled view for every Solid sample.
   const baseline = await settle("baseline solid");
   await run("pixel ratio", async () => assert.equal(baseline.pixelRatio, 1.5));
