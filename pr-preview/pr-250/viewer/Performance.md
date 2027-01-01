@@ -99,11 +99,35 @@ Current GLBs on main (`8814ae1`, 2027-01-01); file sizes above use MiB (1,048,57
 | `ground_floor.gridfinity.glb` | 2,728,756 | 153.4 | 2,139,888 | 588,840 | 16,824 |
 | `ground_floor.blind.glb` | 121,604 | 8.1 | 94,696 | 26,880 | 768 |
 
+**Obývák budget (2027-01-01).** `docs/models/obyvak.glb` is now checked by `node scripts/model_budget.mjs` and by the `model-budget` workflow, which also runs when that GLB changes. The model itself is unchanged. Limits are about 1.2× the export measured on main (`8814ae1`). Per-element limits are higher than the ground floor because `plenum_wool` has 13,676 triangles and 2,544 faces; the 38 `bass_anchor` nodes together have 19,000 triangles.
+
+| limit | `obyvak.glb` today / max |
+| --- | ---: |
+| nodes | 743 / 900 |
+| element meshes (mesh nodes) | 742 / 900 |
+| draws after the merge (element × material) | 742 / 900 |
+| CAD faces (glTF primitives) | 9,700 / 12,000 |
+| triangles | 95,304 / 115,000 |
+| materials | 42 / 52 |
+| file size | 8.48 / 10 MB |
+| triangles in the heaviest element | 13,676 / 16,500 |
+| faces in the element with the most | 2,544 / 3,100 |
+
 The main GLB is 142 triangles below its 55,000 triangle limit. Put additional bulk detail in a separate layer or simplify existing elements.
 
 2026-11-20 d: the island's MERIVOBOX inner drawers brought the layer to 33 plates and over its face, triangle and size limits (21,723 faces, 69,276 triangles, 14.2 MB). The plates are now exported as one unfused compound of the floor and ribs each (same look, one material) instead of a fused solid: 5,166 faces, 10,332 triangles, 3.2 MB. No limit was raised. Nodes are 34 / 40.
 
 When the check fails it names the element with the most triangles and the most faces. Simplify that first. Raise a limit only on purpose, in the same pull request as the model change, and say why in the pull request description (the house is finite; a real new room or kitchen run may need it).
+
+## WebGL context loss and resource disposal
+
+Petr has reported iPhone crashes (2027-01-01). Mobile Safari can drop a WebGL context or reload a tab under memory pressure. Reproducing a loss with WEBGL_lose_context showed that Realistic came back dark: the room environment is a PMREM render target with no CPU pixels for three.js to re-upload. renderLoop.js rebuilds that environment, refreshes shadows and redraws when the context is restored. The camera and visibility live in JavaScript and are kept. A short message is shown only while the context is lost.
+
+Leaving Realistic frees its catalogue textures, sun shadow map, staging floor and per-placement world-UV geometry (realistic.js). The decoded texture images remain cached for the next entry, which re-uploads them unchanged. Previously the catalogue textures and shadow map stayed on the GPU in Solid mode, and shared door geometries were cloned again on every Realistic entry because BufferGeometry.copy shares userData.
+
+Switching models navigates through the hub to another page; the viewer loads one model per page. On-demand layers are added once and stay for that page's lifetime. On pagehide, the viewer releases its WebGL context so a page kept in the back/forward cache does not hold GPU memory while the next model loads. A persisted page restores the context on pageshow. If the page is visible and no persisted pageshow restored it, the viewer restores the context itself 2 s after pagehide, or 2 s after the page becomes visible again or is touched, so a pagehide that is not followed by a persisted pageshow (for example iOS suspending the tab) cannot leave the view blank.
+
+node scripts/smoke-webgl-recovery.mjs checks these paths at 390×844 with 4× CPU throttling and runs in the webgl lane of viewer-js.
 
 ## Not done (options if devices are still slow)
 
