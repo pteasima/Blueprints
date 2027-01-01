@@ -248,6 +248,32 @@ async function run(label, contextOptions) {
   await page.evaluate(
     () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
   );
+  // The fitted Iso camera is closer, and from there the locked wall W-031
+  // hides C10-V. The viewer does not inspect through walls, so look at the
+  // switch from directly in front of it (the switch faces +X).
+  await page.evaluate(() => {
+    const V = window.BlueprintsViewer;
+    let center = null;
+    V.scene.traverse((o) => {
+      if (center || !o.isMesh) return;
+      let belongs = false;
+      for (let n = o; n; n = n.parent) {
+        if ((n.name || "").startsWith("switch__C10-V__")) belongs = true;
+      }
+      if (!belongs || !o.geometry) return;
+      const g = o.geometry;
+      if (!g.boundingBox) g.computeBoundingBox();
+      o.updateWorldMatrix(true, false);
+      center = g.boundingBox.getCenter(V.camera.position.clone()).applyMatrix4(o.matrixWorld);
+    });
+    if (!center) throw new Error("switch C10-V mesh not found");
+    const position = center.clone();
+    position.x += 1;
+    window.blueprintSetView({ projection: "perspective", target: center.toArray(), position: position.toArray() });
+  });
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  );
   const pt = await page.evaluate((gid) => window.BlueprintsViewer.ifc.projectScreen(gid), C10_GID);
   if (!pt || !Number.isFinite(pt.x) || !Number.isFinite(pt.y)) {
     throw new Error(`${label}: projectScreen failed for C10-V (${JSON.stringify(pt)})`);
