@@ -69,6 +69,21 @@ export function renderHardwareSvg(layout) {
     .wire.utp { stroke-width: 0.5; stroke-dasharray: 2 1.2; }
     .hit { cursor: pointer; }
     .screw { fill: #b0bec5; stroke: #546e7a; stroke-width: 0.25; }
+    /* Light-on-dark / accent fills: more specific than .label/.micro so they
+       beat the default fill without a per-element style fill attribute. */
+    .f-f1f5f9 { fill: #f1f5f9; }
+    .f-cbd5e1 { fill: #cbd5e1; }
+    .f-94a3b8 { fill: #94a3b8; }
+    .f-bae6fd { fill: #bae6fd; }
+    .f-fca5a5 { fill: #fca5a5; }
+    .f-e2e8f0 { fill: #e2e8f0; }
+    .f-fde68a { fill: #fde68a; }
+    .f-a5d6a7 { fill: #a5d6a7; }
+    .f-b45309 { fill: #b45309; }
+    .f-fff { fill: #fff; }
+    .f-7f0000 { fill: #7f0000; }
+    .f-111 { fill: #111; }
+    .f-dcedc8 { fill: #dcedc8; }
   </style>`);
 
   // Explicit light canvas background (opaque PNG / dark-theme viewers)

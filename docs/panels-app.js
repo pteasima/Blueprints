@@ -18,7 +18,7 @@ import {
   svgCssSize,
   transformToViewBox,
   zoomAt,
-} from "./panels-transform.mjs?v=viewbox60";
+} from "./panels-transform.mjs?v=0ba1d957f6";
 
 const viewport = document.getElementById("viewport");
 const canvas = document.getElementById("canvas");
@@ -276,7 +276,9 @@ function highlightCircuit(svg, circuitId) {
 function applySearch(raw) {
   const q = String(raw || "").trim().toLowerCase();
   if (!svgEl) return;
-  const nodes = svgEl.querySelectorAll(".searchable, [data-search], [data-id]");
+  // Wires keep the searchable text on data-trace only (data-search omitted when
+  // identical — see hardwareSvg.mjs drawWires) so include [data-trace] here.
+  const nodes = svgEl.querySelectorAll(".searchable, [data-search], [data-trace], [data-id]");
   if (!q) {
     for (const n of nodes) {
       n.classList.remove("is-hit", "is-dim");
@@ -287,6 +289,7 @@ function applySearch(raw) {
   for (const n of nodes) {
     const hay = [
       n.getAttribute("data-search"),
+      n.getAttribute("data-trace"),
       n.getAttribute("data-id"),
       n.getAttribute("id"),
       n.textContent,

@@ -1,4 +1,4 @@
-import { esc } from "./util.mjs";
+import { esc, textOpen } from "./util.mjs";
 
 export function drawElectronics(parts, p, layout) {
   parts.push(`<g id="zone-electronics-content">`);
@@ -41,13 +41,13 @@ function drawEspCarrier(parts, esp, layout) {
     `<rect x="${bx + 3}" y="${by + 4}" width="${bw - 6}" height="10" fill="#37474f" stroke="#90a4ae" stroke-width="0.3" rx="1"/>`,
   );
   parts.push(
-    `<text class="micro" x="${bx + bw / 2}" y="${by + 11}" text-anchor="middle" style="fill:#f1f5f9">P4</text>`,
+    textOpen("micro", "#f1f5f9", `x="${bx + bw / 2}" y="${by + 11}" text-anchor="middle"`) + `P4</text>`,
   );
   parts.push(
     `<rect x="${bx + 3}" y="${by + 16}" width="${bw - 6}" height="10" fill="#212121" stroke="#9e9e9e" stroke-width="0.3" rx="0.5"/>`,
   );
   parts.push(
-    `<text class="micro" x="${bx + bw / 2}" y="${by + 23}" text-anchor="middle" style="fill:#a5d6a7">RJ45</text>`,
+    textOpen("micro", "#a5d6a7", `x="${bx + bw / 2}" y="${by + 23}" text-anchor="middle"`) + `RJ45</text>`,
   );
   parts.push(
     `<rect x="${bx + bw / 2 - 4}" y="${by + bh - 5}" width="8" height="3" fill="#b0bec5" rx="0.5"/>`,
@@ -204,31 +204,31 @@ function drawD4184(parts, pwm, layout) {
   term("OUT-", sxOut, syOut, white ? "#558B2F" : warm ? "#FF8F00" : "#38bdf8");
 
   parts.push(
-    `<text class="micro" x="${pwm.x + pwm.w / 2 - 5}" y="${sy24 - 2.8}" text-anchor="middle" style="fill:#fca5a5">+</text>`,
+    textOpen("micro", "#fca5a5", `x="${pwm.x + pwm.w / 2 - 5}" y="${sy24 - 2.8}" text-anchor="middle"`) + `+</text>`,
   );
   parts.push(
-    `<text class="micro" x="${pwm.x + pwm.w / 2 + 5}" y="${sy24 - 2.8}" text-anchor="middle" style="fill:#e2e8f0">-</text>`,
+    textOpen("micro", "#e2e8f0", `x="${pwm.x + pwm.w / 2 + 5}" y="${sy24 - 2.8}" text-anchor="middle"`) + `-</text>`,
   );
   parts.push(
-    `<text class="micro" x="${sxPwm}" y="${syP - 2.6}" text-anchor="middle" style="fill:#f1f5f9">PWM</text>`,
+    textOpen("micro", "#f1f5f9", `x="${sxPwm}" y="${syP - 2.6}" text-anchor="middle"`) + `PWM</text>`,
   );
   // Mirrored cards: keep GND tucked above its pad (PWM-style) so the wide
   // "Warm" glyph can own the bottom-left of the PCB without "WarGND".
   const gndLabelY = mirrored ? syG - 2.6 : syG + 4.2;
   parts.push(
-    `<text class="micro" x="${sxPwm}" y="${gndLabelY}" text-anchor="middle" style="fill:#f1f5f9">GND</text>`,
+    textOpen("micro", "#f1f5f9", `x="${sxPwm}" y="${gndLabelY}" text-anchor="middle"`) + `GND</text>`,
   );
   const outChars = ["O", "U", "T", "-"];
   outChars.forEach((ch, i) => {
     parts.push(
-      `<text class="micro" x="${sxOut}" y="${syOut - 4.8 + i * 3.5}" text-anchor="middle" style="fill:#bae6fd">${ch}</text>`,
+      textOpen("micro", "#bae6fd", `x="${sxOut}" y="${syOut - 4.8 + i * 3.5}" text-anchor="middle"`) + `${ch}</text>`,
     );
   });
   // Color label opposite the PWM/GND column. Mirrored Warm sits bottom-left.
   const colorX = mirrored ? pcbX + 5 : pwm.x + pwm.w / 2 + 3;
   const colorFill = white ? "#dcedc8" : "#fde68a";
   parts.push(
-    `<text class="micro" x="${colorX}" y="${pcbY + pcbH - 2.2}" text-anchor="middle" style="fill:${colorFill}">${esc(colorLabel)}</text>`,
+    textOpen("micro", colorFill, `x="${colorX}" y="${pcbY + pcbH - 2.2}" text-anchor="middle"`) + `${esc(colorLabel)}</text>`,
   );
   if (loadGroup) {
     parts.push(

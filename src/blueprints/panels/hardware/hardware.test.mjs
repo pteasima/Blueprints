@@ -140,13 +140,33 @@ assert.ok(svg.includes("C16"), "C16 RCBO");
     );
   }
 }
-// Light-on-dark labels must use style= fill (CSS .label/.micro would otherwise win)
+// Light-on-dark / accent fills use CSS classes more specific than .label/.micro
+// (encoding win vs style="fill:…"). Dynamic colours may still use inline style.
 assert.ok(
-  /style="fill:#fff"/.test(svg) || /style="fill:#f1f5f9"/.test(svg),
-  "light-on-dark text uses inline style fill",
+  /class="[^"]*\bf-f1f5f9\b/.test(svg) || /style="fill:#f1f5f9"/.test(svg),
+  "light-on-dark text uses f-f1f5f9 or inline fill",
 );
-assert.match(svg, /style="fill:#bae6fd"/, "D4184 OUT- light fill");
-assert.match(svg, /style="fill:#fde68a"/, "D4184 Warm/Cool light fill");
+assert.ok(
+  /class="[^"]*\bf-bae6fd\b/.test(svg) || /style="fill:#bae6fd"/.test(svg),
+  "D4184 OUT- light fill",
+);
+assert.ok(
+  /class="[^"]*\bf-fde68a\b/.test(svg) || /style="fill:#fde68a"/.test(svg),
+  "D4184 Warm/Cool light fill",
+);
+// Wires must not duplicate data-trace into data-search.
+{
+  const wires = [...svg.matchAll(/<path class="wire[^"]*"[^>]*>/g)].map((m) => m[0]);
+  assert.ok(wires.length > 0, "has wire paths");
+  for (const w of wires.slice(0, 50)) {
+    assert.equal(
+      /data-search=/.test(w),
+      false,
+      `wire should omit data-search when equal to data-trace: ${w.slice(0, 120)}`,
+    );
+    assert.match(w, /data-trace="/, "wire keeps data-trace");
+  }
+}
 
 // No missing-glyph prone Unicode in SVG text content
 {

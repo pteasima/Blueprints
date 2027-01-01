@@ -1,4 +1,4 @@
-import { esc, screwTerminal } from "./util.mjs";
+import { esc, screwTerminal, textOpen } from "./util.mjs";
 
 export function drawUpper(parts, p, layout) {
   parts.push(`<g id="zone-upper-content">`);
@@ -36,13 +36,13 @@ function drawFlexMini(parts, u, layout) {
     `<rect class="mod" x="${u.x}" y="${u.y}" width="${u.w}" height="${u.h}" fill="#263238" rx="2"/>`,
   );
   parts.push(
-    `<text class="label" x="${u.x + u.w / 2}" y="${u.y + 11}" text-anchor="middle" style="fill:#f1f5f9">UniFi Flex Mini</text>`,
+    textOpen("label", "#f1f5f9", `x="${u.x + u.w / 2}" y="${u.y + 11}" text-anchor="middle"`) + `UniFi Flex Mini</text>`,
   );
   parts.push(
-    `<text class="micro" x="${u.x + u.w / 2}" y="${u.y + 20}" text-anchor="middle" style="fill:#cbd5e1">USW-Flex-Mini</text>`,
+    textOpen("micro", "#cbd5e1", `x="${u.x + u.w / 2}" y="${u.y + 20}" text-anchor="middle"`) + `USW-Flex-Mini</text>`,
   );
   parts.push(
-    `<text class="micro" x="${u.x + u.w / 2}" y="${u.y + 28}" text-anchor="middle" style="fill:#94a3b8">${u.w} x ${u.h} x ${u.d} mm</text>`,
+    textOpen("micro", "#94a3b8", `x="${u.x + u.w / 2}" y="${u.y + 28}" text-anchor="middle"`) + `${u.w} x ${u.h} x ${u.d} mm</text>`,
   );
   const portPitch = (u.w - 20) / 4;
   const flexIndex = u.index || 1;
@@ -59,7 +59,7 @@ function drawFlexMini(parts, u, layout) {
       ? "5x GbE | USB-C 5V from HDR | no PoE out"
       : "5x GbE | PoE IN P1 | no PoE out";
   parts.push(
-    `<text class="micro" x="${u.x + u.w / 2}" y="${u.y + 36}" text-anchor="middle" style="fill:#94a3b8">${powerNote}</text>`,
+    textOpen("micro", "#94a3b8", `x="${u.x + u.w / 2}" y="${u.y + 36}" text-anchor="middle"`) + `${powerNote}</text>`,
   );
   for (let i = 0; i < 5; i++) {
     const px = u.x + 10 + i * portPitch;
@@ -80,7 +80,7 @@ function drawFlexMini(parts, u, layout) {
       `<rect x="${px - 5.5}" y="${py}" width="11" height="8" fill="${fill}" stroke="#a5d6a7" stroke-width="0.3" rx="0.5"/>`,
     );
     parts.push(
-      `<text class="micro" x="${px}" y="${py - 2}" text-anchor="middle" style="fill:#f1f5f9">${esc(roles[i])}</text>`,
+      textOpen("micro", "#f1f5f9", `x="${px}" y="${py - 2}" text-anchor="middle"`) + `${esc(roles[i])}</text>`,
     );
     parts.push(`</g>`);
   }
@@ -188,13 +188,13 @@ function drawPtfix(parts, b, fill, textFill, circuitId) {
   );
   // Inline style fill beats CSS .label/.micro (dark default) for light-on-dark.
   parts.push(
-    `<text class="label" x="${b.x + b.w / 2}" y="${b.y + 10}" text-anchor="middle" style="fill:${textFill}">${esc(b.label)}</text>`,
+    textOpen("label", textFill, `x="${b.x + b.w / 2}" y="${b.y + 10}" text-anchor="middle"`) + `${esc(b.label)}</text>`,
   );
   parts.push(
-    `<text class="micro" x="${b.x + b.w / 2}" y="${b.y + 18}" text-anchor="middle" style="fill:${textFill}">PTFIX | ${esc(b.psuId || `PSU${group}`)}</text>`,
+    textOpen("micro", textFill, `x="${b.x + b.w / 2}" y="${b.y + 18}" text-anchor="middle"`) + `PTFIX | ${esc(b.psuId || `PSU${group}`)}</text>`,
   );
   parts.push(
-    `<text class="micro" x="${b.x + b.w / 2}" y="${b.y + 25}" text-anchor="middle" style="fill:${textFill}">${b.w} x ${b.h} mm | 24 ports</text>`,
+    textOpen("micro", textFill, `x="${b.x + b.w / 2}" y="${b.y + 25}" text-anchor="middle"`) + `${b.w} x ${b.h} mm | 24 ports</text>`,
   );
   // Push-in outlet dots
   for (let i = 0; i < 24; i++) {
