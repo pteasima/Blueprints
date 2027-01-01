@@ -22,12 +22,17 @@ const STYLE = `
     box-sizing: border-box;
     flex: 0 0 auto;
     height: 2.75rem;
-    min-width: 2.75rem;
+    /* ID rules in chrome.js set min-width:auto; touch targets still need 44px. */
+    min-width: max(44px, 2.75rem) !important;
     padding: 0 0.7rem;
     font-size: 0.82rem;
   }
   .chrome-more:not([hidden]) { display: inline-flex; margin-left: auto; width: 2.75rem; padding: 0; }
   .chrome-more.has-active { box-shadow: inset 0 0 0 1.5px var(--accent), var(--shadow); color: var(--accent); }
+}
+@media (min-width: 768px) and (max-height: 500px) and (pointer: coarse) {
+  /* Landscape phone: keep More next to the tools, left of the side sheet. */
+  .chrome-more:not([hidden]) { margin-left: 0; }
 }
 .chrome-menu {
   position: fixed;

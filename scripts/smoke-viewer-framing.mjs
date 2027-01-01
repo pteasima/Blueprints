@@ -301,6 +301,17 @@ async function inspect(page, vp, model, view, kind, opts = {}) {
     const small = m.buttons.filter((b) => b.h < 43.5 || b.w < 43.5);
     check(small.length === 0, `${tag}: toolbar buttons >= 44px (${small.map((b) => `${b.id} ${Math.round(b.w)}x${Math.round(b.h)}`).join(", ")})`);
   }
+  if (vp.name !== "desktop") {
+    const overlapping = [];
+    for (let i = 0; i < m.buttons.length; i += 1) {
+      for (let j = i + 1; j < m.buttons.length; j += 1) {
+        if (overlap(m.buttons[i], m.buttons[j])) overlapping.push(m.buttons[i].id + "/" + m.buttons[j].id);
+      }
+      const b = m.buttons[i];
+      if (b.id !== "sheet-toggle" && b.x + b.w > a.right + 1) overlapping.push(b.id + " over side sheet");
+    }
+    check(overlapping.length === 0, tag + ": toolbar buttons do not overlap each other or the side sheet (" + overlapping.join(", ") + ")");
+  }
   const empty = m.buttons.filter((b) => !b.text && !b.aria);
   check(empty.length === 0, `${tag}: no empty toolbar buttons (${empty.map((b) => b.id).join(",")})`);
   const shownHidden = m.buttons.filter((b) => b.hidden);
