@@ -509,10 +509,12 @@ def _html(svg: str) -> str:
   th, td {{ text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid #e4dfd6; vertical-align: top; }}
   code {{ font-family: ui-monospace, monospace; }}
   a {{ color: #1d4e89; }}
+  p.back {{ margin: 0 0 0.75rem; font-size: 0.95rem; }}
 </style>
 </head>
 <body>
 <main>
+  <p class="back"><a href="../">← Blueprints</a></p>
   <h1>1.11 Ložnice — půdorys</h1>
   <p class="lead">2D plan of room 1.11, as approved. The bed is 2000×1800, headboard on the east wall. North is up. <a href="PlanNotes.md">Plan notes</a> · <a href="Naming.md">Naming</a></p>
   <div class="plan">

@@ -10,7 +10,7 @@ import re
 import shutil
 from pathlib import Path
 
-from blueprints import preview_stamp
+from blueprints import hub_catalog, preview_stamp
 from blueprints.repo_paths import REPO_ROOT
 
 PREVIEW_SITE_DIR = REPO_ROOT / "docs"
@@ -22,7 +22,11 @@ _HUB_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<meta name="theme-color" content="#f4f1ec" media="(prefers-color-scheme: light)"/>
+<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)"/>
 <title>Blueprints</title>
+%%ICONS%%
 <style>
   :root {
     color-scheme: light dark;
@@ -30,8 +34,10 @@ _HUB_HTML = """<!DOCTYPE html>
     --fg: #1c1c1e;
     --muted: #5c5c60;
     --card: #ffffff;
-    --line: #d2d2d7;
-    --chevron: #6e6e73;
+    --line: #e2ddd5;
+    --accent: #9a5b2e;
+    --thumb: #ebe6de;
+    --shadow: 0 1px 2px rgba(40, 30, 20, 0.06), 0 6px 18px rgba(40, 30, 20, 0.05);
     --safe-t: env(safe-area-inset-top, 0px);
     --safe-b: env(safe-area-inset-bottom, 0px);
   }
@@ -42,92 +48,193 @@ _HUB_HTML = """<!DOCTYPE html>
       --muted: #a1a1a6;
       --card: #2c2c2e;
       --line: #3a3a3c;
-      --chevron: #a1a1a6;
+      --accent: #e0a36b;
+      --thumb: #3a3a3c;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     }
   }
+  * { box-sizing: border-box; }
   html, body {
     margin: 0;
     min-height: 100%;
     color: var(--fg);
     background: var(--bg);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-text-size-adjust: 100%;
   }
   main {
-    box-sizing: border-box;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: center;
-    gap: 1.5rem;
-    width: min(26rem, 100%);
+    width: min(72rem, 100%);
     margin: 0 auto;
-    padding: calc(2rem + var(--safe-t)) 1.25rem calc(2.5rem + var(--safe-b));
+    padding: calc(1.5rem + var(--safe-t)) 1rem calc(2.5rem + var(--safe-b));
   }
   .brand {
     display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 0.25rem 0 1.5rem;
   }
+  .brand img { width: 44px; height: 44px; border-radius: 11px; flex: none; }
   h1 {
     margin: 0;
-    font-size: 2rem;
+    font-size: 1.75rem;
     font-weight: 700;
     letter-spacing: -0.03em;
     line-height: 1.1;
   }
-  .tagline {
-    margin: 0;
-    font-size: 1rem;
+  .tagline { margin: 0.2rem 0 0; font-size: 0.95rem; color: var(--muted); }
+  .jump {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 0 -1rem 0.5rem;
+    padding: 0.25rem 1rem 0.5rem;
+  }
+  .jump a {
+    flex: none;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--fg);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  section { margin-top: 1.75rem; scroll-margin-top: 1rem; }
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--muted);
   }
-  .models {
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .card {
     display: flex;
     flex-direction: column;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 16px;
     background: var(--card);
+    box-shadow: var(--shadow);
     overflow: hidden;
   }
   a.web {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 3.25rem;
-    padding: 0.85rem 1rem;
-    border-bottom: 1px solid var(--line);
+    gap: 0.9rem;
+    min-height: 3.5rem;
     color: var(--fg);
     text-decoration: none;
-    font-size: 1.05rem;
-    font-weight: 600;
   }
-  a.web:last-child { border-bottom: 0; }
-  a.web .chevron {
-    color: var(--chevron);
-    font-weight: 500;
-    font-size: 1.25rem;
+  a.web:focus-visible, .jump a:focus-visible, .links a:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
+  .thumb {
+    flex: none;
+    width: 7.25rem;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background: var(--thumb);
+    border-right: 1px solid var(--line);
+    align-self: stretch;
+    height: auto;
+  }
+  .thumb.blank {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-size: 1.6rem;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    padding: 0.6rem 0;
+    flex: 1;
+  }
+  .title { font-size: 1.05rem; font-weight: 600; line-height: 1.25; }
+  .detail { font-size: 0.86rem; color: var(--muted); line-height: 1.3; }
+  .chevron {
+    flex: none;
+    padding-right: 0.9rem;
+    color: var(--muted);
+    font-size: 1.4rem;
     line-height: 1;
   }
-  .empty {
+  .links { border-top: 1px solid var(--line); }
+  .links summary {
+    cursor: pointer;
+    padding: 0.65rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--accent);
+    min-height: 2.75rem;
+  }
+  .links ul {
+    list-style: none;
     margin: 0;
-    padding: 1rem;
-    text-align: center;
-    color: var(--muted);
-    font-size: 0.95rem;
+    padding: 0 0.5rem 0.6rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: 0.25rem;
+  }
+  .links a {
+    display: block;
+    padding: 0.55rem 0.6rem;
+    border-radius: 8px;
+    color: var(--fg);
+    text-decoration: none;
+    font-size: 0.92rem;
+  }
+  .links a:hover, a.web:hover .title { color: var(--accent); }
+  .docs .thumb { width: 3.5rem; aspect-ratio: 1; border-right: 0; margin: 0.5rem 0 0.5rem 0.75rem; border-radius: 10px; align-self: center; }
+  .empty { margin: 0; padding: 1rem; text-align: center; color: var(--muted); }
+  footer { margin-top: 2.5rem; color: var(--muted); font-size: 0.82rem; text-align: center; }
+  @media (min-width: 40rem) {
+    main { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .jump { margin-left: -1.5rem; margin-right: -1.5rem; padding-left: 1.5rem; padding-right: 1.5rem; }
+    h1 { font-size: 2.1rem; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
+    .card a.web { flex-direction: column; align-items: stretch; gap: 0; flex: 1; }
+    .thumb {
+      width: 100%;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      align-self: auto;
+    }
+    .thumb.blank { min-height: 6rem; }
+    .text { padding: 0.8rem 1rem 0.9rem; }
+    .chevron { display: none; }
+    .docs .grid { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+    .docs .card a.web { flex-direction: row; align-items: center; gap: 0.75rem; }
+    .docs .thumb { width: 3.25rem; margin: 0.6rem 0 0.6rem 0.75rem; border-bottom: 0; }
+    .docs .text { padding: 0.6rem 0.75rem 0.6rem 0; }
+  }
+  @media (hover: hover) {
+    .card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .card:hover { transform: translateY(-2px); }
   }
 </style>
 </head>
 <body>
 <main>
   <header class="brand">
-    <h1>Blueprints</h1>
-    <p class="tagline">3D models in the browser</p>
+%%BRAND_ICON%%    <div>
+      <h1>Blueprints</h1>
+      <p class="tagline">RD Šíma · 3D models, drawings and tools</p>
+    </div>
   </header>
-  <div class="models">
-%%BUTTONS%%
-  </div>
-%%PLANS%%
+%%JUMP%%
+%%SECTIONS%%
+  <footer>Blueprints · generated from the model repository</footer>
 </main>
 </body>
 </html>
@@ -181,64 +288,168 @@ def upsert_manifest(model_id: str, *, label: str | None = None) -> list[dict[str
     return entries
 
 
-def _web_button_html(model_id: str, label: str) -> str:
-    href = f"viewer/?m={html.escape(model_id, quote=True)}"
-    safe_label = html.escape(label)
+def _thumb_html(thumb: str, *, eager: bool, kind: str = "") -> str:
+    site = preview_site_dir()
+    if thumb and (site / thumb).is_file():
+        loading = "eager" if eager else "lazy"
+        priority = ' fetchpriority="high"' if eager else ""
+        return (
+            f'<img class="thumb" src="{html.escape(thumb, quote=True)}" alt="" '
+            f'width="480" height="320" loading="{loading}" decoding="async"{priority}/>'
+        )
+    glyph = {"doc": "\u2261", "model": "\u25a3"}.get(kind, "\u25a6")
+    return f'<span class="thumb blank" aria-hidden="true">{glyph}</span>'
+
+
+def _card_html(
+    href: str,
+    label: str,
+    *,
+    detail: str = "",
+    thumb: str = "",
+    eager: bool = False,
+    kind: str = "",
+    links: list[dict[str, str]] | None = None,
+    links_summary: str = "More",
+) -> str:
+    safe_href = html.escape(href, quote=True)
+    detail_html = f'<span class="detail">{html.escape(detail)}</span>' if detail else ""
+    card = (
+        f'    <div class="card">\n'
+        f'      <a class="web" href="{safe_href}">\n'
+        f"        {_thumb_html(thumb, eager=eager, kind=kind)}\n"
+        f'        <span class="text"><span class="title">{html.escape(label)}</span>'
+        f"{detail_html}</span>\n"
+        f'        <span class="chevron" aria-hidden="true">\u203a</span>\n'
+        f"      </a>\n"
+    )
+    site = preview_site_dir()
+    shown = [link for link in (links or []) if (site / link["requires"]).is_file()]
+    if shown:
+        items = "\n".join(
+            f'        <li><a href="{html.escape(link["href"], quote=True)}">'
+            f'{html.escape(link["label"])}</a></li>'
+            for link in shown
+        )
+        card += (
+            f'      <details class="links">\n'
+            f"        <summary>{html.escape(links_summary)} ({len(shown)})</summary>\n"
+            f"        <ul>\n{items}\n        </ul>\n"
+            f"      </details>\n"
+        )
+    return card + "    </div>"
+
+
+def _ordered_models(entries: list[dict[str, str]]) -> list[dict[str, str]]:
+    first = [
+        e for mid in hub_catalog.MODEL_ORDER_FIRST for e in entries if e["id"] == mid
+    ]
+    rest = [e for e in entries if e["id"] not in hub_catalog.MODEL_ORDER_FIRST]
+    return first + rest
+
+
+def _section_html(
+    section_id: str, title: str, cards: list[str], extra_class: str = ""
+) -> str:
+    body = "\n".join(cards)
+    cls = f' class="{extra_class}"' if extra_class else ""
     return (
-        f'    <a class="web" href="{href}">\n'
-        f"      <span>{safe_label}</span>\n"
-        f'      <span class="chevron" aria-hidden="true">›</span>\n'
-        f"    </a>"
+        f'  <section id="{html.escape(section_id, quote=True)}"{cls} '
+        f'aria-labelledby="{html.escape(section_id, quote=True)}-title">\n'
+        f'    <h2 id="{html.escape(section_id, quote=True)}-title">{html.escape(title)}</h2>\n'
+        f'    <div class="grid">\n{body}\n    </div>\n'
+        f"  </section>"
     )
 
 
+def _icon_links() -> tuple[str, str]:
+    site = preview_site_dir()
+    head: list[str] = []
+    brand = ""
+    if (site / "hub" / "favicon.svg").is_file():
+        head.append('<link rel="icon" href="hub/favicon.svg" type="image/svg+xml"/>')
+        brand = '    <img src="hub/favicon.svg" alt="" width="44" height="44"/>\n'
+    if (site / "hub" / "favicon.ico").is_file():
+        head.append('<link rel="icon" href="hub/favicon.ico" sizes="32x32"/>')
+    if (site / "hub" / "apple-touch-icon.png").is_file():
+        head.append('<link rel="apple-touch-icon" href="hub/apple-touch-icon.png"/>')
+    return "\n".join(head), brand
+
+
 def write_preview_hub(entries: list[dict[str, str]] | None = None) -> Path:
-    """Regenerate docs/index.html from docs/models/manifest.json + GLB assets.
+    """Regenerate docs/index.html from docs/models/manifest.json + the hub catalogue.
 
     The hub is generated at deploy time (and locally for smoke tests). It is
-    gitignored. WebGL lives under docs/viewer/.
+    gitignored. WebGL lives under docs/viewer/. Sections and their links come
+    from blueprints.hub_catalog; an item is shown only if its file exists.
     """
     if entries is None:
         entries = load_manifest()
-    buttons: list[str] = []
+    site = preview_site_dir()
     models = models_dir()
-    for entry in entries:
+    model_cards: list[str] = []
+    for entry in _ordered_models(entries):
         model_id = entry["id"]
         label = entry.get("label") or model_id
-        glb_path = models / f"{model_id}.glb"
-        if not glb_path.is_file():
+        if not (models / f"{model_id}.glb").is_file():
             continue
-        buttons.append(_web_button_html(model_id, label))
-    body = "\n".join(buttons) if buttons else '    <p class="empty">No models yet</p>'
-    extras: list[str] = []
-    if (PREVIEW_SITE_DIR / "electrical" / "1.11.html").is_file():
-        extras.append(
-            '    <a class="web" href="electrical/1.11.html">\n'
-            "      <span>1.11 Ložnice — půdorys</span>\n"
-            '      <span class="chevron" aria-hidden="true">›</span>\n'
-            "    </a>"
+        model_cards.append(
+            _card_html(
+                f"viewer/?m={html.escape(model_id, quote=True)}",
+                hub_catalog.MODEL_DISPLAY_LABELS.get(model_id, label),
+                detail=hub_catalog.MODEL_DETAILS.get(model_id, ""),
+                thumb=hub_catalog.MODEL_THUMBS.get(model_id, ""),
+                eager=len(model_cards) < 2,
+                kind="model",
+            )
         )
-    if (PREVIEW_SITE_DIR / "switch-lab.html").is_file():
-        extras.append(
-            '    <a class="web" href="switch-lab.html">\n'
-            "      <span>Switch Playground</span>\n"
-            '      <span class="chevron" aria-hidden="true">›</span>\n'
-            "    </a>"
+    if not model_cards:
+        model_cards.append('    <p class="empty">No models yet</p>')
+
+    sections: list[tuple[str, str]] = [("models", "3D models")]
+    rendered = [_section_html("models", "3D models", model_cards)]
+    for section in hub_catalog.sections():
+        cards = [
+            _card_html(
+                item["href"],
+                item["label"],
+                detail=item.get("detail", ""),
+                thumb=item.get("thumb", ""),
+                kind=item.get("kind", ""),
+                links=item.get("links"),
+                links_summary=item.get("links_summary", "More"),
+            )
+            for item in section["items"]
+            if (site / item["requires"]).is_file()
+        ]
+        if not cards:
+            continue
+        sections.append((section["id"], section["title"]))
+        rendered.append(
+            _section_html(
+                section["id"],
+                section["title"],
+                cards,
+                "docs" if section["id"] == "docs" else "",
+            )
         )
-    if (PREVIEW_SITE_DIR / "panels.html").is_file():
-        extras.append(
-            '    <a class="web" href="panels.html">\n'
-            "      <span>Panel schematics</span>\n"
-            '      <span class="chevron" aria-hidden="true">›</span>\n'
-            "    </a>"
+    jump = ""
+    if len(sections) > 1:
+        chips = "\n".join(
+            f'    <a href="#{html.escape(sid, quote=True)}">{html.escape(title)}</a>'
+            for sid, title in sections
         )
-    plans = ""
-    if extras:
-        plans = '  <div class="models">\n' + "\n".join(extras) + "\n  </div>"
-    page = _HUB_HTML.replace("%%BUTTONS%%", body).replace("%%PLANS%%", plans)
-    PREVIEW_SITE_DIR.mkdir(parents=True, exist_ok=True)
-    (PREVIEW_SITE_DIR / ".nojekyll").write_text("", encoding="utf-8")
-    index_path = PREVIEW_SITE_DIR / "index.html"
+        jump = f'  <nav class="jump" aria-label="Sections">\n{chips}\n  </nav>'
+    icons, brand = _icon_links()
+    page = (
+        _HUB_HTML.replace("%%ICONS%%\n", (icons + "\n") if icons else "")
+        .replace("%%BRAND_ICON%%", brand)
+        .replace("%%JUMP%%\n", (jump + "\n") if jump else "")
+        .replace("%%SECTIONS%%", "\n".join(rendered))
+    )
+    site.mkdir(parents=True, exist_ok=True)
+    (site / ".nojekyll").write_text("", encoding="utf-8")
+    index_path = site / "index.html"
     index_path.write_text(page, encoding="utf-8")
     return index_path
 
@@ -246,9 +457,10 @@ def write_preview_hub(entries: list[dict[str, str]] | None = None) -> Path:
 def preview_site_enabled() -> bool:
     if os.environ.get("BLUEPRINTS_SKIP_PREVIEW_SITE") == "1":
         return False
-    if "PYTEST_CURRENT_TEST" in os.environ and os.environ.get(
-        "BLUEPRINTS_ALLOW_PREVIEW_SITE"
-    ) != "1":
+    if (
+        "PYTEST_CURRENT_TEST" in os.environ
+        and os.environ.get("BLUEPRINTS_ALLOW_PREVIEW_SITE") != "1"
+    ):
         return False
     return True
 
@@ -258,7 +470,9 @@ def viewer_bundle_files(dist: Path) -> list[Path]:
     entry = dist / "viewer.js"
     if not entry.is_file():
         return []
-    chunks = sorted((dist / "chunks").glob("*.js")) if (dist / "chunks").is_dir() else []
+    chunks = (
+        sorted((dist / "chunks").glob("*.js")) if (dist / "chunks").is_dir() else []
+    )
     return [entry, *chunks]
 
 
