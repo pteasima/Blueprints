@@ -125,6 +125,9 @@ try {
   // Allow WebGL / asset noise briefly; fail only on pageerror-class exceptions.
   const hard = pageErrors.filter((e) => !/Failed to load|net::|404/.test(e));
   if (hard.length) throw new Error(`viewer page errors:\n${hard.join("\n")}`);
+  // Close the desktop viewer tab before opening the phone viewer so two
+  // SwiftShader WebGL pages do not contend for the same browser process.
+  await page.close();
 
   // --- Phone tap targets (390x844, touch) ---
   // Every visible link/button/summary on the hub (expandable lists open) and
@@ -173,8 +176,13 @@ try {
     ];
     for (const [path, selector] of backs) {
       await phone.goto(`${base}/${path}`, { waitUntil: "domcontentloaded" });
-      await phone.waitForSelector(selector, { timeout: 15000 });
-      if (path.startsWith("viewer")) await phone.waitForTimeout(1500);
+      if (path.startsWith("viewer")) {
+        // #home is in static HTML; its 44px .chrome-btn CSS is injected once
+        // viewer.js mounts. Wait deterministically for that stylesheet instead
+        // of a fixed sleep.
+        await phone.locator("style#bp-viewer-chrome").waitFor({ state: "attached", timeout: 30000 });
+      }
+      await phone.locator(selector).waitFor({ state: "visible", timeout: 30000 });
       const found = await measure(selector);
       if (!found.length) {
         problems.push(`${path}: back link ${selector} not visible`);
