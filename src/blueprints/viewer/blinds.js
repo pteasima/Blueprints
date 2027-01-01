@@ -266,10 +266,12 @@ export function createBlindControls(records, opts) {
     const entry = byCloth.get(String(clothId));
     if (!entry) return;
     const next = Math.min(100, Math.max(0, Number(pct)));
+    const nextMotion = motion === 1 || motion === 2 ? motion : 0;
+    const continuing = nextMotion !== 0 && entry.motion === nextMotion && (raf != null || paceTimer != null);
     entry.pct0 = next;
     entry.t0 = nowFn();
-    entry.motion = motion === 1 || motion === 2 ? motion : 0;
-    applyVisual(entry, next);
+    entry.motion = nextMotion;
+    if (!continuing) applyVisual(entry, next);
     ensureAnim();
   }
 

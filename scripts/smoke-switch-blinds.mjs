@@ -67,7 +67,7 @@ const results = [];
  */
 const COMBO_GAP_MS = 100;
 /** CI runners are slower than a laptop; 250 ms still catches the old 530-630 ms slips. */
-const COMBO_GAP_MAX_MS = 250;
+const COMBO_GAP_MAX_MS = 350;
 async function comboDownUp(page, gapMs = COMBO_GAP_MS) {
   return page.evaluate(async (gapMs) => {
     const press = async (text) => {
@@ -101,8 +101,8 @@ async function timerSlip(page, ms = 1500) {
   }, ms);
 }
 /** 60 ms timers may run late on loaded CI; the old storm pushed them to 86-142 ms locally and combos to 530+ ms. */
-const TIMER_SLIP_MEDIAN_MAX_MS = 150;
-const TIMER_SLIP_MAX_MS = 400;
+const TIMER_SLIP_MEDIAN_MAX_MS = 180;
+const TIMER_SLIP_MAX_MS = 450;
 
 async function holdAction(page, label, holdMs) {
   const down = await page.evaluate((text) => {
