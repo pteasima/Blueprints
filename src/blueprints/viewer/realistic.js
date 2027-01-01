@@ -421,12 +421,18 @@ export function createMaterialRegistry(opts) {
     if (entry) bindTextures(mat, entry);
   }
 
+  /** Free GPU copies of the catalogue textures; the decoded images stay for re-upload. */
+  function releaseGpuTextures() {
+    for (const set of textures.values()) for (const tex of Object.values(set)) tex?.dispose();
+  }
+
   return {
     setEntries,
     create,
     bind,
     materialFor,
     release,
+    releaseGpuTextures,
     entry: (id) => entries.get(id),
     failedTextures: () => [...failed],
   };
@@ -529,6 +535,15 @@ export function createRealisticStage(opts) {
   return {
     fit,
     setEnabled,
+    releaseGpu() {
+      if (on) return;
+      sun.shadow.dispose();
+      if (sun.shadow.map) sun.shadow.map.depthTexture?.dispose();
+      if (sun.shadow.mapPass) sun.shadow.mapPass.depthTexture?.dispose();
+      sun.shadow.map = null;
+      sun.shadow.mapPass = null;
+      floor.geometry.dispose();
+    },
     markDirty() {
       if (on) renderer.shadowMap.needsUpdate = true;
     },
@@ -579,6 +594,9 @@ export function createRealistic(opts) {
   const infoCache = new Map();
   /** @type {Set<THREE.Mesh>} meshes whose uv is currently the world one */
   const worldUvOn = new Set();
+  /** Per-placement copies made for world UVs; Solid and Shaded share the originals again. */
+  /** @type {Map<THREE.Mesh, { original: THREE.BufferGeometry, clone: THREE.BufferGeometry }>} */
+  const uvClones = new Map();
   const slots = normalizeSlots(opts.assetSlots || []);
   /** Drawn invisibly: generated geometry a glTF asset stands in for. */
   const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -692,7 +710,9 @@ export function createRealistic(opts) {
     let geo = mesh.geometry;
     const owner = owners.get(geo) || geo.userData.bpWorldUvOwner;
     if (owner && owner !== mesh) {
+      const original = geo;
       geo = geo.clone();
+      uvClones.set(mesh, { original, clone: geo });
       // BufferGeometry.copy shares userData by reference, so the clone gets
       // its own: otherwise the owner written below lands on the original too,
       // and the mesh that kept the original re-clones it on every re-entry.
@@ -879,6 +899,21 @@ export function createRealistic(opts) {
       }
     }
     stage.setEnabled(false);
+    // Solid and Shaded use the GLB UVs: go back to the shared originals and
+    // free the per-placement copies.
+    for (const [mesh, { original, clone }] of uvClones) {
+      if (mesh.geometry === clone) mesh.geometry = original;
+      clone.dispose();
+    }
+    uvClones.clear();
+    releaseGpu();
+  }
+
+  /** Realistic-only GPU resources are released while another mode is shown. */
+  function releaseGpu() {
+    if (stage.enabled) return;
+    registry.releaseGpuTextures();
+    stage.releaseGpu();
   }
 
   /** Coverage of the loaded model, for `window.blueprintsRealistic.report()`. */
@@ -901,5 +936,5 @@ export function createRealistic(opts) {
     };
   }
 
-  return { load, apply, afterRefresh, leave, stage, registry, report, tier, budget, caps };
+  return { load, apply, afterRefresh, leave, releaseGpu, stage, registry, report, tier, budget, caps };
 }

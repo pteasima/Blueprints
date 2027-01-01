@@ -21,6 +21,7 @@ on:
       - "scripts/bundle_budget*.mjs"
       - "scripts/home_core_pin.mjs"
       - "scripts/smoke-switch-inspector.mjs"
+      - "scripts/smoke-webgl-recovery.mjs"
       - "scripts/smoke-home-live.mjs"
       - "scripts/smoke-switch-lab.mjs"
       - "scripts/smoke-panels.mjs"
@@ -54,6 +55,7 @@ on:
       - "scripts/bundle_budget*.mjs"
       - "scripts/home_core_pin.mjs"
       - "scripts/smoke-switch-inspector.mjs"
+      - "scripts/smoke-webgl-recovery.mjs"
       - "scripts/smoke-home-live.mjs"
       - "scripts/smoke-switch-lab.mjs"
       - "scripts/smoke-panels.mjs"
@@ -95,7 +97,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [unit, inspector, home, pages, framing]
+        lane: [unit, inspector, home, pages, framing, webgl]
     defaults:
       run:
         working-directory: src/blueprints/viewer
@@ -275,6 +277,11 @@ jobs:
         if: matrix.lane == 'inspector'
         working-directory: .
         run: node scripts/smoke-switch-inspector.mjs
+
+      - name: Smoke WebGL recovery on phone profile (production bundle)
+        if: matrix.lane == 'webgl'
+        working-directory: .
+        run: node scripts/smoke-webgl-recovery.mjs
 
       - name: Smoke live Home against mock server (production bundle)
         if: matrix.lane == 'home'

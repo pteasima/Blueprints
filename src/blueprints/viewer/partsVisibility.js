@@ -222,6 +222,7 @@ export function attachPartsVisibility(ctx) {
     // Blind cloth: rewrite world UVs for constant Z90 pitch after Realistic bakes.
     ctx.blinds?.resync?.();
     ctx.reapplyLightLooks();
+    if (ctx.materialMode !== MODE_REALISTIC) ctx.realisticCtl?.releaseGpu();
     ctx.viewDirty = true;
   }
 
