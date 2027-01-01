@@ -29,6 +29,8 @@ Already in place and unchanged: Realistic on phones caps textures at 1K, anisotr
 
 ## Numbers
 
+Historical browser measurements from the 2026-11-20 change. For current file sizes, see the 2027-01-01 measurements below.
+
 Headless Chrome on the box (SwiftShader, no GPU; WebKit is not available), `ground_floor`, Gridfinity off. iPhone = 390×844 CSS px at 3×, touch, 4× CPU throttle. Desktop = 1440×900 at 2×. Draws per frame and CPU frame time are measured while orbiting; heap after a forced GC. SwiftShader rasterises on the CPU, so frames per second mostly measure fill rate and are not meaningful; the CPU frame time (`frameStats.renderMs`, the JS + WebGL submit cost) is the number that tracks a real device.
 
 | | before (main 0d72c89) | after |
@@ -67,27 +69,37 @@ Petr, 2026-11-20: "make sure perf doesn't deteriorate after Bob or other agents 
 
 The merge happens at load, so a model needs no extra work to get one draw per element. What still costs on a phone, and what anyone adding or changing furniture or other elements should keep in mind:
 
-- **Triangles per element.** Tessellation follows the CAD shape (`_stl_tolerance` in `export_utils/mesh.py`). Fillets, small chamfers, thread, knurls, text and dense splines multiply triangles; model them only where they are visible at room scale. Today the heaviest element in `ground_floor.glb` has 900 triangles (the oak bookcase); keep a single element under 5,000.
-- **CAD faces per element.** Each face is still a glTF primitive in the file (parse time, accessors, the per-face edge pass at load). The bookcase has 450 faces; keep one element under 1,000. Fuse solids that are one real part (`fuse()`), and do not split a flat panel into many faces.
+- **Triangles per element.** Tessellation follows the CAD shape (`_stl_tolerance` in `export_utils/mesh.py`). Fillets, small chamfers, thread, knurls, text and dense splines multiply triangles; model them only where they are visible at room scale. Today the heaviest element in `ground_floor.glb` has 1,664 triangles (`cabinet__SF-T2-DOOR1-SIDE__`); keep a single element under 5,000.
+- **CAD faces per element.** Each face is still a glTF primitive in the file (parse time, accessors, the per-face edge pass at load). The oak bookcase (`oak__FN-BK__`) has the most, with 444 faces; keep one element under 1,000. Fuse solids that are one real part (`fuse()`), and do not split a flat panel into many faces.
 - **Few, shared materials.** The merge makes one mesh per element **and material**, so an element with five materials draws five times. Use the shared palette materials and one material per element where the real object is one finish; do not give each face its own colour or a near-duplicate material.
 - **No needless tiny elements.** Every element node is at least one draw, one edge overlay, a pick target and an IFC row. Screws, hinges, cable ties, feet that nobody needs to select: leave them out or fold them into their host. Real separate products (a fixture, a cabinet, a drawer front) stay separate elements.
 - **Moving parts are their own nodes.** Doors, drawers and sliding panes move as one node (`doors.js`, `windows.js`). Keep each moving part its own element node; do not fuse a drawer front into the carcass, and keep each window pane its own node (operable windows skip the merge, see Guards).
-- **Heavy repeated geometry goes in its own layer.** Gridfinity baseplates (11.8k faces) live in `ground_floor.gridfinity.glb`, an on-demand layer (`write_lazy_layers`), so the first picture does not wait for them and `?gridfinity=0` skips them. Exterior Z90 blinds (eight facade packs) live in `ground_floor.blind.glb` for the same reason — keeping them in the main GLB would push past the 55,000 triangle limit ([design/blinds.md](../design/blinds.md)). Do the same for any similar bulk detail (tiles as solids, slats, perforations, stacked items).
+- **Heavy repeated geometry goes in its own layer.** Gridfinity baseplates (4,206 faces) live in `ground_floor.gridfinity.glb`, an on-demand layer (`write_lazy_layers`), so the first picture does not wait for them and `?gridfinity=0` skips them. Exterior Z90 blinds (eight facade packs) live in `ground_floor.blind.glb` for the same reason — keeping them in the main GLB would push past the 55,000 triangle limit ([design/blinds.md](../design/blinds.md)). Do the same for any similar bulk detail (tiles as solids, slats, perforations, stacked items).
 - **Textures.** Realistic textures come from `docs/materials` and are capped on phones (`qualityBudget` in `realistic.js`). Do not embed textures in the GLB.
 
-**Automated budget.** `node scripts/model_budget.mjs` reads the exported GLBs' JSON and fails when `ground_floor.glb`, `ground_floor.gridfinity.glb` or `ground_floor.blind.glb` is over its limit. The `model-budget` workflow runs it on every pull request that changes those GLBs (Node only, it pulls those files from LFS). Run it after an export. Limits keep about 1.5× headroom over the 2026-11-20 baseline; the "today" cells below are the ground-floor export with outdoor/pergola lighting Step 1 and eight Z90 packs on the blind layer (2026-12-28):
+**Automated budget.** `node scripts/model_budget.mjs` reads the exported GLBs' JSON and fails when `ground_floor.glb`, `ground_floor.gridfinity.glb` or `ground_floor.blind.glb` is over its limit. The `model-budget` workflow runs it on every pull request that changes those GLBs (Node only, it pulls those files from LFS). Run it after an export. Limits keep about 1.5× headroom over the 2026-11-20 baseline; the "today" cells below were measured on 2027-01-01 from the exported GLBs on main (`8814ae1`). The main GLB and Gridfinity values are unchanged from the 2026-12-28 measurement:
 
-| limit | `ground_floor.glb` today / max | `ground_floor.gridfinity.glb` today / max | `ground_floor.blind.glb` max |
+| limit | `ground_floor.glb` today / max | `ground_floor.gridfinity.glb` today / max | `ground_floor.blind.glb` today / max |
 | --- | ---: | ---: | ---: |
-| nodes | 1,418 / 1,900 | 28 / 40 | 50 |
-| element meshes (mesh nodes) | 1,388 / 1,900 | 27 / 40 | 50 |
-| draws after the merge (element × material) | 1,388 / 1,900 | 27 / 40 | 50 |
-| CAD faces (glTF primitives) | 10,506 / 13,500 | 4,206 / 18,000 | 400 |
-| triangles | 54,858 / 55,000 | 8,412 / 57,000 | 2,000 |
-| materials | 32 / 40 | 1 / 4 | 4 |
-| file size | 7.83 / 10 MB | 2.6 / 12 MB | 2 MB |
-| triangles in the heaviest element | 1,664 / 5,000 | 336 / 5,000 | 200 |
-| faces in the element with the most | 444 / 1,000 | 168 / 1,200 | 50 |
+| nodes | 1,418 / 1,900 | 28 / 40 | 33 / 50 |
+| element meshes (mesh nodes) | 1,388 / 1,900 | 27 / 40 | 32 / 50 |
+| draws after the merge (element × material) | 1,388 / 1,900 | 27 / 40 | 32 / 50 |
+| CAD faces (glTF primitives) | 10,506 / 13,500 | 4,206 / 18,000 | 192 / 400 |
+| triangles | 54,858 / 55,000 | 8,412 / 57,000 | 384 / 2,000 |
+| materials | 32 / 40 | 1 / 4 | 1 / 4 |
+| file size | 7.83 / 10 MB | 2.6 / 12 MB | 0.12 / 2 MB |
+| triangles in the heaviest element | 1,664 / 5,000 | 336 / 5,000 | 12 / 200 |
+| faces in the element with the most | 444 / 1,000 | 168 / 1,200 | 6 / 50 |
+
+Current GLBs on main (`8814ae1`, 2027-01-01); file sizes above use MiB (1,048,576 bytes), as `scripts/model_budget.mjs` does. Gzip values are local compression at level 9:
+
+| GLB | bytes | gzip KiB | JSON chunk bytes | binary chunk bytes | accessors |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `ground_floor.glb` | 8,209,556 | 536.3 | 5,459,936 | 2,749,592 | 42,024 |
+| `ground_floor.gridfinity.glb` | 2,728,756 | 153.4 | 2,139,888 | 588,840 | 16,824 |
+| `ground_floor.blind.glb` | 121,604 | 8.1 | 94,696 | 26,880 | 768 |
+
+The main GLB is 142 triangles below its 55,000 triangle limit. Put additional bulk detail in a separate layer or simplify existing elements.
 
 2026-11-20 d: the island's MERIVOBOX inner drawers brought the layer to 33 plates and over its face, triangle and size limits (21,723 faces, 69,276 triangles, 14.2 MB). The plates are now exported as one unfused compound of the floor and ribs each (same look, one material) instead of a fused solid: 5,166 faces, 10,332 triangles, 3.2 MB. No limit was raised. Nodes are 34 / 40.
 
@@ -95,7 +107,7 @@ When the check fails it names the element with the most triangles and the most f
 
 ## Not done (options if devices are still slow)
 
-- Merge in the exporter instead of at load: a smaller GLB (35,400 accessors today) and less parsing on the phone. Needs a re-export of every model; the load-time merge makes it a pure file-size win.
+- Merge in the exporter instead of at load: a smaller GLB (`ground_floor.glb` has 42,024 accessors as of 2027-01-01) and less parsing on the phone. Needs a re-export of every model; the load-time merge makes it a pure file-size win.
 - Batch edge overlays (one fat-line draw per opacity instead of one per element): about half of the remaining draws.
 - Cross-element batching (`BatchedMesh` per material), see above.
 
@@ -122,7 +134,7 @@ Other heavy groups on main (bb58c41), primitives: bathroom grout 1,182 (5.7 %; 1
 
 ## Bundle size and code splitting
 
-2026-11-27 (Blueprints refactoring plan, items S5/S6, O2, O3).
+2026-11-27 (Blueprints refactoring plan, items S5/S6, O2, O3). The browser timings below record that change; current bundle sizes are listed after the chunk table.
 
 **Built, not committed.** `npm run build` in `src/blueprints/viewer` runs `build.mjs`, which writes two bundles from the same sources. Neither is in git; CI builds them (`pages-content` before `build-preview-hub.py`, `viewer-js` for the budget, `tests` for the export tests), and so do `scripts/cloud-agent-install.sh` and, when it is missing, the offline HTML export.
 
